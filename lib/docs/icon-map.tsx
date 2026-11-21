@@ -16,7 +16,7 @@ import { fluidIcons } from "@/registry/default/lib/icons-fluid";
 
 export type IconLibrary = "lucide" | "tabler" | "phosphor" | "hugeicons" | "untitledui" | "fluid";
 
-export const iconLibraryOrder: IconLibrary[] = ["lucide", "tabler", "phosphor", "hugeicons", "untitledui", "fluid"];
+export const iconLibraryOrder: IconLibrary[] = ["fluid", "lucide", "tabler", "phosphor", "hugeicons", "untitledui"];
 
 export const iconLibraryLabels: Record<IconLibrary, string> = {
   lucide: "Lucide",
@@ -24,7 +24,7 @@ export const iconLibraryLabels: Record<IconLibrary, string> = {
   phosphor: "Phosphor",
   hugeicons: "HugeIcons",
   untitledui: "Untitled UI",
-  fluid: "Fluid",
+  fluid: "Fluid Functionalism",
 };
 
 // ── Unified Map ─────────────────────────────────────────────

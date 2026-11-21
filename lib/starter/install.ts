@@ -71,7 +71,7 @@ export const SETTING_LABELS = {
   theme: { system: "System", light: "Light", dark: "Dark" },
   shape: { sharp: "Sharp", rounded: "Rounded", pill: "Pill" },
   size: { default: "Default", compact: "Compact" },
-  icons: { lucide: "Lucide", tabler: "Tabler", phosphor: "Phosphor", hugeicons: "HugeIcons", untitledui: "Untitled UI", fluid: "Fluid" },
+  icons: { lucide: "Lucide", tabler: "Tabler", phosphor: "Phosphor", hugeicons: "HugeIcons", untitledui: "Untitled UI", fluid: "Fluid Functionalism" },
   base: { radix: "Radix", base: "Base UI" },
   accent: Object.fromEntries(Object.entries(ACCENT_PRESETS).map(([k, v]) => [k, v.label])) as {
     [K in keyof typeof ACCENT_PRESETS]: string;

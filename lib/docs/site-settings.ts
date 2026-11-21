@@ -43,7 +43,7 @@ export const SETTING_VALUES = {
   theme: ["system", "light", "dark"],
   shape: ["sharp", "rounded", "pill"],
   size: ["default", "compact"],
-  icons: ["lucide", "tabler", "phosphor", "hugeicons", "untitledui", "fluid"],
+  icons: ["fluid", "lucide", "tabler", "phosphor", "hugeicons", "untitledui"],
   base: ["radix", "base"],
   accent: ACCENT_ORDER,
 } as const satisfies { [K in keyof SiteSettings]: readonly SiteSettings[K][] };
