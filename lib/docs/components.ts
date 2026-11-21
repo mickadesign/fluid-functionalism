@@ -93,6 +93,13 @@ export const systemNavList: SystemEntry[] = [...systemList, skillEntry].sort((a,
   a.name.localeCompare(b.name)
 );
 
+/** System pages announced in the sidebar before they exist: a disabled row
+ *  marked Soon, in alphabetical place, and nowhere else (no URL, ⌘K,
+ *  prev/next or count). Move an entry to `systemList` when its page ships. */
+export const systemSoonList: Pick<SystemEntry, "slug" | "name">[] = [
+  { slug: "icons", name: "Icons" },
+];
+
 /** Combined prev/next navigation order for doc pages.
  *  Used by DocPage's arrow nav. Keep in sync with the sidebar order in
  *  `app/components/sidebar.tsx` (Introduction → Changelog → systemNavList → componentList). */
