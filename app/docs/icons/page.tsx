@@ -1,0 +1,34 @@
+"use client";
+
+import { DocPage } from "@/lib/docs/DocPage";
+import { IconProvider, type IconName } from "@/lib/icon-context";
+import { fluidIcons } from "@/registry/default/lib/icons-fluid";
+import { fluidDocsIcons } from "@/lib/docs/icons/icons-fluid-docs";
+import { IconsSections } from "@/lib/docs/icons/sections";
+
+// The page draws Fluid whatever the site's icon setting: it's the set's page.
+const ICONS = { ...fluidIcons, ...fluidDocsIcons };
+const SLOTS = Object.keys(ICONS) as IconName[];
+
+export default function IconsPage() {
+  return (
+    <DocPage
+      title="Icons"
+      description="The Fluid icon set, drawn on one 24 grid. Its corners follow the Radius setting: sharp, rounded or pill."
+      intro={
+        <>
+          The full set, and a skill that draws new icons in the same style, are at{" "}
+          <a href="https://icons.fluidfunctionalism.com" className="text-foreground underline underline-offset-2">
+            icons.fluidfunctionalism.com
+          </a>
+          .
+        </>
+      }
+      slug="icons"
+    >
+      <IconProvider icons={ICONS}>
+        <IconsSections slots={SLOTS} />
+      </IconProvider>
+    </DocPage>
+  );
+}

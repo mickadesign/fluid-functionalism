@@ -181,6 +181,30 @@ import { Skeleton } from "@/components/ui/skeleton";
     ],
     flavorNote: "Radix flavor wraps @radix-ui/react-scroll-area, Base UI flavor wraps @base-ui/react ScrollArea. Both export ScrollArea and ScrollBar with the same props.",
   },
+  icons: {
+    craft: [
+      "Corners follow the Radius setting: Sharp draws sharp corners with flat ends and mitred joins, Rounded rounds them a little, Pill rounder still. The icons read `useShape()`, so the one ShapeProvider that shapes the components shapes their icons too.",
+      "A ShapeProvider inside another scopes its subtree only, so a demo can draw one column per shape while the page keeps its own radius (the outer provider alone publishes `--shape-input-radius`).",
+      "One 24 grid with 2 units of padding and four keyshapes (circle 20, square 18, landscape 20x16, portrait 16x20), at a 1.5 stroke: the stroke every component draws its icons at, so icons and text sit at one weight.",
+      "A part drawn over another knocks out clear space around itself, 5 strokes wide, so separate parts never merge at 16px. The cut scales with `strokeWidth`.",
+      "The set fills every IconName slot: pass `fluidIcons` to FluidProvider's `icons` prop (or IconProvider) and every component draws Fluid at once. No npm dependency, only icon-context and shape-context.",
+    ],
+    usage: `import { FluidProvider } from "@/lib/fluid-provider";
+import { fluidIcons } from "@/lib/icons-fluid";
+
+// From a "use client" file: an icon map can't cross from a server layout.
+export function Providers({ children }: { children: React.ReactNode }) {
+  return (
+    <FluidProvider shape="rounded" icons={fluidIcons}>
+      {children}
+    </FluidProvider>
+  );
+}`,
+    props: [
+      "fluidIcons: Record<IconName, IconComponent>. One Fluid icon per slot; each reads the surrounding ShapeProvider for its corners.",
+      "IconComponent props: size (default 24), strokeWidth (default 1.5), className.",
+    ],
+  },
   sizes: {
     craft: [
       "Two steps only: default 36px controls and compact 28px. Every dimension steps down together \u2014 text 13\u219212px, icon 16\u219214px, control padding 12\u219210px, row padding 8\u21926px, gap 8\u21924px \u2014 \"so the whole control shrinks together, not just its box\".",

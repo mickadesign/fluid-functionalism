@@ -1,0 +1,794 @@
+"use client";
+
+// ---------------------------------------------------------------------------
+// The Icons page's sections: the Fluid icons at work in real components,
+// tile by tile. One source for two pages: /docs/icons draws them with the
+// free icons (icons-fluid plus icons-fluid-docs), and
+// icons.fluidfunctionalism.com imports this file and draws them with the
+// full set, adding its own sections in the slots IconsSections leaves.
+//
+// Tiles draw whatever the surrounding IconProvider holds and follow the
+// Radius setting: the tiles' corners, the keyline guides and, through the
+// icons themselves, the icons' corners.
+// ---------------------------------------------------------------------------
+
+import { createContext, Fragment, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { cn } from "@/lib/utils";
+import { fontWeights } from "@/lib/font-weight";
+import { typeClass } from "@/lib/type-scale";
+import { useIcons, type IconComponent, type IconName } from "@/lib/icon-context";
+import { Dropdown, DropdownSeparator } from "@/components/flavored/dropdown";
+import { MenuItem } from "@/registry/default/menu-item";
+import {
+  SidebarProvider,
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarGroupAction,
+  SidebarGroupActions,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarMenuBadge,
+  SidebarHeader,
+  SidebarInset,
+} from "@/components/flavored/sidebar";
+import { useCardArt } from "@/lib/docs/playgrounds/card";
+import { Button } from "@/registry/radix/button";
+import { Tooltip, TooltipGroup } from "@/registry/radix/tooltip";
+import { surfaceClasses } from "@/lib/surface-classes";
+import { Switch } from "@/components/flavored/switch";
+import { ShapeProvider, useShape, type ShapeVariant } from "@/lib/shape-context";
+
+/** The keyshape guides' corner radius in each Radius: a frame's radius (3)
+ *  scaled like the icons' corners (0, 1, 1.5), so a framed icon sits exactly
+ *  on its guide. */
+export const GUIDE_RADIUS: Record<ShapeVariant, number> = { sharp: 0, rounded: 3, pill: 4.5 };
+
+/** The stroke a page draws its icons at, when it scales them (1.5 by
+ *  default): the weights tile undoes it to show each stroke as is. */
+const PageStrokeContext = createContext(1.5);
+export const PageStrokeProvider = PageStrokeContext.Provider;
+export const usePageStroke = () => useContext(PageStrokeContext);
+
+// Tile corners follow the site's Radius setting (the right panel, or R), and
+// so do the frames drawn inside them. Rounded keeps the tiles' own 16px.
+const TILE_RADIUS: Record<ShapeVariant, number> = { pill: 32, rounded: 16, sharp: 1 };
+const WINDOW_RADIUS: Record<ShapeVariant, number> = { pill: 28, rounded: 22, sharp: 1 };
+const BUBBLE_RADIUS: Record<ShapeVariant, number> = { pill: 20, rounded: 16, sharp: 1 };
+
+export function useTileRadius() {
+  const shape = useShape();
+  return {
+    tile: { borderRadius: TILE_RADIUS[shape.variant] },
+    window: { borderRadius: WINDOW_RADIUS[shape.variant] },
+    bubble: { borderRadius: BUBBLE_RADIUS[shape.variant] },
+    // Panels inside a tile use the components' container radius, as the real
+    // InputMessage and Dropdown do.
+    panel: { borderRadius: shape.containerRadius },
+  };
+}
+
+// Film grain laid over the backdrops, so the flat mesh reads as a photo.
+const GRAIN =
+  "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>\")";
+
+// The card banner's accent mesh (see useCardArt), stretched to the tile so
+// all four blobs stay in frame and follow the visitor's accent.
+export function useAccentArt() {
+  const { banner } = useCardArt();
+  return `url("${banner}") center / 100% 100% no-repeat`;
+}
+
+// The accent mesh's four soft blobs, in greys, for tiles that shouldn't take
+// the accent. Much darker in dark mode, through the page's light-dark().
+const NEUTRAL_ART = [
+  "radial-gradient(70% 70% at 12% 16%, light-dark(#8f8f8f, #3a3a3a) 0%, transparent 100%)",
+  "radial-gradient(65% 65% at 90% 12%, light-dark(#c4c4c4, #2c2c2c) 0%, transparent 100%)",
+  "radial-gradient(75% 75% at 82% 94%, light-dark(#7d7d7d, #343434) 0%, transparent 100%)",
+  "radial-gradient(68% 68% at 24% 90%, light-dark(#a8a8a8, #2f2f2f) 0%, transparent 100%)",
+  "light-dark(#e4e4e4, #1f1f1f)",
+].join(", ");
+
+export function Backdrop({ art, children, className }: { art: string; children: ReactNode; className?: string }) {
+  return (
+    <div className={cn("relative aspect-[3/4] overflow-hidden", className)} style={{ background: art, ...useTileRadius().tile }}>
+      <div className="pointer-events-none absolute inset-0 opacity-60 mix-blend-overlay" style={{ backgroundImage: GRAIN }} />
+      {children}
+    </div>
+  );
+}
+
+// The page's provider holds more names than the registry's IconName lists.
+const useAllIcons = () => useIcons() as unknown as Record<string, IconComponent>;
+
+// ── Menu over a landscape ────────────────────────────────────
+
+const MENU: (IconName | null)[] = [
+  "panel-left", "panel-right", null,
+  "star", "pencil", "bell", null,
+  "copy", "link", "folder", "corner-down-right", null,
+  "settings",
+];
+
+const MENU_LABELS: Partial<Record<IconName, string>> = {
+  "panel-left": "Compare side by side",
+  "panel-right": "Open in Build",
+  star: "Favorite",
+  pencil: "Rename glyph",
+  bell: "Watch for changes",
+  copy: "Duplicate icon",
+  link: "Copy SVG",
+  folder: "Move to set…",
+  "corner-down-right": "Reply in review",
+  settings: "Settings",
+};
+
+function MenuTile() {
+  const icons = useIcons();
+  const art = useAccentArt();
+  let index = 0;
+  return (
+    <Backdrop art={art} className="flex items-center justify-center p-6">
+      <div className="relative w-full max-w-[260px]">
+        <Dropdown>
+          {MENU.map((slot, i) =>
+            slot === null ? (
+              <DropdownSeparator key={`sep-${i}`} />
+            ) : (
+              <MenuItem key={slot} index={index++} icon={icons[slot]} label={MENU_LABELS[slot] ?? slot} />
+            ),
+          )}
+        </Dropdown>
+      </div>
+    </Backdrop>
+  );
+}
+
+// ── Words and icons as one line of type ──────────────────────
+
+const VERBS: [IconName, string][] = [
+  ["search", "find"], ["copy", "copy"], ["plus", "add"], ["pencil", "edit"],
+  ["link", "link"], ["bell", "notify"], ["mail", "send"], ["lock", "lock"],
+  ["heart", "like"], ["star", "save"], ["calendar", "plan"], ["folder", "file"],
+  ["inbox", "receive"], ["message-circle", "reply"], ["globe", "publish"],
+  ["image", "frame"], ["play", "play"], ["pause", "pause"], ["rotate-ccw", "undo"],
+  ["check", "finish"], ["sliders-horizontal", "adjust"], ["users", "share"],
+  ["rocket", "ship"], ["lightbulb", "think"], ["brain", "learn"],
+  ["paintbrush", "paint"], ["pipette", "pick"], ["clock", "wait"],
+  ["home", "return"], ["shield", "protect"], ["moon", "dim"], ["sun", "brighten"],
+  ["monitor", "present"], ["skip-forward", "skip"], ["scaling", "resize"],
+  ["info", "explain"], ["loader", "load"], ["corner-down-left", "enter"], ["x", "close"],
+];
+
+// One more pass than the crop shows, so the bottom edge never runs dry.
+const POSTER = [...VERBS, ...VERBS];
+
+function PosterTile() {
+  const icons = useIcons();
+  // Body type with 16px icons, the pairing the set has to hold up in, blown
+  // up 3.5x from the top-left corner. Scaled, the 48% measure runs to ~168%
+  // of the tile, so every line bleeds off the right edge like a crop of a
+  // wider poster.
+  return (
+    <div className="relative aspect-[3/4] overflow-hidden bg-[#1c1c1c] py-8 pl-8 sm:py-10 sm:pl-10" style={useTileRadius().tile}>
+      <p
+        className={cn("w-[48%] origin-top-left scale-[3.5] [text-wrap:wrap]", typeClass("body"))}
+        style={{ fontVariationSettings: fontWeights.normal, color: "#fff" }}
+      >
+        {POSTER.map(([slot, word], i) => {
+          const Icon = icons[slot];
+          return (
+            <Fragment key={i}>
+              <span className="whitespace-nowrap">
+                <Icon size={16} strokeWidth={1.5} className="mr-1 inline-block -translate-y-px align-middle" />
+                {word}
+                {i < POSTER.length - 1 ? "," : "."}
+              </span>{" "}
+            </Fragment>
+          );
+        })}
+      </p>
+    </div>
+  );
+}
+
+// ── An app window, packed ────────────────────────────────────
+
+const NAV: [IconName, string][] = [
+  ["plus", "New icon"],
+  ["search", "Search"],
+  ["inbox", "Requests"],
+  ["calendar", "Releases"],
+];
+
+const WEEK: [string, string, string?][] = [
+  ["git-branch", "Redraw the gear on six teeth"],
+  ["git-pull-request", "Cut slashes like mic-off"],
+  ["message-circle", "Review the sharp corners", "3"],
+  ["corner-down-right", "Port the set to 16px"],
+];
+
+const MONTH: [IconName, string][] = [
+  ["check", "Snap strokes to the grid"],
+  ["check", "Define the four keyshapes"],
+  ["check", "Set the 3-unit gap"],
+  ["check", "Ship 199 redrawn icons"],
+];
+
+function SidebarTile() {
+  const icons = useAllIcons();
+  const PanelLeft = icons["panel-left"];
+  const ArrowLeft = icons["arrow-left"];
+  const ArrowRight = icons["arrow-right"];
+  const Sliders = icons["sliders-horizontal"];
+  const Folder = icons.folder;
+  const radius = useTileRadius();
+  return (
+    <Backdrop art={NEUTRAL_ART}>
+      <div className="absolute left-[8%] top-[6%] -bottom-10 -right-24 overflow-hidden border border-black/10 bg-background shadow-2xl" style={radius.window}>
+        <SidebarProvider className="h-full min-h-0" persist={false} shortcut={null} width="17rem">
+          <Sidebar collapsible="none" variant="inset" className="h-full">
+            <SidebarHeader>
+              <div className="flex h-8 items-center gap-2 px-2">
+                {["#ff5f57", "#febc2e", "#28c840"].map((c) => (
+                  <span key={c} className="size-3 rounded-full opacity-40" style={{ background: c }} />
+                ))}
+                <PanelLeft size={16} strokeWidth={1.5} className="ml-3 text-muted-foreground" />
+                <ArrowLeft size={16} strokeWidth={1.5} className="ml-auto text-muted-foreground" />
+                <ArrowRight size={16} strokeWidth={1.5} className="text-muted-foreground opacity-50" />
+              </div>
+              <SidebarMenu aria-label="Navigate">
+                {NAV.map(([slot, label]) => (
+                  <SidebarMenuItem key={label}>
+                    <SidebarMenuButton icon={icons[slot]}>{label}</SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarHeader>
+            <SidebarContent>
+              <SidebarGroup>
+                <SidebarGroupLabel>This week</SidebarGroupLabel>
+                <SidebarGroupActions>
+                  <SidebarGroupAction aria-label="Filter">
+                    <Sliders />
+                  </SidebarGroupAction>
+                  <SidebarGroupAction aria-label="New folder">
+                    <Folder />
+                  </SidebarGroupAction>
+                </SidebarGroupActions>
+                <SidebarMenu>
+                  {WEEK.map(([slot, label, badge], i) => (
+                    <SidebarMenuItem key={label}>
+                      <SidebarMenuButton icon={icons[slot]} isActive={i === 1}>
+                        {label}
+                      </SidebarMenuButton>
+                      {badge && <SidebarMenuBadge>{badge}</SidebarMenuBadge>}
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroup>
+              <SidebarGroup>
+                <SidebarGroupLabel>This month</SidebarGroupLabel>
+                <SidebarMenu>
+                  {MONTH.map(([slot, label]) => (
+                    <SidebarMenuItem key={label}>
+                      <SidebarMenuButton icon={icons[slot]}>{label}</SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroup>
+            </SidebarContent>
+          </Sidebar>
+          <SidebarInset className="min-h-0" />
+        </SidebarProvider>
+      </div>
+    </Backdrop>
+  );
+}
+
+// ── One glyph over the keyshapes ─────────────────────────────
+
+// The 24 pixel grid behind every icon: one cell per unit, the canvas frame
+// and its diagonals, the keyshapes, and two diamonds for 45° icons.
+const PIXEL_LINES = Array.from({ length: 23 }, (_, n) => `M${n + 1} 0v24M0 ${n + 1}h24`).join("");
+
+/** The 24 grid behind a glyph on black: pixel cells, the canvas frame and its
+ *  diagonals, the keyshapes at `guide` radius, and the two 45° diamonds. */
+export function KeylineGrid({ guide, className }: { guide: number; className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="#444" strokeWidth={0.07}>
+      <path d={PIXEL_LINES} stroke="#1f1f1f" strokeWidth={0.04} />
+      <rect x="0" y="0" width="24" height="24" />
+      <path d="M0 0l24 24M24 0L0 24" />
+      <circle cx="12" cy="12" r="10" />
+      <rect x="3" y="3" width="18" height="18" rx={guide} />
+      <rect x="4" y="2" width="16" height="20" rx={guide} />
+      <rect x="2" y="4" width="20" height="16" rx={guide} />
+      <path d="M12 7l5 5-5 5-5-5z M12 8l4 4-4 4-4-4z" />
+    </svg>
+  );
+}
+
+// ── The same icon in all three corner styles ─────────────────
+
+const CORNER_STYLES: { style: ShapeVariant; label: string }[] = [
+  { style: "sharp", label: "Sharp" },
+  { style: "rounded", label: "Rounded" },
+  { style: "pill", label: "Pill" },
+];
+// Icons with corners worth comparing, from the section's own vector icons.
+const CORNER_EXAMPLES = ["folder", "calendar", "image", "credit-card"];
+
+/** Film scene 5 as a tile: one icon three times on its keyline grid, in
+ *  Sharp, Rounded and Pill, moving through a few examples. Each column
+ *  sets its own corner style, so the page's setting doesn't apply here. */
+function CornersTile() {
+  const icons = useAllIcons();
+  const radius = useTileRadius();
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = setInterval(() => setI((n) => (n + 1) % CORNER_EXAMPLES.length), 2400);
+    return () => clearInterval(id);
+  }, []);
+  const slot = CORNER_EXAMPLES[i];
+  const Icon = icons[slot];
+  return (
+    <div style={radius.tile} className="@container relative overflow-hidden bg-[#141414] px-6 pb-8 pt-10 md:col-span-2">
+      <div className="grid grid-cols-3 gap-4 @2xl:gap-10">
+        {CORNER_STYLES.map(({ style, label }) => (
+          <div key={style} className="flex flex-col items-center gap-4">
+            <div className="relative aspect-square w-full max-w-[260px]">
+              <KeylineGrid guide={GUIDE_RADIUS[style]} className="absolute inset-0 size-full" />
+              <ShapeProvider defaultShape={style}>
+                <span
+                  key={slot}
+                  className="absolute inset-0 animate-[corner-in_320ms_cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none"
+                  style={{ color: "#fff" }}
+                >
+                  {Icon && <Icon size={240} strokeWidth={1.5} className="size-full" />}
+                </span>
+              </ShapeProvider>
+            </div>
+            <span className="font-mono text-[12px]" style={{ color: "rgb(255 255 255 / 0.6)" }}>
+              {label}
+            </span>
+          </div>
+        ))}
+      </div>
+      <style>{"@keyframes corner-in { from { opacity: 0; transform: scale(0.96); } }"}</style>
+    </div>
+  );
+}
+
+// ── Every stroke with its matching text weight ───────────────
+
+// The strokes a page can set and the body weight each one gives its text.
+const STROKE_STEPS = [1, 1.25, 1.5, 1.75, 2].map((stroke) => ({ stroke, weight: 400 + (stroke - 1.5) * 400 }));
+
+/** All five strokes side by side, each icon beside a word at the weight that
+ *  stroke gives the page's text. Fixed: the page's stroke doesn't move it. */
+function WeightsTile() {
+  const icons = useAllIcons();
+  const radius = useTileRadius();
+  // The page's icons may already be scaled to its stroke (usePageStroke):
+  // undo it, so each column draws at its own.
+  const pageStroke = usePageStroke();
+  const Icon = icons.search;
+  return (
+    <div style={radius.tile} className="@container relative overflow-hidden bg-[#141414] px-6 py-10 md:col-span-2">
+      <div className="grid grid-cols-5 gap-2 @2xl:gap-6" style={{ color: "#fff" }}>
+        {STROKE_STEPS.map(({ stroke, weight }) => (
+          <div key={stroke} className="flex flex-col items-center gap-5">
+            {Icon && <Icon size={48} strokeWidth={(stroke * 1.5) / pageStroke} className="size-10 @2xl:size-14" />}
+            <span
+              className="weight-fixed text-[22px] leading-none @2xl:text-[34px]"
+              style={{ fontVariationSettings: `'wght' ${weight}, 'opsz' 14` }}
+            >
+              Search
+            </span>
+            <span className="flex flex-col items-center gap-1 font-mono text-[11px] tabular-nums @2xl:text-[12px]" style={{ color: "rgb(255 255 255 / 0.6)" }}>
+              <span>Stroke width: {stroke}px</span>
+              <span>Font-weight: {weight}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function KeylineTile({
+  slots,
+  pixels = false,
+}: {
+  slots: IconName[];
+  pixels?: boolean;
+}) {
+  const icons = useIcons();
+  const guide = GUIDE_RADIUS[useShape().variant];
+  const radius = useTileRadius();
+  const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = setInterval(() => setI((n) => (n + 1) % slots.length), 1400);
+    return () => clearInterval(id);
+  }, [paused, slots.length]);
+
+  // The icon fills the canvas, hundreds of pixels wide: ask for it at that
+  // size, so an icon drawn as an image isn't a 24px one stretched.
+  // Rounded up to 128px steps, so resizing doesn't fetch a PNG per pixel.
+  const canvasRef = useRef<HTMLSpanElement>(null);
+  const [drawnSize, setDrawnSize] = useState(24);
+  useEffect(() => {
+    const el = canvasRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const css = entry.contentRect.width * (window.devicePixelRatio || 1);
+      setDrawnSize(Math.max(24, Math.ceil(css / 128) * 128) / (window.devicePixelRatio || 1));
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const slot = slots[i];
+  const Icon = icons[slot];
+  // Wide tile: the square canvas sizes by height so it never overflows.
+  const canvas = cn(
+    "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2",
+    pixels ? "w-[82%] md:h-[82%] md:w-auto md:aspect-square" : "w-[82%]",
+  );
+  return (
+    <button
+      type="button"
+      // Left half steps back, right half steps forward (and ← / →).
+      onClick={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        const back = e.clientX - r.left < r.width / 2;
+        setI((n) => (n + (back ? slots.length - 1 : 1)) % slots.length);
+      }}
+      onKeyDown={(e) => {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        e.preventDefault();
+        setI((n) => (n + (e.key === "ArrowLeft" ? slots.length - 1 : 1)) % slots.length);
+      }}
+      onPointerEnter={() => setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+      aria-label={`Showing ${slot}. Left half or ← for the previous icon, right half or → for the next`}
+      style={radius.tile}
+      className={cn(
+        "relative overflow-hidden bg-black text-left",
+        pixels ? "aspect-[3/4] md:col-span-2 md:aspect-[2/1]" : "aspect-[3/4]",
+      )}
+    >
+      {/* 24-unit canvas, 2-unit padding: circle 20, square 18, portrait 16×20, landscape 20×16 */}
+      {pixels ? (
+        <KeylineGrid guide={guide} className={canvas} />
+      ) : (
+        <svg viewBox="0 0 24 24" className={canvas} fill="none" stroke="#2a2a2a" strokeWidth={0.08}>
+          <circle cx="12" cy="12" r="10" />
+          <rect x="3" y="3" width="18" height="18" rx={guide} />
+          <rect x="4" y="2" width="16" height="20" rx={guide} />
+          <rect x="2" y="4" width="20" height="16" rx={guide} />
+          <path d="M12 0v24M0 12h24M0 0l24 24M24 0L0 24" strokeDasharray="0.3 0.3" />
+        </svg>
+      )}
+      <span ref={canvasRef} className={canvas} style={{ color: "#fff" }}>
+        <Icon size={drawnSize} strokeWidth={1.5} className="h-auto w-full" />
+      </span>
+      <span className="absolute inset-x-6 bottom-5 flex items-baseline justify-between font-mono text-[12px]"
+        style={{ color: "rgb(255 255 255 / 0.6)" }}>
+        <span>{slot}</span>
+      </span>
+    </button>
+  );
+}
+
+// ── An AI composer, mid-conversation ─────────────────────────
+
+const THREAD: { from: "you" | "ai"; text: string }[] = [
+  { from: "you", text: "Why do my icons look blurry at 16px?" },
+  { from: "ai", text: "Strokes sit on half pixels. Snap each one to the 24 grid and keep 3 units between parts so they never merge." },
+  { from: "you", text: "And why does the circle look smaller than the square?" },
+  { from: "ai", text: "Optical size. Draw circles to 20 units and squares to 18, so both read the same weight." },
+];
+
+function ComposerTile() {
+  const icons = useAllIcons();
+  const tool = (slot: string, label: string) => {
+    const Icon = icons[slot];
+    return (
+      <Tooltip key={slot} content={label}>
+        <Button size="icon-compact" variant="ghost" aria-label={label}>
+          <Icon size={16} strokeWidth={1.5} />
+        </Button>
+      </Tooltip>
+    );
+  };
+  const Send = icons["arrow-up"];
+  const radius = useTileRadius();
+  return (
+    <div className="relative flex aspect-[3/4] flex-col justify-end gap-3 overflow-hidden bg-[#1c1c1c] p-6" style={radius.tile}>
+      {THREAD.map(({ from, text }, i) =>
+        from === "you" ? (
+          // ChatMessage's user bubble: the accent mixed into the page.
+          <div
+            key={i}
+            className={cn(
+              "ml-auto max-w-[80%] bg-[color-mix(in_oklab,var(--accent),var(--background)_45%)] px-3.5 py-2 text-foreground",
+              typeClass("subtitle"),
+            )}
+            style={radius.bubble}
+          >
+            {text}
+          </div>
+        ) : (
+          // ChatMessage's reply: plain text, no bubble.
+          <div key={i} className="max-w-[92%]">
+            <p className={cn("py-2 text-foreground", typeClass("subtitle"))}>{text}</p>
+            {/* The answer's actions, under the message. */}
+            <TooltipGroup>
+              <div className="mt-1 flex pl-1.5">
+                {tool("copy", "Copy")}
+                {tool("thumbs-up", "Good answer")}
+                {tool("thumbs-down", "Bad answer")}
+                {tool("refresh", "Retry")}
+                {tool("share", "Share")}
+              </div>
+            </TooltipGroup>
+          </div>
+        ),
+      )}
+      {/* The real InputMessage frame: surface 2, its hairline edge and shadow. */}
+      <div className={cn("p-3", surfaceClasses(2, 2))} style={radius.panel}>
+        <p className="px-1 pb-3 text-[13px] text-muted-foreground">Ask about any icon, @ to mention a slot</p>
+        <TooltipGroup>
+        <div className="flex items-center">
+          {tool("plus", "Add")}
+          {tool("paperclip", "Attach")}
+          {tool("at-sign", "Mention")}
+          {tool("sparkles", "Model")}
+          <span className="ml-auto flex items-center gap-1">
+            {tool("mic", "Dictate")}
+            <Tooltip content="Send">
+              <Button size="icon-compact" aria-label="Send">
+                <Send size={16} strokeWidth={1.5} />
+              </Button>
+            </Tooltip>
+          </span>
+        </div>
+        </TooltipGroup>
+      </div>
+    </div>
+  );
+}
+
+// ── A writing toolbar over its own text ──────────────────────
+
+const FORMAT: (string | null)[] = [
+  "bold", "italic", "underline", "strikethrough", null,
+  "link", "code", null,
+  "list", "list-ordered", "list-checks", "quote",
+];
+
+// One row always: as the tile narrows, these go first, then the second set.
+// Bold, italic, link and list always stay, one per group.
+const FORMAT_DROP: Record<string, string> = {
+  strikethrough: "hidden @[440px]:inline-flex",
+  "list-checks": "hidden @[440px]:inline-flex",
+  quote: "hidden @[440px]:inline-flex",
+  underline: "hidden @[330px]:inline-flex",
+  code: "hidden @[330px]:inline-flex",
+  "list-ordered": "hidden @[330px]:inline-flex",
+};
+
+const FORMAT_LABEL: Record<string, string> = {
+  bold: "Bold", italic: "Italic", underline: "Underline", strikethrough: "Strikethrough",
+  link: "Link", code: "Code", list: "Bulleted list", "list-ordered": "Numbered list",
+  "list-checks": "Checklist", quote: "Quote",
+};
+
+function ToolbarTile() {
+  const icons = useAllIcons();
+  const art = useAccentArt();
+  const radius = useTileRadius();
+  return (
+    <Backdrop art={art} className="@container flex flex-col justify-center gap-6 p-8">
+      {/* A heading in the site's Headings font (the right panel's setting, or F). */}
+      <h2 className="font-heading-display relative text-[34px] leading-[1.15]" style={{ color: "#fff", fontVariationSettings: fontWeights.semibold }}>
+        Draw it once, then make it read at 16px.
+      </h2>
+      {/* Real toolbar buttons: hover, press and a tooltip on each. Kept in
+          the dark theme so it reads the same on the accent in either mode. */}
+      <TooltipGroup>
+      <div className="dark relative flex w-max items-center bg-background p-1.5 text-foreground shadow-xl" style={radius.panel}>
+        {FORMAT.map((slot, i) => {
+          if (!slot) return <span key={i} className="mx-1 h-5 w-px bg-border" />;
+          const Icon = icons[slot];
+          return (
+            <Tooltip key={slot} content={FORMAT_LABEL[slot]}>
+              {/* Larger than a compact toolbar, so the icons read from afar. */}
+              <Button size="icon" variant="ghost" aria-label={FORMAT_LABEL[slot]} className={cn("!size-10 [&_svg]:!size-5", FORMAT_DROP[slot])}>
+                <Icon size={20} strokeWidth={1.5} />
+              </Button>
+            </Tooltip>
+          );
+        })}
+      </div>
+      </TooltipGroup>
+    </Backdrop>
+  );
+}
+
+// ── Settings rows ────────────────────────────────────────────
+
+const TOGGLES: [string, string][] = [
+  ["bell", "Snap to pixels"],
+  ["lock", "Lock aspect ratio"],
+  ["eye", "Show keylines"],
+  ["moon", "Preview on dark"],
+];
+
+const LINKS: [string, string][] = [
+  ["user", "Libraries"],
+  ["globe", "Export formats"],
+  ["keyboard", "Shortcuts"],
+  ["credit-card", "Licenses"],
+];
+
+function SettingsTile() {
+  const icons = useAllIcons();
+  const art = useAccentArt();
+  const [on, setOn] = useState<Record<string, boolean>>({ "Snap to pixels": true, "Preview on dark": true });
+  const Chevron = icons["chevron-right"];
+  const radius = useTileRadius();
+  return (
+    <Backdrop art={art} className="flex items-center justify-center p-6">
+      <div className="w-full max-w-[300px] bg-background p-2 text-[13px] shadow-xl" style={radius.panel}>
+        {TOGGLES.map(([slot, label]) => {
+          const Icon = icons[slot];
+          return (
+            // The Switch is a whole row; reversed, its label sits left by the
+            // icon and its track goes to the far right, like the settings rows.
+            <div key={label} className="flex h-10 items-center pl-2">
+              <Icon size={16} strokeWidth={1.5} className="shrink-0 text-muted-foreground" />
+              <Switch
+                className="min-w-0 flex-1 flex-row-reverse justify-between pl-3 pr-2"
+                label={label}
+                checked={!!on[label]}
+                onToggle={() => setOn((p) => ({ ...p, [label]: !p[label] }))}
+              />
+            </div>
+          );
+        })}
+        <div className="my-1 h-px bg-border" />
+        {LINKS.map(([slot, label]) => {
+          const Icon = icons[slot];
+          return (
+            <div key={label} className="flex h-10 items-center gap-3 px-2">
+              <Icon size={16} strokeWidth={1.5} className="text-muted-foreground" />
+              <span className="mr-auto">{label}</span>
+              <Chevron size={16} strokeWidth={1.5} className="text-muted-foreground" />
+            </div>
+          );
+        })}
+      </div>
+    </Backdrop>
+  );
+}
+
+// ── One row of icons at every size ───────────────────────────
+
+const SHEET: string[] = ["search", "shield-check", "bell", "folder", "user", "scan-search", "trash", "calendar", "mail", "clipboard-check"];
+const SHEET_SIZES = [12, 16, 20, 24, 32, 48];
+
+function SizesTile() {
+  const icons = useAllIcons();
+  // A set without some of these leaves them out: the row stays a row.
+  const sheet = SHEET.filter((slot) => icons[slot]);
+  return (
+    <div style={useTileRadius().tile} className="flex flex-col justify-center gap-5 overflow-hidden border border-border bg-background p-8 md:col-span-2">
+      {SHEET_SIZES.map((px) => (
+        <div key={px} className="flex items-center gap-6">
+          <span className="w-8 shrink-0 font-mono text-[11px] text-muted-foreground tabular-nums">{px}</span>
+          <div className="flex items-center" style={{ gap: px * 0.9 }}>
+            {sheet.map((slot) => {
+              const Icon = icons[slot];
+              return <Icon key={slot} size={px} strokeWidth={1.5} />;
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ── The whole set ────────────────────────────────────────────
+
+function SpecimenTile({ slots, icons: own }: { slots: string[]; icons?: Record<string, IconComponent> }) {
+  const all = useAllIcons();
+  const icons = own ?? all;
+  const art = useAccentArt();
+  return (
+    <Backdrop art={art} className="aspect-auto p-8 md:col-span-2">
+      <div className="relative grid grid-cols-[repeat(auto-fill,minmax(36px,1fr))] gap-y-4" style={{ color: "#fff" }}>
+        {slots.map((slot) => {
+          const Icon = icons[slot];
+          return (
+            <span key={slot} title={slot} className="flex justify-center">
+              <Icon size={24} strokeWidth={1.5} />
+            </span>
+          );
+        })}
+      </div>
+    </Backdrop>
+  );
+}
+
+
+/** A section's display headline and its one paragraph, across the grid. */
+export function SectionHeading({ id, title, children }: { id?: string; title: string; children?: ReactNode }) {
+  return (
+    <div id={id} className="@container flex scroll-mt-6 flex-col items-start gap-4 pb-4 pt-24 md:col-span-2">
+      <h2
+        className="font-heading-display max-w-[18ch] text-[28px] leading-[1.1] text-foreground [text-wrap:balance] @md:text-[34px] @2xl:text-[40px]"
+        style={{ fontVariationSettings: fontWeights.semibold }}
+      >
+        {title}
+      </h2>
+      {children && <p className="max-w-[56ch] text-[15px] leading-[1.6] text-muted-foreground [text-wrap:pretty]">{children}</p>}
+    </div>
+  );
+}
+
+/** The sections in page order, each a display heading and its tiles. A page
+ *  adds its own in the slots: `hero` opens the page, `cornersEnd` and
+ *  `sizesEnd` close those sections, `end` follows the last one. `fullSet`
+ *  draws the specimen grid instead of the provider's icons. */
+export function IconsSections({
+  slots,
+  fullSet,
+  hero,
+  cornersEnd,
+  sizesEnd,
+  end,
+}: {
+  slots: IconName[];
+  fullSet?: Record<string, IconComponent>;
+  hero?: ReactNode;
+  cornersEnd?: ReactNode;
+  sizesEnd?: ReactNode;
+  end?: ReactNode;
+}) {
+  return (
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      {hero}
+      {/* Each section: its key visual, then a pair of real-UI tiles that
+          show it at work, blue and dark alternating. */}
+      <SectionHeading id="the-set" title="Three corner styles. One set of rules." />
+      <CornersTile />
+      <MenuTile />
+      <SidebarTile />
+      {cornersEnd}
+      {/* A page that sets the stroke can set the text weight with it: the
+          tiles below show icons and words thickening together. */}
+      <SectionHeading title="Icons and text, one weight." />
+      <WeightsTile />
+      <PosterTile />
+      <ToolbarTile />
+      <SectionHeading title="One grid. Every gap measured." />
+      <KeylineTile slots={slots} pixels />
+      <SettingsTile />
+      <ComposerTile />
+      <SpecimenTile slots={slots} icons={fullSet} />
+      <SectionHeading title="Crisp at 12px. Calm at 48px." />
+      <SizesTile />
+      {sizesEnd}
+      {end}
+    </div>
+  );
+}
