@@ -37,6 +37,7 @@ import { useShape, usePopupShape } from "@/lib/shape-context";
 import { SizeProvider, useSize, typeClass, type SizeVariant } from "@/lib/size-context";
 import { Elevated } from "@/lib/elevated";
 import {
+  PopupShield,
   popupMotionClass,
   popupScrollAreaClass,
   popupViewportClass,
@@ -120,6 +121,8 @@ const ComboboxContext = createContext<ComboboxContextValue | null>(null);
 interface Highlight {
   index: number;
   keyboard: boolean;
+  /** Put there by the list itself (autoHighlight), not by a key. */
+  auto: boolean;
 }
 const ComboboxHighlightContext = createContext<Highlight | null>(null);
 
@@ -278,12 +281,21 @@ function Combobox<
           nextValues = [...nextValues, itemValue(made)];
         }
       }
+      if (isMultiple) {
+        // The primitive only knows the values that have an item. A value
+        // whose item isn't loaded stays selected, in its place; new picks
+        // go last.
+        const pickedSet = new Set(nextValues);
+        const kept = values.filter((v) => !itemsByValue.has(v) || pickedSet.has(v));
+        const keptSet = new Set(kept);
+        nextValues = [...kept, ...nextValues.filter((v) => !keptSet.has(v))];
+      }
       if (value === undefined) setInternalValues(nextValues);
       onValueChange?.(
         (isMultiple ? nextValues : (nextValues[0] ?? "")) as ComboboxValue<Multiple>
       );
     },
-    [value, onValueChange, isMultiple]
+    [value, onValueChange, isMultiple, values, itemsByValue]
   );
 
   // The create row must survive the filter that hides every other miss.
@@ -344,7 +356,11 @@ function Combobox<
           setHighlight(
             item === undefined
               ? null
-              : { index: details.index, keyboard: details.reason !== "pointer" }
+              : {
+                  index: details.index,
+                  keyboard: details.reason !== "pointer",
+                  auto: details.reason === "none",
+                }
           )
         }
         disabled={disabled}
@@ -356,6 +372,8 @@ function Combobox<
       >
         {children}
       </ComboboxPrimitive.Root>
+      {/* The field stays live under the open list: typing, chips, clear. */}
+      <PopupShield open={open} anchor={anchorRef} />
     </ComboboxHighlightContext.Provider>
     </ComboboxContext.Provider>
   );
@@ -603,7 +621,10 @@ function useChipRowHeight(padY: number) {
         if (height.get() === "auto") height.set(target);
         else if (height.get() !== target) animate(height, target, spring.fast);
       };
-      measure();
+      // The observer reports the row once on observing, before the next
+      // paint: the first measure rides that. Read here instead, in the
+      // ref, each field forced a layout of its own as it mounted (a table
+      // of tag cells, one per row).
       const ro = new ResizeObserver(measure);
       ro.observe(el);
       roRef.current = ro;
@@ -785,10 +806,15 @@ interface ComboboxContentProps {
   side?: PositionerProps["side"];
   align?: PositionerProps["align"];
   sideOffset?: number;
+  /** Keeps the popup inside this element's box rather than the window's
+   *  (a table's, a panel's): it shifts or flips to stay within. */
+  collisionBoundary?: Element | null;
+  /** Space kept from the boundary's edges, in px. @default 0 */
+  collisionPadding?: number;
 }
 
 const ComboboxContent = forwardRef<HTMLDivElement, ComboboxContentProps>(
-  ({ className, children, side = "bottom", align = "start", sideOffset = 6 }, ref) => {
+  ({ className, children, side = "bottom", align = "start", sideOffset = 6, collisionBoundary, collisionPadding }, ref) => {
     const { open, actionsRef, anchorRef } = useComboboxContext();
     const shape = usePopupShape();
 
@@ -815,6 +841,8 @@ const ComboboxContent = forwardRef<HTMLDivElement, ComboboxContentProps>(
           side={side}
           align={align}
           sideOffset={sideOffset}
+          collisionBoundary={collisionBoundary ?? undefined}
+          collisionPadding={collisionPadding}
           className="z-[var(--z-popover,60)] outline-none"
         >
           <motion.div
@@ -952,7 +980,18 @@ const ComboboxList = forwardRef<HTMLDivElement, ComboboxListProps>(
     // A keyboard (or auto) highlight drives the hover background — the only
     // indicator: the row Enter would pick reads like the row the pointer
     // would pick, with no ring.
+    // While the pointer is over the list, the pointer owns the background.
+    // Crossing the 2px seam between rows, Base UI drops its highlight and
+    // autoHighlight puts it straight back on the first row: followed, the
+    // fill slid up toward that row and faded, then popped in on the row the
+    // pointer reached. Only a real key moves it there.
+    const pointerInside = useRef(false);
+    // A list that closes under the pointer gets no mouseleave.
     useEffect(() => {
+      if (!open) pointerInside.current = false;
+    }, [open]);
+    useEffect(() => {
+      if (pointerInside.current && (!highlight || highlight.auto)) return;
       // A dropped highlight (the input is the stop again) takes the hover
       // background with it — otherwise it would linger on the last row.
       if (!highlight) setActiveIndex(null);
@@ -1035,15 +1074,24 @@ const ComboboxList = forwardRef<HTMLDivElement, ComboboxListProps>(
             else if (ref)
               (ref as React.MutableRefObject<HTMLDivElement | null>).current = node;
           }}
-          onMouseEnter={handlers.onMouseEnter}
-          onMouseMove={handlers.onMouseMove}
-          onMouseLeave={handlers.onMouseLeave}
+          onMouseEnter={() => {
+            pointerInside.current = true;
+            handlers.onMouseEnter();
+          }}
+          onMouseMove={(e) => {
+            pointerInside.current = true;
+            handlers.onMouseMove(e);
+          }}
+          onMouseLeave={() => {
+            pointerInside.current = false;
+            handlers.onMouseLeave();
+          }}
           onClick={handlers.onClick}
           className={cn(
             // The list is the overlays' offsetParent, so rows and overlays
             // scroll together inside the ScrollArea. Padding collapses when
             // the list is empty (ComboboxEmpty takes over).
-            "relative flex flex-col p-1 outline-none data-[empty]:p-0",
+            "relative flex flex-col gap-0.5 p-1 outline-none data-[empty]:p-0",
             className
           )}
         >

@@ -274,8 +274,6 @@ const AccordionGroup = forwardRef<HTMLDivElement, AccordionGroupProps>(
             })
           );
 
-    const isHoveringNonOpen =
-      activeIndex !== null && !openItemRects.has(activeIndex);
     const shape = useShape();
 
     const htmlProps = omit(rest as Record<string, unknown>, [
@@ -407,7 +405,7 @@ const AccordionGroup = forwardRef<HTMLDivElement, AccordionGroupProps>(
                   setActiveIndex(null);
                 }}
                 className={cn(
-                  "relative flex flex-col w-72 max-w-full",
+                  "relative flex flex-col gap-0.5 w-72 max-w-full",
                   className
                 )}
                 {...(htmlProps as HTMLAttributes<HTMLDivElement>)}
@@ -436,7 +434,7 @@ const AccordionGroup = forwardRef<HTMLDivElement, AccordionGroupProps>(
                         left: rect.left,
                         width: rect.width,
                         height: rect.height,
-                        opacity: isHoveringNonOpen ? 0.7 : 1,
+                        opacity: 1,
                       }}
                       exit={{ opacity: 0, transition: spring.moderate.exit }}
                       transition={{
@@ -594,7 +592,7 @@ const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
               {...restRoot}
               ref={ref}
               className={cn(
-                "w-72 max-w-full flex flex-col",
+                "w-72 max-w-full flex flex-col gap-0.5",
                 className
               )}
               {...props}
