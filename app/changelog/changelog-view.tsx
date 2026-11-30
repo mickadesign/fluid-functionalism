@@ -13,11 +13,11 @@ import {
 } from "@/registry/default/hooks/use-fluid-hover";
 import { FluidHoverHighlight } from "@/components/ui/fluid-hover-highlight";
 import { Button } from "@/registry/radix/button";
-import { Tooltip } from "@/registry/radix/tooltip";
+import { Tooltip, TooltipGroup } from "@/registry/radix/tooltip";
 import { useIcon } from "@/lib/icon-context";
 import { useSizeVariant } from "@/lib/size-context";
 import { useBase } from "@/lib/base-context";
-import { useRightRailNode } from "@/lib/right-rail";
+import { RailHairline, useRightRailNode } from "@/lib/right-rail";
 import { docOrder } from "@/lib/docs/components";
 import { CopyPromptButton } from "@/lib/docs/copy-prompt-button";
 import { cn } from "@/lib/utils";
@@ -95,22 +95,25 @@ export function ChangelogView({ releases }: { releases: ReleaseView[] }) {
               Changelog
             </h1>
             <div className="flex items-center gap-1 shrink-0 -my-2">
-              <Tooltip content={<span>Introduction &ensp;<kbd className="font-mono opacity-50">&larr;</kbd></span>}>
-                <Button asChild variant="ghost" size={iconSize}>
-                  <Link href="/docs" aria-label="Previous: Introduction">
-                    <ArrowRight className="rotate-180" />
-                  </Link>
-                </Button>
-              </Tooltip>
-              {next && (
-                <Tooltip content={<span>{next.name} &ensp;<kbd className="font-mono opacity-50">&rarr;</kbd></span>}>
+              {/* Prev and next share one gliding tooltip. */}
+              <TooltipGroup>
+                <Tooltip content="Introduction" shortcut="←">
                   <Button asChild variant="ghost" size={iconSize}>
-                    <Link href={`/docs/${next.slug}`} aria-label={`Next: ${next.name}`}>
-                      <ArrowRight />
+                    <Link href="/docs" aria-label="Previous: Introduction">
+                      <ArrowRight className="rotate-180" />
                     </Link>
                   </Button>
                 </Tooltip>
-              )}
+                {next && (
+                  <Tooltip content={next.name} shortcut="→">
+                    <Button asChild variant="ghost" size={iconSize}>
+                      <Link href={`/docs/${next.slug}`} aria-label={`Next: ${next.name}`}>
+                        <ArrowRight />
+                      </Link>
+                    </Button>
+                  </Tooltip>
+                )}
+              </TooltipGroup>
             </div>
           </div>
           {/* /changelog.md is the same page as one Markdown file, for an
@@ -421,7 +424,7 @@ function Entry({ entry, month, first }: { entry: EntryView; month: string; first
       {entry.diffHtml && (
         <div className="mt-3 flex flex-col items-start gap-3">
           <div
-            className="changelog-diff w-full overflow-x-auto rounded-lg border border-border text-site-caption"
+            className="changelog-diff w-full overflow-x-auto rounded-lg border border-border text-site-caption [&_pre:focus-visible]:outline-offset-[-1px]"
             dangerouslySetInnerHTML={{ __html: entry.diffHtml }}
           />
           <CopyPromptButton
@@ -432,7 +435,12 @@ function Entry({ entry, month, first }: { entry: EntryView; month: string; first
         </div>
       )}
       {staged && (
-        <div ref={stageRef} className={cn("bento-card-border relative mt-3 overflow-hidden border", shape.container)}>
+        <div
+          ref={stageRef}
+          // Keys typed in here reach the component, not the site's shortcuts.
+          data-keyboard-scope=""
+          className={cn("bento-card-border relative mt-3 overflow-hidden border", shape.container)}
+        >
           {animated && (
             <Tooltip content={paused ? "Play all previews" : "Pause all previews"} side="top">
               <Button
@@ -567,35 +575,26 @@ function ReleaseIndexCard({
   const activeRect = activeIndex >= 0 && hover.isMeasured ? hover.itemRects[activeIndex] : null;
 
   return (
-    // The shape's container radius, like the settings card it replaces, so
-    // the card rounds with the pill and rounded settings.
-    <aside aria-label="Releases" className={cn("p-4 bg-muted", shape.container)}>
-      {/* The same header as "Make them yours": 8px above and below a 28px
-          row (the height of its star button), the title centered in it. */}
-      <div className="py-2">
-        <h2
-          className="flex h-7 items-center text-site-title text-foreground"
-          style={{ fontVariationSettings: fontWeights.semibold }}
-        >
-          Releases
-        </h2>
+    // A group like "Make them yours" on every other page: no card, a small
+    // label, a hairline under it, then the rows.
+    <aside aria-label="Releases" className="contain-inline-size">
+      <div className="flex h-8 items-center pl-2">
+        <h2 className="text-site-caption text-foreground">Releases</h2>
       </div>
-      {/* mt-2.5: "Make them yours" starts its 28px rows 12px under the
-          header; these rows are 32px, so 10px puts the first month's text as
-          far under the title as "Theme" sits. */}
-      <div ref={containerRef} className="relative -mx-2 mt-2.5 flex flex-col" {...hover.handlers}>
+      <RailHairline />
+      <div ref={containerRef} className="relative flex flex-col" {...hover.handlers}>
         {/* The month in view: a filled pill that glides as the page scrolls,
             under the hover highlight's lighter fill. */}
         {activeRect && (
           <motion.div
             aria-hidden
-            className={cn("absolute left-0 top-0 bg-active pointer-events-none", shape.bg)}
+            className={cn("absolute left-0 top-0 bg-active pointer-events-none", shape.input)}
             initial={false}
             animate={{ x: activeRect.left, y: activeRect.top, width: activeRect.width, height: activeRect.height }}
             transition={reduceMotion ? { duration: 0 } : spring.moderate}
           />
         )}
-        <FluidHoverHighlight hover={hover} className={shape.bg} />
+        <FluidHoverHighlight hover={hover} className={shape.input} />
         {releases.map((release, i) => (
           <IndexRow
             key={release.month}
@@ -643,7 +642,7 @@ function IndexRow({
       className={cn(
         "relative z-10 flex h-8 items-center px-2 text-site-body outline-none transition-[color,opacity] duration-80",
         "focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]",
-        shape.item,
+        shape.input,
         active ? "text-foreground" : "text-muted-foreground"
       )}
     >

@@ -27,7 +27,8 @@ import {
   SidebarMenuSubButton,
 } from "@/components/flavored/sidebar";
 import { Button } from "@/registry/radix/button";
-import { Tooltip, TooltipPortalContainer } from "@/registry/radix/tooltip";
+import { Tooltip, TooltipGroup, TooltipPortalContainer } from "@/registry/radix/tooltip";
+import { KeyCaps } from "@/lib/key-cap";
 import {
   DropdownMenu,
   DropdownTrigger,
@@ -278,21 +279,6 @@ function DemoHeaderRow() {
 
 const SEARCH_SHORTCUT = "⌘K";
 
-/** Tooltip content with the action's keystroke, on the same inverted surface
- *  treatment the sidebar trigger's tooltip uses. The label re-applies the
- *  surface's text-box trim (a flex row escapes it) and the chip pulls its
- *  box back with -my-1, so the tooltip keeps its single-line height. */
-function tipWithShortcut(label: string, shortcut: string) {
-  return (
-    <span className="flex items-center gap-2">
-      <span className="[text-box:trim-both_cap_alphabetic]">{label}</span>
-      <kbd className="-my-1 flex h-4 min-w-4 items-center justify-center rounded border border-background/30 px-1 font-sans text-[10px] text-background">
-        {shortcut}
-      </kbd>
-    </span>
-  );
-}
-
 /** The header's search row — the sidebar-search-field block with its default
  *  placeholder and shortcut chip. */
 function DemoSearch() {
@@ -313,7 +299,7 @@ function DemoHeader({ search = "below" }: { search?: "below" | "inline" }) {
           <div className="min-w-0 flex-1">
             <DemoHeaderRow />
           </div>
-          <Tooltip content={tipWithShortcut("Search", SEARCH_SHORTCUT)} side="bottom">
+          <Tooltip content="Search" shortcut={SEARCH_SHORTCUT} side="bottom">
             <Button
               variant="ghost"
               size="icon-compact"
@@ -824,7 +810,7 @@ function IconRailVsPeekPreview({ paused }: { paused: boolean }) {
             <span
               aria-hidden
               className={`mb-1 flex size-6 shrink-0 items-center justify-center bg-foreground text-[11px] leading-3.5 text-background ${
-                shape.bgRadius >= 20 ? "rounded-full" : "rounded-md"
+                { pill: "rounded-full", rounded: "rounded-md", sharp: "rounded-[1px]" }[shape.variant]
               }`}
               style={{ fontVariationSettings: fontWeights.semibold }}
             >
@@ -908,7 +894,7 @@ function IconRailVsPeekPreview({ paused }: { paused: boolean }) {
           <AnimatePresence>
             {engaged && (
               <motion.div
-                className={`absolute inset-y-2 left-2 z-10 flex w-44 flex-col overflow-hidden p-2 ${shape.container} ${surfaceClasses(floatingLevel, 3)}`}
+                className={`absolute inset-y-2 left-2 z-10 flex w-44 flex-col gap-0.5 overflow-hidden p-2 ${shape.container} ${surfaceClasses(floatingLevel, 3)}`}
                 initial={{ x: "-108%" }}
                 animate={{ x: 0, transition: spring.moderate }}
                 exit={{ x: "-108%", transition: spring.moderate.exit }}
@@ -916,7 +902,7 @@ function IconRailVsPeekPreview({ paused }: { paused: boolean }) {
                 <div className="flex items-center gap-2 px-1 pb-1 pt-0.5">
                   <span
                     className={`flex size-5 items-center justify-center bg-foreground text-[10px] text-background ${
-                      shape.bgRadius >= 20 ? "rounded-full" : "rounded-md"
+                      { pill: "rounded-full", rounded: "rounded-md", sharp: "rounded-[1px]" }[shape.variant]
                     }`}
                     style={{ fontVariationSettings: fontWeights.semibold }}
                   >
@@ -1629,7 +1615,7 @@ function HeaderFooterPreview({ stack }: { stack: "vertical" | "horizontal" }) {
             {/* Search and the action rows are ONE block: the header's gap-2
                 separates it from the brand row, while inside it the search
                 field reads as the list's first row (menu row rhythm). */}
-            <div className="flex flex-col">
+            <div className="flex flex-col gap-0.5">
               <DemoSearch />
               <SidebarMenu aria-label="Header actions">
                 <SidebarMenuItem>
@@ -1638,7 +1624,7 @@ function HeaderFooterPreview({ stack }: { stack: "vertical" | "horizontal" }) {
                     {/* Shortcut chip, revealed on row hover — a labeled row
                         wants no tooltip. */}
                     <span className="ml-auto inline-flex opacity-0 transition-opacity duration-80 group-hover/menu-item:opacity-100 group-focus-within/menu-item:opacity-100">
-                      <kbd className="font-sans text-[11px] leading-3.5 text-muted-foreground">⇧⌘O</kbd>
+                      <KeyCaps keys="⇧⌘O" />
                     </span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -1650,16 +1636,18 @@ function HeaderFooterPreview({ stack }: { stack: "vertical" | "horizontal" }) {
             <div className="min-w-0 flex-1">
               <DemoHeaderRow />
             </div>
-            <Tooltip content={tipWithShortcut("Search", SEARCH_SHORTCUT)} side="bottom">
-              <Button variant="ghost" size="icon-compact" aria-label="Search" className="size-6 shrink-0">
-                {createElement(icons.search, {})}
-              </Button>
-            </Tooltip>
-            <Tooltip content={tipWithShortcut("New thread", "⇧⌘O")} side="bottom">
-              <Button variant="ghost" size="icon-compact" aria-label="New thread" className="size-6 shrink-0">
-                {createElement(icons.plus, {})}
-              </Button>
-            </Tooltip>
+            <TooltipGroup>
+              <Tooltip content="Search" shortcut={SEARCH_SHORTCUT} side="bottom">
+                <Button variant="ghost" size="icon-compact" aria-label="Search" className="size-6 shrink-0">
+                  {createElement(icons.search, {})}
+                </Button>
+              </Tooltip>
+              <Tooltip content="New thread" shortcut="⇧⌘O" side="bottom">
+                <Button variant="ghost" size="icon-compact" aria-label="New thread" className="size-6 shrink-0">
+                  {createElement(icons.plus, {})}
+                </Button>
+              </Tooltip>
+            </TooltipGroup>
           </div>
         )}
       </SidebarHeader>

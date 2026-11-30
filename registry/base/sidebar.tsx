@@ -67,41 +67,30 @@ function SidebarSheet({ side, open, onClose, children }: SidebarSheetProps) {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const substrate = useSurface();
   const level = Math.min(substrate + 2, 8);
+  // The primitive tears its portal down the moment it closes, so the dialog
+  // is held open through the exit: `open` drives the slide, and `held` keeps
+  // the root mounted until the spring lands.
+  const [held, setHeld] = useState(open);
+  if (open && !held) setHeld(true);
+  const visible = open;
+  const exiting = !open && held;
 
-  // The primitive tears its portal down the moment it closes — an outside
-  // press would snap the panel away with no exit. So the dialog is held OPEN
-  // through the exit: `closing` slides the panel offscreen first, and only
-  // when the spring lands does the real close propagate.
-  const [closing, setClosing] = useState(false);
-  const visible = open && !closing;
-
-  const finishClose = useCallback(() => {
-    setClosing(false);
-    onClose();
-  }, [onClose]);
-
-  // A parent-driven close (trigger, shortcut, route change) gets the same
-  // exit as a primitive-driven one.
-  const wasOpen = useRef(open);
-  useEffect(() => {
-    if (wasOpen.current && !open) setClosing(true);
-    wasOpen.current = open;
-  }, [open]);
+  const finishClose = useCallback(() => setHeld(false), []);
 
   // Fallback: rAF-driven animation callbacks stall in throttled tabs.
   useEffect(() => {
-    if (!closing) return;
+    if (!exiting) return;
     const id = setTimeout(finishClose, exitFallbackMs(spring.moderate));
     return () => clearTimeout(id);
-  }, [closing, finishClose]);
+  }, [exiting, finishClose]);
 
   const offscreen = side === "left" ? "-100%" : "100%";
 
   return (
     <DialogPrimitive.Root
-      open={open || closing}
+      open={open || held}
       onOpenChange={(nextOpen) => {
-        if (!nextOpen) setClosing(true);
+        if (!nextOpen) onClose();
       }}
     >
       <DialogPrimitive.Portal>
@@ -117,7 +106,7 @@ function SidebarSheet({ side, open, onClose, children }: SidebarSheetProps) {
             return (
               <motion.div
                 {...(rest as MotionSafeDivProps)}
-                className="fixed inset-0 bg-black/40 dark:bg-black/80 z-40"
+                className="fixed inset-0 bg-black/40 dark:bg-black/80 z-[var(--z-overlay,40)]"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: visible ? 1 : 0 }}
                 transition={visible ? { duration: spring.moderate.duration } : spring.moderate.exit}
@@ -151,7 +140,7 @@ function SidebarSheet({ side, open, onClose, children }: SidebarSheetProps) {
                 data-mobile="true"
                 data-side={side}
                 className={cn(
-                  "fixed inset-y-0 z-50 flex flex-col overflow-hidden outline-none",
+                  "fixed inset-y-0 z-[var(--z-modal,50)] flex flex-col overflow-hidden outline-none",
                   !visible && "pointer-events-none",
                   side === "left" ? "left-0" : "right-0",
                   surfaceClasses(level, 3)
@@ -167,7 +156,7 @@ function SidebarSheet({ side, open, onClose, children }: SidebarSheetProps) {
                 animate={{ x: visible ? 0 : offscreen }}
                 transition={reduceMotion ? { duration: 0 } : visible ? spring.moderate : spring.moderate.exit}
                 onAnimationComplete={() => {
-                  if (closing) finishClose();
+                  if (exiting) finishClose();
                 }}
               >
                 <SurfaceProvider value={level}>{children}</SurfaceProvider>
