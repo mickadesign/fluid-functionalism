@@ -12,7 +12,8 @@
 // icons themselves, the icons' corners.
 // ---------------------------------------------------------------------------
 
-import { createContext, Fragment, useContext, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { createContext, Fragment, useContext, useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 import { fontWeights } from "@/lib/font-weight";
 import { typeClass } from "@/lib/type-scale";
@@ -41,7 +42,7 @@ import { Tooltip, TooltipGroup } from "@/registry/radix/tooltip";
 import { surfaceClasses } from "@/lib/surface-classes";
 import { Switch } from "@/components/flavored/switch";
 import { Slider } from "@/registry/radix/slider";
-import { ShapeProvider, useShape, type ShapeVariant } from "@/lib/shape-context";
+import { ShapeProvider, useShape, useShapeContext, type ShapeVariant } from "@/lib/shape-context";
 
 /** The keyshape guides' corner radius in each Radius: a frame's radius (3)
  *  scaled like the icons' corners (0, 1, 1.5), so a framed icon sits exactly
@@ -384,6 +385,9 @@ const CORNER_EXAMPLES = ["folder", "calendar", "image", "credit-card"];
 function CornersTile() {
   const icons = useAllIcons();
   const radius = useTileRadius();
+  const { shape, setShape } = useShapeContext();
+  const layoutId = `corners-${useId()}`;
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const [i, setI] = useState(0);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -392,28 +396,79 @@ function CornersTile() {
   }, []);
   const slot = CORNER_EXAMPLES[i];
   const Icon = icons[slot];
+  // Tabs: ← → (and Home, End) move the selection and its focus, so one Tab
+  // stop sets the Radius.
+  const onKeyDown = (e: React.KeyboardEvent, at: number) => {
+    const last = CORNER_STYLES.length - 1;
+    const to =
+      e.key === "ArrowRight" ? (at === last ? 0 : at + 1)
+      : e.key === "ArrowLeft" ? (at === 0 ? last : at - 1)
+      : e.key === "Home" ? 0
+      : e.key === "End" ? last
+      : null;
+    if (to === null) return;
+    e.preventDefault();
+    setShape(CORNER_STYLES[to].style);
+    tabs.current[to]?.focus();
+  };
   return (
-    <div style={radius.tile} className="@container relative overflow-hidden bg-[#141414] px-6 pb-8 pt-10 md:col-span-2">
-      <div className="grid grid-cols-3 gap-4 @2xl:gap-10">
-        {CORNER_STYLES.map(({ style, label }) => (
-          <div key={style} className="flex flex-col items-center gap-4">
-            <div className="relative aspect-square w-full max-w-[260px]">
-              <KeylineGrid guide={GUIDE_RADIUS[style]} className="absolute inset-0 size-full" />
-              <ShapeProvider defaultShape={style}>
-                <span
-                  key={slot}
-                  className="absolute inset-0 animate-[corner-in_320ms_cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none"
-                  style={{ color: "#fff" }}
-                >
-                  {Icon && <Icon size={240} strokeWidth={1.5} className="size-full" />}
-                </span>
-              </ShapeProvider>
-            </div>
-            <span className="font-mono text-[12px]" style={{ color: "rgb(255 255 255 / 0.6)" }}>
-              {label}
-            </span>
-          </div>
-        ))}
+    <div style={radius.tile} className="@container relative overflow-hidden bg-[#141414] px-4 pb-4 pt-4 md:col-span-2 @2xl:px-6 @2xl:pb-6 @2xl:pt-6">
+      {/* The three styles are the site's Radius: picking one sets it for the
+          whole page, and the page's Radius shows here as the selection. */}
+      <div role="tablist" aria-label="Radius" className="grid grid-cols-3 gap-2 @2xl:gap-4">
+        {CORNER_STYLES.map(({ style, label }, at) => {
+          const selected = shape === style;
+          return (
+            <button
+              key={style}
+              ref={(el) => {
+                tabs.current[at] = el;
+              }}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              tabIndex={selected ? 0 : -1}
+              onClick={() => setShape(style)}
+              onKeyDown={(e) => onKeyDown(e, at)}
+              className="group relative flex cursor-pointer flex-col items-center gap-4 px-2 pb-4 pt-6 outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
+              style={radius.panel}
+            >
+              {/* A subtle surface under the selected style, gliding to the next. */}
+              {selected && (
+                <motion.span
+                  layoutId={layoutId}
+                  aria-hidden
+                  className="absolute inset-0 bg-white/[0.06]"
+                  style={radius.panel}
+                  transition={spring.moderate}
+                />
+              )}
+              <span
+                aria-hidden
+                className="absolute inset-0 bg-white/[0.03] opacity-0 transition-opacity duration-80 group-hover:opacity-100"
+                style={radius.panel}
+              />
+              <span className="relative aspect-square w-full max-w-[240px]">
+                <KeylineGrid guide={GUIDE_RADIUS[style]} className="absolute inset-0 size-full" />
+                <ShapeProvider defaultShape={style}>
+                  <span
+                    key={slot}
+                    className="absolute inset-0 animate-[corner-in_320ms_cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none"
+                    style={{ color: "#fff" }}
+                  >
+                    {Icon && <Icon size={240} strokeWidth={1.5} className="size-full" />}
+                  </span>
+                </ShapeProvider>
+              </span>
+              <span
+                className="relative font-mono text-[12px] transition-colors duration-80"
+                style={{ color: selected ? "#fff" : "rgb(255 255 255 / 0.6)" }}
+              >
+                {label}
+              </span>
+            </button>
+          );
+        })}
       </div>
       <style>{"@keyframes corner-in { from { opacity: 0; transform: scale(0.96); } }"}</style>
     </div>
