@@ -731,8 +731,25 @@ function SpecimenTile({ slots, icons: own }: { slots: string[]; icons?: Record<s
 }
 
 
+/** How section headings read: "display", the icon site's headlines, or
+ *  "docs", the section titles of the docs site's pages. */
+const HeadingsContext = createContext<"display" | "docs">("display");
+
 /** A section's display headline and its one paragraph, across the grid. */
 export function SectionHeading({ id, title, children }: { id?: string; title: string; children?: ReactNode }) {
+  if (useContext(HeadingsContext) === "docs") {
+    // A doc page's section heading (DocSection): the title role and a body
+    // line, 56px after the tiles above like the gap-8 + pt-6 between doc
+    // sections, 16px before the tiles below.
+    return (
+      <div id={id} className="flex scroll-mt-6 flex-col gap-2 pt-10 md:col-span-2">
+        <h2 className="text-site-title text-foreground leading-none" style={{ fontVariationSettings: fontWeights.semibold }}>
+          {title}
+        </h2>
+        {children && <p className="text-site-body text-muted-foreground">{children}</p>}
+      </div>
+    );
+  }
   return (
     <div id={id} className="@container flex scroll-mt-6 flex-col items-start gap-4 pb-4 pt-24 md:col-span-2">
       <h2
@@ -976,6 +993,7 @@ export function IconsSections({
   cornersEnd,
   sizesEnd,
   end,
+  headings = "display",
 }: {
   slots: IconName[];
   fullSet?: Record<string, IconComponent>;
@@ -983,8 +1001,11 @@ export function IconsSections({
   cornersEnd?: ReactNode;
   sizesEnd?: ReactNode;
   end?: ReactNode;
+  /** "docs" sets the headings in the docs site's type roles. */
+  headings?: "display" | "docs";
 }) {
   return (
+    <HeadingsContext.Provider value={headings}>
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       {hero}
       {/* Each section: its key visual, then a pair of real-UI tiles that
@@ -1010,5 +1031,6 @@ export function IconsSections({
       {sizesEnd}
       {end}
     </div>
+    </HeadingsContext.Provider>
   );
 }

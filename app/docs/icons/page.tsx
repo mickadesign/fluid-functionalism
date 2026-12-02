@@ -30,6 +30,7 @@ export default function IconsPage() {
       <IconProvider icons={ICONS}>
         <IconsSections
           slots={SLOTS}
+          headings="docs"
           cornersEnd={
             <CtaTile href={ICONS_SITE} icon="shapes" label="Get the full set" caption="Every icon in all three corner styles" />
           }
