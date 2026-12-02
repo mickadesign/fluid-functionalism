@@ -1189,8 +1189,8 @@ export function IconsSections({
           tiles below show icons and words thickening together. */}
       <SectionHeading title="Icons and text, one weight." />
       <WeightsTile />
-      <PosterTile />
       <ToolbarTile />
+      <PosterTile />
       <SectionHeading title="One grid. Every gap measured." />
       <KeylineTile slots={slots} pixels />
       <SettingsTile />
