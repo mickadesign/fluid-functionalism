@@ -418,7 +418,7 @@ function CornersTile() {
     tabs.current[to]?.focus();
   };
   return (
-    <div style={radius.tile} className="@container relative overflow-hidden bg-[#141414] px-4 pb-4 pt-4 md:col-span-2 @2xl:px-6 @2xl:pb-6 @2xl:pt-6">
+    <div style={radius.tile} className="@container relative overflow-hidden bg-[#141414] py-4 md:col-span-2 @2xl:py-6">
       {/* The three styles are the site's Radius: picking one sets it for the
           whole page, and the page's Radius shows here as the selection. */}
       <div
