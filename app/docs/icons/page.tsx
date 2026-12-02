@@ -46,7 +46,7 @@ export default function IconsPage() {
           end={
             <>
               <SkillFilm />
-              <CtaTile href={ICONS_SITE} icon="rocket" label="Make your icons agent-ready" caption="The full set and the skill that extends it" />
+              <CtaTile href={ICONS_SITE} icon="pencil" label="Make your icons agent-ready" caption="The full set and the skill that extends it" />
             </>
           }
         />
