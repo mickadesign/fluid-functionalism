@@ -12,8 +12,9 @@
 // icons themselves, the icons' corners.
 // ---------------------------------------------------------------------------
 
-import { createContext, Fragment, useContext, useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from "react";
-import { motion } from "motion/react";
+import { createContext, Fragment, useContext, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useFluidHover } from "@/registry/default/hooks/use-fluid-hover";
 import { cn } from "@/lib/utils";
 import { fontWeights } from "@/lib/font-weight";
 import { typeClass } from "@/lib/type-scale";
@@ -386,8 +387,13 @@ function CornersTile() {
   const icons = useAllIcons();
   const radius = useTileRadius();
   const { shape, setShape } = useShapeContext();
-  const layoutId = `corners-${useId()}`;
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const list = useRef<HTMLDivElement>(null);
+  // Fluid hover: one highlight glides from style to style under the pointer.
+  const { activeIndex: hovered, itemRects, handlers, registerItem } = useFluidHover(list, { axis: "x" });
+  const selectedIndex = CORNER_STYLES.findIndex((c) => c.style === shape);
+  const selectedRect = itemRects[selectedIndex];
+  const hoverRect = hovered !== null && hovered !== selectedIndex ? itemRects[hovered] : null;
   const [i, setI] = useState(0);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -415,7 +421,40 @@ function CornersTile() {
     <div style={radius.tile} className="@container relative overflow-hidden bg-[#141414] px-4 pb-4 pt-4 md:col-span-2 @2xl:px-6 @2xl:pb-6 @2xl:pt-6">
       {/* The three styles are the site's Radius: picking one sets it for the
           whole page, and the page's Radius shows here as the selection. */}
-      <div role="tablist" aria-label="Radius" className="grid grid-cols-3 gap-2 @2xl:gap-4">
+      <div
+        ref={list}
+        role="tablist"
+        aria-label="Radius"
+        className="relative grid grid-cols-3 gap-2 @2xl:gap-4"
+        onMouseMove={handlers.onMouseMove}
+        onMouseEnter={handlers.onMouseEnter}
+        onMouseLeave={handlers.onMouseLeave}
+      >
+        {/* The selected style's surface, gliding to the next one. */}
+        {selectedRect && (
+          <motion.span
+            aria-hidden
+            className="pointer-events-none absolute bg-white/[0.08]"
+            style={radius.panel}
+            initial={false}
+            animate={{ left: selectedRect.left, top: selectedRect.top, width: selectedRect.width, height: selectedRect.height }}
+            transition={spring.moderate}
+          />
+        )}
+        <AnimatePresence>
+          {hoverRect && (
+            <motion.span
+              key="hover"
+              aria-hidden
+              className="pointer-events-none absolute bg-white/[0.04]"
+              style={radius.panel}
+              initial={{ ...hoverRect, opacity: 0 }}
+              animate={{ ...hoverRect, opacity: 1 }}
+              exit={{ opacity: 0, transition: spring.fast.exit }}
+              transition={{ ...spring.fast, opacity: { duration: 0.08 } }}
+            />
+          )}
+        </AnimatePresence>
         {CORNER_STYLES.map(({ style, label }, at) => {
           const selected = shape === style;
           return (
@@ -423,6 +462,7 @@ function CornersTile() {
               key={style}
               ref={(el) => {
                 tabs.current[at] = el;
+                registerItem(at, el);
               }}
               type="button"
               role="tab"
@@ -430,24 +470,9 @@ function CornersTile() {
               tabIndex={selected ? 0 : -1}
               onClick={() => setShape(style)}
               onKeyDown={(e) => onKeyDown(e, at)}
-              className="group relative flex cursor-pointer flex-col items-center gap-4 px-2 pb-4 pt-6 outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
+              className="relative flex cursor-pointer flex-col items-center gap-4 pb-4 pt-6 outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
               style={radius.panel}
             >
-              {/* A subtle surface under the selected style, gliding to the next. */}
-              {selected && (
-                <motion.span
-                  layoutId={layoutId}
-                  aria-hidden
-                  className="absolute inset-0 bg-white/[0.06]"
-                  style={radius.panel}
-                  transition={spring.moderate}
-                />
-              )}
-              <span
-                aria-hidden
-                className="absolute inset-0 bg-white/[0.03] opacity-0 transition-opacity duration-80 group-hover:opacity-100"
-                style={radius.panel}
-              />
               <span className="relative aspect-square w-full max-w-[240px]">
                 <KeylineGrid guide={GUIDE_RADIUS[style]} className="absolute inset-0 size-full" />
                 <ShapeProvider defaultShape={style}>
