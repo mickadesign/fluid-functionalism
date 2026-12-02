@@ -53,6 +53,61 @@ export const GUIDE_RADIUS: Record<ShapeVariant, number> = { sharp: 0, rounded: 3
 const PageStrokeContext = createContext(1.5);
 export const PageStrokeProvider = PageStrokeContext.Provider;
 export const usePageStroke = () => useContext(PageStrokeContext);
+/** Sets the page's stroke, when the page lets the tiles set it. */
+const SetPageStrokeContext = createContext<((stroke: number) => void) | null>(null);
+
+/** An icon drawn at the page's stroke: whatever strokeWidth a component asks
+ *  for, scaled by the page's stroke over the 1.5 rest stroke. Stable, so a
+ *  stroke change redraws icons without remounting them. */
+export function withPageStroke(Icon: IconComponent): IconComponent {
+  return function PageStrokeIcon({ strokeWidth = 1.5, ...props }) {
+    return <Icon {...props} strokeWidth={(strokeWidth * usePageStroke()) / 1.5} />;
+  };
+}
+
+// The text's three weights (fontWeights: 400, 550, 700), set inline on each
+// element, re-pointed at variables so they follow the icons' stroke. Both
+// quote styles: server HTML keeps 'wght', the browser rewrites an inline
+// style it updates to "wght". The weight's own transition sits in the base
+// layer, under Tailwind's utilities, so any element with a transition class
+// of its own keeps it. `.weight-fixed` opts an element out.
+const STROKE_WEIGHT_CSS = `
+.stroke-weight { font-variation-settings: 'wght' var(--w-normal), 'opsz' 14; }
+@layer base { :where(.stroke-weight, .stroke-weight *) { transition: font-variation-settings 180ms ease-out; } }
+:is(.stroke-weight [style*="'wght' 400"], .stroke-weight [style*='"wght" 400']):not(.weight-fixed) { font-variation-settings: 'wght' var(--w-normal), 'opsz' 14 !important; }
+:is(.stroke-weight [style*="'wght' 550"], .stroke-weight [style*='"wght" 550']):not(.weight-fixed) { font-variation-settings: 'wght' var(--w-semibold), 'opsz' 18 !important; }
+:is(.stroke-weight [style*="'wght' 700"], .stroke-weight [style*='"wght" 700']):not(.weight-fixed) { font-variation-settings: 'wght' var(--w-bold), 'opsz' 25 !important; }
+`;
+
+/** Body and heading weights that follow the icons' stroke, so type and icons
+ *  thicken together: 1.5 keeps 400 / 550 / 700, 1 is 200 / 400 / 600, 2 is
+ *  600 / 700 / 800. `onStrokeChange` lets the weights tile's sliders set it. */
+export function StrokeWeight({
+  stroke,
+  onStrokeChange,
+  children,
+}: {
+  stroke: number;
+  onStrokeChange?: (stroke: number) => void;
+  children: ReactNode;
+}) {
+  const d = stroke - 1.5;
+  const vars = {
+    "--w-normal": 400 + d * 400,
+    "--w-semibold": 550 + d * 300,
+    "--w-bold": 700 + d * 200,
+  } as React.CSSProperties;
+  return (
+    <PageStrokeProvider value={stroke}>
+      <SetPageStrokeContext.Provider value={onStrokeChange ?? null}>
+        <div className="stroke-weight" style={vars}>
+          <style>{STROKE_WEIGHT_CSS}</style>
+          {children}
+        </div>
+      </SetPageStrokeContext.Provider>
+    </PageStrokeProvider>
+  );
+}
 
 // Tile corners follow the site's Radius setting (the right panel, or R), and
 // so do the frames drawn inside them. Rounded keeps the tiles' own 16px.
@@ -370,9 +425,10 @@ function CornersTile() {
 // The strokes a page can set and the body weight each one gives its text.
 const STROKE_STEPS = [1, 1.25, 1.5, 1.75, 2].map((stroke) => ({ stroke, weight: 400 + (stroke - 1.5) * 400 }));
 
-/** Every stroke with the weight it gives the page's text. A wide tile shows
- *  all five side by side; a narrow one shows one, large, and a slider walks
- *  the five. Fixed: the page's stroke doesn't move it. */
+/** One icon and one word at a stroke and the weight it gives the page's
+ *  text, with a slider for each: they move together. When the page lets the
+ *  tiles set its stroke (StrokeWeight's onStrokeChange), the sliders set the
+ *  whole page's. */
 function WeightsTile() {
   const icons = useAllIcons();
   const radius = useTileRadius();
@@ -380,18 +436,20 @@ function WeightsTile() {
   // undo it, so each one draws at its own.
   const pageStroke = usePageStroke();
   const Icon = icons.search;
-  const [stroke, setStroke] = useState(1.5);
+  // The page's stroke when the page lets the sliders set it (every icon and
+  // text on the page follows), else the tile's own.
+  const setPageStroke = useContext(SetPageStrokeContext);
+  const [ownStroke, setOwnStroke] = useState(1.5);
+  const stroke = setPageStroke ? pageStroke : ownStroke;
+  const setStroke = setPageStroke ?? setOwnStroke;
   const current = STROKE_STEPS.find((s) => s.stroke === stroke) ?? STROKE_STEPS[2];
-  const meta = "font-mono text-[11px] tabular-nums @2xl:text-[12px]";
-  const metaStyle = { color: "rgb(255 255 255 / 0.6)" };
   return (
     <div style={radius.tile} className="@container relative overflow-hidden bg-[#141414] px-6 py-10 md:col-span-2">
-      {/* Narrow: one specimen and the slider. */}
-      <div className="flex flex-col items-center gap-6 @3xl:hidden" style={{ color: "#fff" }}>
+      <div className="flex flex-col items-center gap-6" style={{ color: "#fff" }}>
         <div className="flex items-center gap-4">
-          {Icon && <Icon size={56} strokeWidth={(current.stroke * 1.5) / pageStroke} className="size-12" />}
+          {Icon && <Icon size={56} strokeWidth={(current.stroke * 1.5) / pageStroke} className="size-12 @3xl:size-16" />}
           <span
-            className="weight-fixed text-[40px] leading-none"
+            className="weight-fixed text-[40px] leading-none @3xl:text-[56px]"
             style={{ fontVariationSettings: `'wght' ${current.weight}, 'opsz' 14` }}
           >
             Search
@@ -421,24 +479,6 @@ function WeightsTile() {
             label="Font-weight"
           />
         </div>
-      </div>
-      {/* Wide: all five side by side. */}
-      <div className="hidden grid-cols-5 gap-6 @3xl:grid" style={{ color: "#fff" }}>
-        {STROKE_STEPS.map(({ stroke, weight }) => (
-          <div key={stroke} className="flex flex-col items-center gap-5">
-            {Icon && <Icon size={48} strokeWidth={(stroke * 1.5) / pageStroke} className="size-14" />}
-            <span
-              className="weight-fixed text-[34px] leading-none"
-              style={{ fontVariationSettings: `'wght' ${weight}, 'opsz' 14` }}
-            >
-              Search
-            </span>
-            <span className={cn("flex flex-col items-center gap-1", meta)} style={metaStyle}>
-              <span>Stroke width: {stroke}px</span>
-              <span>Font-weight: {weight}</span>
-            </span>
-          </div>
-        ))}
       </div>
     </div>
   );

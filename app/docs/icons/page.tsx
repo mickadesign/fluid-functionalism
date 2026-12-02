@@ -1,16 +1,21 @@
 "use client";
 
+import { useState } from "react";
 import { DocPage } from "@/lib/docs/DocPage";
 import { IconProvider, type IconName } from "@/lib/icon-context";
 import { fluidIcons } from "@/registry/default/lib/icons-fluid";
 import { fluidDocsIcons } from "@/lib/docs/icons/icons-fluid-docs";
-import { CtaTile, ICONS_SITE, IconsSections, SkillFilm } from "@/lib/docs/icons/sections";
+import { CtaTile, ICONS_SITE, IconsSections, SkillFilm, StrokeWeight, withPageStroke } from "@/lib/docs/icons/sections";
 
 // The page draws Fluid whatever the site's icon setting: it's the set's page.
-const ICONS = { ...fluidIcons, ...fluidDocsIcons };
+// Every icon follows the stroke the weights tile's sliders set.
+const ICONS = Object.fromEntries(
+  Object.entries({ ...fluidIcons, ...fluidDocsIcons }).map(([name, Icon]) => [name, withPageStroke(Icon)]),
+);
 const SLOTS = Object.keys(ICONS) as IconName[];
 
 export default function IconsPage() {
+  const [stroke, setStroke] = useState(1.5);
   return (
     <DocPage
       title="Icons"
@@ -27,6 +32,7 @@ export default function IconsPage() {
       slug="icons"
       showInstall={false}
     >
+      <StrokeWeight stroke={stroke} onStrokeChange={setStroke}>
       <IconProvider icons={ICONS}>
         <IconsSections
           slots={SLOTS}
@@ -45,6 +51,7 @@ export default function IconsPage() {
           }
         />
       </IconProvider>
+      </StrokeWeight>
     </DocPage>
   );
 }
