@@ -734,13 +734,13 @@ function ComposerTile() {
 // ── A writing toolbar over its own text ──────────────────────
 
 const FORMAT: (string | null)[] = [
-  "bold", "italic", "underline", "strikethrough", null,
+  "mouse-pointer-2", "pencil", "underline", "strikethrough", null,
   "link", "code", null,
-  "list", "list-ordered", "list-checks", "quote",
+  "trash", "list-ordered", "list-checks", "quote",
 ];
 
 // One row always: as the tile narrows, these go first, then the second set.
-// Bold, italic, link and list always stay, one per group.
+// The cursor, pencil, link and trash always stay, one per group.
 const FORMAT_DROP: Record<string, string> = {
   strikethrough: "hidden @[440px]:inline-flex",
   "list-checks": "hidden @[440px]:inline-flex",
@@ -751,8 +751,8 @@ const FORMAT_DROP: Record<string, string> = {
 };
 
 const FORMAT_LABEL: Record<string, string> = {
-  bold: "Bold", italic: "Italic", underline: "Underline", strikethrough: "Strikethrough",
-  link: "Link", code: "Code", list: "Bulleted list", "list-ordered": "Numbered list",
+  "mouse-pointer-2": "Select", pencil: "Edit", underline: "Underline", strikethrough: "Strikethrough",
+  link: "Link", code: "Code", trash: "Delete", "list-ordered": "Numbered list",
   "list-checks": "Checklist", quote: "Quote",
 };
 
