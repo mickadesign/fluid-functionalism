@@ -1966,6 +1966,9 @@ function DataTable<TData>({
   const [mirrorRight, setMirrorRight] = useState<HTMLDivElement | null>(null);
   const selectionMirrors = useMemo(() => [mirrorLeft, mirrorRight], [mirrorLeft, mirrorRight]);
   const fadeBase = useRef(0);
+  // The runs the bands were last built for: a render that leaves them
+  // where they were (a drag step elsewhere, a hover) rebuilds nothing.
+  const bandsKey = useRef("");
   // The highlight's last frame, to place the bands again when the table
   // moves under them without the highlight moving in it (a scroll).
   const lastHoverBox = useRef<{ y: number; height: number; opacity: number } | null>(null);
@@ -2061,6 +2064,7 @@ function DataTable<TData>({
     const container = wrap.querySelector("table")?.parentElement;
     const bottomHost = bottomFillHostRef.current;
     if (!picked.length || !viewport || !container) {
+      bandsKey.current = "";
       if (host.childElementCount) host.replaceChildren();
       if (bottomHost?.childElementCount) bottomHost.replaceChildren();
       return;
@@ -2076,6 +2080,9 @@ function DataTable<TData>({
       if (last && Math.abs(last.bottom - top) < 1) last.bottom = bottom;
       else runs.push({ top, bottom });
     }
+    const key = runs.map((r) => `${r.top}:${r.bottom}`).join(",");
+    if (key === bandsKey.current && host.childElementCount && (!bottomHost || bottomHost.childElementCount)) return;
+    bandsKey.current = key;
     const bands = runs.flatMap(({ top, bottom }) =>
       (["l", "r"] as const).map((side) => {
         const band = document.createElement("div");
@@ -2137,6 +2144,15 @@ function DataTable<TData>({
   // the body (the row last focused, else the first). A hovered
   // row counts as focused while nothing else is (see below).
   const hasSelection = table.getAllLeafColumns().some((c) => c.id === "select");
+  // A drag down the boxes is under way (see startDragSelect).
+  const [dragSelecting, setDragSelecting] = useState(false);
+  useEffect(() => {
+    const key = table.getState;
+    dragSelectListeners.set(key, setDragSelecting);
+    return () => {
+      dragSelectListeners.delete(key);
+    };
+  }, [table.getState]);
   const rowsFocusable = hasSelection || !!onRowClick || !!onRowReorder || table.getCanSomeRowsExpand();
   // The hover fill says "this row does something". Where nothing does (no
   // click, no box, no menu, no handle, no sub-rows, no editors), there is
@@ -2894,6 +2910,7 @@ function DataTable<TData>({
       // carries it.
       selectedIndices={rows.flatMap((row, i) => (row.getIsSelected() && !rowGhost?.ids.includes(row.id) ? [i] : []))}
       snapKey={expandTick}
+      fastSelection={dragSelecting}
       hideHeadHighlight={!!drag}
       heldHeadIndex={heldHeadIndex}
       // The handles' and the boxes' columns, leading: one grip and one
@@ -3833,6 +3850,9 @@ function DataTableColumnHeader<TData, TValue>({
 // function, the one object the table keeps for its whole life (the view
 // useDataTable hands out is new on every change).
 const selectionAnchors = new WeakMap<object, string>();
+// Told when a drag down the boxes starts and ends, per table (same key):
+// the selection fill follows the pointer on the fast spring meanwhile.
+const dragSelectListeners = new WeakMap<object, (on: boolean) => void>();
 
 /** Scrolls a row into view vertically, by as little as it takes, in its
  *  nearest scrolling box (a filled table's viewport, a panel) or the page.
@@ -3874,6 +3894,204 @@ function selectRange<TData>(table: TanStackTable<TData>, fromId: string, toId: s
   });
 }
 
+/** Drag down the boxes to select (or clear) a run of rows. The row pressed
+ *  sets the direction: start on an empty box and the drag checks every row
+ *  it covers, start on a checked one and it clears them. It covers a range
+ *  from that row to the row under the pointer, not a trail: back off a row
+ *  and it returns to how it was before the press. Near the scroll box's
+ *  top or bottom edge, the box scrolls and the range follows. Escape (or a
+ *  cancelled pointer) puts the whole selection back. The pressed row
+ *  flips on the press, not the click, so the box answers at once; a press
+ *  that never leaves its row is the click. At most one selection update a
+ *  frame: a fast pointer crossing rows faster than the table renders
+ *  lands on the latest range instead of queueing every row on the way. */
+function startDragSelect<TData>(e: PointerEvent<HTMLElement>, table: TanStackTable<TData>, row: Row<TData>) {
+  if (e.button !== 0 || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || !row.getCanSelect()) return;
+  const hit = e.currentTarget;
+  const tbody = hit.closest("tbody");
+  if (!tbody) return;
+  const trs = () => Array.from(tbody.querySelectorAll<HTMLElement>(":scope > tr[data-row-id]"));
+  const startIndex = trs().findIndex((tr) => tr.dataset.rowId === row.id);
+  if (startIndex === -1) return;
+
+  const value = !row.getIsSelected();
+  const snapshot = table.getState().rowSelection;
+  const pointerId = e.pointerId;
+  const slop = e.pointerType === "touch" ? 10 : 2;
+  const startY = e.clientY;
+  let y = e.clientY;
+  let current = startIndex;
+  let applied = -1;
+  let gate = 0;
+  let dragging = false;
+  let frame = 0;
+  let last = 0;
+
+  // The nearest box that scrolls vertically, else the page.
+  let box: HTMLElement | null = tbody.parentElement;
+  while (box && box !== document.body && box !== document.documentElement) {
+    const overflow = getComputedStyle(box).overflowY;
+    if ((overflow === "auto" || overflow === "scroll") && box.scrollHeight > box.clientHeight) break;
+    box = box.parentElement;
+  }
+  const scroller = box && box !== document.body && box !== document.documentElement ? box : null;
+  const head = tbody.parentElement?.querySelector("thead");
+
+  const apply = (to: number) => {
+    const list = trs();
+    const lo = Math.min(startIndex, to);
+    const hi = Math.max(startIndex, to);
+    const next = { ...snapshot };
+    for (let i = lo; i <= hi; i++) {
+      const id = list[i]?.dataset.rowId;
+      if (!id) continue;
+      const r = table.getRow(id, true);
+      if (!r?.getCanSelect()) continue;
+      if (value) next[id] = true;
+      else delete next[id];
+    }
+    applied = to;
+    table.setRowSelection(() => next);
+  };
+  // The first change goes out at once; any more in the same frame wait
+  // for it, and only the latest one is drawn.
+  const request = () => {
+    if (gate || current === applied) return;
+    apply(current);
+    gate = requestAnimationFrame(() => {
+      gate = 0;
+      request();
+    });
+  };
+
+  /** The row under the pointer's height, clamped to the first and last. */
+  const indexAt = (clientY: number) => {
+    const list = trs();
+    for (let i = 0; i < list.length; i++) {
+      if (clientY < list[i].getBoundingClientRect().bottom) return i;
+    }
+    return list.length - 1;
+  };
+
+  const track = () => {
+    const index = indexAt(y);
+    if (!dragging) {
+      if (index === startIndex || Math.abs(y - startY) < slop) return;
+      dragging = true;
+      document.getSelection()?.removeAllRanges();
+      dragSelectListeners.get(table.getState)?.(true);
+    }
+    if (index === current) return;
+    current = index;
+    request();
+  };
+
+  // Scrolls toward an edge the pointer is near and has moved toward:
+  // depth² × 14px a frame at 60Hz, faster the deeper into the 48px zone.
+  const ZONE = 48;
+  const tick = (now: number) => {
+    frame = requestAnimationFrame(tick);
+    const dt = last ? Math.min(now - last, 50) / (1000 / 60) : 1;
+    last = now;
+    if (!dragging) return;
+    const rect = scroller?.getBoundingClientRect();
+    let top = rect ? rect.top : 0;
+    const bottom = rect ? rect.bottom : window.innerHeight;
+    // Clear of a header stuck to the box's top.
+    const headBottom = head?.getBoundingClientRect().bottom;
+    if (headBottom !== undefined && headBottom > top && headBottom < top + ZONE * 2) top = headBottom;
+    let step = 0;
+    if (y > bottom - ZONE && y > startY + slop) {
+      const depth = Math.min(1, (y - (bottom - ZONE)) / ZONE);
+      step = Math.max(1, depth * depth * 14);
+    } else if (y < top + ZONE && y < startY - slop) {
+      const depth = Math.min(1, (top + ZONE - y) / ZONE);
+      step = -Math.max(1, depth * depth * 14);
+    }
+    if (!step) return;
+    if (scroller) scroller.scrollTop += step * dt;
+    else window.scrollBy(0, step * dt);
+  };
+
+  const onMove = (ev: globalThis.PointerEvent) => {
+    if (ev.pointerId !== pointerId) return;
+    y = ev.clientY;
+    track();
+  };
+  // Scrolling (by the edge or the wheel) moves rows under a still pointer.
+  const onScroll = () => track();
+  const onKey = (ev: globalThis.KeyboardEvent) => {
+    if (ev.key !== "Escape" || !dragging) return;
+    // Not the table's Escape (clear all) nor a dialog's around it.
+    ev.preventDefault();
+    ev.stopPropagation();
+    cancel();
+  };
+  const noSelect = (ev: Event) => ev.preventDefault();
+  // The click the press ends in (if the browser sends one) would toggle
+  // the pressed row again: the press already did. Gone after that click or the next press, so it
+  // never eats a later one, whenever the timer gets to run.
+  const swallowClick = (ev: globalThis.MouseEvent) => {
+    if (ev.detail === 0) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    unswallow();
+  };
+  const unswallow = () => {
+    window.removeEventListener("click", swallowClick, true);
+    window.removeEventListener("pointerdown", unswallow, true);
+  };
+
+  const cleanup = () => {
+    cancelAnimationFrame(frame);
+    cancelAnimationFrame(gate);
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerup", onUp);
+    window.removeEventListener("pointercancel", onCancel);
+    window.removeEventListener("blur", cancel);
+    window.removeEventListener("keydown", onKey, true);
+    (scroller ?? window).removeEventListener("scroll", onScroll);
+    document.removeEventListener("selectstart", noSelect);
+    delete tbody.dataset.dragSelect;
+  };
+  const end = (keep: boolean) => {
+    cleanup();
+    if (!keep) table.setRowSelection(() => snapshot);
+    else {
+      // Whatever the last frame held back.
+      if (current !== applied) apply(current);
+      selectionAnchors.set(table.getState, trs()[current]?.dataset.rowId ?? row.id);
+    }
+    if (dragging) dragSelectListeners.get(table.getState)?.(false);
+    window.addEventListener("click", swallowClick, true);
+    window.addEventListener("pointerdown", unswallow, true);
+    setTimeout(unswallow);
+  };
+  function onUp(ev: globalThis.PointerEvent) {
+    if (ev.pointerId === pointerId) end(true);
+  }
+  function onCancel(ev: globalThis.PointerEvent) {
+    if (ev.pointerId === pointerId) end(false);
+  }
+  function cancel() {
+    end(false);
+  }
+
+  // A touch would otherwise hand the pointer to the browser's scrolling.
+  hit.releasePointerCapture?.(pointerId);
+  tbody.dataset.dragSelect = "";
+  window.addEventListener("pointermove", onMove);
+  window.addEventListener("pointerup", onUp);
+  window.addEventListener("pointercancel", onCancel);
+  window.addEventListener("blur", cancel);
+  window.addEventListener("keydown", onKey, true);
+  (scroller ?? window).addEventListener("scroll", onScroll, { passive: true });
+  document.addEventListener("selectstart", noSelect);
+  frame = requestAnimationFrame(tick);
+  // The pressed row answers now; its click is swallowed on release.
+  apply(startIndex);
+}
+
 /** The whole selection cell is the box's hit area: padding included, from
  *  the row's top rule to its bottom one. It cancels the cell's padding with
  *  negative margins and puts it back as its own, so the row keeps its size.
@@ -3882,16 +4100,22 @@ function selectRange<TData>(table: TanStackTable<TData>, fromId: string, toId: s
 interface SelectHitProps extends HTMLAttributes<HTMLSpanElement> {
   disabled?: boolean;
   onToggle: () => void;
+  /** A press in the cell, apart from any handed down by a Tooltip. */
+  onPress?: (e: PointerEvent<HTMLSpanElement>) => void;
 }
 
 // forwardRef and a props spread, so it can be a Tooltip's trigger: the
 // tooltip hands its hover and focus handlers and its ref through here.
 const SelectHit = forwardRef<HTMLSpanElement, SelectHitProps>(
-  ({ disabled, onToggle, onClick, className, children, ...props }, ref) => (
+  ({ disabled, onToggle, onPress, onClick, onPointerDown, className, children, ...props }, ref) => (
     <span
       ref={ref}
       data-select-hit=""
       {...props}
+      onPointerDown={(e) => {
+        onPointerDown?.(e);
+        if (!disabled) onPress?.(e);
+      }}
       onClick={(e) => {
         onClick?.(e);
         // The box handles its own clicks; this catches the rest of the cell.
@@ -4275,6 +4499,10 @@ function selectColumn<TData>(): ColumnDef<TData> {
         className={row.getCanSelect() ? SELECT_REVEAL_CARRIED : SELECT_REVEAL}
         disabled={!row.getCanSelect()}
         onToggle={() => row.toggleSelected()}
+        // Press and drag down the boxes to select or clear a run of rows.
+        onPress={(e) => startDragSelect(e, table, row)}
+        // A touch on the box drags; the rest of the row still scrolls.
+        style={{ touchAction: "none" }}
         // Shift-click selects (or clears) every row from the last one
         // clicked to this one, to match this row's new state.
         onClick={(e) => {
