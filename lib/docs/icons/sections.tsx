@@ -588,7 +588,7 @@ function WeightsTile() {
 
 /** An icon's outline as a vector editor shows it: the path at hairline
  *  weight, each curve's control points on their handles, and the anchor
- *  points, square, on top. Sized like the canvas it covers. */
+ *  points, square, on top, all in white. Sized like the canvas it covers. */
 function OutlineView({ outline, className }: { outline: Outline; className: string }) {
   const handles: [Pt, Pt][] = [];
   const controls: Pt[] = [];
@@ -606,13 +606,13 @@ function OutlineView({ outline, className }: { outline: Outline; className: stri
   return (
     <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden overflow="visible">
       <path d={outline.d} stroke="#fff" strokeWidth={1} vectorEffect="non-scaling-stroke" />
-      <g stroke="var(--fluid-accent, #6B97FF)" strokeWidth={1} vectorEffect="non-scaling-stroke">
+      <g stroke="#fff" strokeWidth={1} vectorEffect="non-scaling-stroke">
         {handles.map(([a, b], k) => (
           <line key={k} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} vectorEffect="non-scaling-stroke" />
         ))}
       </g>
       {controls.map((c, k) => (
-        <circle key={k} cx={c[0]} cy={c[1]} r={C} fill="var(--fluid-accent, #6B97FF)" />
+        <circle key={k} cx={c[0]} cy={c[1]} r={C} fill="#fff" />
       ))}
       {[...anchors.values()].map((p, k) => (
         <rect
