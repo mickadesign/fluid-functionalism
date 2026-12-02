@@ -350,11 +350,32 @@ function SidebarTile() {
 // ── One glyph over the keyshapes ─────────────────────────────
 
 // The 24 pixel grid behind every icon: one cell per unit, the canvas frame
-// and its diagonals, the keyshapes, and two diamonds for 45° icons.
+// and its diagonals, and the keyshapes.
 const PIXEL_LINES = Array.from({ length: 23 }, (_, n) => `M${n + 1} 0v24M0 ${n + 1}h24`).join("");
 
+/** The diamond keyshape, drawn like the set's own diamond: its points on the
+ *  2-unit padding, 20 across like the circle. Sharp has square points; with
+ *  rounded corners the edges move out to 11 from the centre and the corner
+ *  radius is 0.8 of the frames' (`guide`: 2.4 for Rounded, 3.6 for Pill), so
+ *  the rounded points still land on, or just inside, the padding. */
+export function diamondKeyshape(guide: number) {
+  if (guide <= 0) return "M12 2L22 12L12 22L2 12Z";
+  const e = 11;
+  const r = guide * 0.8;
+  const t = +(r / Math.SQRT2).toFixed(3);
+  const f = (n: number) => +n.toFixed(3);
+  const arc = `A${f(r)} ${f(r)} 0 0 1`;
+  return [
+    `M${f(12 + t)} ${f(12 - e + t)}`,
+    `L${f(12 + e - t)} ${f(12 - t)}`, `${arc} ${f(12 + e - t)} ${f(12 + t)}`,
+    `L${f(12 + t)} ${f(12 + e - t)}`, `${arc} ${f(12 - t)} ${f(12 + e - t)}`,
+    `L${f(12 - e + t)} ${f(12 + t)}`, `${arc} ${f(12 - e + t)} ${f(12 - t)}`,
+    `L${f(12 - t)} ${f(12 - e + t)}`, `${arc} ${f(12 + t)} ${f(12 - e + t)}Z`,
+  ].join("");
+}
+
 /** The 24 grid behind a glyph on black: pixel cells, the canvas frame and its
- *  diagonals, the keyshapes at `guide` radius, and the two 45° diamonds. */
+ *  diagonals, and the keyshapes at `guide` radius, the diamond included. */
 export function KeylineGrid({ guide, className }: { guide: number; className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} fill="none" stroke="#444" strokeWidth={0.07}>
@@ -365,7 +386,7 @@ export function KeylineGrid({ guide, className }: { guide: number; className?: s
       <rect x="3" y="3" width="18" height="18" rx={guide} />
       <rect x="4" y="2" width="16" height="20" rx={guide} />
       <rect x="2" y="4" width="20" height="16" rx={guide} />
-      <path d="M12 7l5 5-5 5-5-5z M12 8l4 4-4 4-4-4z" />
+      <path d={diamondKeyshape(guide)} />
     </svg>
   );
 }
