@@ -717,7 +717,7 @@ function ComposerTile() {
             <p className={cn("py-2 text-foreground", typeClass("subtitle"))}>{text}</p>
             {/* The answer's actions, under the message. */}
             <TooltipGroup>
-              <div className="mt-1 flex pl-1.5">
+              <div className="mt-1 flex">
                 {tool("copy", "Copy")}
                 {tool("thumbs-up", "Good answer")}
                 {tool("thumbs-down", "Bad answer")}
