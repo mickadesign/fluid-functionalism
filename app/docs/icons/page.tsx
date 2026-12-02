@@ -36,7 +36,12 @@ export default function IconsPage() {
           sizesEnd={
             <CtaTile href={ICONS_SITE} icon="sparkles" label="Never run out of icons" caption="Your agent draws the next one in the same style" />
           }
-          end={<SkillFilm />}
+          end={
+            <>
+              <SkillFilm />
+              <CtaTile href={ICONS_SITE} icon="rocket" label="Make your icons agent-ready" caption="The full set and the skill that extends it" />
+            </>
+          }
         />
       </IconProvider>
     </DocPage>
