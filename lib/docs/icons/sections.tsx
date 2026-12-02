@@ -12,10 +12,11 @@
 // icons themselves, the icons' corners.
 // ---------------------------------------------------------------------------
 
-import { createContext, Fragment, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, Fragment, useContext, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { fontWeights } from "@/lib/font-weight";
 import { typeClass } from "@/lib/type-scale";
+import { spring } from "@/lib/springs";
 import { useIcons, type IconComponent, type IconName } from "@/lib/icon-context";
 import { Dropdown, DropdownSeparator } from "@/components/flavored/dropdown";
 import { MenuItem } from "@/registry/default/menu-item";
@@ -742,6 +743,225 @@ export function SectionHeading({ id, title, children }: { id?: string; title: st
       </h2>
       {children && <p className="max-w-[56ch] text-[15px] leading-[1.6] text-muted-foreground [text-wrap:pretty]">{children}</p>}
     </div>
+  );
+}
+
+// ── Calls to action ──────────────────────────────────────────
+
+// The big button's corners, by Radius: a scaled-up button keeps its shape.
+const CTA_RADIUS: Record<ShapeVariant, number> = { sharp: 1, rounded: 20, pill: 999 };
+
+// Hover on the moderate spring token (160ms in, its 120ms exit out, no
+// overshoot), as CSS: the button grows and the arrow nudges on it.
+const CTA_MOTION = {
+  "--cta-in": `${spring.moderate.duration * 1000}ms`,
+  "--cta-out": `${spring.moderate.exit.duration * 1000}ms`,
+} as React.CSSProperties;
+const CTA_MOVE =
+  "transition-transform ease-[cubic-bezier(0.22,1,0.36,1)] duration-[var(--cta-out)] group-hover:duration-[var(--cta-in)] motion-reduce:transition-none";
+
+/** A primary button scaled up in a plain tile, a set icon leading. The
+ *  whole tile is the control: a link when `href` is given, else a button,
+ *  which `wrap` can make the trigger of something (a dialog). */
+export function CtaTile({
+  icon,
+  label,
+  caption,
+  href,
+  wrap,
+}: {
+  icon: string;
+  label: string;
+  caption: ReactNode;
+  href?: string;
+  wrap?: (control: ReactElement) => ReactNode;
+}) {
+  const icons = useAllIcons();
+  const Icon = icons[icon];
+  const Arrow = icons["arrow-right"];
+  const radius = useTileRadius();
+  const shape = useShape();
+  // Both icons at one size and stroke, so they weigh the same either side
+  // of the label.
+  const iconClass = "size-5 shrink-0 @md:size-6 @2xl:size-8";
+  const className =
+    "@container group relative flex cursor-pointer flex-col items-center justify-center gap-5 overflow-hidden px-4 py-16 outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring,#6B97FF)] md:col-span-2";
+  const style = { ...radius.tile, ...CTA_MOTION };
+  const content = (
+    <>
+      <span
+        // One line always: the label scales with the tile instead of wrapping.
+        className={cn(
+          "relative inline-flex h-14 items-center gap-2.5 whitespace-nowrap bg-foreground px-5 text-[17px] text-background group-hover:scale-[1.03] group-active:scale-[0.98] @md:h-16 @md:gap-3 @md:px-6 @md:text-[22px] @2xl:h-20 @2xl:gap-4 @2xl:px-8 @2xl:text-[28px]",
+          CTA_MOVE,
+        )}
+        // Normal weight, which follows the stroke as the icons do: label and
+        // icons stay one weight at every stroke.
+        style={{ borderRadius: CTA_RADIUS[shape.variant], fontVariationSettings: fontWeights.normal }}
+      >
+        {Icon && <Icon size={32} strokeWidth={1.5} className={iconClass} />}
+        {label}
+        {Arrow && <Arrow size={32} strokeWidth={1.5} className={cn(iconClass, CTA_MOVE, "group-hover:translate-x-1")} />}
+      </span>
+      <span className="relative text-[13px] text-muted-foreground">{caption}</span>
+    </>
+  );
+  const control = href ? (
+    <a href={href} className={className} style={style}>
+      {content}
+    </a>
+  ) : (
+    <button type="button" className={className} style={style}>
+      {content}
+    </button>
+  );
+  return wrap ? wrap(control) : control;
+}
+
+// ── The skill ────────────────────────────────────────────────
+
+// The skill is always named the way you type it, as inline code, so the page
+// teaches the command along with the name.
+export const SKILL = "/fluid-functionalism-icons";
+
+export function SkillName() {
+  return (
+    // The site styles `code` in the foreground colour; the name takes its
+    // text's colour instead, so it reads on a primary button too.
+    <code
+      className="whitespace-nowrap rounded-[4px] bg-[color-mix(in_oklab,currentColor_12%,transparent)] px-1 py-px font-mono text-[0.88em]"
+      style={{ color: "inherit" }}
+    >
+      {SKILL}
+    </code>
+  );
+}
+
+/** Where the film is served: the icon site. It plays from there on any page. */
+export const ICONS_SITE = "https://icons.fluidfunctionalism.com";
+
+/** The video's four beats, by where each starts in the film (seconds). */
+const SKILL_STEPS: { at: number; title: string; detail: string }[] = [
+  { at: 0, title: "Ask for a meaning", detail: "In plain words, in your editor." },
+  { at: 8, title: "Pick a metaphor", detail: "Three ideas, one recommended." },
+  { at: 11, title: "Pick a draft", detail: "Six drawn on the set's grid." },
+  { at: 18, title: "Get every corner style", detail: "Sharp, Rounded, Pill, in place." },
+];
+const FILM_LENGTH = 29.5;
+
+/** The skill at work: its heading, the film, and the steps following along.
+ *  `origin` is where the film is served from ("" on the icon site itself). */
+export function SkillFilm({ origin = ICONS_SITE }: { origin?: string }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const radius = useTileRadius();
+  return (
+    <>
+      <SectionHeading title="When the set runs out, your agent draws the next one.">
+        Ask for a meaning and <SkillName /> checks the set, proposes three metaphors, draws six drafts on the grid
+        and hands you the pick in every corner style.
+      </SectionHeading>
+      <div className="flex flex-col gap-3 md:col-span-2">
+        <div style={radius.tile} className="relative aspect-video overflow-hidden border border-border bg-background">
+          <FilmVideo ref={video} origin={origin} />
+        </div>
+        <FilmSteps video={video} />
+      </div>
+    </>
+  );
+}
+
+/** The film's steps under it: the one playing lights up and fills its bar,
+ *  and a click jumps the film there. Its own component, so the per-frame
+ *  progress only re-renders the steps, not the hero around them. */
+function FilmSteps({ video }: { video: React.RefObject<HTMLVideoElement | null> }) {
+  const [step, setStep] = useState(0);
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const el = video.current;
+    if (!el) return;
+    let frame = 0;
+    const tick = () => {
+      const t = el.currentTime;
+      const i = SKILL_STEPS.findLastIndex((s) => t >= s.at);
+      const end = SKILL_STEPS[i + 1]?.at ?? FILM_LENGTH;
+      setStep(i);
+      setProgress((t - SKILL_STEPS[i].at) / (end - SKILL_STEPS[i].at));
+      frame = requestAnimationFrame(tick);
+    };
+    const start = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(tick); };
+    const stop = () => cancelAnimationFrame(frame);
+    el.addEventListener("play", start);
+    el.addEventListener("pause", stop);
+    return () => { stop(); el.removeEventListener("play", start); el.removeEventListener("pause", stop); };
+  }, [video]);
+
+  const seek = (i: number) => {
+    const el = video.current;
+    if (!el) return;
+    el.currentTime = SKILL_STEPS[i].at;
+    setStep(i);
+    setProgress(0);
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) el.play().catch(() => {});
+  };
+
+  return (
+        <ol className="grid grid-cols-2 gap-x-4 gap-y-3 @2xl:grid-cols-4">
+          {SKILL_STEPS.map((s, i) => (
+            <li key={s.title}>
+              <button
+                type="button"
+                onClick={() => seek(i)}
+                aria-current={i === step ? "step" : undefined}
+                className="group flex w-full flex-col gap-1.5 text-left"
+              >
+                <span className="relative h-0.5 w-full overflow-hidden rounded-full bg-border">
+                  <span
+                    className="absolute inset-y-0 left-0 bg-foreground"
+                    style={{ width: `${i < step ? 100 : i === step ? progress * 100 : 0}%` }}
+                  />
+                </span>
+                <span
+                  className={cn("pt-1 text-[13px] transition-colors", i === step ? "text-foreground" : "text-muted-foreground group-hover:text-foreground")}
+                  style={{ fontVariationSettings: fontWeights.semibold }}
+                >
+                  {s.title}
+                </span>
+                <span className="text-[12px] text-muted-foreground">{s.detail}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+  );
+}
+
+/** The fluid-functionalism-icons skill, prompt to icon: a rendered film
+ *  served by icons.fluidfunctionalism.com, so no drawing reaches the browser. It plays
+ *  muted on a loop while in view, and holds its first frame for reduced
+ *  motion. */
+function FilmVideo({ ref, origin }: { ref: React.RefObject<HTMLVideoElement | null>; origin: string }) {
+  useEffect(() => {
+    const video = ref.current;
+    if (!video || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) video.play().catch(() => {});
+      else video.pause();
+    }, { threshold: 0.25 });
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, [ref]);
+  return (
+    <video
+      ref={ref}
+      src={`${origin}/icons/prompt-in-icon-out.mp4`}
+      poster={`${origin}/icons/prompt-in-icon-out.jpg`}
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      aria-label="An icon is asked for in a chat, drawn as six drafts, made in three corner styles, and lands in its card"
+      className="absolute inset-0 size-full object-cover"
+    />
   );
 }
 

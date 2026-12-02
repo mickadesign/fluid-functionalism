@@ -4,7 +4,7 @@ import { DocPage } from "@/lib/docs/DocPage";
 import { IconProvider, type IconName } from "@/lib/icon-context";
 import { fluidIcons } from "@/registry/default/lib/icons-fluid";
 import { fluidDocsIcons } from "@/lib/docs/icons/icons-fluid-docs";
-import { IconsSections } from "@/lib/docs/icons/sections";
+import { CtaTile, ICONS_SITE, IconsSections, SkillFilm } from "@/lib/docs/icons/sections";
 
 // The page draws Fluid whatever the site's icon setting: it's the set's page.
 const ICONS = { ...fluidIcons, ...fluidDocsIcons };
@@ -27,7 +27,16 @@ export default function IconsPage() {
       slug="icons"
     >
       <IconProvider icons={ICONS}>
-        <IconsSections slots={SLOTS} />
+        <IconsSections
+          slots={SLOTS}
+          cornersEnd={
+            <CtaTile href={ICONS_SITE} icon="shapes" label="Get the full set" caption="Every icon in all three corner styles" />
+          }
+          sizesEnd={
+            <CtaTile href={ICONS_SITE} icon="sparkles" label="Never run out of icons" caption="Your agent draws the next one in the same style" />
+          }
+          end={<SkillFilm />}
+        />
       </IconProvider>
     </DocPage>
   );
