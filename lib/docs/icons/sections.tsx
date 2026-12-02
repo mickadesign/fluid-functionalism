@@ -397,12 +397,10 @@ function WeightsTile() {
             Search
           </span>
         </div>
-        <span className={cn("flex gap-4", meta)} style={metaStyle}>
-          <span>Stroke width: {current.stroke}px</span>
-          <span>Font-weight: {current.weight}</span>
-        </span>
-        {/* The tile is dark in either theme: so is the slider. */}
-        <div className="dark w-full max-w-[280px] text-foreground">
+        {/* Two sliders, one value: the stroke and the weight it gives the
+            text move together, whichever you drag. The tile is dark in
+            either theme: so are the sliders. */}
+        <div className="dark flex w-full max-w-[280px] flex-col gap-2 text-foreground">
           <Slider
             size="default"
             value={stroke}
@@ -412,6 +410,15 @@ function WeightsTile() {
             step={0.25}
             label="Stroke width"
             formatValue={(v) => `${v}px`}
+          />
+          <Slider
+            size="default"
+            value={current.weight}
+            onChange={(v) => setStroke(1.5 + ((typeof v === "number" ? v : v[0]) - 400) / 400)}
+            min={200}
+            max={600}
+            step={100}
+            label="Font-weight"
           />
         </div>
       </div>
