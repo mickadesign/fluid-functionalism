@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 import { fontWeights } from "@/lib/font-weight";
 import { typeClass } from "@/lib/type-scale";
 import { spring } from "@/lib/springs";
+import { useSizeVariant } from "@/lib/size-context";
 import { useIcons, type IconComponent, type IconName } from "@/lib/icon-context";
 import { Dropdown, DropdownSeparator } from "@/components/flavored/dropdown";
 import { MenuItem } from "@/registry/default/menu-item";
@@ -1152,6 +1153,7 @@ export function SkillFilm({ origin = ICONS_SITE }: { origin?: string }) {
  *  and a click jumps the film there. Its own component, so the per-frame
  *  progress only re-renders the steps, not the hero around them. */
 function FilmSteps({ video }: { video: React.RefObject<HTMLVideoElement | null> }) {
+  const sizeVariant = useSizeVariant();
   const [step, setStep] = useState(0);
   const [progress, setProgress] = useState(0);
 
@@ -1191,7 +1193,7 @@ function FilmSteps({ video }: { video: React.RefObject<HTMLVideoElement | null> 
                 type="button"
                 onClick={() => seek(i)}
                 aria-current={i === step ? "step" : undefined}
-                className="group flex w-full flex-col gap-1.5 text-left"
+                className="group flex w-full flex-col text-left"
               >
                 <span className="relative h-0.5 w-full overflow-hidden rounded-full bg-border">
                   <span
@@ -1199,13 +1201,19 @@ function FilmSteps({ video }: { video: React.RefObject<HTMLVideoElement | null> 
                     style={{ width: `${i < step ? 100 : i === step ? progress * 100 : 0}%` }}
                   />
                 </span>
+                {/* Set like a Card's title and description: the subtitle role
+                    for both, 12px under the bar, 4px between them. */}
                 <span
-                  className={cn("pt-1 text-[13px] transition-colors", i === step ? "text-foreground" : "text-muted-foreground group-hover:text-foreground")}
-                  style={{ fontVariationSettings: fontWeights.semibold }}
+                  className={cn(
+                    "pt-3 transition-colors duration-80",
+                    typeClass("subtitle", sizeVariant),
+                    i === step ? "text-foreground" : "text-muted-foreground group-hover:text-foreground",
+                  )}
+                  style={{ fontVariationSettings: fontWeights.normal }}
                 >
                   {s.title}
                 </span>
-                <span className="text-[12px] text-muted-foreground">{s.detail}</span>
+                <span className={cn("pt-1 text-muted-foreground", typeClass("subtitle", sizeVariant))}>{s.detail}</span>
               </button>
             </li>
           ))}
