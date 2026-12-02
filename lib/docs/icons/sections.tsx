@@ -1237,6 +1237,7 @@ function FilmVideo({ ref, origin }: { ref: React.RefObject<HTMLVideoElement | nu
  *  draws the specimen grid instead of the provider's icons. */
 export function IconsSections({
   slots,
+  keylineSlots = slots,
   fullSet,
   hero,
   cornersEnd,
@@ -1245,6 +1246,9 @@ export function IconsSections({
   headings = "display",
 }: {
   slots: IconName[];
+  /** The icons the keyline tile cycles, when not all of `slots`: the ones
+   *  drawn as vectors, so its inspect view has an outline to show. */
+  keylineSlots?: IconName[];
   fullSet?: Record<string, IconComponent>;
   hero?: ReactNode;
   cornersEnd?: ReactNode;
@@ -1272,7 +1276,7 @@ export function IconsSections({
       <PosterTile />
       <MenuTile />
       <SectionHeading title="One grid. Every gap measured." />
-      <KeylineTile slots={slots} pixels />
+      <KeylineTile slots={keylineSlots} pixels />
       <SettingsTile />
       <ComposerTile />
       <SpecimenTile slots={slots} icons={fullSet} />
