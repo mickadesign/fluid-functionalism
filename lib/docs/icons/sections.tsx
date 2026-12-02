@@ -40,6 +40,7 @@ import { Button } from "@/registry/radix/button";
 import { Tooltip, TooltipGroup } from "@/registry/radix/tooltip";
 import { surfaceClasses } from "@/lib/surface-classes";
 import { Switch } from "@/components/flavored/switch";
+import { Slider } from "@/registry/radix/slider";
 import { ShapeProvider, useShape, type ShapeVariant } from "@/lib/shape-context";
 
 /** The keyshape guides' corner radius in each Radius: a frame's radius (3)
@@ -369,28 +370,63 @@ function CornersTile() {
 // The strokes a page can set and the body weight each one gives its text.
 const STROKE_STEPS = [1, 1.25, 1.5, 1.75, 2].map((stroke) => ({ stroke, weight: 400 + (stroke - 1.5) * 400 }));
 
-/** All five strokes side by side, each icon beside a word at the weight that
- *  stroke gives the page's text. Fixed: the page's stroke doesn't move it. */
+/** Every stroke with the weight it gives the page's text. A wide tile shows
+ *  all five side by side; a narrow one shows one, large, and a slider walks
+ *  the five. Fixed: the page's stroke doesn't move it. */
 function WeightsTile() {
   const icons = useAllIcons();
   const radius = useTileRadius();
   // The page's icons may already be scaled to its stroke (usePageStroke):
-  // undo it, so each column draws at its own.
+  // undo it, so each one draws at its own.
   const pageStroke = usePageStroke();
   const Icon = icons.search;
+  const [stroke, setStroke] = useState(1.5);
+  const current = STROKE_STEPS.find((s) => s.stroke === stroke) ?? STROKE_STEPS[2];
+  const meta = "font-mono text-[11px] tabular-nums @2xl:text-[12px]";
+  const metaStyle = { color: "rgb(255 255 255 / 0.6)" };
   return (
     <div style={radius.tile} className="@container relative overflow-hidden bg-[#141414] px-6 py-10 md:col-span-2">
-      <div className="grid grid-cols-5 gap-2 @2xl:gap-6" style={{ color: "#fff" }}>
+      {/* Narrow: one specimen and the slider. */}
+      <div className="flex flex-col items-center gap-6 @3xl:hidden" style={{ color: "#fff" }}>
+        <div className="flex items-center gap-4">
+          {Icon && <Icon size={56} strokeWidth={(current.stroke * 1.5) / pageStroke} className="size-12" />}
+          <span
+            className="weight-fixed text-[40px] leading-none"
+            style={{ fontVariationSettings: `'wght' ${current.weight}, 'opsz' 14` }}
+          >
+            Search
+          </span>
+        </div>
+        <span className={cn("flex gap-4", meta)} style={metaStyle}>
+          <span>Stroke width: {current.stroke}px</span>
+          <span>Font-weight: {current.weight}</span>
+        </span>
+        {/* The tile is dark in either theme: so is the slider. */}
+        <div className="dark w-full max-w-[280px] text-foreground">
+          <Slider
+            size="default"
+            value={stroke}
+            onChange={(v) => setStroke(typeof v === "number" ? v : v[0])}
+            min={1}
+            max={2}
+            step={0.25}
+            label="Stroke width"
+            formatValue={(v) => `${v}px`}
+          />
+        </div>
+      </div>
+      {/* Wide: all five side by side. */}
+      <div className="hidden grid-cols-5 gap-6 @3xl:grid" style={{ color: "#fff" }}>
         {STROKE_STEPS.map(({ stroke, weight }) => (
           <div key={stroke} className="flex flex-col items-center gap-5">
-            {Icon && <Icon size={48} strokeWidth={(stroke * 1.5) / pageStroke} className="size-10 @2xl:size-14" />}
+            {Icon && <Icon size={48} strokeWidth={(stroke * 1.5) / pageStroke} className="size-14" />}
             <span
-              className="weight-fixed text-[22px] leading-none @2xl:text-[34px]"
+              className="weight-fixed text-[34px] leading-none"
               style={{ fontVariationSettings: `'wght' ${weight}, 'opsz' 14` }}
             >
               Search
             </span>
-            <span className="flex flex-col items-center gap-1 font-mono text-[11px] tabular-nums @2xl:text-[12px]" style={{ color: "rgb(255 255 255 / 0.6)" }}>
+            <span className={cn("flex flex-col items-center gap-1", meta)} style={metaStyle}>
               <span>Stroke width: {stroke}px</span>
               <span>Font-weight: {weight}</span>
             </span>
@@ -731,19 +767,20 @@ function SpecimenTile({ slots, icons: own }: { slots: string[]; icons?: Record<s
 }
 
 
-/** How section headings read: "display", the icon site's headlines, or
- *  "docs", the section titles of the docs site's pages. */
-const HeadingsContext = createContext<"display" | "docs">("display");
+/** How the sections read: "display", the icon site's headlines and large
+ *  buttons, or "docs", the docs site's page-title headings and smaller
+ *  buttons. */
+const SectionsStyleContext = createContext<"display" | "docs">("display");
 
 /** A section's display headline and its one paragraph, across the grid. */
 export function SectionHeading({ id, title, children }: { id?: string; title: string; children?: ReactNode }) {
-  if (useContext(HeadingsContext) === "docs") {
-    // A doc page's section heading (DocSection): the title role and a body
-    // line, 56px after the tiles above like the gap-8 + pt-6 between doc
-    // sections, 16px before the tiles below.
+  if (useContext(SectionsStyleContext) === "docs") {
+    // A doc page's section heading: the page title's style (DocPage's h1, the
+    // display role in bold) as an h2, and a body line; 56px after the tiles
+    // above, like the gap-8 + pt-6 between doc sections.
     return (
       <div id={id} className="flex scroll-mt-6 flex-col gap-2 pt-10 md:col-span-2">
-        <h2 className="text-site-title text-foreground leading-none" style={{ fontVariationSettings: fontWeights.semibold }}>
+        <h2 className="text-site-display text-foreground leading-none" style={{ fontVariationSettings: fontWeights.bold }}>
           {title}
         </h2>
         {children && <p className="text-site-body text-muted-foreground">{children}</p>}
@@ -800,16 +837,21 @@ export function CtaTile({
   const shape = useShape();
   // Both icons at one size and stroke, so they weigh the same either side
   // of the label.
-  const iconClass = "size-5 shrink-0 @md:size-6 @2xl:size-8";
+  const docs = useContext(SectionsStyleContext) === "docs";
+  const iconClass = docs ? "size-5 shrink-0" : "size-5 shrink-0 @md:size-6 @2xl:size-8";
   const className =
-    "@container group relative flex cursor-pointer flex-col items-center justify-center gap-5 overflow-hidden px-4 py-16 outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring,#6B97FF)] md:col-span-2";
+    (docs ? "py-10 gap-4 " : "py-16 gap-5 ") +
+    "@container group relative flex cursor-pointer flex-col items-center justify-center overflow-hidden px-4 outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--focus-ring,#6B97FF)] md:col-span-2";
   const style = { ...radius.tile, ...CTA_MOTION };
   const content = (
     <>
       <span
         // One line always: the label scales with the tile instead of wrapping.
         className={cn(
-          "relative inline-flex h-14 items-center gap-2.5 whitespace-nowrap bg-foreground px-5 text-[17px] text-background group-hover:scale-[1.03] group-active:scale-[0.98] @md:h-16 @md:gap-3 @md:px-6 @md:text-[22px] @2xl:h-20 @2xl:gap-4 @2xl:px-8 @2xl:text-[28px]",
+          "relative inline-flex items-center whitespace-nowrap bg-foreground text-background group-hover:scale-[1.03] group-active:scale-[0.98]",
+          docs
+            ? "h-11 gap-2 px-4 text-[15px]"
+            : "h-14 gap-2.5 px-5 text-[17px] @md:h-16 @md:gap-3 @md:px-6 @md:text-[22px] @2xl:h-20 @2xl:gap-4 @2xl:px-8 @2xl:text-[28px]",
           CTA_MOVE,
         )}
         // Normal weight, which follows the stroke as the icons do: label and
@@ -1001,11 +1043,12 @@ export function IconsSections({
   cornersEnd?: ReactNode;
   sizesEnd?: ReactNode;
   end?: ReactNode;
-  /** "docs" sets the headings in the docs site's type roles. */
+  /** "docs" sets the headings in the docs site's page-title style and
+   *  the call-to-action buttons smaller. */
   headings?: "display" | "docs";
 }) {
   return (
-    <HeadingsContext.Provider value={headings}>
+    <SectionsStyleContext.Provider value={headings}>
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       {hero}
       {/* Each section: its key visual, then a pair of real-UI tiles that
@@ -1031,6 +1074,6 @@ export function IconsSections({
       {sizesEnd}
       {end}
     </div>
-    </HeadingsContext.Provider>
+    </SectionsStyleContext.Provider>
   );
 }
