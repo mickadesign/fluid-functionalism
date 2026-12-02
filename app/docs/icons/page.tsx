@@ -5,7 +5,7 @@ import { DocPage } from "@/lib/docs/DocPage";
 import { IconProvider, type IconName } from "@/lib/icon-context";
 import { fluidIcons } from "@/registry/default/lib/icons-fluid";
 import { fluidDocsIcons } from "@/lib/docs/icons/icons-fluid-docs";
-import { CtaTile, ICONS_SITE, IconsSections, SkillFilm, StrokeWeight, withPageStroke } from "@/lib/docs/icons/sections";
+import { CtaTile, ICONS_SITE, IconsSections, SectionHeading, SkillFilm, SkillRules, StrokeWeight, withPageStroke } from "@/lib/docs/icons/sections";
 
 // The page draws Fluid whatever the site's icon setting: it's the set's page.
 // Every icon follows the stroke the weights tile's sliders set.
@@ -19,10 +19,10 @@ export default function IconsPage() {
   return (
     <DocPage
       title="Icons"
-      description="The Fluid icon set, drawn on one 24 grid. Its corners follow the Radius setting: sharp, rounded or pill."
+      description="68 icons for every slot the components use, free. Their corners follow the Radius setting, so icons and components change together."
       intro={
         <>
-          The full set, and a skill that draws new icons in the same style, are at{" "}
+          The full set of 899, and a skill that draws the next icon in the same style, are at{" "}
           <a href="https://icons.fluidfunctionalism.com" className="text-foreground underline underline-offset-2">
             icons.fluidfunctionalism.com
           </a>
@@ -46,6 +46,8 @@ export default function IconsPage() {
           end={
             <>
               <SkillFilm />
+              <SectionHeading title="Every new icon is held to the same rules." />
+              <SkillRules />
               <CtaTile href={ICONS_SITE} icon="pencil" label="Make your icons agent-ready" caption="The full set and the skill that extends it" />
             </>
           }

@@ -44,6 +44,7 @@ import { Tooltip, TooltipGroup } from "@/registry/radix/tooltip";
 import { surfaceClasses } from "@/lib/surface-classes";
 import { Switch } from "@/components/flavored/switch";
 import { Slider } from "@/registry/radix/slider";
+import { Card, CardDescription, CardGroup, CardHeader, CardMedia, CardTitle } from "@/registry/default/card";
 import { readOutline, type Outline, type Pt } from "@/lib/docs/icons/path-inspect";
 import { ShapeProvider, useShape, useShapeContext, type ShapeVariant } from "@/lib/shape-context";
 
@@ -1248,6 +1249,79 @@ function FilmVideo({ ref, origin }: { ref: React.RefObject<HTMLVideoElement | nu
       aria-label="An icon is asked for in a chat, drawn as six drafts, made in three corner styles, and lands in its card"
       className="absolute inset-0 size-full object-cover"
     />
+  );
+}
+
+// ── The skill's rules ─────────────────────────────────────
+
+// How a drawing the skill makes is held to the set's quality (its drawing
+// rules and its independent review), each said as what it buys the user.
+const SKILL_PRACTICES: { icon: string; title: string; body: string }[] = [
+  {
+    icon: "pencil",
+    title: "Crisp like the rest",
+    body: "Drawn on the same pixel grid as the 899, so a new icon stays sharp at 16px.",
+  },
+  {
+    icon: "shapes",
+    title: "Same size as the rest",
+    body: "Round, square and wide icons fill their space evenly, so none looks smaller in a row.",
+  },
+  {
+    icon: "paintbrush",
+    title: "Same weight as the rest",
+    body: "A new icon never looks bolder than the set, at any stroke from 1 to 2.",
+  },
+  {
+    icon: "scaling",
+    title: "Readable when small",
+    body: "Parts never touch, so a new icon still reads at the smallest size.",
+  },
+  {
+    icon: "copy",
+    title: "Part of the family",
+    body: "Arrows, folders and checks match the ones already in your UI.",
+  },
+  {
+    icon: "check",
+    title: "Ready to ship",
+    body: "A second agent checks every draft first, so you get icons to use, not drawings to fix.",
+  },
+];
+
+/** The skill's rules as what they buy you, six cards on the library's Card. */
+export function SkillRules() {
+  const icons = useAllIcons();
+  // The library's own Card, as a separated, outlined grid: 1, 2 or 3 columns
+  // by the width the section has (CardGroup takes a column count, not
+  // breakpoints).
+  const ref = useRef<HTMLDivElement>(null);
+  const [columns, setColumns] = useState(3);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const w = entry.contentRect.width;
+      setColumns(w < 576 ? 1 : w < 896 ? 2 : 3);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className="md:col-span-2">
+      <CardGroup columns={columns} border="outlined" separated>
+        {SKILL_PRACTICES.map(({ icon, title, body }) => (
+          <Card key={title}>
+            {/* Stacked cards take the media inside the header grid. */}
+            <CardHeader>
+              <CardMedia icon={icons[icon]} />
+              <CardTitle>{title}</CardTitle>
+              <CardDescription>{body}</CardDescription>
+            </CardHeader>
+          </Card>
+        ))}
+      </CardGroup>
+    </div>
   );
 }
 
