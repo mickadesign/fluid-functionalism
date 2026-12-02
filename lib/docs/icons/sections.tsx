@@ -1182,15 +1182,15 @@ export function IconsSections({
           show it at work, blue and dark alternating. */}
       <SectionHeading id="the-set" title="Three corner styles. One set of rules." />
       <CornersTile />
-      <MenuTile />
+      <ToolbarTile />
       <SidebarTile />
       {cornersEnd}
       {/* A page that sets the stroke can set the text weight with it: the
           tiles below show icons and words thickening together. */}
       <SectionHeading title="Icons and text, one weight." />
       <WeightsTile />
-      <ToolbarTile />
       <PosterTile />
+      <MenuTile />
       <SectionHeading title="One grid. Every gap measured." />
       <KeylineTile slots={slots} pixels />
       <SettingsTile />
