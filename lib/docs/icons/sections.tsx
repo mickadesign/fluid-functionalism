@@ -524,7 +524,7 @@ function WeightsTile() {
   const setStroke = setPageStroke ?? setOwnStroke;
   const current = STROKE_STEPS.find((s) => s.stroke === stroke) ?? STROKE_STEPS[2];
   return (
-    <div style={radius.tile} className="@container relative overflow-hidden bg-[#141414] px-6 py-10 md:col-span-2">
+    <div style={radius.tile} className="@container relative overflow-hidden bg-[#141414] px-6 pb-10 pt-16 md:col-span-2">
       <div className="flex flex-col items-center gap-6" style={{ color: "#fff" }}>
         <div className="flex items-center gap-4">
           {Icon && <Icon size={56} strokeWidth={(current.stroke * 1.5) / pageStroke} className="size-12 @3xl:size-16" />}
