@@ -12,7 +12,7 @@
 // icons themselves, the icons' corners.
 // ---------------------------------------------------------------------------
 
-import { createContext, Fragment, useContext, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useFluidHover } from "@/registry/default/hooks/use-fluid-hover";
 import { cn } from "@/lib/utils";
@@ -43,6 +43,7 @@ import { Tooltip, TooltipGroup } from "@/registry/radix/tooltip";
 import { surfaceClasses } from "@/lib/surface-classes";
 import { Switch } from "@/components/flavored/switch";
 import { Slider } from "@/registry/radix/slider";
+import { readOutline, type Outline, type Pt } from "@/lib/docs/icons/path-inspect";
 import { ShapeProvider, useShape, useShapeContext, type ShapeVariant } from "@/lib/shape-context";
 
 /** The keyshape guides' corner radius in each Radius: a frame's radius (3)
@@ -585,6 +586,51 @@ function WeightsTile() {
   );
 }
 
+/** An icon's outline as a vector editor shows it: the path at hairline
+ *  weight, each curve's control points on their handles, and the anchor
+ *  points, square, on top. Sized like the canvas it covers. */
+function OutlineView({ outline, className }: { outline: Outline; className: string }) {
+  const handles: [Pt, Pt][] = [];
+  const controls: Pt[] = [];
+  const anchors = new Map<string, Pt>();
+  const anchor = (p: Pt) => anchors.set(`${p[0].toFixed(2)},${p[1].toFixed(2)}`, p);
+  for (const s of outline.segments) {
+    anchor(s.to);
+    if (s.kind === "C") {
+      handles.push([s.from, s.c1], [s.to, s.c2]);
+      controls.push(s.c1, s.c2);
+    }
+  }
+  const A = 0.32; // anchor square, in canvas units
+  const C = 0.17; // control point radius
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden overflow="visible">
+      <path d={outline.d} stroke="#fff" strokeWidth={1} vectorEffect="non-scaling-stroke" />
+      <g stroke="var(--fluid-accent, #6B97FF)" strokeWidth={1} vectorEffect="non-scaling-stroke">
+        {handles.map(([a, b], k) => (
+          <line key={k} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} vectorEffect="non-scaling-stroke" />
+        ))}
+      </g>
+      {controls.map((c, k) => (
+        <circle key={k} cx={c[0]} cy={c[1]} r={C} fill="var(--fluid-accent, #6B97FF)" />
+      ))}
+      {[...anchors.values()].map((p, k) => (
+        <rect
+          key={k}
+          x={p[0] - A / 2}
+          y={p[1] - A / 2}
+          width={A}
+          height={A}
+          fill="#000"
+          stroke="#fff"
+          strokeWidth={1}
+          vectorEffect="non-scaling-stroke"
+        />
+      ))}
+    </svg>
+  );
+}
+
 function KeylineTile({
   slots,
   pixels = false,
@@ -622,6 +668,15 @@ function KeylineTile({
 
   const slot = slots[i];
   const Icon = icons[slot];
+  // Inspect: while the pointer is on the tile, the icon's outline as a vector
+  // editor shows it, read back from the SVG it just drew. An icon drawn as an
+  // image has none, and stays as it is.
+  const [outline, setOutline] = useState<Outline | null>(null);
+  useLayoutEffect(() => {
+    const svg = canvasRef.current?.querySelector("svg");
+    setOutline(paused && svg ? readOutline(svg) : null);
+  }, [paused, slot, drawnSize, guide]);
+  const inspecting = !!outline?.segments.length;
   // Wide tile: the square canvas sizes by height so it never overflows.
   const canvas = cn(
     "absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2",
@@ -662,9 +717,14 @@ function KeylineTile({
           <path d="M12 0v24M0 12h24M0 0l24 24M24 0L0 24" strokeDasharray="0.3 0.3" />
         </svg>
       )}
-      <span ref={canvasRef} className={canvas} style={{ color: "#fff" }}>
+      <span
+        ref={canvasRef}
+        className={cn(canvas, "transition-opacity duration-150")}
+        style={{ color: "#fff", opacity: inspecting ? 0.14 : 1 }}
+      >
         <Icon size={drawnSize} strokeWidth={1.5} className="h-auto w-full" />
       </span>
+      {inspecting && outline && <OutlineView outline={outline} className={canvas} />}
       <span className="absolute inset-x-6 bottom-5 flex items-baseline justify-between font-mono text-[12px]"
         style={{ color: "rgb(255 255 255 / 0.6)" }}>
         <span>{slot}</span>
@@ -728,15 +788,14 @@ function ComposerTile() {
           </div>
         ),
       )}
-      {/* The real InputMessage frame: surface 2, its hairline edge and shadow. */}
-      <div className={cn("p-3", surfaceClasses(2, 2))} style={radius.panel}>
+      {/* The real InputMessage frame, a step lighter (surface 4) so it reads on the dark tile. */}
+      <div className={cn("p-3", surfaceClasses(4, 4))} style={radius.panel}>
         <p className="px-1 pb-3 text-[13px] text-muted-foreground">Ask about any icon, @ to mention a slot</p>
         <TooltipGroup>
         <div className="flex items-center">
           {tool("plus", "Add")}
           {tool("paperclip", "Attach")}
           {tool("at-sign", "Mention")}
-          {tool("sparkles", "Model")}
           <span className="ml-auto flex items-center gap-1">
             {tool("mic", "Dictate")}
             <Tooltip content="Send">
