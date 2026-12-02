@@ -25,6 +25,7 @@ export default function IconsPage() {
         </>
       }
       slug="icons"
+      showInstall={false}
     >
       <IconProvider icons={ICONS}>
         <IconsSections
