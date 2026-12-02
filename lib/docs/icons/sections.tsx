@@ -668,14 +668,16 @@ function KeylineTile({
 
   const slot = slots[i];
   const Icon = icons[slot];
-  // Inspect: while the pointer is on the tile, the icon's outline as a vector
-  // editor shows it, read back from the SVG it just drew. An icon drawn as an
-  // image has none, and stays as it is.
+  // Inspect: while the pointer is on the icon itself (the tile pauses as soon
+  // as it enters the tile), the icon's outline as a vector editor shows it,
+  // read back from the SVG it just drew. An icon drawn as an image has none,
+  // and stays as it is.
+  const [overIcon, setOverIcon] = useState(false);
   const [outline, setOutline] = useState<Outline | null>(null);
   useLayoutEffect(() => {
     const svg = canvasRef.current?.querySelector("svg");
-    setOutline(paused && svg ? readOutline(svg) : null);
-  }, [paused, slot, drawnSize, guide]);
+    setOutline(overIcon && svg ? readOutline(svg) : null);
+  }, [overIcon, slot, drawnSize, guide]);
   const inspecting = !!outline?.segments.length;
   // Wide tile: the square canvas sizes by height so it never overflows.
   const canvas = cn(
@@ -697,7 +699,10 @@ function KeylineTile({
         setI((n) => (n + (e.key === "ArrowLeft" ? slots.length - 1 : 1)) % slots.length);
       }}
       onPointerEnter={() => setPaused(true)}
-      onPointerLeave={() => setPaused(false)}
+      onPointerLeave={() => {
+        setPaused(false);
+        setOverIcon(false);
+      }}
       aria-label={`Showing ${slot}. Left half or ← for the previous icon, right half or → for the next`}
       style={radius.tile}
       className={cn(
@@ -725,6 +730,13 @@ function KeylineTile({
         <Icon size={drawnSize} strokeWidth={1.5} className="h-auto w-full" />
       </span>
       {inspecting && outline && <OutlineView outline={outline} className={canvas} />}
+      {/* The icon's square: hovering it turns the inspect view on. */}
+      <span
+        aria-hidden
+        className={canvas}
+        onPointerEnter={() => setOverIcon(true)}
+        onPointerLeave={() => setOverIcon(false)}
+      />
       <span className="absolute inset-x-6 bottom-5 flex items-baseline justify-between font-mono text-[12px]"
         style={{ color: "rgb(255 255 255 / 0.6)" }}>
         <span>{slot}</span>
