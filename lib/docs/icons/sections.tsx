@@ -964,14 +964,11 @@ function SizesTile() {
   return (
     <div style={useTileRadius().tile} className="flex flex-col justify-center gap-5 overflow-hidden border border-border bg-background p-8 md:col-span-2">
       {SHEET_SIZES.map((px) => (
-        <div key={px} className="flex items-center gap-6">
-          <span className="w-8 shrink-0 font-mono text-[11px] text-muted-foreground tabular-nums">{px}</span>
-          <div className="flex items-center" style={{ gap: px * 0.9 }}>
-            {sheet.map((slot) => {
-              const Icon = icons[slot];
-              return <Icon key={slot} size={px} strokeWidth={1.5} />;
-            })}
-          </div>
+        <div key={px} className="flex items-center" style={{ gap: px * 0.9 }}>
+          {sheet.map((slot) => {
+            const Icon = icons[slot];
+            return <Icon key={slot} size={px} strokeWidth={1.5} />;
+          })}
         </div>
       ))}
     </div>
