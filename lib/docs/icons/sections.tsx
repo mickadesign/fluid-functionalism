@@ -982,7 +982,7 @@ function SpecimenTile({ slots, icons: own }: { slots: string[]; icons?: Record<s
           no outline at rest (focus still draws one), and a placeholder
           lifted so it reads on the light blue. */}
       <div
-        className="dark relative mb-8 max-w-sm text-foreground"
+        className="dark relative mb-8 text-foreground"
         style={{ "--border": "transparent", "--muted-foreground": "rgb(255 255 255 / 0.9)" } as CSSProperties}
       >
         <InputGroup className="w-full">
