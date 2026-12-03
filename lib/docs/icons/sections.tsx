@@ -44,6 +44,7 @@ import { Tooltip, TooltipGroup } from "@/registry/radix/tooltip";
 import { surfaceClasses } from "@/lib/surface-classes";
 import { Switch } from "@/components/flavored/switch";
 import { Slider } from "@/registry/radix/slider";
+import { InputField, InputGroup } from "@/registry/default/input-group";
 import { Card, CardDescription, CardGroup, CardHeader, CardMedia, CardTitle } from "@/registry/default/card";
 import { readOutline, type Outline, type Pt } from "@/lib/docs/icons/path-inspect";
 import { ShapeProvider, useShape, useShapeContext, type ShapeVariant } from "@/lib/shape-context";
@@ -971,10 +972,35 @@ function SpecimenTile({ slots, icons: own }: { slots: string[]; icons?: Record<s
   const all = useAllIcons();
   const icons = own ?? all;
   const art = useAccentArt();
+  const shape = useShape();
+  const [query, setQuery] = useState("");
+  // Every word typed has to be in the name: "arrow up" finds arrow-up-right.
+  const words = query.toLowerCase().split(/[\s-]+/).filter(Boolean);
+  const shown = words.length ? slots.filter((slot) => words.every((w) => slot.includes(w))) : slots;
   return (
     <Backdrop art={art} className="aspect-auto p-8 md:col-span-2">
+      {/* The real InputField on a dark surface, so it reads on the light mesh. */}
+      <div className={cn("dark relative mb-8 max-w-sm text-foreground", shape.input, surfaceClasses(4, 4))}>
+        <InputGroup>
+          <InputField
+            index={0}
+            label="Search icons"
+            labelHidden
+            placeholder={`Search ${slots.length} icons`}
+            icon={all.search}
+            value={query}
+            onChange={setQuery}
+            type="search"
+          />
+        </InputGroup>
+      </div>
+      {shown.length === 0 && (
+        <p className={cn("relative py-12 text-center", typeClass("subtitle"))} style={{ color: "#fff" }}>
+          No icon matches &ldquo;{query.trim()}&rdquo;.
+        </p>
+      )}
       <div className="relative grid grid-cols-[repeat(auto-fill,minmax(36px,1fr))] gap-y-4" style={{ color: "#fff" }}>
-        {slots.map((slot) => {
+        {shown.map((slot) => {
           const Icon = icons[slot];
           return (
             <span key={slot} title={slot} className="flex justify-center">
