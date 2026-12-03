@@ -85,9 +85,18 @@ const STROKE_WEIGHT_CSS = `
 :is(.stroke-weight [style*="'wght' 700"], .stroke-weight [style*='"wght" 700']):not(.weight-fixed) { font-variation-settings: 'wght' var(--w-bold), 'opsz' 25 !important; }
 `;
 
+/** A text weight at `stroke`: `base` at 1.5, moving `slope` per unit of
+ *  stroke below it and half that above it. */
+function strokeWeight(stroke: number, base: number, slope: number) {
+  const d = stroke - 1.5;
+  return base + d * slope * (d > 0 ? 0.5 : 1);
+}
+
 /** Body and heading weights that follow the icons' stroke, so type and icons
- *  thicken together: 1.5 keeps 400 / 550 / 700, 1 is 200 / 400 / 600, 2 is
- *  600 / 700 / 800. `onStrokeChange` lets the weights tile's sliders set it. */
+ *  thicken together: 1.5 keeps 400 / 550 / 700, 1 is 200 / 400 / 600. Above
+ *  1.5 the type rises half as fast, since a heavier stroke reads bolder than
+ *  the same step in type: 1.75 is 450 / 588 / 725, 2 is 500 / 625 / 750.
+ *  `onStrokeChange` lets the weights tile's sliders set it. */
 export function StrokeWeight({
   stroke,
   onStrokeChange,
@@ -97,11 +106,10 @@ export function StrokeWeight({
   onStrokeChange?: (stroke: number) => void;
   children: ReactNode;
 }) {
-  const d = stroke - 1.5;
   const vars = {
-    "--w-normal": 400 + d * 400,
-    "--w-semibold": 550 + d * 300,
-    "--w-bold": 700 + d * 200,
+    "--w-normal": strokeWeight(stroke, 400, 400),
+    "--w-semibold": strokeWeight(stroke, 550, 300),
+    "--w-bold": strokeWeight(stroke, 700, 200),
   } as React.CSSProperties;
   return (
     <PageStrokeProvider value={stroke}>
@@ -528,7 +536,10 @@ function CornersTile() {
 // ── Every stroke with its matching text weight ───────────────
 
 // The strokes a page can set and the body weight each one gives its text.
-const STROKE_STEPS = [1, 1.25, 1.5, 1.75, 2].map((stroke) => ({ stroke, weight: 400 + (stroke - 1.5) * 400 }));
+const STROKE_STEPS = [1, 1.25, 1.5, 1.75, 2].map((stroke) => ({ stroke, weight: strokeWeight(stroke, 400, 400) }));
+/** The stroke whose body weight is nearest `weight`, for the weight slider. */
+const strokeForWeight = (weight: number) =>
+  STROKE_STEPS.reduce((a, b) => (Math.abs(b.weight - weight) < Math.abs(a.weight - weight) ? b : a)).stroke;
 
 /** One icon and one word at a stroke and the weight it gives the page's
  *  text, with a slider for each: they move together. When the page lets the
@@ -577,10 +588,10 @@ function WeightsTile() {
           <Slider
             size="default"
             value={current.weight}
-            onChange={(v) => setStroke(1.5 + ((typeof v === "number" ? v : v[0]) - 400) / 400)}
+            onChange={(v) => setStroke(strokeForWeight(typeof v === "number" ? v : v[0]))}
             min={200}
-            max={600}
-            step={100}
+            max={500}
+            step={50}
             label="Font-weight"
           />
         </div>
