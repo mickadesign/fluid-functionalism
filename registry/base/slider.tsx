@@ -422,8 +422,9 @@ interface StepHoverValueProps {
   formatValue: (v: number) => string;
 }
 
-// Steps closer than this, in px, keep the bubble that follows the pointer: a
-// glide between them would trail a moving pointer and mount a tooltip per px.
+// Steps closer than this on average, in px, keep the bubble that follows the
+// pointer: a glide between them would trail a moving pointer and mount a
+// tooltip per px.
 const STEP_GLIDE_MIN_GAP = 16;
 
 // The hover value over a track whose steps are far enough apart to jump
@@ -652,14 +653,12 @@ const CompactSlider = forwardRef<HTMLDivElement, SliderEngineProps>(
         const edgeX = snappedVal === min ? 0 : snappedVal === max ? trackWidth : snappedX;
         const left = Math.min(nearest, edgeX);
         const width = Math.abs(edgeX - nearest);
-        // The closest two steps, in px: the value bubble glides only between
-        // steps at least STEP_GLIDE_MIN_GAP apart.
-        const valueGap = stepValues
-          ? Math.min(
-              ...stepValues.slice(1).map((v, i) => Math.abs(v - stepValues[i]))
-            )
-          : step;
-        const gapPx = max === min ? 0 : (valueGap / (max - min)) * usable;
+        // The average distance between steps, in px: the value bubble glides
+        // only where that is at least STEP_GLIDE_MIN_GAP. An average, so a
+        // list with one close pair still glides; only a track dense overall
+        // keeps the following bubble.
+        const gaps = stepValues ? stepValues.length - 1 : (max - min) / step;
+        const gapPx = gaps > 0 ? usable / gaps : 0;
         // cursorX holds the snapped center, not the raw cursor, so the tooltip
         // sits over the step a click would land on.
         setHoverPreview({
