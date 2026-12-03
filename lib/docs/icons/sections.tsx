@@ -1056,16 +1056,24 @@ function SpecimenTile({
           )}
         </div>
       )}
-      <div ref={gridRef} className="relative grid grid-cols-[repeat(auto-fill,minmax(36px,1fr))] gap-y-4" style={{ color: "#fff" }}>
-        {shown.map((slot) => {
-          const Icon = icons[slot];
-          return (
-            <span key={slot} title={slot} className="flex justify-center">
-              <Icon size={24} strokeWidth={1.5} />
-            </span>
-          );
-        })}
-      </div>
+      {/* Each icon's name in the library's tooltip: one bubble that glides
+          from icon to icon under the pointer. */}
+      <TooltipGroup>
+        <div ref={gridRef} className="relative grid grid-cols-[repeat(auto-fill,minmax(36px,1fr))] gap-y-4" style={{ color: "#fff" }}>
+          {shown.map((slot) => {
+            const Icon = icons[slot];
+            return (
+              <span key={slot} className="flex justify-center">
+                <Tooltip content={slot}>
+                  <span className="inline-flex">
+                    <Icon size={24} strokeWidth={1.5} />
+                  </span>
+                </Tooltip>
+              </span>
+            );
+          })}
+        </div>
+      </TooltipGroup>
     </Backdrop>
   );
 }
