@@ -267,25 +267,26 @@ function PosterTile() {
 
 // ── An app window, packed ────────────────────────────────────
 
-const NAV: [IconName, string][] = [
-  ["plus", "New icon"],
+// Icons whose Sharp and Pill drawings differ most, so the tile shows the switch.
+const NAV: [string, string][] = [
+  ["sparkles", "New icon"],
   ["search", "Search"],
-  ["inbox", "Requests"],
+  ["mail", "Requests"],
   ["calendar", "Releases"],
 ];
 
 const WEEK: [string, string, string?][] = [
-  ["git-branch", "Redraw the gear on six teeth"],
-  ["git-pull-request", "Cut slashes like mic-off"],
-  ["message-circle", "Review the sharp corners", "3"],
-  ["corner-down-right", "Port the set to 16px"],
+  ["settings", "Redraw the gear on six teeth"],
+  ["pencil", "Cut slashes like mic-off"],
+  ["users", "Review the sharp corners", "3"],
+  ["scaling", "Port the set to 16px"],
 ];
 
-const MONTH: [IconName, string][] = [
-  ["check", "Snap strokes to the grid"],
-  ["check", "Define the four keyshapes"],
-  ["check", "Set the 3-unit gap"],
-  ["check", "Ship 199 redrawn icons"],
+const MONTH: [string, string][] = [
+  ["lock", "Snap strokes to the grid"],
+  ["shapes", "Define the four keyshapes"],
+  ["copy", "Set the 3-unit gap"],
+  ["image", "Ship 199 redrawn icons"],
 ];
 
 function SidebarTile() {
@@ -293,7 +294,7 @@ function SidebarTile() {
   const PanelLeft = icons["panel-left"];
   const ArrowLeft = icons["arrow-left"];
   const ArrowRight = icons["arrow-right"];
-  const Sliders = icons["sliders-horizontal"];
+  const Star = icons.star;
   const Folder = icons.folder;
   const radius = useTileRadius();
   return (
@@ -322,8 +323,8 @@ function SidebarTile() {
               <SidebarGroup>
                 <SidebarGroupLabel>This week</SidebarGroupLabel>
                 <SidebarGroupActions>
-                  <SidebarGroupAction aria-label="Filter">
-                    <Sliders />
+                  <SidebarGroupAction aria-label="Favorites">
+                    <Star />
                   </SidebarGroupAction>
                   <SidebarGroupAction aria-label="New folder">
                     <Folder />
