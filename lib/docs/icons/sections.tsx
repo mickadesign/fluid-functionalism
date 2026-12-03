@@ -978,12 +978,12 @@ function SpecimenTile({ slots, icons: own }: { slots: string[]; icons?: Record<s
   const shown = words.length ? slots.filter((slot) => words.every((w) => slot.includes(w))) : slots;
   return (
     <Backdrop art={art} className="aspect-auto p-8 md:col-span-2">
-      {/* The real InputField, outlined on the mesh: dark tokens for white
-          text, with the outline and placeholder lifted so they read on the
-          light blue. */}
+      {/* The real InputField, bare on the mesh: dark tokens for white text,
+          no outline at rest (focus still draws one), and a placeholder
+          lifted so it reads on the light blue. */}
       <div
         className="dark relative mb-8 max-w-sm text-foreground"
-        style={{ "--border": "rgb(255 255 255 / 0.5)", "--muted-foreground": "rgb(255 255 255 / 0.9)" } as CSSProperties}
+        style={{ "--border": "transparent", "--muted-foreground": "rgb(255 255 255 / 0.9)" } as CSSProperties}
       >
         <InputGroup className="w-full">
           <InputField
