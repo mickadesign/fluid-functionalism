@@ -12,7 +12,7 @@
 // icons themselves, the icons' corners.
 // ---------------------------------------------------------------------------
 
-import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from "react";
+import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useFluidHover } from "@/registry/default/hooks/use-fluid-hover";
 import { cn } from "@/lib/utils";
@@ -968,6 +968,9 @@ function SizesTile() {
 
 // ── The whole set ────────────────────────────────────────────
 
+/** How much larger the whole-set search draws than the library's field. */
+const SEARCH_ZOOM = 1.5;
+
 function SpecimenTile({ slots, icons: own }: { slots: string[]; icons?: Record<string, IconComponent> }) {
   const all = useAllIcons();
   const icons = own ?? all;
@@ -976,6 +979,17 @@ function SpecimenTile({ slots, icons: own }: { slots: string[]; icons?: Record<s
   // Every word typed has to be in the name: "arrow up" finds arrow-up-right.
   const words = query.toLowerCase().split(/[\s-]+/).filter(Boolean);
   const shown = words.length ? slots.filter((slot) => words.every((w) => slot.includes(w))) : slots;
+  // The field is drawn half again as large (SEARCH_ZOOM), so its 16px icon
+  // lands at the grid's 24px; the stroke is thinned by as much, so it lands
+  // on the grid's stroke too, and still wakes on hover and focus.
+  const SearchIcon = all.search;
+  const SearchGlyph = useMemo<IconComponent>(
+    () =>
+      function SearchGlyph({ strokeWidth = 1.5, ...props }) {
+        return <SearchIcon {...props} strokeWidth={Number(strokeWidth) / SEARCH_ZOOM} />;
+      },
+    [SearchIcon],
+  );
   return (
     <Backdrop art={art} className="aspect-auto p-8 md:col-span-2">
       {/* The real InputField, bare on the mesh: dark tokens for white text,
@@ -983,7 +997,7 @@ function SpecimenTile({ slots, icons: own }: { slots: string[]; icons?: Record<s
           lifted so it reads on the light blue. */}
       <div
         className="dark relative mb-8 text-foreground"
-        style={{ "--border": "transparent", "--muted-foreground": "rgb(255 255 255 / 0.9)" } as CSSProperties}
+        style={{ "--border": "transparent", "--muted-foreground": "rgb(255 255 255 / 0.9)", zoom: SEARCH_ZOOM } as CSSProperties}
       >
         <InputGroup className="w-full">
           <InputField
@@ -991,7 +1005,7 @@ function SpecimenTile({ slots, icons: own }: { slots: string[]; icons?: Record<s
             label="Search icons"
             labelHidden
             placeholder={`Search ${slots.length} icons`}
-            icon={all.search}
+            icon={SearchGlyph}
             value={query}
             onChange={setQuery}
           />
