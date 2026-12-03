@@ -12,7 +12,7 @@
 // icons themselves, the icons' corners.
 // ---------------------------------------------------------------------------
 
-import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
+import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useFluidHover } from "@/registry/default/hooks/use-fluid-hover";
 import { cn } from "@/lib/utils";
@@ -972,15 +972,19 @@ function SpecimenTile({ slots, icons: own }: { slots: string[]; icons?: Record<s
   const all = useAllIcons();
   const icons = own ?? all;
   const art = useAccentArt();
-  const shape = useShape();
   const [query, setQuery] = useState("");
   // Every word typed has to be in the name: "arrow up" finds arrow-up-right.
   const words = query.toLowerCase().split(/[\s-]+/).filter(Boolean);
   const shown = words.length ? slots.filter((slot) => words.every((w) => slot.includes(w))) : slots;
   return (
     <Backdrop art={art} className="aspect-auto p-8 md:col-span-2">
-      {/* The real InputField on a dark surface, so it reads on the light mesh. */}
-      <div className={cn("dark relative mb-8 max-w-sm text-foreground", shape.input, surfaceClasses(4, 4))}>
+      {/* The real InputField, outlined on the mesh: dark tokens for white
+          text, with the outline and placeholder lifted so they read on the
+          light blue. */}
+      <div
+        className="dark relative mb-8 max-w-sm text-foreground"
+        style={{ "--border": "rgb(255 255 255 / 0.5)", "--muted-foreground": "rgb(255 255 255 / 0.75)" } as CSSProperties}
+      >
         <InputGroup className="w-full">
           <InputField
             index={0}
