@@ -86,8 +86,10 @@ const STROKE_WEIGHT_CSS = `
 `;
 
 /** Body and heading weights that follow the icons' stroke, so type and icons
- *  thicken together: 1.5 keeps 400 / 550 / 700, 1 is 200 / 400 / 600, 2 is
- *  600 / 700 / 800. `onStrokeChange` lets the weights tile's sliders set it. */
+ *  thicken together: 1.5 keeps 400 / 550 / 700, 1 is 200 / 400 / 600. Above
+ *  1.5 the type rises half as fast, since a heavier stroke reads bolder than
+ *  the same step in type: 1.75 is 450 / 588 / 725, 2 is 500 / 625 / 750.
+ *  `onStrokeChange` lets the weights tile's sliders set it. */
 export function StrokeWeight({
   stroke,
   onStrokeChange,
@@ -98,10 +100,12 @@ export function StrokeWeight({
   children: ReactNode;
 }) {
   const d = stroke - 1.5;
+  // Half the rise above 1.5; the full slope below it.
+  const k = d > 0 ? 0.5 : 1;
   const vars = {
-    "--w-normal": 400 + d * 400,
-    "--w-semibold": 550 + d * 300,
-    "--w-bold": 700 + d * 200,
+    "--w-normal": 400 + d * 400 * k,
+    "--w-semibold": 550 + d * 300 * k,
+    "--w-bold": 700 + d * 200 * k,
   } as React.CSSProperties;
   return (
     <PageStrokeProvider value={stroke}>
