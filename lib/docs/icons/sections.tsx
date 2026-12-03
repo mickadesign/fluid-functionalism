@@ -983,7 +983,7 @@ function SpecimenTile({ slots, icons: own }: { slots: string[]; icons?: Record<s
           light blue. */}
       <div
         className="dark relative mb-8 max-w-sm text-foreground"
-        style={{ "--border": "rgb(255 255 255 / 0.5)", "--muted-foreground": "rgb(255 255 255 / 0.75)" } as CSSProperties}
+        style={{ "--border": "rgb(255 255 255 / 0.5)", "--muted-foreground": "rgb(255 255 255 / 0.9)" } as CSSProperties}
       >
         <InputGroup className="w-full">
           <InputField
