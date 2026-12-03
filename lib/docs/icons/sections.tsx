@@ -981,7 +981,7 @@ function SpecimenTile({ slots, icons: own }: { slots: string[]; icons?: Record<s
     <Backdrop art={art} className="aspect-auto p-8 md:col-span-2">
       {/* The real InputField on a dark surface, so it reads on the light mesh. */}
       <div className={cn("dark relative mb-8 max-w-sm text-foreground", shape.input, surfaceClasses(4, 4))}>
-        <InputGroup>
+        <InputGroup className="w-full">
           <InputField
             index={0}
             label="Search icons"
@@ -990,7 +990,6 @@ function SpecimenTile({ slots, icons: own }: { slots: string[]; icons?: Record<s
             icon={all.search}
             value={query}
             onChange={setQuery}
-            type="search"
           />
         </InputGroup>
       </div>
