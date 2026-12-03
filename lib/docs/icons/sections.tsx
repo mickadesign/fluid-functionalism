@@ -973,7 +973,16 @@ const SEARCH_ZOOM = 1.5;
 /** The library field's padding before its icon (px-3), before the zoom. */
 const SEARCH_PAD = 12;
 
-function SpecimenTile({ slots, icons: own }: { slots: string[]; icons?: Record<string, IconComponent> }) {
+function SpecimenTile({
+  slots,
+  icons: own,
+  empty,
+}: {
+  slots: string[];
+  icons?: Record<string, IconComponent>;
+  /** What the tile says when a search finds nothing; a plain line when not given. */
+  empty?: (query: string) => ReactNode;
+}) {
   const all = useAllIcons();
   const icons = own ?? all;
   const art = useAccentArt();
@@ -1033,9 +1042,13 @@ function SpecimenTile({ slots, icons: own }: { slots: string[]; icons?: Record<s
       </div>
       </div>
       {shown.length === 0 && (
-        <p className={cn("relative py-12 text-center", typeClass("subtitle"))} style={{ color: "#fff" }}>
-          No icon matches &ldquo;{query.trim()}&rdquo;.
-        </p>
+        <div className="relative py-12" style={{ color: "#fff" }}>
+          {empty ? (
+            empty(query.trim())
+          ) : (
+            <p className={cn("text-center", typeClass("subtitle"))}>No icon matches &ldquo;{query.trim()}&rdquo;.</p>
+          )}
+        </div>
       )}
       <div ref={gridRef} className="relative grid grid-cols-[repeat(auto-fill,minmax(36px,1fr))] gap-y-4" style={{ color: "#fff" }}>
         {shown.map((slot) => {
@@ -1401,6 +1414,7 @@ export function IconsSections({
   cornersEnd,
   sizesEnd,
   end,
+  specimenEmpty,
   headings = "display",
 }: {
   slots: IconName[];
@@ -1412,6 +1426,8 @@ export function IconsSections({
   cornersEnd?: ReactNode;
   sizesEnd?: ReactNode;
   end?: ReactNode;
+  /** What the whole-set tile says when its search finds nothing. */
+  specimenEmpty?: (query: string) => ReactNode;
   /** "docs" sets the headings in the docs site's page-title style and
    *  the call-to-action buttons smaller. */
   headings?: "display" | "docs";
@@ -1437,7 +1453,7 @@ export function IconsSections({
       <KeylineTile slots={keylineSlots} pixels />
       <SettingsTile />
       <ComposerTile />
-      <SpecimenTile slots={slots} icons={fullSet} />
+      <SpecimenTile slots={slots} icons={fullSet} empty={specimenEmpty} />
       <SectionHeading title="Crisp at 12px. Calm at 48px." />
       <SizesTile />
       {sizesEnd}
