@@ -26,6 +26,7 @@ import { spring } from "@/lib/springs";
 import { omit } from "@/lib/omit";
 import { fontWeights } from "@/lib/font-weight";
 import { useShape } from "@/lib/shape-context";
+import { Tooltip, TooltipGroup } from "@/components/ui/tooltip";
 
 // ---------------------------------------------------------------------------
 // One Slider, two engines picked by the size ladder. The default step renders
@@ -398,6 +399,66 @@ function TooltipValue({ value, formatValue, motionX }: TooltipValueProps) {
         {formatValue(value)}
       </span>
     </motion.div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// StepHoverValue (internal)
+// ---------------------------------------------------------------------------
+
+interface HoverStep {
+  value: number;
+  /** The step's center, in the px of the element the bubble is placed in. */
+  x: number;
+}
+
+interface StepHoverValueProps {
+  open: boolean;
+  /** The step under the pointer; null once the pointer has left. */
+  step: HoverStep | null;
+  /** Where the bubble's bottom edge sits, from the top of that element. */
+  top: number;
+  formatValue: (v: number) => string;
+}
+
+// The hover value over a track that draws its steps. Each step is a Tooltip
+// anchored at its mark, all in one TooltipGroup, so a single bubble glides
+// from step to step and changes width and label instead of jumping. Only the
+// step under the pointer and the one it just left are mounted: the second
+// hands its bubble to the first.
+function StepHoverValue({ open, step, top, formatValue }: StepHoverValueProps) {
+  const [shown, setShown] = useState<{
+    current: HoverStep | null;
+    previous: HoverStep | null;
+  }>({ current: null, previous: null });
+  // The last step stays after the pointer leaves, for the bubble's exit.
+  if (step && (step.value !== shown.current?.value || step.x !== shown.current.x)) {
+    setShown({
+      current: step,
+      previous: step.value === shown.current?.value ? shown.previous : shown.current,
+    });
+  }
+  return (
+    <TooltipGroup>
+      {[shown.previous, shown.current].map(
+        (s) =>
+          s && (
+            <Tooltip
+              key={s.value}
+              content={formatValue(s.value)}
+              forceOpen={open && s === shown.current}
+              sideOffset={0}
+              className="tabular-nums whitespace-nowrap"
+            >
+              <span
+                aria-hidden
+                className="pointer-events-none absolute size-0"
+                style={{ left: s.x, top }}
+              />
+            </Tooltip>
+          )
+      )}
+    </TooltipGroup>
   );
 }
 
@@ -1130,9 +1191,23 @@ const CompactSlider = forwardRef<HTMLDivElement, SliderEngineProps>(
             />
             {/* Hover value tooltip */}
             {/* Waits out the 100ms delay, hides while pressed, and gives way
-                in tooltip mode, where each thumb carries its own bubble. */}
+                in tooltip mode, where each thumb carries its own bubble. Over
+                drawn steps it glides from one to the next. */}
+            {(showSteps || stepValues) && valuePosition !== "tooltip" && (
+              <StepHoverValue
+                open={!!hoverPreview && showHoverTooltip && !isPressed}
+                step={
+                  hoverPreview && {
+                    value: hoverPreview.snappedValue,
+                    x: hoverPreview.cursorX,
+                  }
+                }
+                top={4}
+                formatValue={formatValue}
+              />
+            )}
             <AnimatePresence>
-              {hoverPreview && showHoverTooltip && !isPressed && valuePosition !== "tooltip" && (
+              {hoverPreview && showHoverTooltip && !isPressed && valuePosition !== "tooltip" && !showSteps && !stepValues && (
                 <motion.div
                   key="hover-tooltip"
                   className="absolute -translate-x-1/2 pointer-events-none z-20"
@@ -1613,9 +1688,23 @@ const ComfortableSlider = forwardRef<HTMLDivElement, SliderComfortableProps>(
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
         />
-        {/* Hover value tooltip — outside overflow-hidden container */}
+        {/* Hover value tooltip — outside overflow-hidden container. Over
+            pips it glides from one to the next. */}
+        {variant === "pips" && (
+          <StepHoverValue
+            open={!!hoverPreview && showHoverTooltip && !isPressed}
+            step={
+              hoverPreview && {
+                value: hoverPreview.snappedValue,
+                x: hoverPreview.cursorX,
+              }
+            }
+            top={-6}
+            formatValue={formatValue}
+          />
+        )}
         <AnimatePresence>
-          {hoverPreview && showHoverTooltip && !isPressed && (
+          {hoverPreview && showHoverTooltip && !isPressed && variant !== "pips" && (
             <motion.div
               key="hover-tooltip"
               className="absolute -translate-x-1/2 pointer-events-none z-20"
