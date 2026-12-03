@@ -972,6 +972,8 @@ function SizesTile() {
 const SEARCH_ZOOM = 1.5;
 /** The library field's padding before its icon (px-3), before the zoom. */
 const SEARCH_PAD = 12;
+/** The library field's height (h-9), before the zoom. */
+const SEARCH_HEIGHT = 36;
 
 function SpecimenTile({
   slots,
@@ -1003,15 +1005,19 @@ function SpecimenTile({
   );
   // The grid centers each icon in a cell that stretches with the tile, so
   // its first icon sits a few px in from the edge. The field moves left by
-  // the rest of its own padding, so both icons start at the same x.
+  // the rest of its own padding, so both icons start at the same x, and up
+  // by as much as it takes for the search icon to sit as far from the
+  // tile's top as from its left.
   const gridRef = useRef<HTMLDivElement>(null);
-  const [pull, setPull] = useState(0);
+  const [inset, setInset] = useState(0);
+  const pull = SEARCH_PAD * SEARCH_ZOOM - inset;
+  const lift = (SEARCH_HEIGHT * SEARCH_ZOOM - 24) / 2 - inset;
   useLayoutEffect(() => {
     const grid = gridRef.current;
     if (!grid) return;
     const measure = () => {
       const cell = grid.firstElementChild?.getBoundingClientRect().width;
-      if (cell) setPull(SEARCH_PAD * SEARCH_ZOOM - (cell - 24) / 2);
+      if (cell) setInset((cell - 24) / 2);
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -1023,7 +1029,7 @@ function SpecimenTile({
       {/* The real InputField, bare on the mesh: dark tokens for white text,
           no outline at rest (focus still draws one), and a placeholder
           lifted so it reads on the light blue. */}
-      <div className="relative mb-8" style={{ marginLeft: -pull }}>
+      <div className="relative mb-8" style={{ marginLeft: -pull, marginTop: -lift }}>
       <div
         className="dark text-foreground"
         style={{ "--border": "transparent", "--muted-foreground": "rgb(255 255 255 / 0.9)", zoom: SEARCH_ZOOM } as CSSProperties}
