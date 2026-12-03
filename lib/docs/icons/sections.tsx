@@ -1429,7 +1429,7 @@ export function SkillRules() {
 }
 
 /** The sections in page order, each a display heading and its tiles. A page
- *  adds its own in the slots: `hero` opens the page, `gridEnd` and
+ *  adds its own in the slots: `hero` opens the page, `cornersEnd` and
  *  `sizesEnd` close those sections, `end` follows the last one. `fullSet`
  *  draws the specimen grid instead of the provider's icons. */
 export function IconsSections({
@@ -1437,7 +1437,7 @@ export function IconsSections({
   keylineSlots = slots,
   fullSet,
   hero,
-  gridEnd,
+  cornersEnd,
   sizesEnd,
   end,
   specimenEmpty,
@@ -1449,7 +1449,7 @@ export function IconsSections({
   keylineSlots?: IconName[];
   fullSet?: Record<string, IconComponent>;
   hero?: ReactNode;
-  gridEnd?: ReactNode;
+  cornersEnd?: ReactNode;
   sizesEnd?: ReactNode;
   end?: ReactNode;
   /** What the whole-set tile says when its search finds nothing. */
@@ -1468,6 +1468,7 @@ export function IconsSections({
       <CornersTile />
       <ToolbarTile />
       <SidebarTile />
+      {cornersEnd}
       {/* A page that sets the stroke can set the text weight with it: the
           tiles below show icons and words thickening together. */}
       <SectionHeading title="Icons and text, one weight." />
@@ -1479,7 +1480,6 @@ export function IconsSections({
       <SettingsTile />
       <ComposerTile />
       <SpecimenTile slots={slots} icons={fullSet} empty={specimenEmpty} />
-      {gridEnd}
       <SectionHeading title="Crisp at 12px. Calm at 48px." />
       <SizesTile />
       {sizesEnd}
