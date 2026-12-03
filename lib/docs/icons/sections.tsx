@@ -970,6 +970,8 @@ function SizesTile() {
 
 /** How much larger the whole-set search draws than the library's field. */
 const SEARCH_ZOOM = 1.5;
+/** The library field's padding before its icon (px-3), before the zoom. */
+const SEARCH_PAD = 12;
 
 function SpecimenTile({ slots, icons: own }: { slots: string[]; icons?: Record<string, IconComponent> }) {
   const all = useAllIcons();
@@ -990,13 +992,31 @@ function SpecimenTile({ slots, icons: own }: { slots: string[]; icons?: Record<s
       },
     [SearchIcon],
   );
+  // The grid centers each icon in a cell that stretches with the tile, so
+  // its first icon sits a few px in from the edge. The field moves left by
+  // the rest of its own padding, so both icons start at the same x.
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [pull, setPull] = useState(0);
+  useLayoutEffect(() => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    const measure = () => {
+      const cell = grid.firstElementChild?.getBoundingClientRect().width;
+      if (cell) setPull(SEARCH_PAD * SEARCH_ZOOM - (cell - 24) / 2);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(grid);
+    return () => observer.disconnect();
+  }, []);
   return (
     <Backdrop art={art} className="aspect-auto p-8 md:col-span-2">
       {/* The real InputField, bare on the mesh: dark tokens for white text,
           no outline at rest (focus still draws one), and a placeholder
           lifted so it reads on the light blue. */}
+      <div className="relative mb-8" style={{ marginLeft: -pull }}>
       <div
-        className="dark relative mb-8 text-foreground"
+        className="dark text-foreground"
         style={{ "--border": "transparent", "--muted-foreground": "rgb(255 255 255 / 0.9)", zoom: SEARCH_ZOOM } as CSSProperties}
       >
         <InputGroup className="w-full">
@@ -1011,12 +1031,13 @@ function SpecimenTile({ slots, icons: own }: { slots: string[]; icons?: Record<s
           />
         </InputGroup>
       </div>
+      </div>
       {shown.length === 0 && (
         <p className={cn("relative py-12 text-center", typeClass("subtitle"))} style={{ color: "#fff" }}>
           No icon matches &ldquo;{query.trim()}&rdquo;.
         </p>
       )}
-      <div className="relative grid grid-cols-[repeat(auto-fill,minmax(36px,1fr))] gap-y-4" style={{ color: "#fff" }}>
+      <div ref={gridRef} className="relative grid grid-cols-[repeat(auto-fill,minmax(36px,1fr))] gap-y-4" style={{ color: "#fff" }}>
         {shown.map((slot) => {
           const Icon = icons[slot];
           return (
