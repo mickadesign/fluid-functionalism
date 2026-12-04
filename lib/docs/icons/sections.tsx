@@ -388,12 +388,22 @@ export function diamondKeyshape(guide: number) {
 }
 
 /** The 24 grid behind a glyph on black: pixel cells, the canvas frame and its
- *  diagonals, and the keyshapes at `guide` radius, the diamond included. */
-export function KeylineGrid({ guide, className }: { guide: number; className?: string }) {
+ *  diagonals, and the keyshapes at `guide` radius, the diamond included.
+ *  `frame` rounds the canvas: the grid is cut to that radius and the frame
+ *  drawn along it, so it sits flush in a rounded surface. */
+export function KeylineGrid({ guide, frame, className }: { guide: number; frame?: CSSProperties["borderRadius"]; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="#444" strokeWidth={0.07}>
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      stroke="#444"
+      strokeWidth={0.07}
+      style={frame === undefined ? undefined : { borderRadius: frame, boxShadow: "inset 0 0 0 0.75px #444" }}
+    >
       <path d={PIXEL_LINES} stroke="#1f1f1f" strokeWidth={0.04} />
-      <rect x="0" y="0" width="24" height="24" />
+      {/* Half a stroke in, so no edge of the frame falls outside the canvas. */}
+      {frame === undefined && <rect x="0.035" y="0.035" width="23.93" height="23.93" />}
       <path d="M0 0l24 24M24 0L0 24" />
       <circle cx="12" cy="12" r="10" />
       <rect x="3" y="3" width="18" height="18" rx={guide} />
@@ -508,7 +518,7 @@ function CornersTile() {
               style={radius.panel}
             >
               <span className="relative aspect-square w-full max-w-[240px]">
-                <KeylineGrid guide={GUIDE_RADIUS[style]} className="absolute inset-0 size-full" />
+                <KeylineGrid guide={GUIDE_RADIUS[style]} frame={radius.panel.borderRadius} className="absolute inset-0 size-full" />
                 <ShapeProvider defaultShape={style}>
                   <span
                     key={slot}
