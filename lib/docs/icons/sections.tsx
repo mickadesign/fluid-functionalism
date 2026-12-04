@@ -1071,26 +1071,6 @@ function SpecimenTile({
     observer.observe(grid);
     return () => observer.disconnect();
   }, []);
-  // The whole set is some 4,000px tall on a phone: the grid scrolls inside
-  // the tile, the search staying above it, and fades out at the bottom
-  // while there is more below.
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [more, setMore] = useState(false);
-  useLayoutEffect(() => {
-    const scroller = scrollRef.current;
-    const grid = gridRef.current;
-    if (!scroller || !grid) return;
-    const check = () => setMore(scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1);
-    check();
-    const observer = new ResizeObserver(check);
-    observer.observe(scroller);
-    observer.observe(grid);
-    scroller.addEventListener("scroll", check, { passive: true });
-    return () => {
-      observer.disconnect();
-      scroller.removeEventListener("scroll", check);
-    };
-  }, []);
   return (
     <Backdrop art={art} className="aspect-auto p-8 md:col-span-2">
       {/* The real InputField, bare on the mesh: dark tokens for white text,
@@ -1126,13 +1106,11 @@ function SpecimenTile({
       {/* Each icon's name in the library's tooltip: one bubble that glides
           from icon to icon under the pointer. */}
       <TooltipGroup>
-        <div
-          ref={scrollRef}
-          className={cn(
-            "relative max-h-[70svh] overflow-y-auto [scrollbar-color:rgb(255_255_255/0.5)_transparent] [scrollbar-width:thin]",
-            more && "[mask-image:linear-gradient(to_bottom,black_calc(100%-48px),transparent)]",
-          )}
-        >
+        {/* The whole set is some 4,000px tall on a phone: past two screens
+            the grid scrolls inside the tile, the search staying above it.
+            It runs to the tile's bottom edge, which cuts the last row in
+            view; the tile's padding comes back under the last icons. */}
+        <div className="relative -mb-8 max-h-[210svh] overflow-y-auto pb-8 [scrollbar-color:rgb(255_255_255/0.5)_transparent] [scrollbar-width:thin]">
         <div ref={gridRef} className="relative grid grid-cols-[repeat(auto-fill,minmax(36px,1fr))] gap-y-4" style={{ color: "#fff" }}>
           {shown.map((slot) => {
             const Icon = icons[slot];
