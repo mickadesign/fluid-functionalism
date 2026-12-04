@@ -524,7 +524,9 @@ function CornersTile() {
                 <ShapeProvider defaultShape={style}>
                   {/* InputCopy's icon swap, the old icon out before the new one
                       in, on the moderate spring. At this size the scale stays
-                      slight and a blur carries the change. */}
+                      slight and a blur carries the change. The columns go left
+                      to right, 20ms apart: the delay is on the exit alone,
+                      since each enter already waits for its own exit. */}
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.span
                       key={slot}
@@ -532,7 +534,7 @@ function CornersTile() {
                       style={{ color: "#fff" }}
                       initial={{ opacity: 0, scale: 0.96, filter: "blur(4px)" }}
                       animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-                      exit={{ opacity: 0, scale: 0.96, filter: "blur(4px)" }}
+                      exit={{ opacity: 0, scale: 0.96, filter: "blur(4px)", transition: { ...spring.moderate, delay: at * 0.02 } }}
                       transition={spring.moderate}
                     >
                       {Icon && <Icon size={240} strokeWidth={1.5} className="size-full" />}
