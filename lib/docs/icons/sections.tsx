@@ -1272,12 +1272,12 @@ export function SkillName() {
 /** Where the film is served: the icon site. It plays from there on any page. */
 export const ICONS_SITE = "https://icons.fluidfunctionalism.com";
 
-/** The video's four beats, by where each starts in the film (seconds). */
+/** The video's three beats, by where each starts in the film (seconds).
+ *  The second covers both picks: the metaphor (8s) and the draft (11s). */
 const SKILL_STEPS: { at: number; title: string }[] = [
   { at: 0, title: "Ask for a new icon" },
-  { at: 8, title: "Pick one of three metaphors" },
-  { at: 11, title: "Pick one of six drafts" },
-  { at: 18, title: "Get it in every corner style" },
+  { at: 8, title: "Pick your favourite" },
+  { at: 18, title: "Get every corner style" },
 ];
 const FILM_LENGTH = 29.5;
 
@@ -1292,7 +1292,7 @@ export function SkillFilm({ origin = ICONS_SITE }: { origin?: string }) {
         Ask for a meaning and <SkillName /> checks the set, proposes three metaphors, draws six drafts on the grid
         and hands you the pick in every corner style.
       </SectionHeading>
-      <div className="flex flex-col gap-3 md:col-span-2">
+      <div className="@container flex flex-col gap-3 md:col-span-2">
         <div style={radius.tile} className="relative aspect-video overflow-hidden border border-border bg-background">
           <FilmVideo ref={video} origin={origin} />
         </div>
@@ -1350,7 +1350,7 @@ function FilmSteps({ video }: { video: React.RefObject<HTMLVideoElement | null> 
   return (
     <ol
       ref={list}
-      className="relative grid grid-cols-2 gap-1 @2xl:grid-cols-4"
+      className="relative grid grid-cols-1 gap-1 @xl:grid-cols-3"
       onMouseMove={handlers.onMouseMove}
       onMouseEnter={handlers.onMouseEnter}
       onMouseLeave={handlers.onMouseLeave}
