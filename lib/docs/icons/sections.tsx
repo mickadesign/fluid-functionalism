@@ -1302,11 +1302,16 @@ export function SkillFilm({ origin = ICONS_SITE }: { origin?: string }) {
   );
 }
 
-/** The film's steps under it: the one playing lights up and fills its bar,
- *  and a click jumps the film there. Its own component, so the per-frame
+/** The film's steps under it, as one list in the system's manner: the step
+ *  playing sits on a surface that glides to the next one and fills as the
+ *  step plays, its title at the selected weight; the hover highlight glides
+ *  under the pointer, and a click jumps the film there. Its own component, so the per-frame
  *  progress only re-renders the steps, not the hero around them. */
 function FilmSteps({ video }: { video: React.RefObject<HTMLVideoElement | null> }) {
   const sizeVariant = useSizeVariant();
+  const shape = useShape();
+  const list = useRef<HTMLOListElement>(null);
+  const { activeIndex: hovered, itemRects, handlers, registerItem } = useFluidHover(list, { axis: "xy" });
   const [step, setStep] = useState(0);
   const [progress, setProgress] = useState(0);
 
@@ -1338,39 +1343,71 @@ function FilmSteps({ video }: { video: React.RefObject<HTMLVideoElement | null> 
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) el.play().catch(() => {});
   };
 
+  const stepRect = itemRects[step];
+  const hoverRect = hovered !== null && hovered !== step ? itemRects[hovered] : null;
+  const borderRadius = shape.containerRadius;
+
   return (
-        <ol className="grid grid-cols-2 gap-x-4 gap-y-3 @2xl:grid-cols-4">
-          {SKILL_STEPS.map((s, i) => (
-            <li key={s.title}>
-              <button
-                type="button"
-                onClick={() => seek(i)}
-                aria-current={i === step ? "step" : undefined}
-                className="group flex w-full flex-col text-left"
-              >
-                <span className="relative h-0.5 w-full overflow-hidden rounded-full bg-border">
-                  <span
-                    className="absolute inset-y-0 left-0 bg-foreground"
-                    style={{ width: `${i < step ? 100 : i === step ? progress * 100 : 0}%` }}
-                  />
-                </span>
-                {/* Set like a Card's title and description: the subtitle role
-                    for both, 12px under the bar, 4px between them. */}
-                <span
-                  className={cn(
-                    "pt-3 transition-colors duration-80",
-                    typeClass("subtitle", sizeVariant),
-                    i === step ? "text-foreground" : "text-muted-foreground group-hover:text-foreground",
-                  )}
-                  style={{ fontVariationSettings: fontWeights.normal }}
-                >
-                  {s.title}
-                </span>
-                <span className={cn("pt-1 text-muted-foreground", typeClass("subtitle", sizeVariant))}>{s.detail}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
+    <ol
+      ref={list}
+      className="relative grid grid-cols-2 gap-1 @2xl:grid-cols-4"
+      onMouseMove={handlers.onMouseMove}
+      onMouseEnter={handlers.onMouseEnter}
+      onMouseLeave={handlers.onMouseLeave}
+    >
+      {/* The playing step's surface, gliding to the next; its fill is the
+          step's progress. */}
+      {stepRect && (
+        <motion.span
+          aria-hidden
+          className="pointer-events-none absolute overflow-hidden bg-foreground/[0.05]"
+          initial={false}
+          animate={{ left: stepRect.left, top: stepRect.top, width: stepRect.width, height: stepRect.height, borderRadius }}
+          transition={spring.moderate}
+        >
+          <span className="absolute inset-y-0 left-0 bg-foreground/[0.06]" style={{ width: `${progress * 100}%` }} />
+        </motion.span>
+      )}
+      <AnimatePresence>
+        {hoverRect && (
+          <motion.span
+            key="hover"
+            aria-hidden
+            className="pointer-events-none absolute bg-foreground/[0.04]"
+            initial={{ ...hoverRect, borderRadius, opacity: 0 }}
+            animate={{ ...hoverRect, borderRadius, opacity: 1 }}
+            exit={{ opacity: 0, transition: spring.fast.exit }}
+            transition={{ ...spring.fast, opacity: { duration: 0.08 } }}
+          />
+        )}
+      </AnimatePresence>
+      {SKILL_STEPS.map((s, i) => (
+        <li key={s.title} className="flex">
+          <button
+            ref={(el) => registerItem(i, el)}
+            type="button"
+            onClick={() => seek(i)}
+            aria-current={i === step ? "step" : undefined}
+            className="relative flex w-full cursor-pointer flex-col gap-1 p-3 text-left outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
+            style={{ borderRadius }}
+          >
+            {/* The selected weight on the playing step; the weight tokens
+                hold the width, so nothing shifts. */}
+            <span
+              className={cn(
+                "transition-[color,font-variation-settings] duration-80",
+                typeClass("subtitle", sizeVariant),
+                i === step || i === hovered ? "text-foreground" : "text-muted-foreground",
+              )}
+              style={{ fontVariationSettings: i === step ? fontWeights.semibold : fontWeights.normal }}
+            >
+              {s.title}
+            </span>
+            <span className={cn("text-muted-foreground", typeClass("subtitle", sizeVariant))}>{s.detail}</span>
+          </button>
+        </li>
+      ))}
+    </ol>
   );
 }
 
