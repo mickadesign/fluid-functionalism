@@ -1482,6 +1482,7 @@ export function IconsSections({
   cornersEnd,
   sizesEnd,
   end,
+  specimen = true,
   specimenEmpty,
   headings = "display",
 }: {
@@ -1494,6 +1495,9 @@ export function IconsSections({
   cornersEnd?: ReactNode;
   sizesEnd?: ReactNode;
   end?: ReactNode;
+  /** The whole-set tile, with its search: the icon site's, which has the
+   *  whole set to show. The docs page leaves it out. */
+  specimen?: boolean;
   /** What the whole-set tile says when its search finds nothing. */
   specimenEmpty?: (query: string) => ReactNode;
   /** "docs" sets the headings in the docs site's page-title style and
@@ -1521,7 +1525,7 @@ export function IconsSections({
       <KeylineTile slots={keylineSlots} pixels />
       <SettingsTile />
       <ComposerTile />
-      <SpecimenTile slots={slots} icons={fullSet} empty={specimenEmpty} />
+      {specimen && <SpecimenTile slots={slots} icons={fullSet} empty={specimenEmpty} />}
       <SectionHeading title="Crisp at 12px. Calm at 48px." />
       <SizesTile />
       {sizesEnd}
