@@ -74,7 +74,7 @@ export const componentEntries: ComponentEntry[] = [
  *  few people before the launch: not in the sidebar, ⌘K, the Showcase,
  *  /demo, prev/next, the changelog marks, the sitemap, llms.txt or the
  *  README, and noindex. Delete a slug here to launch it. */
-export const UNLISTED_SLUGS: ReadonlySet<string> = new Set<string>([]);
+export const UNLISTED_SLUGS: ReadonlySet<string> = new Set<string>(["icons"]);
 
 /** The listed components: what navigation, search and indexes show. */
 export const componentList: ComponentEntry[] = componentEntries.filter((c) => !UNLISTED_SLUGS.has(c.slug));
@@ -88,11 +88,12 @@ export const skillEntry: SystemEntry = {
   description: "Gives your coding agent the components and the craft behind them, then puts both to work on your project.",
 };
 
-/** The sidebar's System group, in its order: the systems plus the skill
- *  page, alphabetical like the rest of the list. */
-export const systemNavList: SystemEntry[] = [...systemList, skillEntry].sort((a, b) =>
-  a.name.localeCompare(b.name)
-);
+/** The sidebar's System group, in its order: the listed systems plus the
+ *  skill page, alphabetical like the rest of the list. An unlisted system
+ *  stays in `systemList`, which its own page and install prompt read. */
+export const systemNavList: SystemEntry[] = [...systemList, skillEntry]
+  .filter((s) => !UNLISTED_SLUGS.has(s.slug))
+  .sort((a, b) => a.name.localeCompare(b.name));
 
 /** System pages announced in the sidebar before they exist: a disabled row
  *  marked Soon, in alphabetical place, and nowhere else (no URL, ⌘K,
