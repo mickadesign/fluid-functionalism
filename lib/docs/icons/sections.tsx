@@ -311,9 +311,18 @@ function SidebarTile() {
                 {["#ff5f57", "#febc2e", "#28c840"].map((c) => (
                   <span key={c} className="size-3 rounded-full opacity-40" style={{ background: c }} />
                 ))}
-                <PanelLeft size={16} strokeWidth={1.5} className="ml-3 text-muted-foreground" />
-                <ArrowLeft size={16} strokeWidth={1.5} className="ml-auto text-muted-foreground" />
-                <ArrowRight size={16} strokeWidth={1.5} className="text-muted-foreground opacity-50" />
+                {/* The window's controls as ghost buttons, so they answer the
+                    pointer. Their 28px boxes are pulled in by the 6px each
+                    adds around its 16px icon, so the icons stay where they were. */}
+                <Button size="icon-compact" variant="ghost" aria-label="Toggle sidebar" className="ml-1.5 [&_svg]:!size-4">
+                  <PanelLeft size={16} strokeWidth={1.5} />
+                </Button>
+                <Button size="icon-compact" variant="ghost" aria-label="Back" className="-mr-2 ml-auto [&_svg]:!size-4">
+                  <ArrowLeft size={16} strokeWidth={1.5} />
+                </Button>
+                <Button size="icon-compact" variant="ghost" aria-label="Forward" disabled className="-mr-1.5 [&_svg]:!size-4">
+                  <ArrowRight size={16} strokeWidth={1.5} />
+                </Button>
               </div>
               <SidebarMenu aria-label="Navigate">
                 {NAV.map(([slot, label]) => (
