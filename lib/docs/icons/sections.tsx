@@ -1085,8 +1085,9 @@ function SizesTile() {
  *  buttons. */
 const SectionsStyleContext = createContext<"display" | "docs">("display");
 
-/** A section's display headline and its one paragraph, across the grid. */
-export function SectionHeading({ id, title, children }: { id?: string; title: ReactNode; children?: ReactNode }) {
+/** A section's display headline and its one paragraph, across the grid.
+ *  `wide` lets a long headline run past the usual 18ch measure. */
+export function SectionHeading({ id, title, wide = false, children }: { id?: string; title: ReactNode; wide?: boolean; children?: ReactNode }) {
   if (useContext(SectionsStyleContext) === "docs") {
     // A doc page's section heading: the page title's style (DocPage's h1, the
     // display role in bold) as an h2, and a body line; 80px of padding after
@@ -1103,7 +1104,10 @@ export function SectionHeading({ id, title, children }: { id?: string; title: Re
   return (
     <div id={id} className="@container flex scroll-mt-6 flex-col items-start gap-4 pb-4 pt-24 md:col-span-2">
       <h2
-        className="font-heading-display max-w-[18ch] text-[28px] leading-[1.1] text-foreground [text-wrap:balance] @md:text-[34px] @2xl:text-[40px]"
+        className={cn(
+          "font-heading-display text-[28px] leading-[1.1] text-foreground [text-wrap:balance] @md:text-[34px] @2xl:text-[40px]",
+          wide ? "max-w-[32ch]" : "max-w-[18ch]",
+        )}
         style={{ fontVariationSettings: fontWeights.semibold }}
       >
         {title}
@@ -1238,6 +1242,8 @@ export function SkillFilm({ origin = ICONS_SITE }: { origin?: string }) {
   return (
     <>
       <SectionHeading
+        // Wide enough for the command on one line, where the page is.
+        wide
         title={
           <>
             Missing an icon?
