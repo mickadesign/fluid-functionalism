@@ -810,10 +810,10 @@ function ComposerTile() {
   return (
     // A dark tile in either theme, so its text and surfaces take the dark tokens.
     <div className="dark relative aspect-[3/4] overflow-hidden bg-[#1c1c1c]" style={radius.tile}>
-      {/* The thread at twice its size, held by its bottom left corner: the
-          tile shows the icons under an answer and in the composer, and crops
-          the rest. p-3 doubles to the other tiles' p-6. */}
-      <div className="absolute inset-0 flex origin-bottom-left scale-[2] flex-col justify-end gap-3 p-3">
+      {/* The thread at one and a half times its size, held by its bottom
+          left corner: the tile shows the icons under an answer and in the
+          composer, and crops the rest. p-4 scales to the other tiles' p-6. */}
+      <div className="absolute inset-0 flex origin-bottom-left scale-[1.5] flex-col justify-end gap-3 p-4">
       {THREAD.map(({ from, text }, i) =>
         from === "you" ? (
           // ChatMessage's user bubble: the accent mixed into the page.
