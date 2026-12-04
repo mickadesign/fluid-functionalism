@@ -522,13 +522,21 @@ function CornersTile() {
               <span className="relative aspect-square w-full max-w-[240px]">
                 <KeylineGrid guide={GUIDE_RADIUS[style]} frame={cornerOf(style)} className="absolute inset-0 size-full" />
                 <ShapeProvider defaultShape={style}>
-                  <span
-                    key={slot}
-                    className="absolute inset-0 animate-[corner-in_320ms_cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none"
-                    style={{ color: "#fff" }}
-                  >
-                    {Icon && <Icon size={240} strokeWidth={1.5} className="size-full" />}
-                  </span>
+                  {/* InputCopy's icon swap: the old icon shrinks out, then
+                      the new one grows in, on the fast spring. */}
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.span
+                      key={slot}
+                      className="absolute inset-0"
+                      style={{ color: "#fff" }}
+                      initial={{ opacity: 0, scale: 0.6 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.8 }}
+                      transition={spring.fast}
+                    >
+                      {Icon && <Icon size={240} strokeWidth={1.5} className="size-full" />}
+                    </motion.span>
+                  </AnimatePresence>
                 </ShapeProvider>
               </span>
               <span
@@ -541,7 +549,6 @@ function CornersTile() {
           );
         })}
       </div>
-      <style>{"@keyframes corner-in { from { opacity: 0; transform: scale(0.96); } }"}</style>
     </div>
   );
 }
