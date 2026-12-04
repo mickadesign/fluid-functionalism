@@ -90,7 +90,6 @@ export default function IconsPage() {
         <IconsSections
           slots={SLOTS}
           headings="docs"
-          specimen={false}
           sizesEnd={
             // The size of the full library: the accent tile, its one line in white.
             <Backdrop art={art} className="aspect-auto flex items-center justify-center px-8 py-16 text-center md:col-span-2">

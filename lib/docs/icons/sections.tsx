@@ -12,7 +12,7 @@
 // icons themselves, the icons' corners.
 // ---------------------------------------------------------------------------
 
-import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from "react";
+import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useFluidHover } from "@/registry/default/hooks/use-fluid-hover";
 import { cn } from "@/lib/utils";
@@ -44,7 +44,6 @@ import { Tooltip, TooltipGroup } from "@/registry/radix/tooltip";
 import { surfaceClasses } from "@/lib/surface-classes";
 import { Switch } from "@/components/flavored/switch";
 import { Slider } from "@/registry/radix/slider";
-import { InputField, InputGroup } from "@/registry/default/input-group";
 import { Card, CardGroup, CardHeader, CardMedia, CardTitle } from "@/registry/default/card";
 import { readOutline, type Outline, type Pt } from "@/lib/docs/icons/path-inspect";
 import { ShapeProvider, shapeMap, useShape, useShapeContext, type ShapeVariant } from "@/lib/shape-context";
@@ -1081,125 +1080,6 @@ function SizesTile() {
   );
 }
 
-// ── The whole set ────────────────────────────────────────────
-
-/** How much larger the whole-set search draws than the library's field. */
-const SEARCH_ZOOM = 1.5;
-/** The library field's padding before its icon (px-3), before the zoom. */
-const SEARCH_PAD = 12;
-/** The library field's height (h-9), before the zoom. */
-const SEARCH_HEIGHT = 36;
-
-function SpecimenTile({
-  slots,
-  icons: own,
-  empty,
-}: {
-  slots: string[];
-  icons?: Record<string, IconComponent>;
-  /** What the tile says when a search finds nothing; a plain line when not given. */
-  empty?: (query: string) => ReactNode;
-}) {
-  const all = useAllIcons();
-  const icons = own ?? all;
-  const art = useAccentArt();
-  const [query, setQuery] = useState("");
-  // Every word typed has to be in the name: "arrow up" finds arrow-up-right.
-  const words = query.toLowerCase().split(/[\s-]+/).filter(Boolean);
-  const shown = words.length ? slots.filter((slot) => words.every((w) => slot.includes(w))) : slots;
-  // The field is drawn half again as large (SEARCH_ZOOM), so its 16px icon
-  // lands at the grid's 24px; the stroke is thinned by as much, so it lands
-  // on the grid's stroke too, and still wakes on hover and focus.
-  const SearchIcon = all.search;
-  const SearchGlyph = useMemo<IconComponent>(
-    () =>
-      function SearchGlyph({ strokeWidth = 1.5, ...props }) {
-        return <SearchIcon {...props} strokeWidth={Number(strokeWidth) / SEARCH_ZOOM} />;
-      },
-    [SearchIcon],
-  );
-  // The grid centers each icon in a cell that stretches with the tile, so
-  // its first icon sits a few px in from the edge. The field moves left by
-  // the rest of its own padding, so both icons start at the same x, and up
-  // by as much as it takes for the search icon to sit as far from the
-  // tile's top as from its left.
-  const gridRef = useRef<HTMLDivElement>(null);
-  const [inset, setInset] = useState(0);
-  const pull = SEARCH_PAD * SEARCH_ZOOM - inset;
-  const lift = (SEARCH_HEIGHT * SEARCH_ZOOM - 24) / 2 - inset;
-  useLayoutEffect(() => {
-    const grid = gridRef.current;
-    if (!grid) return;
-    const measure = () => {
-      const cell = grid.firstElementChild?.getBoundingClientRect().width;
-      if (cell) setInset((cell - 24) / 2);
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(grid);
-    return () => observer.disconnect();
-  }, []);
-  return (
-    <Backdrop art={art} className="aspect-auto p-8 md:col-span-2">
-      {/* The real InputField, bare on the mesh: dark tokens for white text,
-          no outline at rest (focus still draws one), and a placeholder
-          lifted so it reads on the light blue. */}
-      <div className="relative mb-8" style={{ marginLeft: -pull, marginTop: -lift }}>
-      <div
-        className="dark text-foreground"
-        style={{ "--border": "transparent", "--muted-foreground": "rgb(255 255 255 / 0.9)", zoom: SEARCH_ZOOM } as CSSProperties}
-      >
-        <InputGroup className="w-full">
-          <InputField
-            index={0}
-            label="Search icons"
-            labelHidden
-            placeholder={`Search ${slots.length} icons`}
-            icon={SearchGlyph}
-            value={query}
-            onChange={setQuery}
-          />
-        </InputGroup>
-      </div>
-      </div>
-      {shown.length === 0 && (
-        <div className="relative py-12" style={{ color: "#fff" }}>
-          {empty ? (
-            empty(query.trim())
-          ) : (
-            <p className={cn("text-center", typeClass("subtitle"))}>No icon matches &ldquo;{query.trim()}&rdquo;.</p>
-          )}
-        </div>
-      )}
-      {/* Each icon's name in the library's tooltip: one bubble that glides
-          from icon to icon under the pointer. */}
-      <TooltipGroup>
-        {/* The whole set is some 4,000px tall on a phone: past two screens
-            the grid scrolls inside the tile, the search staying above it.
-            It runs to the tile's bottom edge, which cuts the last row in
-            view; the tile's padding comes back under the last icons. */}
-        <div className="relative -mb-8 max-h-[210svh] overflow-y-auto pb-8 [scrollbar-color:rgb(255_255_255/0.5)_transparent] [scrollbar-width:thin]">
-        <div ref={gridRef} className="relative grid grid-cols-[repeat(auto-fill,minmax(36px,1fr))] gap-y-4" style={{ color: "#fff" }}>
-          {shown.map((slot) => {
-            const Icon = icons[slot];
-            return (
-              <span key={slot} className="flex justify-center">
-                <Tooltip content={slot}>
-                  <span className="inline-flex">
-                    <Icon size={24} strokeWidth={1.5} />
-                  </span>
-                </Tooltip>
-              </span>
-            );
-          })}
-        </div>
-        </div>
-      </TooltipGroup>
-    </Backdrop>
-  );
-}
-
-
 /** How the sections read: "display", the icon site's headlines and large
  *  buttons, or "docs", the docs site's page-title headings and smaller
  *  buttons. */
@@ -1563,35 +1443,27 @@ export function SkillRules() {
 }
 
 /** The sections in page order, each a display heading and its tiles. A page
- *  adds its own in the slots: `hero` opens the page, `cornersEnd` and
- *  `sizesEnd` close those sections, `end` follows the last one. `fullSet`
- *  draws the specimen grid instead of the provider's icons. */
+ *  adds its own in the slots: `hero` opens the page, `cornersEnd`, `gridEnd` and
+ *  `sizesEnd` close those sections, `end` follows the last one. */
 export function IconsSections({
   slots,
   keylineSlots = slots,
-  fullSet,
   hero,
   cornersEnd,
+  gridEnd,
   sizesEnd,
   end,
-  specimen = true,
-  specimenEmpty,
   headings = "display",
 }: {
   slots: IconName[];
   /** The icons the keyline tile cycles, when not all of `slots`: the ones
    *  drawn as vectors, so its inspect view has an outline to show. */
   keylineSlots?: IconName[];
-  fullSet?: Record<string, IconComponent>;
   hero?: ReactNode;
   cornersEnd?: ReactNode;
+  gridEnd?: ReactNode;
   sizesEnd?: ReactNode;
   end?: ReactNode;
-  /** The whole-set tile, with its search: the icon site's, which has the
-   *  whole set to show. The docs page leaves it out. */
-  specimen?: boolean;
-  /** What the whole-set tile says when its search finds nothing. */
-  specimenEmpty?: (query: string) => ReactNode;
   /** "docs" sets the headings in the docs site's page-title style and
    *  the call-to-action buttons smaller. */
   headings?: "display" | "docs";
@@ -1619,7 +1491,7 @@ export function IconsSections({
       <KeylineTile slots={keylineSlots} pixels />
       <SettingsTile />
       <ComposerTile />
-      {specimen && <SpecimenTile slots={slots} icons={fullSet} empty={specimenEmpty} />}
+      {gridEnd}
       <SectionHeading title="Crisp at 12px. Calm at 48px" />
       <SizesTile />
       {sizesEnd}
