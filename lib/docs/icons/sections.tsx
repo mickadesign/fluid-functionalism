@@ -1274,7 +1274,7 @@ export const ICONS_SITE = "https://icons.fluidfunctionalism.com";
 
 /** The video's four beats, by where each starts in the film (seconds). */
 const SKILL_STEPS: { at: number; title: string; detail: string }[] = [
-  { at: 0, title: "Ask for a meaning", detail: "In plain words, in your editor." },
+  { at: 0, title: "Ask for a new icon", detail: "In plain words, in your editor." },
   { at: 8, title: "Pick a metaphor", detail: "Three ideas, one recommended." },
   { at: 11, title: "Pick a draft", detail: "Six drawn on the set's grid." },
   { at: 18, title: "Get every corner style", detail: "Sharp, Rounded, Pill, in place." },
