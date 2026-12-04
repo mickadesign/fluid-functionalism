@@ -1069,13 +1069,33 @@ function SizesTile() {
   return (
     <div style={useTileRadius().tile} className="flex flex-col justify-center gap-5 overflow-hidden border border-border bg-background p-8 md:col-span-2">
       {SHEET_SIZES.map((px) => (
-        <div key={px} className="flex items-center" style={{ gap: px * 0.9 }}>
-          {sheet.map((slot) => {
-            const Icon = icons[slot];
-            return <Icon key={slot} size={px} strokeWidth={1.5} />;
-          })}
-        </div>
+        <SizesRow key={px} px={px} sheet={sheet} icons={icons} />
       ))}
+    </div>
+  );
+}
+
+/** One size's row. Icons keep their size: a row wider than the tile wraps,
+ *  and the row is as tall as one icon, so the ones that don't fit drop out
+ *  whole instead of being squeezed or cut. The height is read off the first
+ *  icon, since a page may scale the sizes it's asked for. */
+function SizesRow({ px, sheet, icons }: { px: number; sheet: string[]; icons: Record<string, IconComponent> }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState<number>();
+  useLayoutEffect(() => {
+    const drawn = Number(ref.current?.firstElementChild?.getAttribute("height"));
+    if (drawn && drawn !== height) setHeight(drawn);
+  });
+  return (
+    <div
+      ref={ref}
+      className={cn("flex items-center overflow-hidden [&>svg]:shrink-0", height !== undefined && "flex-wrap")}
+      style={{ columnGap: px * 0.9, rowGap: px, height }}
+    >
+      {sheet.map((slot) => {
+        const Icon = icons[slot];
+        return <Icon key={slot} size={px} strokeWidth={1.5} />;
+      })}
     </div>
   );
 }
@@ -1085,9 +1105,9 @@ function SizesTile() {
  *  buttons. */
 const SectionsStyleContext = createContext<"display" | "docs">("display");
 
-/** A section's display headline and its one paragraph, across the grid.
- *  `wide` lets a long headline run past the usual 18ch measure. */
-export function SectionHeading({ id, title, wide = false, children }: { id?: string; title: ReactNode; wide?: boolean; children?: ReactNode }) {
+/** A section's display headline and its one paragraph, across the grid. The
+ *  headline runs the grid's width: one line where the page is wide enough. */
+export function SectionHeading({ id, title, children }: { id?: string; title: ReactNode; children?: ReactNode }) {
   if (useContext(SectionsStyleContext) === "docs") {
     // A doc page's section heading: the page title's style (DocPage's h1, the
     // display role in bold) as an h2, and a body line; 80px of padding after
@@ -1104,10 +1124,7 @@ export function SectionHeading({ id, title, wide = false, children }: { id?: str
   return (
     <div id={id} className="@container flex scroll-mt-6 flex-col items-start gap-4 pb-4 pt-24 md:col-span-2">
       <h2
-        className={cn(
-          "font-heading-display text-[28px] leading-[1.1] text-foreground [text-wrap:balance] @md:text-[34px] @2xl:text-[40px]",
-          wide ? "max-w-[32ch]" : "max-w-[18ch]",
-        )}
+        className="font-heading-display text-[28px] leading-[1.1] text-foreground [text-wrap:balance] @md:text-[34px] @2xl:text-[40px]"
         style={{ fontVariationSettings: fontWeights.semibold }}
       >
         {title}
@@ -1236,8 +1253,6 @@ export function SkillFilm({ origin = ICONS_SITE }: { origin?: string }) {
   return (
     <>
       <SectionHeading
-        // Wide enough for the command on one line, where the page is.
-        wide
         title={
           <>
             Missing an icon?
