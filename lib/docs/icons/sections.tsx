@@ -334,7 +334,12 @@ function SidebarTile() {
   const radius = useTileRadius();
   return (
     <Backdrop art={NEUTRAL_ART}>
-      <div className="absolute left-[8%] top-[6%] -bottom-10 -right-24 overflow-hidden border border-black/10 bg-background shadow-2xl" style={radius.window}>
+      {/* On a phone or any touch screen the sidebar's list doesn't scroll: a
+          swipe over the tile scrolls the page, not the cropped window. */}
+      <div
+        className="absolute left-[8%] top-[6%] -bottom-10 -right-24 overflow-hidden border border-black/10 bg-background shadow-2xl max-md:[&_[data-sidebar=content]]:!overflow-hidden pointer-coarse:[&_[data-sidebar=content]]:!overflow-hidden"
+        style={radius.window}
+      >
         <SidebarProvider className="h-full min-h-0" persist={false} shortcut={null} width="17rem">
           <Sidebar collapsible="none" variant="inset" className="h-full">
             <SidebarHeader>
@@ -602,8 +607,11 @@ function CornersTile() {
 
 // ── Every stroke with its matching text weight ───────────────
 
-// The strokes a page can set and the body weight each one gives its text.
-const STROKE_STEPS = [1, 1.25, 1.5, 1.75, 2].map((stroke) => ({ stroke, weight: strokeWeight(stroke, 400, 400) }));
+// The strokes a page can set and the text weight that matches each one by
+// eye: a quarter of stroke per 50 of weight, 250 at 1 to 450 at 2, so 1.5
+// pairs with 350. It runs just above the stem of Inter's capital I, which
+// is as thick as these strokes at 217 / 271 / 324 / 378 / 438.
+const STROKE_STEPS = [1, 1.25, 1.5, 1.75, 2].map((stroke) => ({ stroke, weight: stroke * 200 + 50 }));
 /** The stroke whose body weight is nearest `weight`, for the weight slider. */
 const strokeForWeight = (weight: number) =>
   STROKE_STEPS.reduce((a, b) => (Math.abs(b.weight - weight) < Math.abs(a.weight - weight) ? b : a)).stroke;
@@ -656,8 +664,8 @@ function WeightsTile() {
             size="default"
             value={current.weight}
             onChange={(v) => setStroke(strokeForWeight(typeof v === "number" ? v : v[0]))}
-            min={200}
-            max={500}
+            min={250}
+            max={450}
             step={50}
             label="Font-weight"
           />
@@ -755,10 +763,13 @@ function KeylineTile({
   // and stays as it is.
   const [overIcon, setOverIcon] = useState(false);
   const [outline, setOutline] = useState<Outline | null>(null);
+  // The icon on the canvas: during a swap the old one stays until it's out,
+  // so the outline is read once the new one has mounted.
+  const [shownSlot, setShownSlot] = useState(slot);
   useLayoutEffect(() => {
     const svg = canvasRef.current?.querySelector("svg");
     setOutline(overIcon && svg ? readOutline(svg) : null);
-  }, [overIcon, slot, drawnSize, guide]);
+  }, [overIcon, shownSlot, drawnSize, guide]);
   const inspecting = !!outline?.segments.length;
   // Wide tile: the square canvas sizes by height so it never overflows.
   const canvas = cn(
@@ -808,7 +819,24 @@ function KeylineTile({
         className={cn(canvas, "transition-opacity duration-150")}
         style={{ color: "#fff", opacity: inspecting ? 0.14 : 1 }}
       >
-        <Icon size={drawnSize} strokeWidth={1.5} className="h-auto w-full" />
+        {/* The corner styles tile's swap: the old icon out before the new one
+            in, a slight scale and a blur, on the fast spring: the tile
+            cycles on its own, so the change stays brief. */}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span
+            key={slot}
+            ref={(el) => {
+              if (el) setShownSlot(slot);
+            }}
+            className="block"
+            initial={{ opacity: 0, scale: 0.96, filter: "blur(4px)" }}
+            animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+            exit={{ opacity: 0, scale: 0.96, filter: "blur(4px)" }}
+            transition={spring.fast}
+          >
+            <Icon size={drawnSize} strokeWidth={1.5} className="h-auto w-full" />
+          </motion.span>
+        </AnimatePresence>
       </span>
       {inspecting && outline && <OutlineView outline={outline} className={canvas} />}
       {/* The icon's square: hovering it turns the inspect view on. */}
@@ -943,7 +971,7 @@ function ToolbarTile() {
     <Backdrop art={art} className="@container flex flex-col justify-center gap-6 p-8">
       {/* A heading in the site's Headings font (the right panel's setting, or F). */}
       <h2 className="font-heading-display relative text-[34px] leading-[1.15]" style={{ color: "#fff", fontVariationSettings: fontWeights.semibold }}>
-        Draw it once, then make it read at 16px
+        Every detail holds at 16px
       </h2>
       {/* Real toolbar buttons: hover, press and a tooltip on each. Kept in
           the dark theme so it reads the same on the accent in either mode. */}
@@ -1573,14 +1601,14 @@ export function IconsSections({
       {hero}
       {/* Each section: its key visual, then a pair of real-UI tiles that
           show it at work, blue and dark alternating. */}
-      <SectionHeading id="the-set" title="Three corner styles. One set of rules" />
+      <SectionHeading id="the-set" title="Icons that follow your product in every corner" />
       <CornersTile />
       <ToolbarTile />
       <SidebarTile />
       {cornersEnd}
       {/* A page that sets the stroke can set the text weight with it: the
           tiles below show icons and words thickening together. */}
-      <SectionHeading title="Icons and text, one weight" />
+      <SectionHeading title="Icons that match your boldness" />
       <WeightScope>
         <WeightsTile />
         <PosterTile />
