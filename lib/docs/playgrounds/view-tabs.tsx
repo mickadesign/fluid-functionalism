@@ -145,13 +145,14 @@ export function ViewTabs({
     endNaming();
   };
   // (The tabs fire no change for the tab already open: its own click does.)
-  // Only a click on the tab that was open when the press began: the tabs
-  // open one on the press, so by its click the tab just opened is the open
-  // one too, and switching views went straight to naming. A click from the
-  // keyboard (Enter or Space, no press) is on the open tab already.
+  // Only a click on the tab that was open when the press began, pointer
+  // or key: the Radix tabs open one on the press (mousedown, or keydown for
+  // Enter and Space), so by its click the tab just opened is the open one
+  // too, and switching views went straight to naming. A click with no
+  // press before it (a script, assistive tech) goes by the open tab.
   const openAtPress = useRef<number | null>(null);
-  const renameView = (i: number, byPointer: boolean) => {
-    const wasOpen = byPointer ? openAtPress.current : selected;
+  const renameView = (i: number) => {
+    const wasOpen = openAtPress.current ?? selected;
     openAtPress.current = null;
     if (i !== selected || i !== wasOpen || i === 0) return;
     nameView(i, views[i - 1]?.name ?? "");
@@ -240,6 +241,7 @@ export function ViewTabs({
     window.addEventListener("pointercancel", up);
   };
   const onTabsKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Enter" || e.key === " ") openAtPress.current = selected;
     if (!e.altKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
     const from = tabEls().findIndex((t) => t === document.activeElement);
     if (from < 1) return;
@@ -277,7 +279,7 @@ export function ViewTabs({
                 tabDrag?.from === i && "invisible",
                 editing && "pr-8 [&_span]:!text-transparent"
               )}
-              onClick={(e: React.MouseEvent) => renameView(i, e.detail > 0)}
+              onClick={() => renameView(i)}
             />
           );
         })}

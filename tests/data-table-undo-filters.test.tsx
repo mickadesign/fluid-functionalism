@@ -182,7 +182,11 @@ describe("a filter asked to open", () => {
     act(() => void result.current.openFilter("tags"));
     expect(result.current.filtersHidden).toBe(false);
     expect(seen).toEqual([]);
+    // Set from code: not the reader's choice.
     act(() => result.current.setFiltersHidden(true));
-    expect(seen).toEqual([true]);
+    expect(seen).toEqual([]);
+    // The DataTableFilters button.
+    act(() => result.current._pressFiltersHidden(false));
+    expect(seen).toEqual([false]);
   });
 });

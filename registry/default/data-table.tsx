@@ -285,7 +285,8 @@ type UseDataTableOptions<TData> = Omit<TableOptions<TData>, "getCoreRowModel"> &
   /** The reader showed or hid the chips row with the DataTableFilters
    *  button: keep it with their preferences (a cookie, storage, your
    *  database) and hand it back as `filtersHidden` next time. Not called
-   *  when the row comes back on its own, for a filter just added. */
+   *  when the row comes back on its own, for a filter just added, nor
+   *  for `table.setFiltersHidden` called from code. */
   onFiltersHiddenChange?: (hidden: boolean) => void;
 };
 
@@ -488,12 +489,17 @@ function useDataTable<TData>({
         filterRequest,
         _registerChips: registerChips,
         filtersHidden,
-        // The row back on its own (no filter left to tuck away): not the
-        // reader's choice, so nothing is reported.
-        _showFilters: () => setFiltersHidden(false),
+        // The reader's own press on the DataTableFilters button: the one
+        // change that is reported. Set from code (setFiltersHidden below,
+        // the row back with no filter left to tuck away), it is not theirs
+        // to remember.
+        _pressFiltersHidden: (hidden: boolean) => {
+          setFiltersHidden(hidden);
+          if (hidden) setFilterRequest(null);
+          hiddenChangeRef.current?.(hidden);
+        },
         setFiltersHidden: (hidden: boolean) => {
           setFiltersHidden(hidden);
-          hiddenChangeRef.current?.(hidden);
           // The chip last asked to open has been seen: brought back, the
           // row shows its chips closed instead of opening that one again.
           if (hidden) setFilterRequest(null);
@@ -565,7 +571,8 @@ interface DataTableExtras {
    *  DataTableFilters button toggles it). The filters still apply. */
   filtersHidden: boolean;
   setFiltersHidden: (hidden: boolean) => void;
-  _showFilters: () => void;
+  /** @internal The DataTableFilters button: sets it and reports it. */
+  _pressFiltersHidden: (hidden: boolean) => void;
 }
 
 type DataTableInstance<TData> = TanStackTable<TData> & DataTableExtras;
@@ -7118,7 +7125,7 @@ function DataTableFilters<TData>({
             aria-label="Filters"
             aria-pressed={!hidden}
             active={!hidden}
-            onClick={() => extras.setFiltersHidden?.(!hidden)}
+            onClick={() => extras._pressFiltersHidden?.(!hidden)}
           >
             <FilterIcon />
           </Button>
@@ -7353,11 +7360,11 @@ function DataTableFilterChips<TData>({
   // Tucked away by its button (DataTableFilters). With no filter left
   // there is nothing to tuck: the next one shows.
   const hidden = !!extras.filtersHidden;
-  const show = extras._showFilters;
+  const setHidden = extras.setFiltersHidden;
   const none = active.length === 0;
   useEffect(() => {
-    if (none && hidden) show?.();
-  }, [none, hidden, show]);
+    if (none && hidden) setHidden?.(false);
+  }, [none, hidden, setHidden]);
 
   const set = (column: Column<TData, unknown>, value: DataTableFilterValue | undefined) => {
     column.setFilterValue(value);
