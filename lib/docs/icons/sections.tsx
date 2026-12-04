@@ -61,6 +61,9 @@ export const PageStrokeProvider = PageStrokeContext.Provider;
 export const usePageStroke = () => useContext(PageStrokeContext);
 /** Sets the page's stroke, when the page lets the tiles set it. */
 const SetPageStrokeContext = createContext<((stroke: number) => void) | null>(null);
+/** The stroke and its text weights, held back for the weights section alone
+ *  (StrokeWeight's `scope="section"`); WeightScope applies them there. */
+const ScopedStrokeContext = createContext<{ stroke: number; vars: React.CSSProperties } | null>(null);
 
 /** An icon drawn at the page's stroke: whatever strokeWidth a component asks
  *  for, scaled by the page's stroke over the 1.5 rest stroke. Stable, so a
@@ -96,14 +99,18 @@ function strokeWeight(stroke: number, base: number, slope: number) {
  *  thicken together: 1.5 keeps 400 / 550 / 700, 1 is 200 / 400 / 600. Above
  *  1.5 the type rises half as fast, since a heavier stroke reads bolder than
  *  the same step in type: 1.75 is 450 / 588 / 725, 2 is 500 / 625 / 750.
- *  `onStrokeChange` lets the weights tile's sliders set it. */
+ *  `onStrokeChange` lets the weights tile's sliders set it. `scope` is how
+ *  far the stroke reaches: the whole page, or only the weights section, so
+ *  its sliders demonstrate the idea without redrawing every other tile. */
 export function StrokeWeight({
   stroke,
   onStrokeChange,
+  scope = "page",
   children,
 }: {
   stroke: number;
   onStrokeChange?: (stroke: number) => void;
+  scope?: "page" | "section";
   children: ReactNode;
 }) {
   const vars = {
@@ -111,6 +118,16 @@ export function StrokeWeight({
     "--w-semibold": strokeWeight(stroke, 550, 300),
     "--w-bold": strokeWeight(stroke, 700, 200),
   } as React.CSSProperties;
+  if (scope === "section") {
+    return (
+      <SetPageStrokeContext.Provider value={onStrokeChange ?? null}>
+        <ScopedStrokeContext.Provider value={{ stroke, vars }}>
+          <style>{STROKE_WEIGHT_CSS}</style>
+          {children}
+        </ScopedStrokeContext.Provider>
+      </SetPageStrokeContext.Provider>
+    );
+  }
   return (
     <PageStrokeProvider value={stroke}>
       <SetPageStrokeContext.Provider value={onStrokeChange ?? null}>
@@ -119,6 +136,20 @@ export function StrokeWeight({
           {children}
         </div>
       </SetPageStrokeContext.Provider>
+    </PageStrokeProvider>
+  );
+}
+
+/** The weights section's tiles: where a section-scoped stroke applies. Its
+ *  wrapper has no box of its own, so the tiles stay in the page's grid. */
+function WeightScope({ children }: { children: ReactNode }) {
+  const scoped = useContext(ScopedStrokeContext);
+  if (!scoped) return <>{children}</>;
+  return (
+    <PageStrokeProvider value={scoped.stroke}>
+      <div className="stroke-weight contents" style={scoped.vars}>
+        {children}
+      </div>
     </PageStrokeProvider>
   );
 }
@@ -1550,9 +1581,11 @@ export function IconsSections({
       {/* A page that sets the stroke can set the text weight with it: the
           tiles below show icons and words thickening together. */}
       <SectionHeading title="Icons and text, one weight" />
-      <WeightsTile />
-      <PosterTile />
-      <MenuTile />
+      <WeightScope>
+        <WeightsTile />
+        <PosterTile />
+        <MenuTile />
+      </WeightScope>
       <SectionHeading title="One grid. Every gap measured" />
       <KeylineTile slots={keylineSlots} pixels />
       <SettingsTile />

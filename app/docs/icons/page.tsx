@@ -11,7 +11,7 @@ import { fluidDocsIcons } from "@/lib/docs/icons/icons-fluid-docs";
 import { Backdrop, ICONS_SITE, IconsSections, SectionHeading, SkillFilm, SkillRules, StrokeWeight, useAccentArt, withPageStroke } from "@/lib/docs/icons/sections";
 
 // The page draws Fluid whatever the site's icon setting: it's the set's page.
-// Every icon follows the stroke the weights tile's sliders set.
+// Icons follow the stroke the weights tile's sliders set, in that section only.
 const ICONS = Object.fromEntries(
   Object.entries({ ...fluidIcons, ...fluidDocsIcons }).map(([name, Icon]) => [name, withPageStroke(Icon)]),
 );
@@ -85,7 +85,7 @@ export default function IconsPage() {
       slug="icons"
       showInstall={false}
     >
-      <StrokeWeight stroke={stroke} onStrokeChange={setStroke}>
+      <StrokeWeight stroke={stroke} onStrokeChange={setStroke} scope="section">
       <IconProvider icons={ICONS}>
         <IconsSections
           slots={SLOTS}
