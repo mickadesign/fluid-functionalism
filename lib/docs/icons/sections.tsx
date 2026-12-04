@@ -201,7 +201,9 @@ function MenuTile() {
   const art = useAccentArt();
   let index = 0;
   return (
-    <Backdrop art={art} className="flex items-center justify-center p-6">
+    // From the top: a menu taller than the tile keeps its padding above and
+    // is cut at the bottom.
+    <Backdrop art={art} className="flex items-start justify-center p-6">
       <div className="relative w-full max-w-[260px]">
         <Dropdown>
           {MENU.map((slot, i) =>
