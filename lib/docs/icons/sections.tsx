@@ -47,7 +47,7 @@ import { Slider } from "@/registry/radix/slider";
 import { InputField, InputGroup } from "@/registry/default/input-group";
 import { Card, CardDescription, CardGroup, CardHeader, CardMedia, CardTitle } from "@/registry/default/card";
 import { readOutline, type Outline, type Pt } from "@/lib/docs/icons/path-inspect";
-import { ShapeProvider, useShape, useShapeContext, type ShapeVariant } from "@/lib/shape-context";
+import { ShapeProvider, shapeMap, useShape, useShapeContext, type ShapeVariant } from "@/lib/shape-context";
 
 /** The keyshape guides' corner radius in each Radius: a frame's radius (3)
  *  scaled like the icons' corners (0, 1, 1.5), so a framed icon sits exactly
@@ -389,8 +389,8 @@ export function diamondKeyshape(guide: number) {
 
 /** The 24 grid behind a glyph on black: pixel cells, the canvas frame and its
  *  diagonals, and the keyshapes at `guide` radius, the diamond included.
- *  `frame` rounds the canvas: the grid is cut to that radius and the frame
- *  drawn along it, so it sits flush in a rounded surface. */
+ *  `frame` rounds the canvas, in px: the grid is cut to that radius and the
+ *  frame drawn along it, so it sits flush in a rounded surface. */
 export function KeylineGrid({ guide, frame, className }: { guide: number; frame?: CSSProperties["borderRadius"]; className?: string }) {
   return (
     <svg
@@ -421,6 +421,9 @@ const CORNER_STYLES: { style: ShapeVariant; label: string }[] = [
   { style: "rounded", label: "Rounded" },
   { style: "pill", label: "Pill" },
 ];
+/** A column's own corner radius: like its icon, its grid, hover and
+ *  selection surfaces keep their style's corners whatever the page's Radius. */
+const cornerOf = (style: ShapeVariant) => shapeMap[style].containerRadius;
 // Icons with corners worth comparing, from the section's own vector icons.
 const CORNER_EXAMPLES = ["folder", "calendar", "image", "credit-card"];
 
@@ -438,6 +441,7 @@ function CornersTile() {
   const selectedIndex = CORNER_STYLES.findIndex((c) => c.style === shape);
   const selectedRect = itemRects[selectedIndex];
   const hoverRect = hovered !== null && hovered !== selectedIndex ? itemRects[hovered] : null;
+  const hoverRadius = hovered !== null ? cornerOf(CORNER_STYLES[hovered].style) : 0;
   const [i, setI] = useState(0);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -479,9 +483,8 @@ function CornersTile() {
           <motion.span
             aria-hidden
             className="pointer-events-none absolute bg-white/[0.08]"
-            style={radius.panel}
             initial={false}
-            animate={{ left: selectedRect.left, top: selectedRect.top, width: selectedRect.width, height: selectedRect.height }}
+            animate={{ left: selectedRect.left, top: selectedRect.top, width: selectedRect.width, height: selectedRect.height, borderRadius: cornerOf(shape) }}
             transition={spring.moderate}
           />
         )}
@@ -491,9 +494,8 @@ function CornersTile() {
               key="hover"
               aria-hidden
               className="pointer-events-none absolute bg-white/[0.04]"
-              style={radius.panel}
-              initial={{ ...hoverRect, opacity: 0 }}
-              animate={{ ...hoverRect, opacity: 1 }}
+              initial={{ ...hoverRect, borderRadius: hoverRadius, opacity: 0 }}
+              animate={{ ...hoverRect, borderRadius: hoverRadius, opacity: 1 }}
               exit={{ opacity: 0, transition: spring.fast.exit }}
               transition={{ ...spring.fast, opacity: { duration: 0.08 } }}
             />
@@ -515,10 +517,10 @@ function CornersTile() {
               onClick={() => setShape(style)}
               onKeyDown={(e) => onKeyDown(e, at)}
               className="relative flex cursor-pointer flex-col items-center gap-4 pb-4 outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
-              style={radius.panel}
+              style={{ borderRadius: cornerOf(style) }}
             >
               <span className="relative aspect-square w-full max-w-[240px]">
-                <KeylineGrid guide={GUIDE_RADIUS[style]} frame={radius.panel.borderRadius} className="absolute inset-0 size-full" />
+                <KeylineGrid guide={GUIDE_RADIUS[style]} frame={cornerOf(style)} className="absolute inset-0 size-full" />
                 <ShapeProvider defaultShape={style}>
                   <span
                     key={slot}
