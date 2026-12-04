@@ -282,6 +282,11 @@ type UseDataTableOptions<TData> = Omit<TableOptions<TData>, "getCoreRowModel"> &
    *  (the DataTableFilters button shows it): for a table that opens on a
    *  saved view, where the view's name says what is filtered. @default false */
   filtersHidden?: boolean;
+  /** The reader showed or hid the chips row with the DataTableFilters
+   *  button: keep it with their preferences (a cookie, storage, your
+   *  database) and hand it back as `filtersHidden` next time. Not called
+   *  when the row comes back on its own, for a filter just added. */
+  onFiltersHiddenChange?: (hidden: boolean) => void;
 };
 
 /** A column definition's id, as TanStack derives it: its `id`, else its
@@ -316,6 +321,7 @@ function defaultPinning<TData>(columns: ColumnDef<TData, unknown>[]) {
 function useDataTable<TData>({
   pageSize = 10,
   filtersHidden: startFiltersHidden = false,
+  onFiltersHiddenChange,
   initialState,
   ...options
 }: UseDataTableOptions<TData>) {
@@ -436,7 +442,14 @@ function useDataTable<TData>({
   // The filter a part asked to open (a column's header menu, the Filter
   // menu): DataTableFilterChips opens that chip's editor. The count opens
   // a chip that's already there again.
-  const [filterRequest, setFilterRequest] = useState<{ id: string; n: number } | null>(null);
+  const [filterRequest, setFilterRequest] = useState<{ id: string; n: number; met?: boolean } | null>(null);
+  // Asked for once: when the filter goes (removed, or a saved view without
+  // it opened), the request goes with it, so the filter coming back later
+  // shows its chip closed. `met` marks a request whose filter has been in
+  // the state, for a filter kept outside that lands a render after its request.
+  const requestFiltered = !!filterRequest && state.columnFilters.some((f) => f.id === filterRequest.id);
+  if (filterRequest && requestFiltered && !filterRequest.met) setFilterRequest({ ...filterRequest, met: true });
+  if (filterRequest?.met && !requestFiltered) setFilterRequest(null);
   // How many DataTableFilterChips are mounted to show added filters.
   // State, not a ref: the headers' menus read it while rendering (their
   // Filter item), so mounting or unmounting the chips must redraw them.
@@ -450,6 +463,12 @@ function useDataTable<TData>({
   // The chips row tucked away by its button (DataTableFilters, which
   // toggles the row while filters are set). The filters stay on.
   const [filtersHidden, setFiltersHidden] = useState(startFiltersHidden);
+  // The latest callback, read when the button is pressed: a new function
+  // each render must not make a new view of the table each render.
+  const hiddenChangeRef = useRef(onFiltersHiddenChange);
+  useLayoutEffect(() => {
+    hiddenChangeRef.current = onFiltersHiddenChange;
+  });
   return useMemo(
     () =>
       Object.assign(Object.create(table) as TanStackTable<TData>, {
@@ -469,8 +488,12 @@ function useDataTable<TData>({
         filterRequest,
         _registerChips: registerChips,
         filtersHidden,
+        // The row back on its own (no filter left to tuck away): not the
+        // reader's choice, so nothing is reported.
+        _showFilters: () => setFiltersHidden(false),
         setFiltersHidden: (hidden: boolean) => {
           setFiltersHidden(hidden);
+          hiddenChangeRef.current?.(hidden);
           // The chip last asked to open has been seen: brought back, the
           // row shows its chips closed instead of opening that one again.
           if (hidden) setFilterRequest(null);
@@ -542,6 +565,7 @@ interface DataTableExtras {
    *  DataTableFilters button toggles it). The filters still apply. */
   filtersHidden: boolean;
   setFiltersHidden: (hidden: boolean) => void;
+  _showFilters: () => void;
 }
 
 type DataTableInstance<TData> = TanStackTable<TData> & DataTableExtras;
@@ -7329,11 +7353,11 @@ function DataTableFilterChips<TData>({
   // Tucked away by its button (DataTableFilters). With no filter left
   // there is nothing to tuck: the next one shows.
   const hidden = !!extras.filtersHidden;
-  const setHidden = extras.setFiltersHidden;
+  const show = extras._showFilters;
   const none = active.length === 0;
   useEffect(() => {
-    if (none && hidden) setHidden?.(false);
-  }, [none, hidden, setHidden]);
+    if (none && hidden) show?.();
+  }, [none, hidden, show]);
 
   const set = (column: Column<TData, unknown>, value: DataTableFilterValue | undefined) => {
     column.setFilterValue(value);

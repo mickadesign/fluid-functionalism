@@ -44,7 +44,8 @@ interface ViewTabsProps {
  *  the draft, so the tab grows as you type and pushes the ones after it,
  *  and a bare field sits on that label (the tab's fill shows through, no
  *  box or shadow of its own), with a × fading in at the tab's end. Clicking
- *  the open tab again opens it to rename. Enter or a click away keeps the
+ *  the open tab again opens it to rename (the click that opens a tab only
+ *  opens it). Enter or a click away keeps the
  *  name, Esc keeps the old one, and the × deletes the view.
  *
  *  Saved tabs reorder the way the table's column headers do (the first
@@ -144,8 +145,15 @@ export function ViewTabs({
     endNaming();
   };
   // (The tabs fire no change for the tab already open: its own click does.)
-  const renameView = (i: number) => {
-    if (i !== selected || i === 0) return;
+  // Only a click on the tab that was open when the press began: the tabs
+  // open one on the press, so by its click the tab just opened is the open
+  // one too, and switching views went straight to naming. A click from the
+  // keyboard (Enter or Space, no press) is on the open tab already.
+  const openAtPress = useRef<number | null>(null);
+  const renameView = (i: number, byPointer: boolean) => {
+    const wasOpen = byPointer ? openAtPress.current : selected;
+    openAtPress.current = null;
+    if (i !== selected || i !== wasOpen || i === 0) return;
     nameView(i, views[i - 1]?.name ?? "");
   };
 
@@ -172,6 +180,7 @@ export function ViewTabs({
     }
   }, [views]);
   const onTabsPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    openAtPress.current = selected;
     if (e.button !== 0 || naming) return;
     const box = tabsRef.current;
     const from = tabEls().findIndex((t) => t.contains(e.target as Node));
@@ -268,7 +277,7 @@ export function ViewTabs({
                 tabDrag?.from === i && "invisible",
                 editing && "pr-8 [&_span]:!text-transparent"
               )}
-              onClick={() => renameView(i)}
+              onClick={(e: React.MouseEvent) => renameView(i, e.detail > 0)}
             />
           );
         })}
