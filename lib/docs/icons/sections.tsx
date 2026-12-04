@@ -784,7 +784,8 @@ function ComposerTile() {
   const Send = icons["arrow-up"];
   const radius = useTileRadius();
   return (
-    <div className="relative flex aspect-[3/4] flex-col justify-end gap-3 overflow-hidden bg-[#1c1c1c] p-6" style={radius.tile}>
+    // A dark tile in either theme, so its text and surfaces take the dark tokens.
+    <div className="dark relative flex aspect-[3/4] flex-col justify-end gap-3 overflow-hidden bg-[#1c1c1c] p-6" style={radius.tile}>
       {THREAD.map(({ from, text }, i) =>
         from === "you" ? (
           // ChatMessage's user bubble: the accent mixed into the page.
@@ -926,7 +927,12 @@ function SettingsTile() {
             // The Switch is a whole row; reversed, its label sits left by the
             // icon and its track goes to the far right, like the settings rows.
             <div key={label} className="flex h-10 items-center pl-2">
-              <Icon size={16} strokeWidth={1.5} className="shrink-0 text-muted-foreground" />
+              {/* The icon takes its label's color: the Switch dims the label when off. */}
+              <Icon
+                size={16}
+                strokeWidth={1.5}
+                className={cn("shrink-0 transition-[color] duration-80", on[label] ? "text-foreground" : "text-muted-foreground")}
+              />
               <Switch
                 className="min-w-0 flex-1 flex-row-reverse justify-between pl-3 pr-2"
                 label={label}
