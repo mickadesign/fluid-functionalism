@@ -2655,6 +2655,7 @@
         "font-weight",
         "shape-context",
         "size-context",
+        "tooltip",
         "tokens",
         "type-scale"
       ],
@@ -2686,6 +2687,7 @@
         "font-weight",
         "shape-context",
         "size-context",
+        "tooltip",
         "tokens",
         "type-scale"
       ],

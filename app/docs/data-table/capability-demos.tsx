@@ -27,6 +27,7 @@ import { MenuItem } from "@/components/ui/menu-item";
 import { TooltipGroup } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { ViewTabs } from "@/lib/docs/playgrounds/view-tabs";
+import { useFiltersPreference } from "@/lib/docs/filters-preference";
 import { showUndoToast } from "@/lib/docs/settings-toast";
 import { useFontsReady } from "@/lib/docs/use-fonts-ready";
 import { animate } from "motion/react";
@@ -133,7 +134,10 @@ export function TeamTable() {
     )),
   ];
 
+  // The chips row, shown or hidden as the reader last left it.
+  const filtersPreference = useFiltersPreference();
   const table = useDataTable({
+    ...filtersPreference,
     data: members,
     columns,
     pageSize: 8,
@@ -340,7 +344,10 @@ export function TasksTable() {
   const script = useScriptRows(history.rows, (a, b) => a.every((t, i) => t.title === b[i]?.title));
   const tasks = script.rows;
   const ready = useFontsReady();
+  // The chips row, shown or hidden as the reader last left it.
+  const filtersPreference = useFiltersPreference();
   const table = useDataTable({
+    ...filtersPreference,
     data: tasks,
     columns: taskColumns,
     getRowId: (t) => t.id,
@@ -763,15 +770,17 @@ const VIEWS: View[] = [
 const OPEN_VIEW = 2;
 
 export function ViewsTable() {
+  // The filter row starts tucked away, so the tabs lead (the Filter button,
+  // its dot saying filters apply, brings it back), unless the reader has
+  // chosen to keep filters shown.
+  const filtersPreference = useFiltersPreference(true);
   const table = useDataTable({
+    ...filtersPreference,
     data: MEMBERS,
     columns: viewColumns,
     pageSize: 6,
     getRowId: (m) => m.id,
     initialState: VIEWS[OPEN_VIEW - 1].state,
-    // The filter row starts tucked away, so the tabs lead: the Filter
-    // button (its dot says filters apply) brings it back.
-    filtersHidden: true,
   });
   const [views, setViews] = useState(VIEWS);
   // The open tab: 0 is Everyone, a saved view is its index + 1.
@@ -1080,7 +1089,10 @@ const invoiceColumns: ColumnDef<Invoice>[] = [
 
 export function FiltersTable() {
   const [data] = useState(INVOICES);
+  // The chips row, shown or hidden as the reader last left it.
+  const filtersPreference = useFiltersPreference();
   const table = useDataTable({
+    ...filtersPreference,
     data,
     columns: invoiceColumns,
     getRowId: (i) => i.id,
