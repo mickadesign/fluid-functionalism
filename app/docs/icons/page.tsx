@@ -19,10 +19,11 @@ export default function IconsPage() {
   return (
     <DocPage
       title="Icons"
-      description="68 icons for every slot the components use, free. Their corners follow the Radius setting, so icons and components change together."
+      description="Icons drawn to match the components. Their corners follow the Radius setting, so icons and interface change together."
       intro={
         <>
-          The full set of 899, and a skill that draws the next icon in the same style, are at{" "}
+          The ones the components use are free. Need an icon that isn&apos;t in the set? Your coding agent draws it
+          in the same style. The full set and the skill are at{" "}
           <a href="https://icons.fluidfunctionalism.com" className="text-foreground underline underline-offset-2">
             icons.fluidfunctionalism.com
           </a>
