@@ -1196,29 +1196,23 @@ export function CtaTile({
 
 // ── The skill ────────────────────────────────────────────────
 
-// The skill is always named the way you type it, as inline code, so the page
-// teaches the command along with the name.
+// The skill is always named the way you type it, so the page teaches the
+// command along with the name.
 export const SKILL = "/fluid-functionalism-icons";
 
-/** `wrap` lets the name break at its hyphens: for a headline, where its one
- *  line would be wider than a phone. `accent` tints its highlight with the
- *  app's accent instead of the text's colour. */
-export function SkillName({ wrap = false, accent = false }: { wrap?: boolean; accent?: boolean }) {
+/** The command in the text's own font, tinted with the app's accent (mixed
+ *  toward the foreground so it stays readable), its slash fainter. `wrap`
+ *  lets the name break at its hyphens: for a headline, where its one line
+ *  would be wider than a phone. */
+export function SkillName({ wrap = false }: { wrap?: boolean }) {
   return (
-    // The site styles `code` in the foreground colour; the name takes its
-    // text's colour instead, so it reads on a primary button too.
-    <code
-      className={cn(
-        "rounded-[4px] px-1 py-px font-mono text-[0.88em]",
-        accent
-          ? "bg-[color-mix(in_oklab,var(--fluid-accent,#6B97FF)_28%,transparent)]"
-          : "bg-[color-mix(in_oklab,currentColor_12%,transparent)]",
-        wrap ? "box-decoration-clone" : "whitespace-nowrap",
-      )}
-      style={{ color: "inherit" }}
+    <span
+      className={cn(!wrap && "whitespace-nowrap")}
+      style={{ color: "color-mix(in oklab, var(--fluid-accent, #6B97FF) 65%, var(--foreground))" }}
     >
-      {SKILL}
-    </code>
+      <span className="opacity-50">{SKILL[0]}</span>
+      {SKILL.slice(1)}
+    </span>
   );
 }
 
@@ -1248,7 +1242,7 @@ export function SkillFilm({ origin = ICONS_SITE }: { origin?: string }) {
           <>
             Missing an icon?
             <br />
-            Type <SkillName wrap accent />
+            Type <SkillName wrap />
           </>
         }
       />
