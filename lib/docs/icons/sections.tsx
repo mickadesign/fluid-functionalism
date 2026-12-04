@@ -45,7 +45,7 @@ import { surfaceClasses } from "@/lib/surface-classes";
 import { Switch } from "@/components/flavored/switch";
 import { Slider } from "@/registry/radix/slider";
 import { InputField, InputGroup } from "@/registry/default/input-group";
-import { Card, CardDescription, CardGroup, CardHeader, CardMedia, CardTitle } from "@/registry/default/card";
+import { Card, CardGroup, CardHeader, CardMedia, CardTitle } from "@/registry/default/card";
 import { readOutline, type Outline, type Pt } from "@/lib/docs/icons/path-inspect";
 import { ShapeProvider, shapeMap, useShape, useShapeContext, type ShapeVariant } from "@/lib/shape-context";
 
@@ -912,7 +912,7 @@ function ToolbarTile() {
     <Backdrop art={art} className="@container flex flex-col justify-center gap-6 p-8">
       {/* A heading in the site's Headings font (the right panel's setting, or F). */}
       <h2 className="font-heading-display relative text-[34px] leading-[1.15]" style={{ color: "#fff", fontVariationSettings: fontWeights.semibold }}>
-        Draw it once, then make it read at 16px.
+        Draw it once, then make it read at 16px
       </h2>
       {/* Real toolbar buttons: hover, press and a tooltip on each. Kept in
           the dark theme so it reads the same on the accent in either mode. */}
@@ -1146,13 +1146,13 @@ function SpecimenTile({
 const SectionsStyleContext = createContext<"display" | "docs">("display");
 
 /** A section's display headline and its one paragraph, across the grid. */
-export function SectionHeading({ id, title, children }: { id?: string; title: string; children?: ReactNode }) {
+export function SectionHeading({ id, title, children }: { id?: string; title: ReactNode; children?: ReactNode }) {
   if (useContext(SectionsStyleContext) === "docs") {
     // A doc page's section heading: the page title's style (DocPage's h1, the
-    // display role in bold) as an h2, and a body line; 56px after the tiles
-    // above, like the gap-8 + pt-6 between doc sections.
+    // display role in bold) as an h2, and a body line; 80px of padding after
+    // the tiles above, 40px on the page's first.
     return (
-      <div id={id} className="flex scroll-mt-6 flex-col gap-2 pt-10 md:col-span-2">
+      <div id={id} className="flex scroll-mt-6 flex-col gap-2 pt-20 first:pt-10 md:col-span-2">
         <h2 className="text-site-display text-foreground leading-none" style={{ fontVariationSettings: fontWeights.bold }}>
           {title}
         </h2>
@@ -1256,12 +1256,21 @@ export function CtaTile({
 // teaches the command along with the name.
 export const SKILL = "/fluid-functionalism-icons";
 
-export function SkillName() {
+/** `wrap` lets the name break at its hyphens: for a headline, where its one
+ *  line would be wider than a phone. `accent` tints its highlight with the
+ *  app's accent instead of the text's colour. */
+export function SkillName({ wrap = false, accent = false }: { wrap?: boolean; accent?: boolean }) {
   return (
     // The site styles `code` in the foreground colour; the name takes its
     // text's colour instead, so it reads on a primary button too.
     <code
-      className="whitespace-nowrap rounded-[4px] bg-[color-mix(in_oklab,currentColor_12%,transparent)] px-1 py-px font-mono text-[0.88em]"
+      className={cn(
+        "rounded-[4px] px-1 py-px font-mono text-[0.88em]",
+        accent
+          ? "bg-[color-mix(in_oklab,var(--fluid-accent,#6B97FF)_28%,transparent)]"
+          : "bg-[color-mix(in_oklab,currentColor_12%,transparent)]",
+        wrap ? "box-decoration-clone" : "whitespace-nowrap",
+      )}
       style={{ color: "inherit" }}
     >
       {SKILL}
@@ -1277,7 +1286,7 @@ export const ICONS_SITE = "https://icons.fluidfunctionalism.com";
 const SKILL_STEPS: { at: number; title: string }[] = [
   { at: 0, title: "Ask for a new icon" },
   { at: 8, title: "Pick your favourite" },
-  { at: 18, title: "Get every corner style" },
+  { at: 18, title: "Use it, ask for more" },
 ];
 const FILM_LENGTH = 29.5;
 
@@ -1288,10 +1297,15 @@ export function SkillFilm({ origin = ICONS_SITE }: { origin?: string }) {
   const radius = useTileRadius();
   return (
     <>
-      <SectionHeading title="When the set runs out, your agent draws the next one.">
-        Ask for a meaning and <SkillName /> checks the set, proposes three metaphors, draws six drafts on the grid
-        and hands you the pick in every corner style.
-      </SectionHeading>
+      <SectionHeading
+        title={
+          <>
+            Missing an icon?
+            <br />
+            Type <SkillName wrap accent />
+          </>
+        }
+      />
       <div className="@container flex flex-col gap-3 md:col-span-2">
         <div style={radius.tile} className="relative aspect-video overflow-hidden border border-border bg-background">
           <FilmVideo ref={video} origin={origin} />
@@ -1442,42 +1456,17 @@ function FilmVideo({ ref, origin }: { ref: React.RefObject<HTMLVideoElement | nu
 
 // ── The skill's rules ─────────────────────────────────────
 
-// How a drawing the skill makes is held to the set's quality (its drawing
-// rules and its independent review), each said as what it buys the user.
-const SKILL_PRACTICES: { icon: string; title: string; body: string }[] = [
-  {
-    icon: "pencil",
-    title: "Crisp like the rest",
-    body: "Drawn on the same pixel grid as the 899, so a new icon stays sharp at 16px.",
-  },
-  {
-    icon: "shapes",
-    title: "Same size as the rest",
-    body: "Round, square and wide icons fill their space evenly, so none looks smaller in a row.",
-  },
-  {
-    icon: "paintbrush",
-    title: "Same weight as the rest",
-    body: "A new icon never looks bolder than the set, at any stroke from 1 to 2.",
-  },
-  {
-    icon: "scaling",
-    title: "Readable when small",
-    body: "Parts never touch, so a new icon still reads at the smallest size.",
-  },
-  {
-    icon: "copy",
-    title: "Part of the family",
-    body: "Arrows, folders and checks match the ones already in your UI.",
-  },
-  {
-    icon: "check",
-    title: "Ready to ship",
-    body: "A second agent checks every draft first, so you get icons to use, not drawings to fix.",
-  },
+// What the set and its skill give you, one short line each.
+const SKILL_PRACTICES: { icon: string; title: string }[] = [
+  { icon: "shapes", title: "Every icon stays consistent" },
+  { icon: "pencil", title: "Crisp down to the pixel" },
+  { icon: "rocket", title: "Ready to ship with your agent" },
+  { icon: "sliders-horizontal", title: "Any stroke from 1 to 2" },
+  { icon: "scaling", title: "Any size from 12 to 48" },
+  { icon: "refresh", title: "Free skill updates" },
 ];
 
-/** The skill's rules as what they buy you, six cards on the library's Card. */
+/** What the set and its skill give you, six cards on the library's Card. */
 export function SkillRules() {
   const icons = useAllIcons();
   // The library's own Card, as a separated, outlined grid: 2 or 3 columns
@@ -1498,14 +1487,13 @@ export function SkillRules() {
   }, []);
   return (
     <div ref={ref} className="md:col-span-2">
-      <CardGroup columns={columns} border="outlined" separated>
-        {SKILL_PRACTICES.map(({ icon, title, body }) => (
+      <CardGroup columns={columns} border="outlined" separated orientation="inline">
+        {SKILL_PRACTICES.map(({ icon, title }) => (
+          // A row each: the rule's icon and its name, no description.
           <Card key={title}>
-            {/* Stacked cards take the media inside the header grid. */}
+            <CardMedia icon={icons[icon]} accent />
             <CardHeader>
-              <CardMedia icon={icons[icon]} />
               <CardTitle>{title}</CardTitle>
-              <CardDescription>{body}</CardDescription>
             </CardHeader>
           </Card>
         ))}
@@ -1554,23 +1542,23 @@ export function IconsSections({
       {hero}
       {/* Each section: its key visual, then a pair of real-UI tiles that
           show it at work, blue and dark alternating. */}
-      <SectionHeading id="the-set" title="Three corner styles. One set of rules." />
+      <SectionHeading id="the-set" title="Three corner styles. One set of rules" />
       <CornersTile />
       <ToolbarTile />
       <SidebarTile />
       {cornersEnd}
       {/* A page that sets the stroke can set the text weight with it: the
           tiles below show icons and words thickening together. */}
-      <SectionHeading title="Icons and text, one weight." />
+      <SectionHeading title="Icons and text, one weight" />
       <WeightsTile />
       <PosterTile />
       <MenuTile />
-      <SectionHeading title="One grid. Every gap measured." />
+      <SectionHeading title="One grid. Every gap measured" />
       <KeylineTile slots={keylineSlots} pixels />
       <SettingsTile />
       <ComposerTile />
       {specimen && <SpecimenTile slots={slots} icons={fullSet} empty={specimenEmpty} />}
-      <SectionHeading title="Crisp at 12px. Calm at 48px." />
+      <SectionHeading title="Crisp at 12px. Calm at 48px" />
       <SizesTile />
       {sizesEnd}
       {end}
