@@ -1217,15 +1217,14 @@ export function CtaTile({
 // command along with the name.
 export const SKILL = "/fluid-functionalism-icons";
 
-/** The command in the text's own font, tinted with the app's accent (mixed
- *  toward the foreground so it stays readable), its slash fainter. `wrap`
+/** The command in the text's own font, in the app's accent, its slash fainter. `wrap`
  *  lets the name break at its hyphens: for a headline, where its one line
  *  would be wider than a phone. */
 export function SkillName({ wrap = false }: { wrap?: boolean }) {
   return (
     <span
       className={cn(!wrap && "whitespace-nowrap")}
-      style={{ color: "color-mix(in oklab, var(--fluid-accent, #6B97FF) 65%, var(--foreground))" }}
+      style={{ color: "var(--fluid-accent, #6B97FF)" }}
     >
       <span className="opacity-50">{SKILL[0]}</span>
       {SKILL.slice(1)}
