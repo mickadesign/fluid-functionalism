@@ -88,17 +88,20 @@ const STROKE_WEIGHT_CSS = `
 :is(.stroke-weight [style*="'wght' 700"], .stroke-weight [style*='"wght" 700']):not(.weight-fixed) { font-variation-settings: 'wght' var(--w-bold), 'opsz' 25 !important; }
 `;
 
-/** A text weight at `stroke`: `base` at 1.5, moving `slope` per unit of
- *  stroke below it and half that above it. */
-function strokeWeight(stroke: number, base: number, slope: number) {
-  const d = stroke - 1.5;
-  return base + d * slope * (d > 0 ? 0.5 : 1);
+/** A text weight at `stroke`. Body text (`base` 400, `share` 1) takes the
+ *  weight that matches the stroke by eye: a quarter of stroke per 50 of
+ *  weight, 250 at 1 to 450 at 2, so 1.5 pairs with 350 and 1.75 with the
+ *  site's own 400. It runs just above the stem of Inter's capital I, which
+ *  is as thick as these strokes at 217 / 271 / 324 / 378 / 438. Heavier
+ *  tokens move by a `share` of the same step, since their stems grow more
+ *  slowly per unit of weight. */
+function strokeWeight(stroke: number, base: number, share: number) {
+  return base + (stroke - 1.75) * 200 * share;
 }
 
 /** Body and heading weights that follow the icons' stroke, so type and icons
- *  thicken together: 1.5 keeps 400 / 550 / 700, 1 is 200 / 400 / 600. Above
- *  1.5 the type rises half as fast, since a heavier stroke reads bolder than
- *  the same step in type: 1.75 is 450 / 588 / 725, 2 is 500 / 625 / 750.
+ *  thicken together: 1.75 keeps the site's 400 / 550 / 700, 1.5 is 350 / 513
+ *  / 675, 1 is 250 / 438 / 625 and 2 is 450 / 588 / 725.
  *  `onStrokeChange` lets the weights tile's sliders set it. `scope` is how
  *  far the stroke reaches: the whole page, or only the weights section, so
  *  its sliders demonstrate the idea without redrawing every other tile. */
@@ -114,9 +117,9 @@ export function StrokeWeight({
   children: ReactNode;
 }) {
   const vars = {
-    "--w-normal": strokeWeight(stroke, 400, 400),
-    "--w-semibold": strokeWeight(stroke, 550, 300),
-    "--w-bold": strokeWeight(stroke, 700, 200),
+    "--w-normal": strokeWeight(stroke, 400, 1),
+    "--w-semibold": strokeWeight(stroke, 550, 0.75),
+    "--w-bold": strokeWeight(stroke, 700, 0.5),
   } as React.CSSProperties;
   if (scope === "section") {
     return (
@@ -607,11 +610,9 @@ function CornersTile() {
 
 // ── Every stroke with its matching text weight ───────────────
 
-// The strokes a page can set and the text weight that matches each one by
-// eye: a quarter of stroke per 50 of weight, 250 at 1 to 450 at 2, so 1.5
-// pairs with 350. It runs just above the stem of Inter's capital I, which
-// is as thick as these strokes at 217 / 271 / 324 / 378 / 438.
-const STROKE_STEPS = [1, 1.25, 1.5, 1.75, 2].map((stroke) => ({ stroke, weight: stroke * 200 + 50 }));
+// The strokes a page can set and the body weight each one gives its text:
+// 250 / 300 / 350 / 400 / 450.
+const STROKE_STEPS = [1, 1.25, 1.5, 1.75, 2].map((stroke) => ({ stroke, weight: strokeWeight(stroke, 400, 1) }));
 /** The stroke whose body weight is nearest `weight`, for the weight slider. */
 const strokeForWeight = (weight: number) =>
   STROKE_STEPS.reduce((a, b) => (Math.abs(b.weight - weight) < Math.abs(a.weight - weight) ? b : a)).stroke;
