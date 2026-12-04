@@ -504,7 +504,7 @@ function CornersTile() {
               tabIndex={selected ? 0 : -1}
               onClick={() => setShape(style)}
               onKeyDown={(e) => onKeyDown(e, at)}
-              className="relative flex cursor-pointer flex-col items-center gap-4 pb-4 pt-6 outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
+              className="relative flex cursor-pointer flex-col items-center gap-4 pb-4 outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
               style={radius.panel}
             >
               <span className="relative aspect-square w-full max-w-[240px]">
