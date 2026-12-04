@@ -271,24 +271,26 @@ function PosterTile() {
 
 // Icons whose Sharp and Pill drawings differ most, so the tile shows the switch.
 const NAV: [string, string][] = [
-  ["sparkles", "New icon"],
+  // The skill's icon; a set without it draws the pencil.
+  ["pen-tool", "New icon"],
   ["search", "Search"],
   ["mail", "Requests"],
   ["calendar", "Releases"],
 ];
 
-const WEEK: [string, string, string?][] = [
-  ["settings", "Redraw the gear on six teeth"],
-  ["pencil", "Cut slashes like mic-off"],
-  ["users", "Review the sharp corners", "3"],
-  ["scaling", "Port the set to 16px"],
+// An app's pages, not a list of threads.
+const WORKSPACE: [string, string, string?][] = [
+  ["home", "Overview"],
+  ["shapes", "Icons"],
+  ["users", "Members", "3"],
+  ["scaling", "Sizes"],
 ];
 
-const MONTH: [string, string][] = [
-  ["lock", "Snap strokes to the grid"],
-  ["shapes", "Define the four keyshapes"],
-  ["copy", "Set the 3-unit gap"],
-  ["image", "Ship 199 redrawn icons"],
+const LIBRARY: [string, string][] = [
+  ["image", "Assets"],
+  ["copy", "Templates"],
+  ["lock", "Licenses"],
+  ["credit-card", "Billing"],
 ];
 
 function SidebarTile() {
@@ -316,14 +318,14 @@ function SidebarTile() {
               <SidebarMenu aria-label="Navigate">
                 {NAV.map(([slot, label]) => (
                   <SidebarMenuItem key={label}>
-                    <SidebarMenuButton icon={icons[slot]}>{label}</SidebarMenuButton>
+                    <SidebarMenuButton icon={icons[slot] ?? icons.pencil}>{label}</SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
               </SidebarMenu>
             </SidebarHeader>
             <SidebarContent>
               <SidebarGroup>
-                <SidebarGroupLabel>This week</SidebarGroupLabel>
+                <SidebarGroupLabel>Workspace</SidebarGroupLabel>
                 <SidebarGroupActions>
                   <SidebarGroupAction aria-label="Favorites">
                     <Star />
@@ -333,7 +335,7 @@ function SidebarTile() {
                   </SidebarGroupAction>
                 </SidebarGroupActions>
                 <SidebarMenu>
-                  {WEEK.map(([slot, label, badge], i) => (
+                  {WORKSPACE.map(([slot, label, badge], i) => (
                     <SidebarMenuItem key={label}>
                       <SidebarMenuButton icon={icons[slot]} isActive={i === 1}>
                         {label}
@@ -344,9 +346,9 @@ function SidebarTile() {
                 </SidebarMenu>
               </SidebarGroup>
               <SidebarGroup>
-                <SidebarGroupLabel>This month</SidebarGroupLabel>
+                <SidebarGroupLabel>Library</SidebarGroupLabel>
                 <SidebarMenu>
-                  {MONTH.map(([slot, label]) => (
+                  {LIBRARY.map(([slot, label]) => (
                     <SidebarMenuItem key={label}>
                       <SidebarMenuButton icon={icons[slot]}>{label}</SidebarMenuButton>
                     </SidebarMenuItem>
