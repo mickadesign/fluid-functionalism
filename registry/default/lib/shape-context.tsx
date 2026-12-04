@@ -134,6 +134,9 @@ function ShapeProvider({
   defaultShape?: ShapeVariant;
 }) {
   const [shape, setShapeState] = useState<ShapeVariant>(defaultShape);
+  // A provider inside another scopes its subtree only (one column of a demo
+  // drawn in a fixed shape): the page-wide radius stays the outer one's.
+  const nested = useContext(ShapeContext) !== null;
   const transitionTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Run a state change under the `.transitioning` guard (added + reflow-flushed
@@ -163,11 +166,12 @@ function ShapeProvider({
   // system — e.g. the @layer base :focus-visible fallback ring in
   // globals.css. Set on <html> so portalled content sees it too.
   useEffect(() => {
+    if (nested) return;
     document.documentElement.style.setProperty(
       "--shape-input-radius",
       `${shapeMap[shape].bgRadius}px`
     );
-  }, [shape]);
+  }, [shape, nested]);
 
   const value = useMemo(
     () => ({ shape, setShape, classes: shapeMap[shape] }),
