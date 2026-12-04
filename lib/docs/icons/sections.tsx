@@ -1303,8 +1303,8 @@ export function SkillFilm({ origin = ICONS_SITE }: { origin?: string }) {
 }
 
 /** The film's steps under it, as one list in the system's manner: the step
- *  playing sits on a surface that glides to the next one and fills as the
- *  step plays, its title at the selected weight; the hover highlight glides
+ *  playing sits on a surface that glides to the next one, a bar along its
+ *  bottom filling as the step plays, its title at the selected weight; the hover highlight glides
  *  under the pointer, and a click jumps the film there. Its own component, so the per-frame
  *  progress only re-renders the steps, not the hero around them. */
 function FilmSteps({ video }: { video: React.RefObject<HTMLVideoElement | null> }) {
@@ -1355,8 +1355,8 @@ function FilmSteps({ video }: { video: React.RefObject<HTMLVideoElement | null> 
       onMouseEnter={handlers.onMouseEnter}
       onMouseLeave={handlers.onMouseLeave}
     >
-      {/* The playing step's surface, gliding to the next; its fill is the
-          step's progress. */}
+      {/* The playing step's surface, gliding to the next; the bar along its
+          bottom is the step's progress. */}
       {stepRect && (
         <motion.span
           aria-hidden
@@ -1365,7 +1365,9 @@ function FilmSteps({ video }: { video: React.RefObject<HTMLVideoElement | null> 
           animate={{ left: stepRect.left, top: stepRect.top, width: stepRect.width, height: stepRect.height, borderRadius }}
           transition={spring.moderate}
         >
-          <span className="absolute inset-y-0 left-0 bg-foreground/[0.06]" style={{ width: `${progress * 100}%` }} />
+          <span className="absolute inset-x-3 bottom-2 h-0.5 overflow-hidden rounded-full bg-foreground/10">
+            <span className="absolute inset-y-0 left-0 rounded-full bg-foreground" style={{ width: `${progress * 100}%` }} />
+          </span>
         </motion.span>
       )}
       <AnimatePresence>
@@ -1388,7 +1390,7 @@ function FilmSteps({ video }: { video: React.RefObject<HTMLVideoElement | null> 
             type="button"
             onClick={() => seek(i)}
             aria-current={i === step ? "step" : undefined}
-            className="relative flex w-full cursor-pointer flex-col gap-1 p-3 text-left outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
+            className="relative flex w-full cursor-pointer flex-col gap-1 p-3 pb-5 text-left outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
             style={{ borderRadius }}
           >
             {/* The selected weight on the playing step; the weight tokens
