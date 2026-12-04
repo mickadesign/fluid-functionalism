@@ -45,9 +45,9 @@ import { surfaceClasses } from "@/lib/surface-classes";
 import { Switch } from "@/components/flavored/switch";
 import { Slider } from "@/registry/radix/slider";
 import { InputField, InputGroup } from "@/registry/default/input-group";
-import { Card, CardDescription, CardGroup, CardHeader, CardMedia, CardTitle } from "@/registry/default/card";
+import { Card, CardGroup, CardHeader, CardMedia, CardTitle } from "@/registry/default/card";
 import { readOutline, type Outline, type Pt } from "@/lib/docs/icons/path-inspect";
-import { ShapeProvider, useShape, useShapeContext, type ShapeVariant } from "@/lib/shape-context";
+import { ShapeProvider, shapeMap, useShape, useShapeContext, type ShapeVariant } from "@/lib/shape-context";
 
 /** The keyshape guides' corner radius in each Radius: a frame's radius (3)
  *  scaled like the icons' corners (0, 1, 1.5), so a framed icon sits exactly
@@ -61,6 +61,9 @@ export const PageStrokeProvider = PageStrokeContext.Provider;
 export const usePageStroke = () => useContext(PageStrokeContext);
 /** Sets the page's stroke, when the page lets the tiles set it. */
 const SetPageStrokeContext = createContext<((stroke: number) => void) | null>(null);
+/** The stroke and its text weights, held back for the weights section alone
+ *  (StrokeWeight's `scope="section"`); WeightScope applies them there. */
+const ScopedStrokeContext = createContext<{ stroke: number; vars: React.CSSProperties } | null>(null);
 
 /** An icon drawn at the page's stroke: whatever strokeWidth a component asks
  *  for, scaled by the page's stroke over the 1.5 rest stroke. Stable, so a
@@ -85,32 +88,49 @@ const STROKE_WEIGHT_CSS = `
 :is(.stroke-weight [style*="'wght' 700"], .stroke-weight [style*='"wght" 700']):not(.weight-fixed) { font-variation-settings: 'wght' var(--w-bold), 'opsz' 25 !important; }
 `;
 
-/** A text weight at `stroke`: `base` at 1.5, moving `slope` per unit of
- *  stroke below it and half that above it. */
-function strokeWeight(stroke: number, base: number, slope: number) {
-  const d = stroke - 1.5;
-  return base + d * slope * (d > 0 ? 0.5 : 1);
+/** A text weight at `stroke`. Body text (`base` 400, `share` 1) takes the
+ *  weight that matches the stroke by eye: a quarter of stroke per 50 of
+ *  weight, 250 at 1 to 450 at 2, so 1.5 pairs with 350 and 1.75 with the
+ *  site's own 400. It runs just above the stem of Inter's capital I, which
+ *  is as thick as these strokes at 217 / 271 / 324 / 378 / 438. Heavier
+ *  tokens move by a `share` of the same step, since their stems grow more
+ *  slowly per unit of weight. */
+function strokeWeight(stroke: number, base: number, share: number) {
+  return base + (stroke - 1.75) * 200 * share;
 }
 
 /** Body and heading weights that follow the icons' stroke, so type and icons
- *  thicken together: 1.5 keeps 400 / 550 / 700, 1 is 200 / 400 / 600. Above
- *  1.5 the type rises half as fast, since a heavier stroke reads bolder than
- *  the same step in type: 1.75 is 450 / 588 / 725, 2 is 500 / 625 / 750.
- *  `onStrokeChange` lets the weights tile's sliders set it. */
+ *  thicken together: 1.75 keeps the site's 400 / 550 / 700, 1.5 is 350 / 513
+ *  / 675, 1 is 250 / 438 / 625 and 2 is 450 / 588 / 725.
+ *  `onStrokeChange` lets the weights tile's sliders set it. `scope` is how
+ *  far the stroke reaches: the whole page, or only the weights section, so
+ *  its sliders demonstrate the idea without redrawing every other tile. */
 export function StrokeWeight({
   stroke,
   onStrokeChange,
+  scope = "page",
   children,
 }: {
   stroke: number;
   onStrokeChange?: (stroke: number) => void;
+  scope?: "page" | "section";
   children: ReactNode;
 }) {
   const vars = {
-    "--w-normal": strokeWeight(stroke, 400, 400),
-    "--w-semibold": strokeWeight(stroke, 550, 300),
-    "--w-bold": strokeWeight(stroke, 700, 200),
+    "--w-normal": strokeWeight(stroke, 400, 1),
+    "--w-semibold": strokeWeight(stroke, 550, 0.75),
+    "--w-bold": strokeWeight(stroke, 700, 0.5),
   } as React.CSSProperties;
+  if (scope === "section") {
+    return (
+      <SetPageStrokeContext.Provider value={onStrokeChange ?? null}>
+        <ScopedStrokeContext.Provider value={{ stroke, vars }}>
+          <style>{STROKE_WEIGHT_CSS}</style>
+          {children}
+        </ScopedStrokeContext.Provider>
+      </SetPageStrokeContext.Provider>
+    );
+  }
   return (
     <PageStrokeProvider value={stroke}>
       <SetPageStrokeContext.Provider value={onStrokeChange ?? null}>
@@ -119,6 +139,20 @@ export function StrokeWeight({
           {children}
         </div>
       </SetPageStrokeContext.Provider>
+    </PageStrokeProvider>
+  );
+}
+
+/** The weights section's tiles: where a section-scoped stroke applies. Its
+ *  wrapper has no box of its own, so the tiles stay in the page's grid. */
+function WeightScope({ children }: { children: ReactNode }) {
+  const scoped = useContext(ScopedStrokeContext);
+  if (!scoped) return <>{children}</>;
+  return (
+    <PageStrokeProvider value={scoped.stroke}>
+      <div className="stroke-weight contents" style={scoped.vars}>
+        {children}
+      </div>
     </PageStrokeProvider>
   );
 }
@@ -201,7 +235,9 @@ function MenuTile() {
   const art = useAccentArt();
   let index = 0;
   return (
-    <Backdrop art={art} className="flex items-center justify-center p-6">
+    // From the top: a menu taller than the tile keeps its padding above and
+    // is cut at the bottom.
+    <Backdrop art={art} className="flex items-start justify-center p-6">
       <div className="relative w-full max-w-[260px]">
         <Dropdown>
           {MENU.map((slot, i) =>
@@ -269,24 +305,26 @@ function PosterTile() {
 
 // Icons whose Sharp and Pill drawings differ most, so the tile shows the switch.
 const NAV: [string, string][] = [
-  ["sparkles", "New icon"],
+  // The skill's icon; a set without it draws the pencil.
+  ["pen-tool", "New icon"],
   ["search", "Search"],
   ["mail", "Requests"],
   ["calendar", "Releases"],
 ];
 
-const WEEK: [string, string, string?][] = [
-  ["settings", "Redraw the gear on six teeth"],
-  ["pencil", "Cut slashes like mic-off"],
-  ["users", "Review the sharp corners", "3"],
-  ["scaling", "Port the set to 16px"],
+// An app's pages, not a list of threads.
+const WORKSPACE: [string, string, string?][] = [
+  ["home", "Overview"],
+  ["shapes", "Icons"],
+  ["users", "Members", "3"],
+  ["scaling", "Sizes"],
 ];
 
-const MONTH: [string, string][] = [
-  ["lock", "Snap strokes to the grid"],
-  ["shapes", "Define the four keyshapes"],
-  ["copy", "Set the 3-unit gap"],
-  ["image", "Ship 199 redrawn icons"],
+const LIBRARY: [string, string][] = [
+  ["image", "Assets"],
+  ["copy", "Templates"],
+  ["lock", "Licenses"],
+  ["credit-card", "Billing"],
 ];
 
 function SidebarTile() {
@@ -299,7 +337,12 @@ function SidebarTile() {
   const radius = useTileRadius();
   return (
     <Backdrop art={NEUTRAL_ART}>
-      <div className="absolute left-[8%] top-[6%] -bottom-10 -right-24 overflow-hidden border border-black/10 bg-background shadow-2xl" style={radius.window}>
+      {/* On a phone or any touch screen the sidebar's list doesn't scroll: a
+          swipe over the tile scrolls the page, not the cropped window. */}
+      <div
+        className="absolute left-[8%] top-[6%] -bottom-10 -right-24 overflow-hidden border border-black/10 bg-background shadow-2xl max-md:[&_[data-sidebar=content]]:!overflow-hidden pointer-coarse:[&_[data-sidebar=content]]:!overflow-hidden"
+        style={radius.window}
+      >
         <SidebarProvider className="h-full min-h-0" persist={false} shortcut={null} width="17rem">
           <Sidebar collapsible="none" variant="inset" className="h-full">
             <SidebarHeader>
@@ -307,21 +350,30 @@ function SidebarTile() {
                 {["#ff5f57", "#febc2e", "#28c840"].map((c) => (
                   <span key={c} className="size-3 rounded-full opacity-40" style={{ background: c }} />
                 ))}
-                <PanelLeft size={16} strokeWidth={1.5} className="ml-3 text-muted-foreground" />
-                <ArrowLeft size={16} strokeWidth={1.5} className="ml-auto text-muted-foreground" />
-                <ArrowRight size={16} strokeWidth={1.5} className="text-muted-foreground opacity-50" />
+                {/* The window's controls as ghost buttons, so they answer the
+                    pointer. Their 28px boxes are pulled in by the 6px each
+                    adds around its 16px icon, so the icons stay where they were. */}
+                <Button size="icon-compact" variant="ghost" aria-label="Toggle sidebar" className="ml-1.5 [&_svg]:!size-4">
+                  <PanelLeft size={16} strokeWidth={1.5} />
+                </Button>
+                <Button size="icon-compact" variant="ghost" aria-label="Back" className="-mr-2 ml-auto [&_svg]:!size-4">
+                  <ArrowLeft size={16} strokeWidth={1.5} />
+                </Button>
+                <Button size="icon-compact" variant="ghost" aria-label="Forward" disabled className="-mr-1.5 [&_svg]:!size-4">
+                  <ArrowRight size={16} strokeWidth={1.5} />
+                </Button>
               </div>
               <SidebarMenu aria-label="Navigate">
                 {NAV.map(([slot, label]) => (
                   <SidebarMenuItem key={label}>
-                    <SidebarMenuButton icon={icons[slot]}>{label}</SidebarMenuButton>
+                    <SidebarMenuButton icon={icons[slot] ?? icons.pencil}>{label}</SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
               </SidebarMenu>
             </SidebarHeader>
             <SidebarContent>
               <SidebarGroup>
-                <SidebarGroupLabel>This week</SidebarGroupLabel>
+                <SidebarGroupLabel>Workspace</SidebarGroupLabel>
                 <SidebarGroupActions>
                   <SidebarGroupAction aria-label="Favorites">
                     <Star />
@@ -331,7 +383,7 @@ function SidebarTile() {
                   </SidebarGroupAction>
                 </SidebarGroupActions>
                 <SidebarMenu>
-                  {WEEK.map(([slot, label, badge], i) => (
+                  {WORKSPACE.map(([slot, label, badge], i) => (
                     <SidebarMenuItem key={label}>
                       <SidebarMenuButton icon={icons[slot]} isActive={i === 1}>
                         {label}
@@ -342,9 +394,9 @@ function SidebarTile() {
                 </SidebarMenu>
               </SidebarGroup>
               <SidebarGroup>
-                <SidebarGroupLabel>This month</SidebarGroupLabel>
+                <SidebarGroupLabel>Library</SidebarGroupLabel>
                 <SidebarMenu>
-                  {MONTH.map(([slot, label]) => (
+                  {LIBRARY.map(([slot, label]) => (
                     <SidebarMenuItem key={label}>
                       <SidebarMenuButton icon={icons[slot]}>{label}</SidebarMenuButton>
                     </SidebarMenuItem>
@@ -388,12 +440,22 @@ export function diamondKeyshape(guide: number) {
 }
 
 /** The 24 grid behind a glyph on black: pixel cells, the canvas frame and its
- *  diagonals, and the keyshapes at `guide` radius, the diamond included. */
-export function KeylineGrid({ guide, className }: { guide: number; className?: string }) {
+ *  diagonals, and the keyshapes at `guide` radius, the diamond included.
+ *  `frame` rounds the canvas, in px: the grid is cut to that radius and the
+ *  frame drawn along it, so it sits flush in a rounded surface. */
+export function KeylineGrid({ guide, frame, className }: { guide: number; frame?: CSSProperties["borderRadius"]; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="#444" strokeWidth={0.07}>
+    <svg
+      viewBox="0 0 24 24"
+      className={className}
+      fill="none"
+      stroke="#444"
+      strokeWidth={0.07}
+      style={frame === undefined ? undefined : { borderRadius: frame, boxShadow: "inset 0 0 0 0.75px #444" }}
+    >
       <path d={PIXEL_LINES} stroke="#1f1f1f" strokeWidth={0.04} />
-      <rect x="0" y="0" width="24" height="24" />
+      {/* Half a stroke in, so no edge of the frame falls outside the canvas. */}
+      {frame === undefined && <rect x="0.035" y="0.035" width="23.93" height="23.93" />}
       <path d="M0 0l24 24M24 0L0 24" />
       <circle cx="12" cy="12" r="10" />
       <rect x="3" y="3" width="18" height="18" rx={guide} />
@@ -411,6 +473,9 @@ const CORNER_STYLES: { style: ShapeVariant; label: string }[] = [
   { style: "rounded", label: "Rounded" },
   { style: "pill", label: "Pill" },
 ];
+/** A column's own corner radius: like its icon, its grid, hover and
+ *  selection surfaces keep their style's corners whatever the page's Radius. */
+const cornerOf = (style: ShapeVariant) => shapeMap[style].containerRadius;
 // Icons with corners worth comparing, from the section's own vector icons.
 const CORNER_EXAMPLES = ["folder", "calendar", "image", "credit-card"];
 
@@ -428,6 +493,7 @@ function CornersTile() {
   const selectedIndex = CORNER_STYLES.findIndex((c) => c.style === shape);
   const selectedRect = itemRects[selectedIndex];
   const hoverRect = hovered !== null && hovered !== selectedIndex ? itemRects[hovered] : null;
+  const hoverRadius = hovered !== null ? cornerOf(CORNER_STYLES[hovered].style) : 0;
   const [i, setI] = useState(0);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -452,7 +518,7 @@ function CornersTile() {
     tabs.current[to]?.focus();
   };
   return (
-    <div style={radius.tile} className="@container relative overflow-hidden bg-[#141414] py-4 md:col-span-2 @2xl:py-6">
+    <div style={radius.tile} className="@container relative overflow-hidden bg-[#141414] p-4 md:col-span-2 @2xl:p-6">
       {/* The three styles are the site's Radius: picking one sets it for the
           whole page, and the page's Radius shows here as the selection. */}
       <div
@@ -469,9 +535,8 @@ function CornersTile() {
           <motion.span
             aria-hidden
             className="pointer-events-none absolute bg-white/[0.08]"
-            style={radius.panel}
             initial={false}
-            animate={{ left: selectedRect.left, top: selectedRect.top, width: selectedRect.width, height: selectedRect.height }}
+            animate={{ left: selectedRect.left, top: selectedRect.top, width: selectedRect.width, height: selectedRect.height, borderRadius: cornerOf(shape) }}
             transition={spring.moderate}
           />
         )}
@@ -481,9 +546,8 @@ function CornersTile() {
               key="hover"
               aria-hidden
               className="pointer-events-none absolute bg-white/[0.04]"
-              style={radius.panel}
-              initial={{ ...hoverRect, opacity: 0 }}
-              animate={{ ...hoverRect, opacity: 1 }}
+              initial={{ ...hoverRect, borderRadius: hoverRadius, opacity: 0 }}
+              animate={{ ...hoverRect, borderRadius: hoverRadius, opacity: 1 }}
               exit={{ opacity: 0, transition: spring.fast.exit }}
               transition={{ ...spring.fast, opacity: { duration: 0.08 } }}
             />
@@ -504,19 +568,30 @@ function CornersTile() {
               tabIndex={selected ? 0 : -1}
               onClick={() => setShape(style)}
               onKeyDown={(e) => onKeyDown(e, at)}
-              className="relative flex cursor-pointer flex-col items-center gap-4 pb-4 pt-6 outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
-              style={radius.panel}
+              className="relative flex cursor-pointer flex-col items-center gap-4 pb-4 outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
+              style={{ borderRadius: cornerOf(style) }}
             >
               <span className="relative aspect-square w-full max-w-[240px]">
-                <KeylineGrid guide={GUIDE_RADIUS[style]} className="absolute inset-0 size-full" />
+                <KeylineGrid guide={GUIDE_RADIUS[style]} frame={cornerOf(style)} className="absolute inset-0 size-full" />
                 <ShapeProvider defaultShape={style}>
-                  <span
-                    key={slot}
-                    className="absolute inset-0 animate-[corner-in_320ms_cubic-bezier(0.22,1,0.36,1)] motion-reduce:animate-none"
-                    style={{ color: "#fff" }}
-                  >
-                    {Icon && <Icon size={240} strokeWidth={1.5} className="size-full" />}
-                  </span>
+                  {/* InputCopy's icon swap, the old icon out before the new one
+                      in, on the moderate spring. At this size the scale stays
+                      slight and a blur carries the change. The columns go left
+                      to right, 20ms apart: the delay is on the exit alone,
+                      since each enter already waits for its own exit. */}
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.span
+                      key={slot}
+                      className="absolute inset-0"
+                      style={{ color: "#fff" }}
+                      initial={{ opacity: 0, scale: 0.96, filter: "blur(4px)" }}
+                      animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                      exit={{ opacity: 0, scale: 0.96, filter: "blur(4px)", transition: { ...spring.moderate, delay: at * 0.02 } }}
+                      transition={spring.moderate}
+                    >
+                      {Icon && <Icon size={240} strokeWidth={1.5} className="size-full" />}
+                    </motion.span>
+                  </AnimatePresence>
                 </ShapeProvider>
               </span>
               <span
@@ -529,15 +604,15 @@ function CornersTile() {
           );
         })}
       </div>
-      <style>{"@keyframes corner-in { from { opacity: 0; transform: scale(0.96); } }"}</style>
     </div>
   );
 }
 
 // ── Every stroke with its matching text weight ───────────────
 
-// The strokes a page can set and the body weight each one gives its text.
-const STROKE_STEPS = [1, 1.25, 1.5, 1.75, 2].map((stroke) => ({ stroke, weight: strokeWeight(stroke, 400, 400) }));
+// The strokes a page can set and the body weight each one gives its text:
+// 250 / 300 / 350 / 400 / 450.
+const STROKE_STEPS = [1, 1.25, 1.5, 1.75, 2].map((stroke) => ({ stroke, weight: strokeWeight(stroke, 400, 1) }));
 /** The stroke whose body weight is nearest `weight`, for the weight slider. */
 const strokeForWeight = (weight: number) =>
   STROKE_STEPS.reduce((a, b) => (Math.abs(b.weight - weight) < Math.abs(a.weight - weight) ? b : a)).stroke;
@@ -590,8 +665,8 @@ function WeightsTile() {
             size="default"
             value={current.weight}
             onChange={(v) => setStroke(strokeForWeight(typeof v === "number" ? v : v[0]))}
-            min={200}
-            max={500}
+            min={250}
+            max={450}
             step={50}
             label="Font-weight"
           />
@@ -689,10 +764,13 @@ function KeylineTile({
   // and stays as it is.
   const [overIcon, setOverIcon] = useState(false);
   const [outline, setOutline] = useState<Outline | null>(null);
+  // The icon on the canvas: during a swap the old one stays until it's out,
+  // so the outline is read once the new one has mounted.
+  const [shownSlot, setShownSlot] = useState(slot);
   useLayoutEffect(() => {
     const svg = canvasRef.current?.querySelector("svg");
     setOutline(overIcon && svg ? readOutline(svg) : null);
-  }, [overIcon, slot, drawnSize, guide]);
+  }, [overIcon, shownSlot, drawnSize, guide]);
   const inspecting = !!outline?.segments.length;
   // Wide tile: the square canvas sizes by height so it never overflows.
   const canvas = cn(
@@ -742,7 +820,24 @@ function KeylineTile({
         className={cn(canvas, "transition-opacity duration-150")}
         style={{ color: "#fff", opacity: inspecting ? 0.14 : 1 }}
       >
-        <Icon size={drawnSize} strokeWidth={1.5} className="h-auto w-full" />
+        {/* The corner styles tile's swap: the old icon out before the new one
+            in, a slight scale and a blur, on the fast spring: the tile
+            cycles on its own, so the change stays brief. */}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span
+            key={slot}
+            ref={(el) => {
+              if (el) setShownSlot(slot);
+            }}
+            className="block"
+            initial={{ opacity: 0, scale: 0.96, filter: "blur(4px)" }}
+            animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+            exit={{ opacity: 0, scale: 0.96, filter: "blur(4px)" }}
+            transition={spring.fast}
+          >
+            <Icon size={drawnSize} strokeWidth={1.5} className="h-auto w-full" />
+          </motion.span>
+        </AnimatePresence>
       </span>
       {inspecting && outline && <OutlineView outline={outline} className={canvas} />}
       {/* The icon's square: hovering it turns the inspect view on. */}
@@ -784,7 +879,12 @@ function ComposerTile() {
   const Send = icons["arrow-up"];
   const radius = useTileRadius();
   return (
-    <div className="relative flex aspect-[3/4] flex-col justify-end gap-3 overflow-hidden bg-[#1c1c1c] p-6" style={radius.tile}>
+    // A dark tile in either theme, so its text and surfaces take the dark tokens.
+    <div className="dark relative aspect-[3/4] overflow-hidden bg-[#1c1c1c]" style={radius.tile}>
+      {/* The thread at one and a half times its size, held by its bottom
+          left corner: the tile shows the icons under an answer and in the
+          composer, and crops the rest. p-4 scales to the other tiles' p-6. */}
+      <div className="absolute inset-0 flex origin-bottom-left scale-[1.5] flex-col justify-end gap-3 p-4">
       {THREAD.map(({ from, text }, i) =>
         from === "you" ? (
           // ChatMessage's user bubble: the accent mixed into the page.
@@ -834,6 +934,7 @@ function ComposerTile() {
         </div>
         </TooltipGroup>
       </div>
+      </div>
     </div>
   );
 }
@@ -871,7 +972,7 @@ function ToolbarTile() {
     <Backdrop art={art} className="@container flex flex-col justify-center gap-6 p-8">
       {/* A heading in the site's Headings font (the right panel's setting, or F). */}
       <h2 className="font-heading-display relative text-[34px] leading-[1.15]" style={{ color: "#fff", fontVariationSettings: fontWeights.semibold }}>
-        Draw it once, then make it read at 16px.
+        Every detail holds at 16px
       </h2>
       {/* Real toolbar buttons: hover, press and a tooltip on each. Kept in
           the dark theme so it reads the same on the accent in either mode. */}
@@ -926,7 +1027,12 @@ function SettingsTile() {
             // The Switch is a whole row; reversed, its label sits left by the
             // icon and its track goes to the far right, like the settings rows.
             <div key={label} className="flex h-10 items-center pl-2">
-              <Icon size={16} strokeWidth={1.5} className="shrink-0 text-muted-foreground" />
+              {/* The icon takes its label's color: the Switch dims the label when off. */}
+              <Icon
+                size={16}
+                strokeWidth={1.5}
+                className={cn("shrink-0 transition-[color] duration-80", on[label] ? "text-foreground" : "text-muted-foreground")}
+              />
               <Switch
                 className="min-w-0 flex-1 flex-row-reverse justify-between pl-3 pr-2"
                 label={label}
@@ -964,14 +1070,11 @@ function SizesTile() {
   return (
     <div style={useTileRadius().tile} className="flex flex-col justify-center gap-5 overflow-hidden border border-border bg-background p-8 md:col-span-2">
       {SHEET_SIZES.map((px) => (
-        <div key={px} className="flex items-center gap-6">
-          <span className="w-8 shrink-0 font-mono text-[11px] text-muted-foreground tabular-nums">{px}</span>
-          <div className="flex items-center" style={{ gap: px * 0.9 }}>
-            {sheet.map((slot) => {
-              const Icon = icons[slot];
-              return <Icon key={slot} size={px} strokeWidth={1.5} />;
-            })}
-          </div>
+        <div key={px} className="flex items-center" style={{ gap: px * 0.9 }}>
+          {sheet.map((slot) => {
+            const Icon = icons[slot];
+            return <Icon key={slot} size={px} strokeWidth={1.5} />;
+          })}
         </div>
       ))}
     </div>
@@ -1071,6 +1174,11 @@ function SpecimenTile({
       {/* Each icon's name in the library's tooltip: one bubble that glides
           from icon to icon under the pointer. */}
       <TooltipGroup>
+        {/* The whole set is some 4,000px tall on a phone: past two screens
+            the grid scrolls inside the tile, the search staying above it.
+            It runs to the tile's bottom edge, which cuts the last row in
+            view; the tile's padding comes back under the last icons. */}
+        <div className="relative -mb-8 max-h-[210svh] overflow-y-auto pb-8 [scrollbar-color:rgb(255_255_255/0.5)_transparent] [scrollbar-width:thin]">
         <div ref={gridRef} className="relative grid grid-cols-[repeat(auto-fill,minmax(36px,1fr))] gap-y-4" style={{ color: "#fff" }}>
           {shown.map((slot) => {
             const Icon = icons[slot];
@@ -1085,6 +1193,7 @@ function SpecimenTile({
             );
           })}
         </div>
+        </div>
       </TooltipGroup>
     </Backdrop>
   );
@@ -1097,13 +1206,13 @@ function SpecimenTile({
 const SectionsStyleContext = createContext<"display" | "docs">("display");
 
 /** A section's display headline and its one paragraph, across the grid. */
-export function SectionHeading({ id, title, children }: { id?: string; title: string; children?: ReactNode }) {
+export function SectionHeading({ id, title, children }: { id?: string; title: ReactNode; children?: ReactNode }) {
   if (useContext(SectionsStyleContext) === "docs") {
     // A doc page's section heading: the page title's style (DocPage's h1, the
-    // display role in bold) as an h2, and a body line; 56px after the tiles
-    // above, like the gap-8 + pt-6 between doc sections.
+    // display role in bold) as an h2, and a body line; 80px of padding after
+    // the tiles above, 40px on the page's first.
     return (
-      <div id={id} className="flex scroll-mt-6 flex-col gap-2 pt-10 md:col-span-2">
+      <div id={id} className="flex scroll-mt-6 flex-col gap-2 pt-20 first:pt-10 md:col-span-2">
         <h2 className="text-site-display text-foreground leading-none" style={{ fontVariationSettings: fontWeights.bold }}>
           {title}
         </h2>
@@ -1207,12 +1316,21 @@ export function CtaTile({
 // teaches the command along with the name.
 export const SKILL = "/fluid-functionalism-icons";
 
-export function SkillName() {
+/** `wrap` lets the name break at its hyphens: for a headline, where its one
+ *  line would be wider than a phone. `accent` tints its highlight with the
+ *  app's accent instead of the text's colour. */
+export function SkillName({ wrap = false, accent = false }: { wrap?: boolean; accent?: boolean }) {
   return (
     // The site styles `code` in the foreground colour; the name takes its
     // text's colour instead, so it reads on a primary button too.
     <code
-      className="whitespace-nowrap rounded-[4px] bg-[color-mix(in_oklab,currentColor_12%,transparent)] px-1 py-px font-mono text-[0.88em]"
+      className={cn(
+        "rounded-[4px] px-1 py-px font-mono text-[0.88em]",
+        accent
+          ? "bg-[color-mix(in_oklab,var(--fluid-accent,#6B97FF)_28%,transparent)]"
+          : "bg-[color-mix(in_oklab,currentColor_12%,transparent)]",
+        wrap ? "box-decoration-clone" : "whitespace-nowrap",
+      )}
       style={{ color: "inherit" }}
     >
       {SKILL}
@@ -1223,12 +1341,12 @@ export function SkillName() {
 /** Where the film is served: the icon site. It plays from there on any page. */
 export const ICONS_SITE = "https://icons.fluidfunctionalism.com";
 
-/** The video's four beats, by where each starts in the film (seconds). */
-const SKILL_STEPS: { at: number; title: string; detail: string }[] = [
-  { at: 0, title: "Ask for a meaning", detail: "In plain words, in your editor." },
-  { at: 8, title: "Pick a metaphor", detail: "Three ideas, one recommended." },
-  { at: 11, title: "Pick a draft", detail: "Six drawn on the set's grid." },
-  { at: 18, title: "Get every corner style", detail: "Sharp, Rounded, Pill, in place." },
+/** The video's three beats, by where each starts in the film (seconds).
+ *  The second covers both picks: the metaphor (8s) and the draft (11s). */
+const SKILL_STEPS: { at: number; title: string }[] = [
+  { at: 0, title: "Ask for a new icon" },
+  { at: 8, title: "Pick your favourite" },
+  { at: 18, title: "Use it, ask for more" },
 ];
 const FILM_LENGTH = 29.5;
 
@@ -1239,11 +1357,16 @@ export function SkillFilm({ origin = ICONS_SITE }: { origin?: string }) {
   const radius = useTileRadius();
   return (
     <>
-      <SectionHeading title="When the set runs out, your agent draws the next one.">
-        Ask for a meaning and <SkillName /> checks the set, proposes three metaphors, draws six drafts on the grid
-        and hands you the pick in every corner style.
-      </SectionHeading>
-      <div className="flex flex-col gap-3 md:col-span-2">
+      <SectionHeading
+        title={
+          <>
+            Missing an icon?
+            <br />
+            Type <SkillName wrap accent />
+          </>
+        }
+      />
+      <div className="@container flex flex-col gap-3 md:col-span-2">
         <div style={radius.tile} className="relative aspect-video overflow-hidden border border-border bg-background">
           <FilmVideo ref={video} origin={origin} />
         </div>
@@ -1253,11 +1376,16 @@ export function SkillFilm({ origin = ICONS_SITE }: { origin?: string }) {
   );
 }
 
-/** The film's steps under it: the one playing lights up and fills its bar,
- *  and a click jumps the film there. Its own component, so the per-frame
+/** The film's steps under it, as one list in the system's manner: the step
+ *  playing sits on a surface that glides to the next one, a bar along its
+ *  bottom filling as the step plays, its title at the selected weight; the hover highlight glides
+ *  under the pointer, and a click jumps the film there. Its own component, so the per-frame
  *  progress only re-renders the steps, not the hero around them. */
 function FilmSteps({ video }: { video: React.RefObject<HTMLVideoElement | null> }) {
   const sizeVariant = useSizeVariant();
+  const shape = useShape();
+  const list = useRef<HTMLOListElement>(null);
+  const { activeIndex: hovered, itemRects, handlers, registerItem } = useFluidHover(list, { axis: "xy" });
   const [step, setStep] = useState(0);
   const [progress, setProgress] = useState(0);
 
@@ -1289,39 +1417,70 @@ function FilmSteps({ video }: { video: React.RefObject<HTMLVideoElement | null> 
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) el.play().catch(() => {});
   };
 
+  const stepRect = itemRects[step];
+  const hoverRect = hovered !== null && hovered !== step ? itemRects[hovered] : null;
+  const borderRadius = shape.containerRadius;
+
   return (
-        <ol className="grid grid-cols-2 gap-x-4 gap-y-3 @2xl:grid-cols-4">
-          {SKILL_STEPS.map((s, i) => (
-            <li key={s.title}>
-              <button
-                type="button"
-                onClick={() => seek(i)}
-                aria-current={i === step ? "step" : undefined}
-                className="group flex w-full flex-col text-left"
-              >
-                <span className="relative h-0.5 w-full overflow-hidden rounded-full bg-border">
-                  <span
-                    className="absolute inset-y-0 left-0 bg-foreground"
-                    style={{ width: `${i < step ? 100 : i === step ? progress * 100 : 0}%` }}
-                  />
-                </span>
-                {/* Set like a Card's title and description: the subtitle role
-                    for both, 12px under the bar, 4px between them. */}
-                <span
-                  className={cn(
-                    "pt-3 transition-colors duration-80",
-                    typeClass("subtitle", sizeVariant),
-                    i === step ? "text-foreground" : "text-muted-foreground group-hover:text-foreground",
-                  )}
-                  style={{ fontVariationSettings: fontWeights.normal }}
-                >
-                  {s.title}
-                </span>
-                <span className={cn("pt-1 text-muted-foreground", typeClass("subtitle", sizeVariant))}>{s.detail}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
+    <ol
+      ref={list}
+      className="relative grid grid-cols-1 gap-1 @xl:grid-cols-3"
+      onMouseMove={handlers.onMouseMove}
+      onMouseEnter={handlers.onMouseEnter}
+      onMouseLeave={handlers.onMouseLeave}
+    >
+      {/* The playing step's surface, gliding to the next; the bar along its
+          bottom edge is the step's progress, with the surface as its track. */}
+      {stepRect && (
+        <motion.span
+          aria-hidden
+          className="pointer-events-none absolute overflow-hidden bg-foreground/[0.05]"
+          initial={false}
+          animate={{ left: stepRect.left, top: stepRect.top, width: stepRect.width, height: stepRect.height, borderRadius }}
+          transition={spring.moderate}
+        >
+          <span className="absolute bottom-0 left-0 h-0.5 bg-foreground/20" style={{ width: `${progress * 100}%` }} />
+        </motion.span>
+      )}
+      <AnimatePresence>
+        {hoverRect && (
+          <motion.span
+            key="hover"
+            aria-hidden
+            className="pointer-events-none absolute bg-foreground/[0.04]"
+            initial={{ ...hoverRect, borderRadius, opacity: 0 }}
+            animate={{ ...hoverRect, borderRadius, opacity: 1 }}
+            exit={{ opacity: 0, transition: spring.fast.exit }}
+            transition={{ ...spring.fast, opacity: { duration: 0.08 } }}
+          />
+        )}
+      </AnimatePresence>
+      {SKILL_STEPS.map((s, i) => (
+        <li key={s.title} className="flex">
+          <button
+            ref={(el) => registerItem(i, el)}
+            type="button"
+            onClick={() => seek(i)}
+            aria-current={i === step ? "step" : undefined}
+            className="relative flex w-full cursor-pointer flex-col p-3 text-left outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
+            style={{ borderRadius }}
+          >
+            {/* The selected weight on the playing step; the weight tokens
+                hold the width, so nothing shifts. */}
+            <span
+              className={cn(
+                "transition-[color,font-variation-settings] duration-80",
+                typeClass("subtitle", sizeVariant),
+                i === step || i === hovered ? "text-foreground" : "text-muted-foreground",
+              )}
+              style={{ fontVariationSettings: i === step ? fontWeights.semibold : fontWeights.normal }}
+            >
+              {s.title}
+            </span>
+          </button>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -1357,46 +1516,22 @@ function FilmVideo({ ref, origin }: { ref: React.RefObject<HTMLVideoElement | nu
 
 // ── The skill's rules ─────────────────────────────────────
 
-// How a drawing the skill makes is held to the set's quality (its drawing
-// rules and its independent review), each said as what it buys the user.
-const SKILL_PRACTICES: { icon: string; title: string; body: string }[] = [
-  {
-    icon: "pencil",
-    title: "Crisp like the rest",
-    body: "Drawn on the same pixel grid as the 899, so a new icon stays sharp at 16px.",
-  },
-  {
-    icon: "shapes",
-    title: "Same size as the rest",
-    body: "Round, square and wide icons fill their space evenly, so none looks smaller in a row.",
-  },
-  {
-    icon: "paintbrush",
-    title: "Same weight as the rest",
-    body: "A new icon never looks bolder than the set, at any stroke from 1 to 2.",
-  },
-  {
-    icon: "scaling",
-    title: "Readable when small",
-    body: "Parts never touch, so a new icon still reads at the smallest size.",
-  },
-  {
-    icon: "copy",
-    title: "Part of the family",
-    body: "Arrows, folders and checks match the ones already in your UI.",
-  },
-  {
-    icon: "check",
-    title: "Ready to ship",
-    body: "A second agent checks every draft first, so you get icons to use, not drawings to fix.",
-  },
+// What the set and its skill give you, one short line each.
+const SKILL_PRACTICES: { icon: string; title: string }[] = [
+  { icon: "shapes", title: "Every icon stays consistent" },
+  { icon: "pencil", title: "Crisp down to the pixel" },
+  { icon: "rocket", title: "Ready to ship with your agent" },
+  { icon: "sliders-horizontal", title: "Any stroke from 1 to 2" },
+  { icon: "scaling", title: "Any size from 12 to 48" },
+  { icon: "refresh", title: "Free skill updates" },
 ];
 
-/** The skill's rules as what they buy you, six cards on the library's Card. */
+/** What the set and its skill give you, six cards on the library's Card. */
 export function SkillRules() {
   const icons = useAllIcons();
-  // The library's own Card, as a separated, outlined grid: 1, 2 or 3 columns
-  // by the width the section has (CardGroup takes a column count, not
+  // The library's own Card, as a separated, outlined grid: 2 or 3 columns
+  // by the width the section has, 1 only where two would not fit a line of
+  // text (CardGroup takes a column count, not
   // breakpoints).
   const ref = useRef<HTMLDivElement>(null);
   const [columns, setColumns] = useState(3);
@@ -1405,21 +1540,20 @@ export function SkillRules() {
     if (!el) return;
     const observer = new ResizeObserver(([entry]) => {
       const w = entry.contentRect.width;
-      setColumns(w < 576 ? 1 : w < 896 ? 2 : 3);
+      setColumns(w < 300 ? 1 : w < 896 ? 2 : 3);
     });
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
   return (
     <div ref={ref} className="md:col-span-2">
-      <CardGroup columns={columns} border="outlined" separated>
-        {SKILL_PRACTICES.map(({ icon, title, body }) => (
+      <CardGroup columns={columns} border="outlined" separated orientation="inline">
+        {SKILL_PRACTICES.map(({ icon, title }) => (
+          // A row each: the rule's icon and its name, no description.
           <Card key={title}>
-            {/* Stacked cards take the media inside the header grid. */}
+            <CardMedia icon={icons[icon]} accent />
             <CardHeader>
-              <CardMedia icon={icons[icon]} />
               <CardTitle>{title}</CardTitle>
-              <CardDescription>{body}</CardDescription>
             </CardHeader>
           </Card>
         ))}
@@ -1440,6 +1574,7 @@ export function IconsSections({
   cornersEnd,
   sizesEnd,
   end,
+  specimen = true,
   specimenEmpty,
   headings = "display",
 }: {
@@ -1452,6 +1587,9 @@ export function IconsSections({
   cornersEnd?: ReactNode;
   sizesEnd?: ReactNode;
   end?: ReactNode;
+  /** The whole-set tile, with its search: the icon site's, which has the
+   *  whole set to show. The docs page leaves it out. */
+  specimen?: boolean;
   /** What the whole-set tile says when its search finds nothing. */
   specimenEmpty?: (query: string) => ReactNode;
   /** "docs" sets the headings in the docs site's page-title style and
@@ -1464,23 +1602,25 @@ export function IconsSections({
       {hero}
       {/* Each section: its key visual, then a pair of real-UI tiles that
           show it at work, blue and dark alternating. */}
-      <SectionHeading id="the-set" title="Three corner styles. One set of rules." />
+      <SectionHeading id="the-set" title="Icons that follow your product in every corner" />
       <CornersTile />
       <ToolbarTile />
       <SidebarTile />
       {cornersEnd}
       {/* A page that sets the stroke can set the text weight with it: the
           tiles below show icons and words thickening together. */}
-      <SectionHeading title="Icons and text, one weight." />
-      <WeightsTile />
-      <PosterTile />
-      <MenuTile />
-      <SectionHeading title="One grid. Every gap measured." />
+      <SectionHeading title="Icons that match your boldness" />
+      <WeightScope>
+        <WeightsTile />
+        <PosterTile />
+        <MenuTile />
+      </WeightScope>
+      <SectionHeading title="One grid. Every gap measured" />
       <KeylineTile slots={keylineSlots} pixels />
       <SettingsTile />
       <ComposerTile />
-      <SpecimenTile slots={slots} icons={fullSet} empty={specimenEmpty} />
-      <SectionHeading title="Crisp at 12px. Calm at 48px." />
+      {specimen && <SpecimenTile slots={slots} icons={fullSet} empty={specimenEmpty} />}
+      <SectionHeading title="Crisp at 12px. Calm at 48px" />
       <SizesTile />
       {sizesEnd}
       {end}
