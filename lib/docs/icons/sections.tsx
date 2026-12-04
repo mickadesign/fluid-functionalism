@@ -1424,8 +1424,8 @@ const SKILL_PRACTICES: { icon: string; title: string }[] = [
 export function SkillRules() {
   const icons = useAllIcons();
   // The library's own Card, as a separated, outlined grid: 2 or 3 columns
-  // by the width the section has, 1 only where two would not fit a line of
-  // text (CardGroup takes a column count, not
+  // by the width the section has, 1 on a phone, where two would break
+  // every title over two lines (CardGroup takes a column count, not
   // breakpoints).
   const ref = useRef<HTMLDivElement>(null);
   const [columns, setColumns] = useState(3);
@@ -1434,7 +1434,7 @@ export function SkillRules() {
     if (!el) return;
     const observer = new ResizeObserver(([entry]) => {
       const w = entry.contentRect.width;
-      setColumns(w < 300 ? 1 : w < 896 ? 2 : 3);
+      setColumns(w < 560 ? 1 : w < 896 ? 2 : 3);
     });
     observer.observe(el);
     return () => observer.disconnect();
