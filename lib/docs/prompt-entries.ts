@@ -448,7 +448,7 @@ const questions: AskUserQuestion[] = [
     props: [
       "status: \"default\" | \"info\" | \"success\" | \"warning\" | \"error\" (default \"default\"). The status color and the glyph that carries it.",
       "contrast: \"low\" | \"high\" (default \"low\"). low: neutral fill, colored icon. high: a light wash of the status color.",
-      "variant: \"inline\" | \"fixed\" (default \"inline\"). fixed: a full-bleed bar that sticks to the top of its scroll container and pushes the content down.",
+      "variant: \"inline\" | \"fixed\" (default \"inline\"). inline fills its parent's width and can't size to its text, so a parent that shrinks to fit its content (a flex child with no width) needs `w-full`. fixed: a full-bleed bar that sticks to the top of its scroll container and pushes the content down.",
       "icon: IconComponent. Replaces the status icon, drawn as an outline in the status color.",
       "dismissible: boolean (default false). Shows a ✕ button; onDismiss fires when it is pressed.",
       "open: boolean. Controls visibility; omitted, the ✕ hides the banner on its own. Closing collapses its height.",
