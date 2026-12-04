@@ -1356,7 +1356,7 @@ function FilmSteps({ video }: { video: React.RefObject<HTMLVideoElement | null> 
       onMouseLeave={handlers.onMouseLeave}
     >
       {/* The playing step's surface, gliding to the next; the bar along its
-          bottom is the step's progress. */}
+          bottom edge is the step's progress, with the surface as its track. */}
       {stepRect && (
         <motion.span
           aria-hidden
@@ -1365,9 +1365,7 @@ function FilmSteps({ video }: { video: React.RefObject<HTMLVideoElement | null> 
           animate={{ left: stepRect.left, top: stepRect.top, width: stepRect.width, height: stepRect.height, borderRadius }}
           transition={spring.moderate}
         >
-          <span className="absolute inset-x-3 bottom-2 h-0.5 overflow-hidden rounded-full bg-foreground/10">
-            <span className="absolute inset-y-0 left-0 rounded-full bg-foreground" style={{ width: `${progress * 100}%` }} />
-          </span>
+          <span className="absolute bottom-0 left-0 h-0.5 bg-foreground/20" style={{ width: `${progress * 100}%` }} />
         </motion.span>
       )}
       <AnimatePresence>
@@ -1390,7 +1388,7 @@ function FilmSteps({ video }: { video: React.RefObject<HTMLVideoElement | null> 
             type="button"
             onClick={() => seek(i)}
             aria-current={i === step ? "step" : undefined}
-            className="relative flex w-full cursor-pointer flex-col gap-1 p-3 pb-5 text-left outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
+            className="relative flex w-full cursor-pointer flex-col p-3 text-left outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
             style={{ borderRadius }}
           >
             {/* The selected weight on the playing step; the weight tokens
