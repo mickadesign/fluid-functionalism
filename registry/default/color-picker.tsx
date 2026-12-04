@@ -23,16 +23,16 @@ import { NumberField } from "@base-ui/react/number-field";
 import { cn } from "@/lib/utils";
 import { spring, exitFallbackMs } from "@/lib/springs";
 import { fontWeights } from "@/lib/font-weight";
-import { nestedRadius, useShape, shapeMap } from "@/lib/shape-context";
+import { nestedRadius, useShape, usePopupShape } from "@/lib/shape-context";
 import { SizeProvider, useSize, typeClass, type SizeVariant } from "@/lib/size-context";
 import { useSurface, SurfaceProvider } from "@/lib/surface-context";
 import { surfaceClasses } from "@/lib/surface-classes";
 import { useIcons } from "@/lib/icon-context";
 import { useFluidHover, useRegisterFluidHoverItem } from "@/hooks/use-fluid-hover";
 import { Elevated } from "@/lib/elevated";
-import { popupMotionClass } from "@/lib/popup";
+import { PopupShield, popupMotionClass } from "@/lib/popup";
 import { Slider } from "@/registry/radix/slider";
-import { Tooltip, TooltipProvider } from "@/registry/radix/tooltip";
+import { Tooltip, TooltipGroup } from "@/registry/radix/tooltip";
 import { FluidHoverHighlight } from "@/components/ui/fluid-hover-highlight";
 
 // ---------------------------------------------------------------------------
@@ -524,6 +524,8 @@ function SaturationSquare({ h, s, v, onChange }: SaturationSquareProps) {
   // corner follows the panel rather than reusing the popup-specific p-1 pair.
   const radius = nestedRadius(shape.containerRadius, 12);
   // Rounded: 12px - 12px = 0, square corners. Pill: 24px - 12px = 12px.
+  // The thumb and its hover ghost go square with sharp, round otherwise.
+  const thumbRadius = shape.variant === "sharp" ? "rounded-none" : "rounded-full";
 
   const updateFromPointer = useCallback(
     (clientX: number, clientY: number) => {
@@ -640,7 +642,7 @@ function SaturationSquare({ h, s, v, onChange }: SaturationSquareProps) {
           black ring keeps it visible on light and dark regions alike.
           Duration 0 so it never lags the pointer. */}
       <motion.div
-        className="absolute pointer-events-none rounded-full"
+        className={cn("absolute pointer-events-none", thumbRadius)}
         initial={false}
         animate={{
           left: `${s * 100}%`,
@@ -661,7 +663,7 @@ function SaturationSquare({ h, s, v, onChange }: SaturationSquareProps) {
           Hidden while dragging, when the real thumb is under the pointer. */}
       {hovered && !dragging && cursorPos && (
         <div
-          className="absolute pointer-events-none rounded-full"
+          className={cn("absolute pointer-events-none", thumbRadius)}
           style={{
             left: `${cursorPos.x}%`,
             top: `${cursorPos.y}%`,
@@ -807,10 +809,6 @@ const FORMAT_LABELS: Record<ColorFormat, string> = {
 
 const FORMATS = ["hex", "rgb", "hsl", "oklch"] as const;
 
-// Popup surfaces opt out of the global pill/rounded shape — same rationale as
-// the Dropdown component (pill radii distort perceived padding at this scale).
-const menuShape = shapeMap.rounded;
-
 interface FormatMenuContextValue {
   registerItem: (index: number, element: HTMLElement | null) => void;
   activeIndex: number | null;
@@ -900,6 +898,7 @@ function FormatDropdown({
   open?: boolean;
   defaultOpen?: boolean;
 }) {
+  const menuShape = usePopupShape();
   const [internalOpen, setInternalOpen] = useState(defaultOpen);
   const isControlled = openProp !== undefined;
   const open = isControlled ? openProp : internalOpen;
@@ -1006,7 +1005,7 @@ function FormatDropdown({
           side="bottom"
           align="start"
           sideOffset={6}
-          className="z-[60] outline-none"
+          className="z-[var(--z-popover,60)] outline-none"
         >
           {/* The positioner's data-side flips the origin and the 4px enter
               offset when the menu opens above, as Dropdown's does. */}
@@ -1087,7 +1086,7 @@ function FormatDropdown({
                   setActiveIndex(null);
                 }}
                 className={cn(
-                  `relative flex flex-col min-w-[var(--anchor-width)] ${menuShape.container} p-1 select-none outline-none`
+                  `relative flex flex-col gap-0.5 min-w-[var(--anchor-width)] ${menuShape.container} p-1 select-none outline-none`
                 )}
               >
                 {/* Selected background: its own layer under the hover
@@ -1114,12 +1113,9 @@ function FormatDropdown({
                   )}
                 </AnimatePresence>
 
-                {/* Hover background: each hover session fades in on the
-                    checked row (from), then glides to the row under the
-                    pointer. */}
+                {/* Hover background */}
                 <FluidHoverHighlight
                   hover={hover}
-                  from={checkedRect}
                   className={menuShape.bg}
                 />
 
@@ -1881,10 +1877,11 @@ function SwatchStrip({
 
   return (
     // -m-1: the cells' 4px of room sits outside the strip's edges, so the
-    // swatches line up with the fields above. One tooltip group: once a name
-    // shows, the next swatch's shows at once instead of waiting again. Not
-    // hoverable: crossing to a name would hold off the swatches in its path.
-    <TooltipProvider delayDuration={300} disableHoverableContent>
+    // swatches line up with the fields above. One TooltipGroup: once a name
+    // shows, one bubble glides from swatch to swatch with the next name
+    // instead of closing and reopening (and, a group, it's never hoverable,
+    // so crossing a name never holds off the swatches in its path).
+    <TooltipGroup delayDuration={300}>
       <div
         ref={containerRef}
         className="relative -m-1 flex flex-wrap"
@@ -1905,7 +1902,11 @@ function SwatchStrip({
             "bg-transparent before:pointer-events-none before:absolute before:inset-[3px] before:bg-[var(--swatch-press)] before:transition-[box-shadow,background-color] before:[transition-duration:180ms,80ms] before:[transition-timing-function:cubic-bezier(0.23,1,0.32,1),ease]",
             shape.container,
             // The band's radius 2px in, less the 1px spread.
-            shape.variant === "pill" ? "before:rounded-full" : "before:rounded-[9px]",
+            {
+              pill: "before:rounded-full",
+              rounded: "before:rounded-[9px]",
+              sharp: "before:rounded-none",
+            }[shape.variant],
             pressed && !litSelected
               ? "[--swatch-press:var(--active)] before:shadow-[0_0_0_0px_var(--swatch-press)] before:[transition-duration:80ms,80ms]"
               : "[--swatch-press:var(--hover)] before:shadow-[0_0_0_1px_var(--swatch-press)]"
@@ -1936,7 +1937,7 @@ function SwatchStrip({
           );
         })}
       </div>
-    </TooltipProvider>
+    </TooltipGroup>
   );
 }
 
@@ -2127,7 +2128,7 @@ const ColorPicker = forwardRef<HTMLDivElement, ColorPickerProps>(
 
         {/* A hue picked on the rail is a new stated hue, so the sticky
             OKLCH hue is dropped and OKLCH H follows the color again. */}
-        <div className="flex flex-col [&>*]:mb-0 [&>*+*]:-mt-px">
+        <div className="flex flex-col [&>*]:mb-0 [&>*:not(:first-child)]:-mt-px">
           <HueSlider h={hsv.h} onChange={(h) => { setOklchHue(null); updateHsv({ h }); }} />
           <AlphaSlider
             a={hsv.a}
@@ -2284,10 +2285,13 @@ function ColorInputsRow({
   if (format === "rgb") {
     return (
       <div className="grid grid-cols-4 gap-1">
-        <ChannelTooltip label="Red"><ColorInput value={String(parsed.r)} onCommit={(n) => onChannelChange("r", n)} ariaLabel="Red" align="center" inputMode="numeric" nudgeStep={1} nudgeShiftStep={10} scrubbable min={0} max={255} /></ChannelTooltip>
-        <ChannelTooltip label="Green"><ColorInput value={String(parsed.g)} onCommit={(n) => onChannelChange("g", n)} ariaLabel="Green" align="center" inputMode="numeric" nudgeStep={1} nudgeShiftStep={10} scrubbable min={0} max={255} /></ChannelTooltip>
-        <ChannelTooltip label="Blue"><ColorInput value={String(parsed.b)} onCommit={(n) => onChannelChange("b", n)} ariaLabel="Blue" align="center" inputMode="numeric" nudgeStep={1} nudgeShiftStep={10} scrubbable min={0} max={255} /></ChannelTooltip>
-        <AlphaInput value={alphaPct} onCommit={(n) => onChannelChange("alphaPercent", String(n))} />
+        {/* One bubble names the channels: it glides from field to field. */}
+        <TooltipGroup delayDuration={300}>
+          <ChannelTooltip label="Red"><ColorInput value={String(parsed.r)} onCommit={(n) => onChannelChange("r", n)} ariaLabel="Red" align="center" inputMode="numeric" nudgeStep={1} nudgeShiftStep={10} scrubbable min={0} max={255} /></ChannelTooltip>
+          <ChannelTooltip label="Green"><ColorInput value={String(parsed.g)} onCommit={(n) => onChannelChange("g", n)} ariaLabel="Green" align="center" inputMode="numeric" nudgeStep={1} nudgeShiftStep={10} scrubbable min={0} max={255} /></ChannelTooltip>
+          <ChannelTooltip label="Blue"><ColorInput value={String(parsed.b)} onCommit={(n) => onChannelChange("b", n)} ariaLabel="Blue" align="center" inputMode="numeric" nudgeStep={1} nudgeShiftStep={10} scrubbable min={0} max={255} /></ChannelTooltip>
+          <AlphaInput value={alphaPct} onCommit={(n) => onChannelChange("alphaPercent", String(n))} />
+        </TooltipGroup>
       </div>
     );
   }
@@ -2298,10 +2302,12 @@ function ColorInputsRow({
     const hsl = rgbToHsl(parsed.r, parsed.g, parsed.b);
     return (
       <div className="grid grid-cols-4 gap-1">
-        <ChannelTooltip label="Hue"><ColorInput value={String(Math.round(hsl.h))} onCommit={(n) => onChannelChange("hSL", n)} ariaLabel="Hue" align="center" inputMode="numeric" nudgeStep={1} nudgeShiftStep={10} scrubbable min={0} max={360} wrap /></ChannelTooltip>
-        <ChannelTooltip label="Saturation"><ColorInput value={String(Math.round(hsl.s * 100))} onCommit={(n) => onChannelChange("sSL", n)} ariaLabel="Saturation" align="center" inputMode="numeric" nudgeStep={1} nudgeShiftStep={10} scrubbable min={0} max={100} /></ChannelTooltip>
-        <ChannelTooltip label="Lightness"><ColorInput value={String(Math.round(hsl.l * 100))} onCommit={(n) => onChannelChange("lSL", n)} ariaLabel="Lightness" align="center" inputMode="numeric" nudgeStep={1} nudgeShiftStep={10} scrubbable min={0} max={100} /></ChannelTooltip>
-        <AlphaInput value={alphaPct} onCommit={(n) => onChannelChange("alphaPercent", String(n))} />
+        <TooltipGroup delayDuration={300}>
+          <ChannelTooltip label="Hue"><ColorInput value={String(Math.round(hsl.h))} onCommit={(n) => onChannelChange("hSL", n)} ariaLabel="Hue" align="center" inputMode="numeric" nudgeStep={1} nudgeShiftStep={10} scrubbable min={0} max={360} wrap /></ChannelTooltip>
+          <ChannelTooltip label="Saturation"><ColorInput value={String(Math.round(hsl.s * 100))} onCommit={(n) => onChannelChange("sSL", n)} ariaLabel="Saturation" align="center" inputMode="numeric" nudgeStep={1} nudgeShiftStep={10} scrubbable min={0} max={100} /></ChannelTooltip>
+          <ChannelTooltip label="Lightness"><ColorInput value={String(Math.round(hsl.l * 100))} onCommit={(n) => onChannelChange("lSL", n)} ariaLabel="Lightness" align="center" inputMode="numeric" nudgeStep={1} nudgeShiftStep={10} scrubbable min={0} max={100} /></ChannelTooltip>
+          <AlphaInput value={alphaPct} onCommit={(n) => onChannelChange("alphaPercent", String(n))} />
+        </TooltipGroup>
       </div>
     );
   }
@@ -2314,10 +2320,12 @@ function ColorInputsRow({
   const displayH = oklchHue ?? oklch.H;
   return (
     <div className="grid grid-cols-4 gap-1">
-      <ChannelTooltip label="Lightness"><ColorInput value={(oklch.L * 100).toFixed(0)} onCommit={(n) => onChannelChange("L", n)} ariaLabel="Lightness" align="center" inputMode="decimal" nudgeStep={1} nudgeShiftStep={10} scrubbable min={0} max={100} /></ChannelTooltip>
-      <ChannelTooltip label="Chroma"><ColorInput value={oklch.C.toFixed(2)} onCommit={(n) => onChannelChange("C", n)} ariaLabel="Chroma" align="center" inputMode="decimal" nudgeStep={0.01} nudgeShiftStep={0.1} decimals={2} scrubbable min={0} max={0.4} /></ChannelTooltip>
-      <ChannelTooltip label="Hue"><ColorInput value={displayH.toFixed(0)} onCommit={(n) => onChannelChange("H", n)} ariaLabel="Hue" align="center" inputMode="numeric" nudgeStep={1} nudgeShiftStep={10} scrubbable min={0} max={360} wrap /></ChannelTooltip>
-      <AlphaInput value={alphaPct} onCommit={(n) => onChannelChange("alphaPercent", String(n))} />
+      <TooltipGroup delayDuration={300}>
+        <ChannelTooltip label="Lightness"><ColorInput value={(oklch.L * 100).toFixed(0)} onCommit={(n) => onChannelChange("L", n)} ariaLabel="Lightness" align="center" inputMode="decimal" nudgeStep={1} nudgeShiftStep={10} scrubbable min={0} max={100} /></ChannelTooltip>
+        <ChannelTooltip label="Chroma"><ColorInput value={oklch.C.toFixed(2)} onCommit={(n) => onChannelChange("C", n)} ariaLabel="Chroma" align="center" inputMode="decimal" nudgeStep={0.01} nudgeShiftStep={0.1} decimals={2} scrubbable min={0} max={0.4} /></ChannelTooltip>
+        <ChannelTooltip label="Hue"><ColorInput value={displayH.toFixed(0)} onCommit={(n) => onChannelChange("H", n)} ariaLabel="Hue" align="center" inputMode="numeric" nudgeStep={1} nudgeShiftStep={10} scrubbable min={0} max={360} wrap /></ChannelTooltip>
+        <AlphaInput value={alphaPct} onCommit={(n) => onChannelChange("alphaPercent", String(n))} />
+      </TooltipGroup>
     </div>
   );
 }
@@ -2472,8 +2480,11 @@ const ColorPickerPopover = forwardRef<HTMLDivElement, ColorPickerPopoverProps>(
       (el: HTMLButtonElement | null) => registerSegment(1, el),
       [registerSegment]
     );
-    const innerRadius =
-      nestedRadius(shape.bgRadius, 3) === 5 ? "rounded-[5px]" : "rounded-[17px]";
+    const innerRadius = {
+      rounded: "rounded-[5px]",
+      pill: "rounded-[17px]",
+      sharp: "rounded-none",
+    }[shape.variant];
 
     const triggerContent = (
       <>
@@ -2499,6 +2510,9 @@ const ColorPickerPopover = forwardRef<HTMLDivElement, ColorPickerPopoverProps>(
     // A size prop pins the whole compound (trigger + portalled panel — React
     // context crosses portals) to one step of the ladder.
     const root = (
+      <>
+      {/* A trigger field with a remove button stays live under the panel. */}
+      <PopupShield open={open} anchor={triggerShowRemove ? fieldRef : undefined} />
       <Popover.Root
         open={rootOpen}
         onOpenChange={handleRootOpenChange}
@@ -2552,7 +2566,7 @@ const ColorPickerPopover = forwardRef<HTMLDivElement, ColorPickerPopoverProps>(
           ) : (
             <Popover.Trigger
               className={cn(
-                "flex items-center border border-border bg-transparent hover:bg-hover transition-colors duration-80 outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)] cursor-pointer",
+                "flex items-center border border-border bg-transparent hover:bg-hover data-[popup-open]:bg-active transition-colors duration-80 outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)] cursor-pointer",
                 sizeClasses.gap,
                 sizeClasses.control,
                 compact ? "px-1.5" : "px-2",
@@ -2572,7 +2586,7 @@ const ColorPickerPopover = forwardRef<HTMLDivElement, ColorPickerPopoverProps>(
               side="bottom"
               align="start"
               sideOffset={6}
-              className="z-50 outline-none"
+              className="z-[var(--z-popover,60)] outline-none"
             >
               <motion.div
                 // The positioner's data-side flips the 4px enter offset when
@@ -2624,6 +2638,7 @@ const ColorPickerPopover = forwardRef<HTMLDivElement, ColorPickerPopoverProps>(
           </Popover.Portal>
         </div>
       </Popover.Root>
+      </>
     );
 
     return size ? <SizeProvider size={size}>{root}</SizeProvider> : root;

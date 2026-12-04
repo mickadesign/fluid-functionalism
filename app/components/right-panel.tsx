@@ -1,5 +1,6 @@
 "use client";
 
+import { inKeyboardScope } from "@/lib/keyboard-scope";
 import {
   createContext,
   useContext,
@@ -38,6 +39,7 @@ import {
 } from "@/lib/docs/icon-playground";
 import { RailHairline, RightRailTarget } from "@/lib/right-rail";
 import { cn } from "@/lib/utils";
+import { KeyCap } from "@/lib/key-cap";
 import { useFluidHover } from "@/hooks/use-fluid-hover";
 import { FluidHoverHighlight } from "@/components/ui/fluid-hover-highlight";
 import { showShortcutToast } from "@/lib/docs/settings-toast";
@@ -49,7 +51,8 @@ import { ColorPickerPopover } from "@/registry/default/color-picker";
 import { accentHexOf, accentSwatches, useAccent } from "@/lib/docs/accent";
 import { ACCENT_ORDER, LOW_ACCENT_CONTRAST, accentLabel, contrastRatio } from "@/lib/accent";
 import { useHeadingFont, headingFontLabel, HeadingWeightSelect } from "@/lib/docs/heading-font";
-import type { HeadingFont } from "@/lib/docs/site-settings";
+import { HOVER_MODE_LABELS, useHoverModeSetting } from "@/lib/docs/hover-mode";
+import { HOVER_MODES, type HeadingFont, type HoverMode } from "@/lib/docs/site-settings";
 
 const REPO = "mickadesign/fluid-functionalism";
 
@@ -339,11 +342,18 @@ function SettingRow({
     // relative: painted over the list's highlight, which sits behind the
     // trigger in place of the trigger's own hover fill.
     // pl-2: the label starts where the group label above it does.
+    // The trigger's icons follow the row's highlight too, not the button's
+    // own hover: a lit row thickens and darkens them wherever the pointer
+    // is on it, label included, and an unlit row never does.
     <div className={cn("relative flex items-center justify-between gap-3", inset && "pl-2")}>
       <span className="shrink-0 whitespace-nowrap text-site-body text-muted-foreground">{label}</span>
       <span
         ref={controlRef}
-        className="flex min-w-0 items-center [&>div]:min-w-0 [&_button:hover]:bg-transparent [&_button>span:nth-child(2)]:order-1 [&_button>span:nth-child(2)]:size-(--swatch)! [&_button>svg]:order-1"
+        className={cn(
+          "flex min-w-0 items-center [&>div]:min-w-0 [&_button:hover]:bg-transparent [&_button>span:nth-child(2)]:order-1 [&_button>span:nth-child(2)]:size-(--swatch)! [&_button>svg]:order-1",
+          "[&_button:not([data-fluid-hover-active])>span>svg]:stroke-[1.5] [&_button:not([data-fluid-hover-active])>span>svg]:text-muted-foreground [&_button[data-fluid-hover-active]>span>svg]:stroke-[2] [&_button[data-fluid-hover-active]>span>svg]:text-foreground",
+          "[&_button:not([data-fluid-hover-active])>svg]:text-muted-foreground [&_button[data-fluid-hover-active]>svg]:text-foreground"
+        )}
         style={{ "--swatch": `${icon}px` } as CSSProperties}
       >
         {children}
@@ -353,14 +363,14 @@ function SettingRow({
         {shortcut &&
           trigger &&
           createPortal(
-            <kbd
+            <KeyCap
               ref={keyRef}
               aria-hidden
               data-shortcut=""
-              className="inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center bg-[light-dark(rgb(23_23_23/0.08),rgb(245_245_245/0.08))] px-1 font-mono text-site-micro leading-none text-muted-foreground rounded-[2px] pointer-coarse:hidden"
+              className="pointer-coarse:hidden"
             >
               {shortcut}
-            </kbd>,
+            </KeyCap>,
             trigger
           )}
       </span>
@@ -526,18 +536,40 @@ export function SettingsContent({ credit = true, inset = true }: { credit?: bool
   const { base, setBase } = useBase();
   const { font, fonts, custom, setFont, browse } = useHeadingFont();
   const accent = useAccent();
+  const { mode: hoverMode, setMode: setHoverMode } = useHoverModeSetting();
   const reduceMotion = useReducedMotion();
   const shapeClasses = useShape();
   const listRef = useRef<HTMLDivElement>(null);
   const hover = useFluidHover(listRef);
   // registerItem is stable; the handlers object is new each render.
   const { registerItem: registerHover, handlers: hoverHandlers } = hover;
+  // While a row's menu is open the list's highlight goes out and stays out:
+  // the menu has the pointer's attention. Moves in the menu are already
+  // ignored, but the pointer still crosses the trigger on its way there.
+  // Closing it, the next move lights a row again, fading in where it lands.
+  const [menuOpen, setMenuOpen] = useState(false);
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const sync = () => setMenuOpen(!!list.querySelector('[aria-expanded="true"]'));
+    const observer = new MutationObserver(sync);
+    observer.observe(list, { subtree: true, attributes: true, attributeFilter: ["aria-expanded"] });
+    sync();
+    return () => observer.disconnect();
+  }, []);
+  const { onMouseLeave: putOut, onMouseEnter: fadeInNext } = hoverHandlers;
+  useEffect(() => {
+    if (!menuOpen) return;
+    putOut();
+    fadeInNext();
+  }, [menuOpen, putOut, fadeInNext]);
 
   const MonitorIcon = useIcon("monitor");
   const SunIcon = useIcon("sun");
   const MoonIcon = useIcon("moon");
   const RectHorizIcon = useIcon("rectangle-horizontal");
   const CircleIcon = useIcon("circle");
+  const SquareIcon = useIcon("square");
   const PaletteIcon = useIcon("palette");
   const RadixIcon = useIcon("circle");
   const BaseUiIcon = useIcon("square-library");
@@ -549,6 +581,7 @@ export function SettingsContent({ credit = true, inset = true }: { credit?: bool
   ];
 
   const shapeOptions = [
+    { label: "Sharp", value: "sharp" as ShapeVariant, icon: SquareIcon },
     { label: "Rounded", value: "rounded" as ShapeVariant, icon: RectHorizIcon },
     { label: "Pill", value: "pill" as ShapeVariant, icon: CircleIcon },
   ];
@@ -574,7 +607,12 @@ export function SettingsContent({ credit = true, inset = true }: { credit?: bool
       {/* The settings, stacked with no gap under one fluid hover. */}
       <SettingInsetContext.Provider value={inset}>
       <SettingHoverContext.Provider value={registerHover}>
-      <div ref={listRef} className="relative flex flex-col" {...hoverHandlers}>
+      <div
+        ref={listRef}
+        className="relative flex flex-col"
+        {...hoverHandlers}
+        onMouseMove={menuOpen ? undefined : hoverHandlers.onMouseMove}
+      >
         <FluidHoverHighlight hover={hover} className={shapeClasses.input} />
         <SettingRow label="Theme" hoverIndex={0} shortcut="T" index={themeOptions.findIndex((o) => o.value === theme)}>
           <Select value={theme} onValueChange={(v) => setTheme(v as Theme)}>
@@ -716,7 +754,22 @@ export function SettingsContent({ credit = true, inset = true }: { credit?: bool
             </SelectContent>
           </Select>
         </SettingRow>
-        <SettingRow label="Primitive" hoverIndex={7} index={baseOptions.findIndex((o) => o.value === base)}>
+        <SettingRow label="Hover" hoverIndex={7} shortcut="H" index={HOVER_MODES.indexOf(hoverMode)}>
+          <Select value={hoverMode} onValueChange={(v) => setHoverMode(v as HoverMode)}>
+            <SelectTrigger
+              variant="borderless"
+              className="min-w-0 w-auto px-2 text-site-body"
+            />
+            <SelectContent>
+              {HOVER_MODES.map((m, i) => (
+                <SelectItem key={m} value={m} index={i}>
+                  {HOVER_MODE_LABELS[m]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </SettingRow>
+        <SettingRow label="Primitive" hoverIndex={8} index={baseOptions.findIndex((o) => o.value === base)}>
           <Select value={base} onValueChange={(v) => setBase(v as Base)}>
             <SelectTrigger
               variant="borderless"
@@ -763,6 +816,13 @@ function useIsXl() {
     () => true
   );
 }
+const subscribeNever = () => () => {};
+/** False on the server and while hydrating, true after. Gates the
+ *  xl-fade-block transition, so the panel is on screen at first paint
+ *  instead of fading in on its own. */
+function useIsClient() {
+  return useSyncExternalStore(subscribeNever, () => true, () => false);
+}
 
 export function RightPanel() {
   // The bare "]" key shows/hides the panel — the mirror of the left rail's
@@ -777,6 +837,8 @@ export function RightPanel() {
   openRef.current = open;
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      // Keys typed in a preview belong to the component in it.
+      if (inKeyboardScope(e.target)) return;
       if (e.key !== "]") return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       // Below xl the panel doesn't render — a shortcut that visibly does
@@ -805,6 +867,7 @@ export function RightPanel() {
   // it, so the page slides into the space instead of snapping once
   // display:none lands (the exit tween matches the CSS fade's 160ms).
   const isXl = useIsXl();
+  const isClient = useIsClient();
   const shown = open && isXl;
   const PanelRightIcon = useIcon("panel-right");
   // The changelog's rail holds its Releases index alone: nothing on that
@@ -820,7 +883,7 @@ export function RightPanel() {
           <motion.div
             // Mirrors the left rail's reopen trigger: same top-4 inset from
             // its edge, same default trigger size.
-            className="fixed top-4 right-4 z-40 max-xl:hidden"
+            className="fixed top-4 right-4 z-[calc(var(--z-sticky,30)+1)] max-xl:hidden"
             initial={reduceMotion ? false : { opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{
@@ -831,16 +894,8 @@ export function RightPanel() {
           >
             <Tooltip
               side="left"
-              content={
-                <span className="flex items-center gap-2">
-                  <span className="[text-box:trim-both_cap_alphabetic]">
-                    Expand properties panel
-                  </span>
-                  <kbd className="-my-1 flex h-4 min-w-4 items-center justify-center rounded border border-background/30 px-1 font-sans text-[10px] text-background">
-                    ]
-                  </kbd>
-                </span>
-              }
+              content="Expand properties panel"
+              shortcut="]"
             >
               <Button
                 variant="ghost"
@@ -871,12 +926,18 @@ export function RightPanel() {
         opacity instead of fading. */}
     <motion.div
       className="shrink-0 overflow-hidden sticky top-4 self-start mt-4 xl-fade-block max-xl:pointer-events-none"
+      data-ready={isClient || undefined}
       initial={false}
       animate={{
-        width: shown ? 256 : 0,
+        // 256px of panel plus 4px either side, which the negative left
+        // margin and the trimmed right one give back: the clip (here and
+        // the scroll area's) sits 4px out, so focus rings drawn 2px outside
+        // the controls flush with the panel's edges aren't cut off.
+        width: shown ? 264 : 0,
+        marginLeft: shown ? -4 : 0,
         // 16px on the right, matching the 16px top (sticky top-4) and the
         // 16px the max-h calc leaves at the bottom — one even inset.
-        marginRight: shown ? 16 : 0,
+        marginRight: shown ? 12 : 0,
       }}
       transition={
         reduceMotion ? { duration: 0 } : shown ? spring.slow : spring.slow.exit
@@ -887,7 +948,7 @@ export function RightPanel() {
       inert={open ? undefined : true}
     >
       <motion.div
-        className="w-64"
+        className="w-[264px]"
         initial={false}
         animate={{ opacity: open ? 1 : 0 }}
         transition={
@@ -905,7 +966,7 @@ export function RightPanel() {
       <ScrollArea viewportClassName="scroll-fade max-h-[calc(100svh-2rem-48px)]">
       {/* Groups stack like the left sidebar's: each later one brings its own
           16px (pt-4) above its label. */}
-      <div className="flex flex-col">
+      <div className="flex flex-col px-1">
         {showSettings && (
         // contain-inline-size: the rail's scroll area sizes to its content,
         // so the card's one-line labels would widen it past the rail;
