@@ -523,7 +523,7 @@ function CornersTile() {
                 <KeylineGrid guide={GUIDE_RADIUS[style]} frame={cornerOf(style)} className="absolute inset-0 size-full" />
                 <ShapeProvider defaultShape={style}>
                   {/* InputCopy's icon swap, the old icon out before the new one
-                      in, on the fast spring. At this size the scale stays
+                      in, on the moderate spring. At this size the scale stays
                       slight and a blur carries the change. */}
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.span
@@ -533,7 +533,7 @@ function CornersTile() {
                       initial={{ opacity: 0, scale: 0.96, filter: "blur(4px)" }}
                       animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
                       exit={{ opacity: 0, scale: 0.96, filter: "blur(4px)" }}
-                      transition={spring.fast}
+                      transition={spring.moderate}
                     >
                       {Icon && <Icon size={240} strokeWidth={1.5} className="size-full" />}
                     </motion.span>
