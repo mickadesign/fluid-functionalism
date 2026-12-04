@@ -43,6 +43,7 @@ import { useShape } from "@/lib/shape-context";
 import { useSize, typeClass } from "@/lib/size-context";
 import type { PlaygroundProps } from "./types";
 import { RowReveal, ViewTabs } from "./view-tabs";
+import { useFiltersPreference } from "@/lib/docs/filters-preference";
 import { NewItemDialog, newRow, useShowAddedRow, type NewItemValues } from "./new-item-dialog";
 import {
   DATA_TABLE_DEFAULT_CODE,
@@ -889,7 +890,10 @@ export function DataTablePlayground({
     [state.rowReorder, state.selection, state.rowActions, state.lines, state.headerIcons, state.editable, icons, deleteRows]
   );
 
+  // The chips row, shown or hidden as the reader last left it.
+  const filtersPreference = useFiltersPreference();
   const table = useDataTable({
+    ...filtersPreference,
     data: tableData,
     columns,
     pageSize: Number(base.pageSize),

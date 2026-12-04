@@ -282,6 +282,12 @@ type UseDataTableOptions<TData> = Omit<TableOptions<TData>, "getCoreRowModel"> &
    *  (the DataTableFilters button shows it): for a table that opens on a
    *  saved view, where the view's name says what is filtered. @default false */
   filtersHidden?: boolean;
+  /** The reader showed or hid the chips row with the DataTableFilters
+   *  button: keep it with their preferences (a cookie, storage, your
+   *  database) and hand it back as `filtersHidden` next time. Not called
+   *  when the row comes back on its own, for a filter just added, nor
+   *  for `table.setFiltersHidden` called from code. */
+  onFiltersHiddenChange?: (hidden: boolean) => void;
 };
 
 /** A column definition's id, as TanStack derives it: its `id`, else its
@@ -316,6 +322,7 @@ function defaultPinning<TData>(columns: ColumnDef<TData, unknown>[]) {
 function useDataTable<TData>({
   pageSize = 10,
   filtersHidden: startFiltersHidden = false,
+  onFiltersHiddenChange,
   initialState,
   ...options
 }: UseDataTableOptions<TData>) {
@@ -436,7 +443,14 @@ function useDataTable<TData>({
   // The filter a part asked to open (a column's header menu, the Filter
   // menu): DataTableFilterChips opens that chip's editor. The count opens
   // a chip that's already there again.
-  const [filterRequest, setFilterRequest] = useState<{ id: string; n: number } | null>(null);
+  const [filterRequest, setFilterRequest] = useState<{ id: string; n: number; met?: boolean } | null>(null);
+  // Asked for once: when the filter goes (removed, or a saved view without
+  // it opened), the request goes with it, so the filter coming back later
+  // shows its chip closed. `met` marks a request whose filter has been in
+  // the state, for a filter kept outside that lands a render after its request.
+  const requestFiltered = !!filterRequest && state.columnFilters.some((f) => f.id === filterRequest.id);
+  if (filterRequest && requestFiltered && !filterRequest.met) setFilterRequest({ ...filterRequest, met: true });
+  if (filterRequest?.met && !requestFiltered) setFilterRequest(null);
   // How many DataTableFilterChips are mounted to show added filters.
   // State, not a ref: the headers' menus read it while rendering (their
   // Filter item), so mounting or unmounting the chips must redraw them.
@@ -450,6 +464,12 @@ function useDataTable<TData>({
   // The chips row tucked away by its button (DataTableFilters, which
   // toggles the row while filters are set). The filters stay on.
   const [filtersHidden, setFiltersHidden] = useState(startFiltersHidden);
+  // The latest callback, read when the button is pressed: a new function
+  // each render must not make a new view of the table each render.
+  const hiddenChangeRef = useRef(onFiltersHiddenChange);
+  useLayoutEffect(() => {
+    hiddenChangeRef.current = onFiltersHiddenChange;
+  });
   return useMemo(
     () =>
       Object.assign(Object.create(table) as TanStackTable<TData>, {
@@ -469,6 +489,15 @@ function useDataTable<TData>({
         filterRequest,
         _registerChips: registerChips,
         filtersHidden,
+        // The reader's own press on the DataTableFilters button: the one
+        // change that is reported. Set from code (setFiltersHidden below,
+        // the row back with no filter left to tuck away), it is not theirs
+        // to remember.
+        _pressFiltersHidden: (hidden: boolean) => {
+          setFiltersHidden(hidden);
+          if (hidden) setFilterRequest(null);
+          hiddenChangeRef.current?.(hidden);
+        },
         setFiltersHidden: (hidden: boolean) => {
           setFiltersHidden(hidden);
           // The chip last asked to open has been seen: brought back, the
@@ -542,6 +571,8 @@ interface DataTableExtras {
    *  DataTableFilters button toggles it). The filters still apply. */
   filtersHidden: boolean;
   setFiltersHidden: (hidden: boolean) => void;
+  /** @internal The DataTableFilters button: sets it and reports it. */
+  _pressFiltersHidden: (hidden: boolean) => void;
 }
 
 type DataTableInstance<TData> = TanStackTable<TData> & DataTableExtras;
@@ -7094,7 +7125,7 @@ function DataTableFilters<TData>({
             aria-label="Filters"
             aria-pressed={!hidden}
             active={!hidden}
-            onClick={() => extras.setFiltersHidden?.(!hidden)}
+            onClick={() => extras._pressFiltersHidden?.(!hidden)}
           >
             <FilterIcon />
           </Button>
