@@ -234,9 +234,9 @@ function MenuTile() {
   const art = useAccentArt();
   let index = 0;
   return (
-    // From the top: a menu taller than the tile keeps its padding above and
-    // is cut at the bottom.
-    <Backdrop art={art} className="flex items-start justify-center p-6">
+    // Centred where it fits. A menu taller than the tile (a phone) starts
+    // from the top instead: it keeps its padding above and is cut at the bottom.
+    <Backdrop art={art} className="flex justify-center p-6 [align-items:safe_center]">
       <div className="relative w-full max-w-[260px]">
         <Dropdown>
           {MENU.map((slot, i) =>
@@ -946,14 +946,15 @@ const FORMAT: (string | null)[] = [
   "trash", "list-ordered", "list-checks", "quote",
 ];
 
-// One row always: as the tile narrows, these go first, then the second set.
+// One row always: as the tile narrows, these go first, then the second set
+// (a phone keeps six).
 // The cursor, pencil, link and trash always stay, one per group.
 const FORMAT_DROP: Record<string, string> = {
   strikethrough: "hidden @[440px]:inline-flex",
   "list-checks": "hidden @[440px]:inline-flex",
   quote: "hidden @[440px]:inline-flex",
-  underline: "hidden @[330px]:inline-flex",
-  code: "hidden @[330px]:inline-flex",
+  underline: "hidden @[270px]:inline-flex",
+  code: "hidden @[270px]:inline-flex",
   "list-ordered": "hidden @[330px]:inline-flex",
 };
 
@@ -968,7 +969,9 @@ function ToolbarTile() {
   const art = useAccentArt();
   const radius = useTileRadius();
   return (
-    <Backdrop art={art} className="@container flex flex-col justify-center gap-6 p-8">
+    // self-stretch: beside a taller tile it fills the row (a tile with an
+    // aspect ratio keeps its own height otherwise).
+    <Backdrop art={art} className="@container flex flex-col justify-center gap-6 self-stretch p-8 max-sm:p-6">
       {/* A heading in the site's Headings font (the right panel's setting, or F). */}
       <h2 className="font-heading-display relative text-[34px] leading-[1.15]" style={{ color: "#fff", fontVariationSettings: fontWeights.semibold }}>
         Every detail holds at 16px
