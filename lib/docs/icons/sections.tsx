@@ -180,9 +180,15 @@ const GRAIN =
 
 // The card banner's accent mesh (see useCardArt), stretched to the tile so
 // all four blobs stay in frame and follow the visitor's accent.
+// Safari keeps an SVG background at its own 16:9 whatever background-size
+// says, leaving a band of color in a taller tile: the SVG has to say itself
+// that it may be stretched.
+const STRETCHED = (svg: string) =>
+  svg.replace("width='320' height='180'%3E", "viewBox='0 0 320 180' preserveAspectRatio='none'%3E");
+
 export function useAccentArt() {
   const { banner } = useCardArt();
-  return `url("${banner}") center / 100% 100% no-repeat`;
+  return `url("${STRETCHED(banner)}") center / 100% 100% no-repeat`;
 }
 
 // The accent mesh's four soft blobs, in greys, for tiles that shouldn't take
@@ -969,9 +975,7 @@ function ToolbarTile() {
   const art = useAccentArt();
   const radius = useTileRadius();
   return (
-    // self-stretch: beside a taller tile it fills the row (a tile with an
-    // aspect ratio keeps its own height otherwise).
-    <Backdrop art={art} className="@container flex flex-col justify-center gap-6 self-stretch p-8 max-sm:p-6">
+    <Backdrop art={art} className="@container flex flex-col justify-center gap-6 p-8 max-sm:p-6">
       {/* A heading in the site's Headings font (the right panel's setting, or F). */}
       <h2 className="font-heading-display relative text-[34px] leading-[1.15]" style={{ color: "#fff", fontVariationSettings: fontWeights.semibold }}>
         Every detail holds at 16px
