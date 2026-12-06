@@ -47,7 +47,10 @@ export function usePresetGlobals(): PresetGlobals {
 export function usePresetUrlSync(
   code: string,
   defaultCode: string,
-  onLoad: (raw: string) => void
+  onLoad: (raw: string) => void,
+  /** False where the playground is a guest on another page (the changelog's
+   *  preview): the address bar is neither read nor written. */
+  enabled = true
 ): void {
   // A pasted ?preset= is the ONLY copy of the shared state, and the tracker
   // effect below runs in the same commit as the mount-read — before the
@@ -61,6 +64,7 @@ export function usePresetUrlSync(
   const pendingRef = useRef<string | null>(null);
   const initialCodeRef = useRef(code);
   useEffect(() => {
+    if (!enabled) return;
     const raw = new URLSearchParams(window.location.search).get("preset");
     if (raw) {
       pendingRef.current = raw;
@@ -70,6 +74,7 @@ export function usePresetUrlSync(
     // owns it and the effect below writes the URL.
   }, []);
   useEffect(() => {
+    if (!enabled) return;
     if (pendingRef.current !== null) {
       if (code === initialCodeRef.current) return; // decode not applied yet
       pendingRef.current = null;
@@ -78,7 +83,7 @@ export function usePresetUrlSync(
     if (code === defaultCode) url.searchParams.delete("preset");
     else url.searchParams.set("preset", code);
     window.history.replaceState(window.history.state, "", url);
-  }, [code, defaultCode]);
+  }, [code, defaultCode, enabled]);
 }
 
 /** The rail-bottom action. Installable components get a "Copy prompt"

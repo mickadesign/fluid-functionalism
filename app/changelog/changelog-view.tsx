@@ -51,15 +51,6 @@ export type ReleaseView = Omit<Release, "groups"> & {
 
 const REPO = "https://github.com/mickadesign/fluid-functionalism";
 
-function releasedLabel(day: string) {
-  const [year, month, date] = day.split("-").map(Number);
-  return new Date(Date.UTC(year, month - 1, date)).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
-}
-
 /** One pause for the whole page: previews play as they scroll into view
  *  until the visitor pauses any of them, which pauses them all; Play on any
  *  one resumes them all. Reduced motion starts the page paused. */
@@ -306,11 +297,6 @@ function MonthHeading({ release }: { release: ReleaseView }) {
           {copied ? "Link copied" : ""}
         </span>
       </a>
-      {release.released && (
-        <span className="ml-auto text-site-caption text-muted-foreground tabular-nums">
-          Released <time dateTime={release.released}>{releasedLabel(release.released)}</time>
-        </span>
-      )}
     </div>
   );
 }
