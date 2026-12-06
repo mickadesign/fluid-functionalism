@@ -787,7 +787,11 @@ export function DataTablePlayground({
   children,
   initial,
   maxPageSize,
+  urlSync = true,
 }: PlaygroundProps & {
+  /** False keeps `?preset=` out of the address bar, for a page that only
+   *  shows the table (the changelog's preview). */
+  urlSync?: boolean;
   /** Settings the playground starts from, over the defaults: the docs page
    *  opens every table at 100 rows a page, where the /demo card keeps 10. */
   initial?: Partial<PlayState>;
@@ -1011,7 +1015,7 @@ export function DataTablePlayground({
     const res = decodeDataTablePreset(raw);
     // The globals stay with the site settings; the rail takes the rest.
     if (res.ok) apply(omit(res.preset, PRESET_GLOBAL_KEYS) as PlayState, { animate: false });
-  });
+  }, urlSync);
 
   const randomize = () =>
     apply({
