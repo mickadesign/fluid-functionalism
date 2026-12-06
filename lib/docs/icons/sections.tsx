@@ -573,7 +573,9 @@ function CornersTile() {
               tabIndex={selected ? 0 : -1}
               onClick={() => setShape(style)}
               onKeyDown={(e) => onKeyDown(e, at)}
-              className="relative flex cursor-pointer flex-col items-center gap-4 pb-4 outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
+              // On a wide tile the drawing sits in the middle of its tab: as
+              // much room above it as the label takes below (gap, line, padding).
+              className="relative flex cursor-pointer flex-col items-center gap-4 pb-4 outline-none @2xl:pt-[50px] focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
               style={{ borderRadius: cornerOf(style) }}
             >
               <span className="relative aspect-square w-full max-w-[240px]">
@@ -1082,23 +1084,11 @@ function SizesTile() {
   );
 }
 
-/** One size's row. Icons keep their size: a row wider than the tile wraps,
- *  and the row is as tall as one icon, so the ones that don't fit drop out
- *  whole instead of being squeezed or cut. The height is read off the first
- *  icon, since a page may scale the sizes it's asked for. */
+/** One size's row. Icons keep their size and the row never wraps: one wider
+ *  than the tile runs on to the right and the tile's edge crops it. */
 function SizesRow({ px, sheet, icons }: { px: number; sheet: string[]; icons: Record<string, IconComponent> }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [height, setHeight] = useState<number>();
-  useLayoutEffect(() => {
-    const drawn = Number(ref.current?.firstElementChild?.getAttribute("height"));
-    if (drawn && drawn !== height) setHeight(drawn);
-  });
   return (
-    <div
-      ref={ref}
-      className={cn("flex items-center overflow-hidden [&>svg]:shrink-0", height !== undefined && "flex-wrap")}
-      style={{ columnGap: px * 0.9, rowGap: px, height }}
-    >
+    <div className="flex items-center [&>svg]:shrink-0" style={{ columnGap: px * 0.9 }}>
       {sheet.map((slot) => {
         const Icon = icons[slot];
         return <Icon key={slot} size={px} strokeWidth={1.5} />;
