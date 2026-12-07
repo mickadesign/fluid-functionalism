@@ -1,5 +1,6 @@
 "use client";
 
+import { inKeyboardScope } from "@/lib/keyboard-scope";
 import { useEffect, useRef, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -35,6 +36,8 @@ function SidebarShortcutToast() {
   const pendingAtRef = useRef<number | null>(null);
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      // Keys typed in a preview belong to the component in it.
+      if (inKeyboardScope(e.target)) return;
       if (e.key !== "[") return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target instanceof HTMLElement ? e.target : null;
@@ -74,8 +77,10 @@ function DesktopReopenTrigger() {
   return (
     <AnimatePresence>
       {!open && (
+        // One step over sticky chrome, so a fixed Banner scrolling under the
+        // corner never ties with the trigger; still under a dialog's scrim.
         <motion.div
-          className="max-xl:hidden fixed top-4 left-4 z-50"
+          className="max-xl:hidden fixed top-4 left-4 z-[calc(var(--z-sticky,30)+1)]"
           initial={reduceMotion ? false : { opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{
@@ -132,8 +137,12 @@ export function SidebarLayout({ children, defaultOpen = true, marks = NO_MARKS }
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
+      // Keys typed in a preview belong to the component in it.
+      if (inKeyboardScope(e.target)) return;
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
       if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      // A component already used this key (a DataTable resize handle).
+      if (e.defaultPrevented) return;
 
       const tag = (e.target as HTMLElement).tagName;
       const role = (e.target as HTMLElement).getAttribute("role");
@@ -143,6 +152,7 @@ export function SidebarLayout({ children, defaultOpen = true, marks = NO_MARKS }
         tag === "SELECT" ||
         (e.target as HTMLElement).isContentEditable ||
         role === "slider" ||
+        role === "separator" ||
         role === "tablist" ||
         role === "radiogroup" ||
         role === "listbox" ||
@@ -193,7 +203,7 @@ export function SidebarLayout({ children, defaultOpen = true, marks = NO_MARKS }
           collapse (⌘B + cookie persistence via app/layout.tsx) and the
           mobile sheet. The site switches rail ↔ sheet at xl, so the
           breakpoint is 1280 instead of the component's 768 default. */}
-      <SidebarProvider defaultOpen={defaultOpen} mobileBreakpoint={1280} className="min-h-screen [&:has([data-not-found])_[data-site-right-panel]]:hidden">
+      <SidebarProvider defaultOpen={defaultOpen} mobileBreakpoint={1280} className="min-h-screen">
         <SiteSidebar />
         <CloseSheetOnNavigate />
 
@@ -201,7 +211,7 @@ export function SidebarLayout({ children, defaultOpen = true, marks = NO_MARKS }
             It floats over the page, so a blurred page-colored ground keeps
             the icon legible over headings scrolling under it. */}
         <SidebarTrigger
-          className="xl:hidden fixed top-4 left-4 z-50 bg-background/70 backdrop-blur-md"
+          className="xl:hidden fixed top-4 left-4 z-[calc(var(--z-sticky,30)+1)] bg-background/70 backdrop-blur-md"
           aria-label="Open navigation"
         />
         <DesktopReopenTrigger />
@@ -212,7 +222,10 @@ export function SidebarLayout({ children, defaultOpen = true, marks = NO_MARKS }
           {children}
         </SidebarInset>
 
-        {/* Desktop right panel */}
+        {/* Desktop right panel. The 404 page hides it with a style tag of
+            its own (app/not-found.tsx), not a `:has()` on this wrapper:
+            that one made the browser restyle the whole page whenever
+            anything mounted inside it (every menu, tooltip and popover). */}
         <div data-site-right-panel className="contents">
           <RightPanel />
         </div>

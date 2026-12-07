@@ -1,5 +1,7 @@
 "use client";
 
+import { KeyCaps } from "@/lib/key-cap";
+
 import {
   createContext,
   useCallback,
@@ -41,6 +43,8 @@ import {
   type IconLibrary,
 } from "@/lib/docs/icon-playground";
 import { useBase, installUrl, type Base } from "@/lib/base-context";
+import { HOVER_MODE_LABELS, useHoverModeSetting } from "@/lib/docs/hover-mode";
+import { HOVER_MODES } from "@/lib/docs/site-settings";
 import { useAccent } from "@/lib/docs/accent";
 import { ACCENT_ORDER, ACCENT_PRESETS, accentCss } from "@/lib/accent";
 
@@ -112,6 +116,7 @@ const THEMES: { value: Theme; label: string; icon: IconName }[] = [
   { value: "dark", label: "Dark", icon: "moon" },
 ];
 const SHAPES: { value: ShapeVariant; label: string; icon: IconName }[] = [
+  { value: "sharp", label: "Sharp", icon: "square" },
   { value: "rounded", label: "Rounded", icon: "rectangle-horizontal" },
   { value: "pill", label: "Pill", icon: "circle" },
 ];
@@ -178,17 +183,10 @@ export function SiteCommandMenuTrigger() {
         <SidebarMenuButton icon={icons.search} onClick={() => setOpen(true)}>
           Search
         </SidebarMenuButton>
-        {/* The right panel's key chips, one per key: 18px on a 2px-round
-            tint, 1px down to stay centered where the 20px badge sat. */}
-        <SidebarMenuBadge className="mt-px gap-0.5 px-0 font-mono text-site-micro leading-none [@media(hover:none)]:hidden">
-          {(mac ? ["⌘", "K"] : ["Ctrl", "K"]).map((key) => (
-            <kbd
-              key={key}
-              className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-[2px] bg-[light-dark(rgb(23_23_23/0.08),rgb(245_245_245/0.08))] px-1 font-[inherit]"
-            >
-              {key}
-            </kbd>
-          ))}
+        {/* The site's key caps, one per key, 1px down to stay centered
+            where the 20px badge sat. */}
+        <SidebarMenuBadge className="mt-px px-0 [@media(hover:none)]:hidden">
+          <KeyCaps keys={mac ? ["⌘", "K"] : ["Ctrl", "K"]} />
         </SidebarMenuBadge>
       </SidebarMenuItem>
     </SidebarMenu>
@@ -205,6 +203,7 @@ export function SiteCommandMenu() {
   const { size, setSize } = useSizeContext();
   const { iconLibrary, setIconLibrary } = useIconLibrary();
   const { base, setBase } = useBase();
+  const { mode: hover, setMode: setHover } = useHoverModeSetting();
   const { preset: accent, custom: customAccent, setPreset: setAccent } = useAccent();
   const [tab, setTab] = useState("all");
   const [recent, setRecent] = useState<string[]>([]);
@@ -354,6 +353,20 @@ export function SiteCommandMenu() {
           showSuccessToast(`Primitive set to ${b.label}`);
         },
       })),
+      ...HOVER_MODES.map((m) => ({
+        kind: "setting" as const,
+        value: `hover:${m}`,
+        label: `Hover: ${HOVER_MODE_LABELS[m]}`,
+        action: `Set hover to ${HOVER_MODE_LABELS[m]}`,
+        description: current(hover === m),
+        icon: icons.settings,
+        keywords: ["hover", "fluid", "standard", "highlight", m],
+        group: "Settings",
+        onSelect: () => {
+          setHover(m);
+          showSuccessToast(`Hover set to ${HOVER_MODE_LABELS[m]}`);
+        },
+      })),
     ];
     const actions: SiteItem[] = [
       ...(currentComponent
@@ -367,7 +380,7 @@ export function SiteCommandMenu() {
               keywords: ["npx", "shadcn", "add", "registry"],
               group: "Actions",
               onSelect: () => {
-                const cmd = `npx shadcn@latest add ${installUrl(currentComponent.slug, base)}`;
+                const cmd = `npx shadcn@latest add ${installUrl(currentComponent.slug, base, hover)}`;
                 // The toast follows the write: no clipboard (an insecure
                 // context) or a refused write must not announce a copy.
                 navigator.clipboard
@@ -431,6 +444,8 @@ export function SiteCommandMenu() {
     setIconLibrary,
     base,
     setBase,
+    hover,
+    setHover,
     accent,
     customAccent,
     setAccent,

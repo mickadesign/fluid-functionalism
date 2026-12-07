@@ -26,6 +26,7 @@ import { spring } from "@/lib/springs";
 import { omit } from "@/lib/omit";
 import { fontWeights } from "@/lib/font-weight";
 import { useShape } from "@/lib/shape-context";
+import { Tooltip, TooltipGroup } from "@/components/ui/tooltip";
 
 // ---------------------------------------------------------------------------
 // One Slider, two engines picked by the size ladder. The default step renders
@@ -235,15 +236,18 @@ function ValueDisplay({
     if (editingIndex === index) {
       return (
         <span className="inline-grid text-[length:var(--fs-body,13px)] leading-[var(--lh-body,20px)]">
-          {/* Ghost for layout stability — widest possible value */}
-          <span
-            className="col-start-1 row-start-1 invisible"
-            style={{ fontVariationSettings: fontWeights.normal }}
-            aria-hidden="true"
-          >
-            {label ? `${label}: ` : ""}
-            {formatValue(max)}
-          </span>
+          {/* Ghosts for layout stability: the widest possible value */}
+          {[min, max].map((v) => (
+            <span
+              key={v}
+              className="col-start-1 row-start-1 invisible"
+              style={{ fontVariationSettings: fontWeights.normal }}
+              aria-hidden="true"
+            >
+              {label ? `${label}: ` : ""}
+              {formatValue(v)}
+            </span>
+          ))}
           <span className="col-start-1 row-start-1 flex items-center gap-1">
             {label && (
               <span className="text-muted-foreground">{label}:</span>
@@ -294,11 +298,26 @@ function ValueDisplay({
   };
 
 
-  // Assumes formatValue(max) is the longest string. Range mode reserves both
-  // ends plus the separator.
-  const widestValue = isRange
-    ? `${label ? `${label}: ` : ""}${formatValue(max)} — ${formatValue(max)}`
-    : `${label ? `${label}: ` : ""}${formatValue(max)}`;
+  // Either end of the scale can print the widest string (a negative min
+  // carries a minus sign), so both are stacked as ghosts and the grid cell
+  // takes the wider one. Range mode reserves both ends plus the separator.
+  // The separator copies the visible one's markup so the widths match.
+  const ghostFor = (v: number) => {
+    const text = formatValue(v);
+    return (
+      <>
+        {label ? `${label}: ` : ""}
+        {text}
+        {isRange && (
+          <>
+            <span className="mx-1">–</span>
+            {text}
+          </>
+        )}
+      </>
+    );
+  };
+  const ghostValues = [ghostFor(min), ghostFor(max)];
 
   // Weight, not color, signals interaction: normal → semibold over 100ms while
   // hovered or pressed. tabular-nums plus a ghost set at semibold (the
@@ -315,14 +334,17 @@ function ValueDisplay({
           : fontWeights.normal,
       }}
     >
-      {/* Invisible ghost — reserves width of widest possible value */}
-      <span
-        className="col-start-1 row-start-1 invisible whitespace-nowrap"
-        style={{ fontVariationSettings: fontWeights.semibold }}
-        aria-hidden="true"
-      >
-        {widestValue}
-      </span>
+      {/* Invisible ghosts: they reserve the width of the widest possible value */}
+      {ghostValues.map((ghost, i) => (
+        <span
+          key={i}
+          className="col-start-1 row-start-1 invisible whitespace-nowrap"
+          style={{ fontVariationSettings: fontWeights.semibold }}
+          aria-hidden="true"
+        >
+          {ghost}
+        </span>
+      ))}
       <span className="col-start-1 row-start-1 whitespace-nowrap">
         {/* While editing, the edit slot draws its own label beside the input. */}
         {label && editingIndex === null && (
@@ -331,7 +353,7 @@ function ValueDisplay({
         {isRange ? (
           <>
             {renderValue(0)}
-            <span className="mx-1 text-muted-foreground">—</span>
+            <span className="mx-1 text-muted-foreground">–</span>
             {renderValue(1)}
           </>
         ) : (
@@ -381,6 +403,74 @@ function TooltipValue({ value, formatValue, motionX }: TooltipValueProps) {
 }
 
 // ---------------------------------------------------------------------------
+// StepHoverValue (internal)
+// ---------------------------------------------------------------------------
+
+interface HoverStep {
+  value: number;
+  /** The step's center, in the px of the element the bubble is placed in. */
+  x: number;
+}
+
+interface StepHoverValueProps {
+  open: boolean;
+  /** The step under the pointer; null once the pointer has left. */
+  step: HoverStep | null;
+  /** How far inside that element's top and bottom edges the bubble stops
+   *  (negative: outside them). */
+  inset: number;
+  formatValue: (v: number) => string;
+}
+
+// Steps closer than this on average, in px, keep the bubble that follows the
+// pointer: a glide between them would trail a moving pointer and mount a
+// tooltip per px.
+const STEP_GLIDE_MIN_GAP = 16;
+
+// The hover value over a track whose steps are far enough apart to jump
+// between. Each step is a Tooltip anchored at its position, all in one
+// TooltipGroup, so a single bubble glides from step to step and changes width
+// and label instead of jumping. Only the step under the pointer and the one
+// it just left are mounted: the second hands its bubble to the first.
+function StepHoverValue({ open, step, inset, formatValue }: StepHoverValueProps) {
+  const [shown, setShown] = useState<{
+    current: HoverStep | null;
+    previous: HoverStep | null;
+  }>({ current: null, previous: null });
+  // The last step stays after the pointer leaves, for the bubble's exit.
+  if (step && (step.value !== shown.current?.value || step.x !== shown.current.x)) {
+    setShown({
+      current: step,
+      previous: step.value === shown.current?.value ? shown.previous : shown.current,
+    });
+  }
+  return (
+    <TooltipGroup>
+      {[shown.previous, shown.current].map(
+        (s) =>
+          s && (
+            <Tooltip
+              key={s.value}
+              content={formatValue(s.value)}
+              forceOpen={open && s === shown.current}
+              sideOffset={0}
+              className="tabular-nums whitespace-nowrap"
+            >
+              {/* As tall as the track: with no room above, the bubble flips
+                  to below the track, not onto it. */}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute w-0"
+                style={{ left: s.x, top: inset, bottom: inset }}
+              />
+            </Tooltip>
+          )
+      )}
+    </TooltipGroup>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // CompactSlider — the compact-step design (formerly the only `Slider`).
 // ---------------------------------------------------------------------------
 
@@ -419,6 +509,8 @@ const CompactSlider = forwardRef<HTMLDivElement, SliderEngineProps>(
     const isRange = Array.isArray(value);
     const values = toRadixValue(value);
     const shape = useShape();
+    // Sharp squares the whole control; rounded and pill keep the pill track.
+    const sharp = shape.variant === "sharp";
 
     // Non-uniform step mode: sorted, deduped list of allowed values. Keyed on
     // the joined string so inline array literals don't recompute every render.
@@ -442,6 +534,11 @@ const CompactSlider = forwardRef<HTMLDivElement, SliderEngineProps>(
     // True while a pointer drag owns the thumbs; the value-sync and resize
     // effects stand down so they never fight the pointer.
     const dragging = useRef(false);
+    // The value the press or drag last emitted. Release settles on it, not on
+    // motionX: a quick click lets go while the press spring is still in
+    // flight, and settling on that midpoint would strand the thumb. Kept as a
+    // value so a track resized mid-drag still lands on the emitted value.
+    const dragTargetValue = useRef(0);
     const activeDragThumb = useRef<number>(0);
     // Latest props for the ResizeObserver callback, which subscribes once per
     // isRange and would otherwise read stale values.
@@ -465,6 +562,7 @@ const CompactSlider = forwardRef<HTMLDivElement, SliderEngineProps>(
       width: number;
       snappedValue: number;
       cursorX: number;
+      glide: boolean;
     } | null>(null);
     const [focusedThumb, setFocusedThumb] = useState<number | null>(null);
     // Set 100ms into a hover; reset as soon as the hover ends.
@@ -555,9 +653,21 @@ const CompactSlider = forwardRef<HTMLDivElement, SliderEngineProps>(
         const edgeX = snappedVal === min ? 0 : snappedVal === max ? trackWidth : snappedX;
         const left = Math.min(nearest, edgeX);
         const width = Math.abs(edgeX - nearest);
+        // The average distance between steps, in px: the value bubble glides
+        // only where that is at least STEP_GLIDE_MIN_GAP. An average, so a
+        // list with one close pair still glides; only a track dense overall
+        // keeps the following bubble.
+        const gaps = stepValues ? stepValues.length - 1 : (max - min) / step;
+        const gapPx = gaps > 0 ? usable / gaps : 0;
         // cursorX holds the snapped center, not the raw cursor, so the tooltip
         // sits over the step a click would land on.
-        setHoverPreview({ left, width, snappedValue: snappedVal, cursorX: snappedX });
+        setHoverPreview({
+          left,
+          width,
+          snappedValue: snappedVal,
+          cursorX: snappedX,
+          glide: gapPx >= STEP_GLIDE_MIN_GAP,
+        });
       },
       [min, max, step, stepValues, isRange, motionX0, motionX1]
     );
@@ -733,6 +843,7 @@ const CompactSlider = forwardRef<HTMLDivElement, SliderEngineProps>(
           layoutWidth,
           stepValues
         );
+        dragTargetValue.current = finalValue;
         emitChange(activeDragThumb.current, finalValue);
 
         // Capture keeps the drag alive when the pointer leaves the track.
@@ -786,6 +897,7 @@ const CompactSlider = forwardRef<HTMLDivElement, SliderEngineProps>(
           layoutWidth,
           stepValues
         );
+        dragTargetValue.current = finalValue;
         emitChange(activeDragThumb.current, finalValue);
       },
       [min, max, step, stepValues, motionX0, motionX1, clampForRange, emitChange]
@@ -797,18 +909,16 @@ const CompactSlider = forwardRef<HTMLDivElement, SliderEngineProps>(
       setIsPressed(false);
       setHoverPreview(null);
 
-      // Spring settle to final quantized position
-      // Moves already land on the grid; this catches a thumb the range clamp
-      // left between steps. Clearing the preview above keeps the stale
-      // pre-drag bar from fading back in.
+      // Spring settle onto the last emitted value, at the current track width.
+      // This also catches a thumb the range clamp left between steps.
+      // Clearing the preview above keeps the stale pre-drag bar from fading
+      // back in.
       const tw = trackWidthRef.current;
       const motionX =
         activeDragThumb.current === 0 ? motionX0 : motionX1;
-      const currentPx = motionX.get();
-      const snapped = pixelToValue(currentPx, min, max, step, tw, stepValues);
-      const snappedPx = valueToPixel(snapped, min, max, tw);
+      const snappedPx = valueToPixel(dragTargetValue.current, min, max, tw);
       animate(motionX, snappedPx, spring.moderate);
-    }, [min, max, step, stepValues, motionX0, motionX1]);
+    }, [min, max, motionX0, motionX1]);
 
     // --- Base UI keyboard handler ---
     // In steps mode the primitive runs on indices (0..len-1, step 1) so arrow
@@ -925,7 +1035,7 @@ const CompactSlider = forwardRef<HTMLDivElement, SliderEngineProps>(
           initial={false}
         >
           <motion.span
-            className="block rounded-full"
+            className={cn("block", sharp ? "rounded-none" : "rounded-full")}
             initial={false}
             animate={{
               width: THUMB_SIZE_REST,
@@ -943,7 +1053,7 @@ const CompactSlider = forwardRef<HTMLDivElement, SliderEngineProps>(
               hidden thumb matches :focus-visible, so a pointer press never
               shows it. */}
           <motion.span
-            className="absolute rounded-full border border-[color:var(--focus-ring,#6B97FF)] pointer-events-none"
+            className={cn("absolute border border-[color:var(--focus-ring,#6B97FF)] pointer-events-none", sharp ? "rounded-none" : "rounded-full")}
             initial={false}
             animate={{
               opacity: focusedThumb === index ? 1 : 0,
@@ -1102,9 +1212,22 @@ const CompactSlider = forwardRef<HTMLDivElement, SliderEngineProps>(
             />
             {/* Hover value tooltip */}
             {/* Waits out the 100ms delay, hides while pressed, and gives way
-                in tooltip mode, where each thumb carries its own bubble. */}
+                in tooltip mode, where each thumb carries its own bubble.
+                Between steps far enough apart it glides from one to the next. */}
+            {valuePosition !== "tooltip" && (
+              <StepHoverValue
+                open={!!hoverPreview?.glide && showHoverTooltip && !isPressed}
+                step={
+                  hoverPreview?.glide
+                    ? { value: hoverPreview.snappedValue, x: hoverPreview.cursorX }
+                    : null
+                }
+                inset={4}
+                formatValue={formatValue}
+              />
+            )}
             <AnimatePresence>
-              {hoverPreview && showHoverTooltip && !isPressed && valuePosition !== "tooltip" && (
+              {hoverPreview && showHoverTooltip && !isPressed && valuePosition !== "tooltip" && !hoverPreview.glide && (
                 <motion.div
                   key="hover-tooltip"
                   className="absolute -translate-x-1/2 pointer-events-none z-20"
@@ -1132,7 +1255,7 @@ const CompactSlider = forwardRef<HTMLDivElement, SliderEngineProps>(
                 they inherit its rounded ends. top: py-2's 8px plus 1px to
                 center the 18px pill on the 20px thumb row. */}
             <motion.div
-              className={cn("absolute border border-border overflow-hidden rounded-full", trackClassName)}
+              className={cn("absolute border border-border overflow-hidden", sharp ? "rounded-none" : "rounded-full", trackClassName)}
               initial={false}
               animate={{
                 height: TRACK_BG_HEIGHT,
@@ -1175,7 +1298,7 @@ const CompactSlider = forwardRef<HTMLDivElement, SliderEngineProps>(
                 style={{
                   left: hoverPreview ? hoverPreview.left - TRACK_INSET : 0,
                   width: hoverPreview ? hoverPreview.width : 0,
-                  borderRadius: hoverPreview && hoverPreview.cursorX > hoverPreview.left
+                  borderRadius: sharp ? 0 : hoverPreview && hoverPreview.cursorX > hoverPreview.left
                     ? "0 9999px 9999px 0"
                     : "9999px 0 0 9999px",
                   backgroundColor: "color-mix(in srgb, var(--color-accent) 40%, transparent)",
@@ -1282,6 +1405,9 @@ const ComfortableSlider = forwardRef<HTMLDivElement, SliderComfortableProps>(
     },
     ref
   ) => {
+    // The value slot's reserved width, in ch: the longer of the scale's two
+    // ends, since a negative min prints a minus sign max doesn't have.
+    const valueCh = Math.max(String(formatValue(min)).length, String(formatValue(max)).length);
     const containerRef = useRef<HTMLDivElement>(null);
     // Row presses and the scrubber's handle strip track their drags apart.
     const dragging = useRef(false);
@@ -1294,6 +1420,7 @@ const ComfortableSlider = forwardRef<HTMLDivElement, SliderComfortableProps>(
       width: number;
       snappedValue: number;
       cursorX: number;
+      glide: boolean;
     } | null>(null);
     // Set 100ms into a hover; reset as soon as the hover ends.
     const [hoverDelayDone, setHoverDelayDone] = useState(false);
@@ -1421,7 +1548,14 @@ const ComfortableSlider = forwardRef<HTMLDivElement, SliderComfortableProps>(
         const edgeX = snappedVal === min ? 0 : snappedVal === max ? w : snappedX;
         const left = Math.min(handleX, edgeX);
         const width = Math.abs(edgeX - handleX);
-        setHoverPreview({ left, width, snappedValue: snappedVal, cursorX: snappedX });
+        const gapPx = max === min ? 0 : (step / (max - min)) * w;
+        setHoverPreview({
+          left,
+          width,
+          snappedValue: snappedVal,
+          cursorX: snappedX,
+          glide: gapPx >= STEP_GLIDE_MIN_GAP,
+        });
       },
       [variant, pipSteps, pipCount, min, max, step, fillPercent, zeroOffset]
     );
@@ -1582,9 +1716,20 @@ const ComfortableSlider = forwardRef<HTMLDivElement, SliderComfortableProps>(
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
         />
-        {/* Hover value tooltip — outside overflow-hidden container */}
+        {/* Hover value tooltip — outside overflow-hidden container. Between
+            steps far enough apart it glides from one to the next. */}
+        <StepHoverValue
+          open={!!hoverPreview?.glide && showHoverTooltip && !isPressed}
+          step={
+            hoverPreview?.glide
+              ? { value: hoverPreview.snappedValue, x: hoverPreview.cursorX }
+              : null
+          }
+          inset={-6}
+          formatValue={formatValue}
+        />
         <AnimatePresence>
-          {hoverPreview && showHoverTooltip && !isPressed && (
+          {hoverPreview && showHoverTooltip && !isPressed && !hoverPreview.glide && (
             <motion.div
               key="hover-tooltip"
               className="absolute -translate-x-1/2 pointer-events-none z-20"
@@ -1721,7 +1866,7 @@ const ComfortableSlider = forwardRef<HTMLDivElement, SliderComfortableProps>(
             )}
             <span
               className="text-[length:var(--fs-body,13px)] leading-[var(--lh-body,20px)] tabular-nums ml-auto px-2 bg-background text-transparent select-none"
-              style={{ minWidth: `${String(formatValue(max)).length}ch` }}
+              style={{ minWidth: `${valueCh}ch` }}
             >
               {formatValue(value)}
             </span>
@@ -1777,14 +1922,14 @@ const ComfortableSlider = forwardRef<HTMLDivElement, SliderComfortableProps>(
                 {label}
               </motion.span>
             )}
-            {/* minWidth reserves formatValue(max)'s length in ch, so the value
+            {/* minWidth reserves the widest end's length in ch, so the value
                 slot keeps its width as the number changes. */}
             <motion.span
               className="text-[length:var(--fs-body,13px)] leading-[var(--lh-body,20px)] tabular-nums ml-auto px-2"
               initial={false}
               animate={{ color: isActive ? "var(--foreground)" : "var(--muted-foreground)" }}
               transition={spring.fast}
-              style={{ minWidth: `${String(formatValue(max)).length}ch`, textAlign: "right" }}
+              style={{ minWidth: `${valueCh}ch`, textAlign: "right" }}
             >
               {formatValue(value)}
             </motion.span>
@@ -1847,7 +1992,7 @@ const ComfortableSlider = forwardRef<HTMLDivElement, SliderComfortableProps>(
               initial={false}
               animate={{ color: isActive ? "var(--foreground)" : "var(--muted-foreground)" }}
               transition={spring.fast}
-              style={{ minWidth: `${String(formatValue(max)).length}ch` }}
+              style={{ minWidth: `${valueCh}ch` }}
             >
               {formatValue(value)}
             </motion.span>

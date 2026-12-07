@@ -16,16 +16,18 @@ const variantsCode = `import { Button } from "./components";
 <Button variant="secondary">Secondary</Button>
 <Button variant="tertiary">Tertiary</Button>
 <Button variant="ghost">Ghost</Button>
+<Button variant="destructive">Delete</Button>
 
 {/* Full width: w-full stretches a button to its container. A w-fit
     container hugs the row above, so the column shares its width. */}
 <div className="flex w-fit flex-col gap-8">
-  <div className="flex items-center gap-2">{/* the 4 buttons above */}</div>
+  <div className="flex items-center gap-2">{/* the 5 buttons above */}</div>
   <div className="flex flex-col gap-2">
     <Button variant="primary" className="w-full">Primary</Button>
     <Button variant="secondary" className="w-full">Secondary</Button>
     <Button variant="tertiary" className="w-full">Tertiary</Button>
     <Button variant="ghost" className="w-full">Ghost</Button>
+    <Button variant="destructive" className="w-full">Delete</Button>
   </div>
 </div>`;
 
@@ -37,6 +39,14 @@ import { Plus, ArrowRight, Search } from "lucide-react";
 <Button variant="tertiary" leadingIcon={Search} trailingIcon={ArrowRight}>
   Search
 </Button>`;
+
+const shortcutCode = `import { Button } from "./components";
+
+{/* The caps take a trailing icon's tighter right padding. They only
+    show the keys: bind them yourself. */}
+<Button shortcut="⌘↵">Add</Button>
+<Button variant="secondary" shortcut="⌘K">Search</Button>
+<Button variant="tertiary" shortcut={["Ctrl", "S"]}>Save</Button>`;
 
 const loadingCode = `import { Button } from "./components";
 import { Loader } from "lucide-react";
@@ -87,7 +97,7 @@ export default function ButtonDoc() {
 
       <DocSection title="Variants">
         <p className="text-site-body text-muted-foreground">
-          4 variants, inline or full width: add <code>className=&quot;w-full&quot;</code>{" "}
+          5 variants, inline or full width: add <code>className=&quot;w-full&quot;</code>{" "}
           to stretch one to its container.
         </p>
         <ComponentPreview code={variantsCode}>
@@ -99,12 +109,14 @@ export default function ButtonDoc() {
               <Button variant="secondary">Secondary</Button>
               <Button variant="tertiary">Tertiary</Button>
               <Button variant="ghost">Ghost</Button>
+              <Button variant="destructive">Delete</Button>
             </div>
             <div className="flex flex-col gap-2">
               <Button variant="primary" className="w-full">Primary</Button>
               <Button variant="secondary" className="w-full">Secondary</Button>
               <Button variant="tertiary" className="w-full">Tertiary</Button>
               <Button variant="ghost" className="w-full">Ghost</Button>
+              <Button variant="destructive" className="w-full">Delete</Button>
             </div>
           </div>
         </ComponentPreview>
@@ -120,6 +132,16 @@ export default function ButtonDoc() {
         </ComponentPreview>
       </DocSection>
 
+      <DocSection title="Keyboard Shortcut">
+        <ComponentPreview code={shortcutCode}>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button shortcut="⌘↵">Add</Button>
+            <Button variant="secondary" shortcut="⌘K">Search</Button>
+            <Button variant="tertiary" shortcut={["Ctrl", "S"]}>Save</Button>
+          </div>
+        </ComponentPreview>
+      </DocSection>
+
       <DocSection title="Loading & Disabled">
         <ComponentPreview code={loadingCode}>
           <div className="flex flex-wrap items-center gap-2">
@@ -127,7 +149,7 @@ export default function ButtonDoc() {
               setLoading(true);
               setTimeout(() => setLoading(false), 2000);
             }}>
-              {loading ? "Loading" : "Click me"}
+              Click me
             </Button>
             <Button variant="secondary" loading leadingIcon={Loader}>Saving</Button>
             <Button disabled>Disabled</Button>

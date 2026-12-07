@@ -391,20 +391,28 @@ export function useMergeSplitBlocks(
 // re-round individual corners.
 export function SelectionBackgrounds({
   blocks,
+  fast = false,
 }: {
   blocks: SelBlock[];
+  /** Edges on the fast spring, for a selection that follows the pointer
+   *  (a drag down the boxes): the moderate one trailed a row behind. */
+  fast?: boolean;
 }) {
+  const edge = fast ? spring.fast : mergeSpring;
   return (
     <AnimatePresence>
       {blocks.map((b) => {
         const corner = b.delayCorners
-          ? { ...mergeSpring, delay: b.cornerDelay ?? cornerDelay }
-          : mergeSpring;
+          ? { ...edge, delay: fast ? 0 : (b.cornerDelay ?? cornerDelay) }
+          : edge;
         const opacity = b.opacity ?? 1;
         return (
           <motion.div
             key={b.key}
             aria-hidden
+            // A name for whatever must move these with their items (a
+            // table sliding its rows).
+            data-slot="selection-fill"
             className="absolute bg-active pointer-events-none"
             initial={
               b.enterFrom
@@ -437,7 +445,7 @@ export function SelectionBackgrounds({
               b.instant
                 ? { duration: 0 }
                 : {
-                    ...mergeSpring,
+                    ...edge,
                     borderTopLeftRadius: corner,
                     borderTopRightRadius: corner,
                     borderBottomRightRadius: corner,

@@ -24,7 +24,12 @@ import { useIcons } from "@/lib/icon-context";
 import { spring } from "@/lib/springs";
 import { omit } from "@/lib/omit";
 import { fontWeights } from "@/lib/font-weight";
-import { useFluidHover, useRegisterFluidHoverItem } from "@/hooks/use-fluid-hover";
+import {
+  useFluidHover,
+  useFluidHoverSelect,
+  useRegisterFluidHoverItem,
+  type FluidHoverActiveStore,
+} from "@/hooks/use-fluid-hover";
 import { useShape } from "@/lib/shape-context";
 import { SizeProvider, useSize, type SizeVariant } from "@/lib/size-context";
 import { FluidHoverHighlight } from "@/components/ui/fluid-hover-highlight";
@@ -41,11 +46,11 @@ interface ItemRect {
 interface AccordionGroupContextValue {
   registerItem: (index: number, element: HTMLElement | null) => void;
   registerFullItem: (index: number, element: HTMLElement | null) => void;
-  activeIndex: number | null;
+  /** Read per trigger with `useFluidHoverSelect`. */
+  activeStore: FluidHoverActiveStore;
   grouped: true;
   remeasure: () => void;
   openValues: Set<string>;
-  openItemRects: Map<number, ItemRect>;
 }
 
 const AccordionGroupContext =
@@ -128,6 +133,7 @@ const AccordionGroup = forwardRef<HTMLDivElement, AccordionGroupProps>(
     const hover = useFluidHover(containerRef);
     const {
       activeIndex,
+      activeStore,
       setActiveIndex,
       itemRects,
       handlers,
@@ -159,8 +165,8 @@ const AccordionGroup = forwardRef<HTMLDivElement, AccordionGroupProps>(
       });
       // Skip the state update when nothing moved (mirrors the fluid hover
       // hook's measureItems guard) — this runs per animation frame via
-      // onUpdate, and an unconditional set would invalidate the group
-      // context and re-render every item even on no-op remeasures.
+      // onUpdate, and an unconditional set would re-render the group and
+      // its overlays even on no-op remeasures.
       const prev = openItemRectsRef.current;
       let changed = prev.size !== next.size;
       if (!changed) {
@@ -268,8 +274,6 @@ const AccordionGroup = forwardRef<HTMLDivElement, AccordionGroupProps>(
             })
           );
 
-    const isHoveringNonOpen =
-      activeIndex !== null && !openItemRects.has(activeIndex);
     const shape = useShape();
 
     const htmlProps = omit(rest as Record<string, unknown>, [
@@ -282,47 +286,44 @@ const AccordionGroup = forwardRef<HTMLDivElement, AccordionGroupProps>(
 
     // Translate FF API → Base UI Accordion API.
     // Base UI always uses `value: string[]` and a `multiple: boolean`. In
-    // single mode we wrap the active value in a single-element array.
-    const baseValue: string[] =
-      type === "multiple"
-        ? (props as AccordionGroupMultipleProps).value ??
-          internalMultipleValue
-        : (() => {
-            const v =
-              (props as AccordionGroupSingleProps).value ?? internalSingleValue;
-            return v ? [v] : [];
-          })();
+    // single mode we wrap the active value in a single-element array. Both
+    // keep their identity until the open values change: the group re-renders
+    // per mousemove and per frame of a height spring, and a fresh array would
+    // hand Base UI a new root context each time, re-rendering every item.
+    const baseValue = useMemo(
+      () => JSON.parse(openValuesKey) as string[],
+      [openValuesKey]
+    );
 
-    const baseOnValueChange = (next: string[]) => {
-      if (type === "multiple") handleMultipleValueChange(next);
-      else handleSingleValueChange(next[0] ?? "");
-    };
+    const baseOnValueChange = useCallback(
+      (next: string[]) => {
+        if (type === "multiple") handleMultipleValueChange(next);
+        else handleSingleValueChange(next[0] ?? "");
+      },
+      [type, handleMultipleValueChange, handleSingleValueChange]
+    );
 
     const remeasure = useCallback(() => {
       measureItems();
       measureFullItems();
     }, [measureItems, measureFullItems]);
 
-    // Memoized: the group re-renders on every fluid-hover mousemove; a
-    // fresh context object each time would re-render every item with it.
+    // Holds nothing that changes per frame or per mousemove: the group
+    // re-renders on every fluid-hover move and, while a panel's height
+    // springs, on every frame (it re-measures the rows to move its
+    // overlays). The hover index reaches triggers through `activeStore`, and
+    // the open rects stay here, so items re-render only when what they show
+    // changes.
     const groupContextValue = useMemo<AccordionGroupContextValue>(
       () => ({
         registerItem,
         registerFullItem,
-        activeIndex,
+        activeStore,
         grouped: true,
         remeasure,
         openValues,
-        openItemRects,
       }),
-      [
-        registerItem,
-        registerFullItem,
-        activeIndex,
-        remeasure,
-        openValues,
-        openItemRects,
-      ]
+      [registerItem, registerFullItem, activeStore, remeasure, openValues]
     );
 
     const group = (
@@ -404,7 +405,7 @@ const AccordionGroup = forwardRef<HTMLDivElement, AccordionGroupProps>(
                   setActiveIndex(null);
                 }}
                 className={cn(
-                  "relative flex flex-col w-72 max-w-full",
+                  "relative flex flex-col gap-0.5 w-72 max-w-full",
                   className
                 )}
                 {...(htmlProps as HTMLAttributes<HTMLDivElement>)}
@@ -433,7 +434,7 @@ const AccordionGroup = forwardRef<HTMLDivElement, AccordionGroupProps>(
                         left: rect.left,
                         width: rect.width,
                         height: rect.height,
-                        opacity: isHoveringNonOpen ? 0.7 : 1,
+                        opacity: 1,
                       }}
                       exit={{ opacity: 0, transition: spring.moderate.exit }}
                       transition={{
@@ -591,7 +592,7 @@ const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
               {...restRoot}
               ref={ref}
               className={cn(
-                "w-72 max-w-full flex flex-col",
+                "w-72 max-w-full flex flex-col gap-0.5",
                 className
               )}
               {...props}
@@ -729,9 +730,11 @@ const AccordionTrigger = forwardRef<HTMLButtonElement, AccordionTriggerProps>(
     const sizeClasses = useSize();
     const [isHovered, setIsHovered] = useState(false);
 
-    const isActive = groupCtx?.grouped
-      ? groupCtx.activeIndex === index
-      : isHovered;
+    const groupHover = useFluidHoverSelect(
+      groupCtx?.activeStore,
+      (active) => active !== null && active === index
+    );
+    const isActive = groupCtx?.grouped ? groupHover : isHovered;
 
     const triggerContent = (
       // Render Header as a <div>. Base UI's Header defaults to <h3>, which
