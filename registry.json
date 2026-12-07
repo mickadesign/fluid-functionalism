@@ -1173,7 +1173,8 @@
         "icon-context",
         "size-context",
         "tokens",
-        "type-scale"
+        "type-scale",
+        "key-cap"
       ],
       "files": [
         {
@@ -1223,7 +1224,8 @@
         "icon-context",
         "size-context",
         "tokens",
-        "type-scale"
+        "type-scale",
+        "key-cap"
       ],
       "files": [
         {
@@ -2633,6 +2635,7 @@
         "font-weight",
         "shape-context",
         "size-context",
+        "tooltip",
         "tokens",
         "type-scale"
       ],
@@ -2664,6 +2667,7 @@
         "font-weight",
         "shape-context",
         "size-context",
+        "tooltip",
         "tokens",
         "type-scale"
       ],

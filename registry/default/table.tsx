@@ -93,6 +93,9 @@ interface TableProps extends HTMLAttributes<HTMLTableElement> {
    *  for drawing the selection again where something opaque covers it,
    *  with the same merges and splits, frame for frame. */
   selectionMirrors?: readonly (HTMLElement | null)[];
+  /** The selection fill follows on the fast spring: on while the
+   *  selection tracks the pointer, as in a drag down the boxes. */
+  fastSelection?: boolean;
 }
 
 const NO_SELECTION: readonly number[] = [];
@@ -101,7 +104,7 @@ const NO_SELECTION: readonly number[] = [];
 const TABLE_HIGHLIGHT_EVENT = "fluid-table-highlight";
 
 const Table = forwardRef<HTMLTableElement, TableProps>(
-  ({ children, size, selectedIndices = NO_SELECTION, snapKey, hideHeadHighlight = false, heldHeadIndex = null, hoverMarker, onHighlightFrame, selectionMirrors, className, ...props }, ref) => {
+  ({ children, size, selectedIndices = NO_SELECTION, snapKey, hideHeadHighlight = false, heldHeadIndex = null, hoverMarker, onHighlightFrame, selectionMirrors, fastSelection = false, className, ...props }, ref) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const sizeClasses = useSize(size);
 
@@ -264,7 +267,9 @@ const Table = forwardRef<HTMLTableElement, TableProps>(
               : tr.getBoundingClientRect().bottom - (top ??= container.getBoundingClientRect().top),
         }));
       }
-      const shown = box.opacity >= 0.5;
+      // A table with no row hover (DataTable's rowHover={false}) draws no
+      // fill, so it keeps every rule.
+      const shown = box.opacity >= 0.5 && !container.closest("[data-no-row-hover]");
       for (const { tr, bottom } of ruleEdges.current) {
         const on = shown && bottom >= box.y - 1.5 && bottom <= box.y + box.height + 1.5;
         // Written only when it changes: the attribute restyles the row's cells.
@@ -367,11 +372,11 @@ const Table = forwardRef<HTMLTableElement, TableProps>(
           {/* Selected backgrounds, merged per contiguous run */}
           {/* Keyed by the snap, so a block that leaves in a snap goes at
               once instead of fading from where the rows no longer are. */}
-          <SelectionBackgrounds key={String(snap.key ?? "")} blocks={blocks} />
+          <SelectionBackgrounds key={String(snap.key ?? "")} blocks={blocks} fast={fastSelection} />
           {selectionMirrors?.map(
             (el, i) =>
               el &&
-              createPortal(<SelectionBackgrounds key={String(snap.key ?? "")} blocks={blocks} />, el, `mirror-${i}`)
+              createPortal(<SelectionBackgrounds key={String(snap.key ?? "")} blocks={blocks} fast={fastSelection} />, el, `mirror-${i}`)
           )}
 
           {/* Hover background, rounded by the shape setting like the
