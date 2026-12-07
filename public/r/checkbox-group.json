@@ -5,7 +5,7 @@
   "description": "Animated checkbox group with fluid hover, contiguous selection merging, and spring-animated check marks. Built on Radix UI Checkbox.",
   "dependencies": [
     "motion@^14.14.0",
-    "@radix-ui/react-checkbox@^1.4.1"
+    "@radix-ui/react-checkbox@^1.4.3"
   ],
   "registryDependencies": [
     "utils",

@@ -5,7 +5,7 @@
   "description": "Utility function for merging Tailwind CSS classes with clsx and tailwind-merge.",
   "dependencies": [
     "clsx@^2.1.1",
-    "tailwind-merge@^3.7.0"
+    "tailwind-merge@^3.7.3"
   ],
   "files": [
     {

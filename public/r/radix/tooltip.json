@@ -5,7 +5,7 @@
   "description": "Floating tooltip with spring-based animations, configurable placement, and rich content support.",
   "dependencies": [
     "motion@^14.14.0",
-    "@radix-ui/react-tooltip@^1.4.1"
+    "@radix-ui/react-tooltip@^1.4.3"
   ],
   "registryDependencies": [
     "utils",

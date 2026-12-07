@@ -5,7 +5,7 @@
   "description": "A single checkbox: a hairline square that darkens on hover and a check that draws itself. Pairs with Field. Radix flavor.",
   "dependencies": [
     "motion@^14.14.0",
-    "@radix-ui/react-checkbox@^1.4.1"
+    "@radix-ui/react-checkbox@^1.4.3"
   ],
   "registryDependencies": [
     "utils",

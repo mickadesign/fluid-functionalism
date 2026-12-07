@@ -5,7 +5,7 @@
   "description": "Animated toggle switch with spring-based thumb animation and fluid font-weight label transitions. Built on Radix UI Switch.",
   "dependencies": [
     "motion@^14.14.0",
-    "@radix-ui/react-switch@^1.4.1"
+    "@radix-ui/react-switch@^1.4.3"
   ],
   "registryDependencies": [
     "utils",
