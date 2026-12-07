@@ -80,7 +80,8 @@ describe("FluidHoverHighlight", () => {
     expect(el.className).toContain("z-0");
     // framer writes `initial` as inline styles on first render: position as
     // a transform (compositor), size as layout.
-    expect(el.style.opacity).toBe("0");
+    // motion 15 writes a mounting opacity of 0 as 0.001.
+    expect(Number(el.style.opacity)).toBeLessThan(0.01);
     expect(el.style.transform).toContain("translateY(8px)");
     expect(el.style.transform).toContain("translateX(4px)");
     expect(el.style.top).toBe("");
@@ -103,7 +104,8 @@ describe("FluidHoverHighlight", () => {
     const nodes = container.querySelectorAll('[data-slot="fluid-hover-highlight"]');
     const latest = nodes[nodes.length - 1] as HTMLElement;
     expect(latest).not.toBe(first);
-    expect(latest.style.opacity).toBe("0");
+    // motion 15 writes a mounting opacity of 0 as 0.001.
+    expect(Number(latest.style.opacity)).toBeLessThan(0.01);
     expect(latest.style.transform).toContain("translateY(48px)");
   });
 

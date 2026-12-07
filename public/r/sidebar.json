@@ -5,7 +5,7 @@
   "description": "Refined, composable app sidebar with offcanvas collapse, floating and inset variants, a mobile drawer, cookie-persisted state, keyboard shortcut, and fluid-hover menus with traveling selection, hover, and focus indicators. Radix flavor.",
   "dependencies": [
     "@radix-ui/react-dialog",
-    "motion",
+    "motion@^15.0.1",
     "lucide-react",
     "class-variance-authority"
   ],

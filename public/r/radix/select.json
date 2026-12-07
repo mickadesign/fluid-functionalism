@@ -5,7 +5,7 @@
   "description": "Animated select menu with collision-aware positioning, typeahead, fluid hover, spring-animated popover, and animated checkmark. Radix flavor.",
   "dependencies": [
     "@radix-ui/react-select",
-    "motion",
+    "motion@^15.0.1",
     "class-variance-authority",
     "lucide-react"
   ],

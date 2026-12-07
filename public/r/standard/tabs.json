@@ -5,7 +5,7 @@
   "description": "Horizontal tab navigation with fluid hover, animated pill selection indicator, and fluid font-weight transitions. Radix flavor.",
   "dependencies": [
     "@radix-ui/react-tabs",
-    "motion",
+    "motion@^15.0.1",
     "lucide-react"
   ],
   "registryDependencies": [
