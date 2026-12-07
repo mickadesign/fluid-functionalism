@@ -81,6 +81,36 @@ const SkillPreview = dynamic(() => import("@/app/docs/skill/examples").then((m) 
   ssr: false,
 });
 
+const docPreview = (name: "CheckboxPreview" | "CodeBlockPreview" | "ContextMenuPreview" | "FieldPreview" | "InputPreview" | "TextareaPreview") =>
+  dynamic(() => import("@/app/changelog/doc-previews").then((m) => m[name]), { ssr: false });
+
+/** The DataTable as its doc page opens it: the playground's table in its
+ *  default preset, without the rail of controls. */
+const DataTablePreview = dynamic(
+  () =>
+    import("@/lib/docs/playgrounds/data-table").then(({ DataTablePlayground }) => {
+      function DataTablePreview() {
+        return <DataTablePlayground urlSync={false}>{({ demoPreview }) => demoPreview}</DataTablePlayground>;
+      }
+      return DataTablePreview;
+    }),
+  { ssr: false }
+);
+
+/** Previews taken from a component's doc page instead of the Showcase: the
+ *  first demo of the page for components with no tile
+ *  (app/changelog/doc-previews.tsx), and the DataTable's playground table
+ *  in place of its smaller tile. */
+const DOC_PREVIEWS: Record<string, ComponentType> = {
+  checkbox: docPreview("CheckboxPreview"),
+  "code-block": docPreview("CodeBlockPreview"),
+  "context-menu": docPreview("ContextMenuPreview"),
+  "data-table": DataTablePreview,
+  field: docPreview("FieldPreview"),
+  input: docPreview("InputPreview"),
+  textarea: docPreview("TextareaPreview"),
+};
+
 /** System pages have no Showcase tile: their own page's demo stands in. */
 const SYSTEM_PREVIEWS: Record<string, ComponentType> = {
   "fluid-hover": FluidHoverPreview,
@@ -89,13 +119,13 @@ const SYSTEM_PREVIEWS: Record<string, ComponentType> = {
 };
 
 export function hasPreview(slug: string): boolean {
-  return SHOWCASE_PREVIEW_SLUGS.has(slug) || slug in SYSTEM_PREVIEWS;
+  return SHOWCASE_PREVIEW_SLUGS.has(slug) || slug in SYSTEM_PREVIEWS || slug in DOC_PREVIEWS;
 }
 
 /** The preview for a slug, fetched the first time it renders. */
 export function ChangelogPreview({ slug }: { slug: string }) {
-  const System = SYSTEM_PREVIEWS[slug];
-  return System ? <System /> : <ShowcasePreview slug={slug} />;
+  const Own = SYSTEM_PREVIEWS[slug] ?? DOC_PREVIEWS[slug];
+  return Own ? <Own /> : <ShowcasePreview slug={slug} />;
 }
 
 /** Stage padding by slug, where a preview needs more room than the default
@@ -104,6 +134,7 @@ export const STAGE_PADDING: Record<string, string> = {
   sidebar: "px-4 py-8",
   card: "px-6 py-5",
   "command-menu": "px-6 py-8",
+  "data-table": "px-4 py-8 sm:px-6",
   "fluid-hover": "px-6 py-8",
   sizes: "px-6 py-8",
   skill: "px-4 py-6",
