@@ -7,6 +7,7 @@ export const useDataTableProps: PropDef[] = [
   { name: "columns", type: "ColumnDef<TData>[]", description: "TanStack column definitions. Keep them stable too." },
   { name: "pageSize", type: "number", default: "10", description: "Rows per page." },
   { name: "filtersHidden", type: "boolean", default: "false", description: "Starts with the chips row hidden while filters are set, for a table that opens on a saved view." },
+  { name: "onFiltersHiddenChange", type: "(hidden: boolean) => void", description: "The reader showed or hid the chips row. Save it with their preferences and pass it back as `filtersHidden`." },
   { name: "getSubRows", type: "(row: TData) => TData[] | undefined", description: "Gives rows children: a chevron on the first column, `→` / `←` to open and close." },
   { name: "...options", type: "TableOptions<TData>", description: "Anything `useReactTable` takes, like `initialState`, `getRowId` or controlled state." },
 ];

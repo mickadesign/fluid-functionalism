@@ -74,8 +74,10 @@ describe("changelog releases", () => {
     for (const group of release.groups) {
       const names = group.entries.map((e) => e.name);
       expect(new Set(names).size, `${group.kind}: ${names.join(", ")}`).toBe(names.length);
-      // System pages A to Z, then component pages, then other site
-      // routes, then bold labels, each A to Z.
+      // New is ordered by page visits at release time, which a test
+      // cannot see. Elsewhere: system pages A to Z, then component pages,
+      // then other site routes, then bold labels, each A to Z.
+      if (group.kind === "new") continue;
       const sorted = [...group.entries]
         .sort((a, b) => entryRank(a.href) - entryRank(b.href) || a.name.localeCompare(b.name))
         .map((e) => e.name);
