@@ -158,3 +158,35 @@ describe("useUndoableRows undoTo", () => {
     expect(result.current.rows.map((r) => r.id)).toEqual(["a", "b", "c"]);
   });
 });
+
+describe("a filter asked to open", () => {
+  const columns: ColumnDef<Row>[] = [{ accessorKey: "name" }, { accessorKey: "tags" }];
+  const setup = () => renderHook(() => useDataTable({ data: ROWS, columns, getRowId: (r) => r.id }));
+
+  it("is asked for once: a view that sets the filter again leaves its chip closed", () => {
+    const { result } = setup();
+    act(() => void result.current.openFilter("tags"));
+    expect(result.current.filterRequest?.id).toBe("tags");
+    // Another saved view, without the filter, then back to the one with it.
+    act(() => result.current.setColumnFilters([]));
+    act(() => result.current.setColumnFilters([{ id: "tags", value: { values: ["Web"] } }]));
+    expect(result.current.filterRequest).toBeNull();
+  });
+
+  it("reports the reader's show or hide, not the row coming back for a filter", () => {
+    const seen: boolean[] = [];
+    const { result } = renderHook(() =>
+      useDataTable({ data: ROWS, columns, getRowId: (r) => r.id, filtersHidden: true, onFiltersHiddenChange: (h) => seen.push(h) })
+    );
+    expect(result.current.filtersHidden).toBe(true);
+    act(() => void result.current.openFilter("tags"));
+    expect(result.current.filtersHidden).toBe(false);
+    expect(seen).toEqual([]);
+    // Set from code: not the reader's choice.
+    act(() => result.current.setFiltersHidden(true));
+    expect(seen).toEqual([]);
+    // The DataTableFilters button.
+    act(() => result.current._pressFiltersHidden(false));
+    expect(seen).toEqual([false]);
+  });
+});

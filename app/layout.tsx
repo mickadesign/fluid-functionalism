@@ -15,12 +15,13 @@ import { SizeShortcut } from "@/lib/docs/size-shortcut";
 import { SizeAttribute } from "@/lib/docs/size-attribute";
 import { SettingsToast } from "@/lib/docs/settings-toast";
 import { SettingsPersistence } from "@/lib/docs/settings-persistence";
-import { readCustomAccent, readHeadingFont, readHoverMode, readMacPlatform, readSettings } from "@/lib/docs/site-settings";
+import { readCustomAccent, readHeadingFont, readFiltersHidden, readHoverMode, readMacPlatform, readSettings } from "@/lib/docs/site-settings";
 import { AccentProvider, AccentShortcut } from "@/lib/docs/accent";
 import { accentCss } from "@/lib/accent";
 import { CommandMenuPlatform } from "@/registry/default/command-menu";
 import { HeadingFontProvider, HeadingFontShortcut } from "@/lib/docs/heading-font";
 import { HoverModeProvider, HoverModeShortcut } from "@/lib/docs/hover-mode";
+import { FiltersPreferenceProvider } from "@/lib/docs/filters-preference";
 import googleFonts from "@/lib/docs/google-fonts.json";
 import { customHeadingVars, googleFontWeights, type GoogleFont } from "@/lib/docs/google-fonts";
 import { BaseProvider } from "@/lib/base-context";
@@ -104,6 +105,8 @@ export default async function RootLayout({
   const headingFont = saved.font === "custom" && !customFont ? "inter" : saved.font;
   // Fluid or standard hover, for every list on the site.
   const hoverMode = readHoverMode((name) => cookieStore.get(name)?.value);
+  // The tables' filter chips, shown or hidden as the reader left them.
+  const filtersHidden = readFiltersHidden((name) => cookieStore.get(name)?.value);
   // A saved weight the family doesn't have reads as Auto.
   const customWeight =
     customFont && saved.customWeight !== null && googleFontWeights(customFont).includes(saved.customWeight)
@@ -151,9 +154,11 @@ export default async function RootLayout({
                             release lists as New, read from content/changelog. */}
                         <GitHubStarsProvider stars={stars}>
                           <CommandMenuPlatform mac={mac}>
+                            <FiltersPreferenceProvider defaultHidden={filtersHidden}>
                             <SidebarLayout defaultOpen={sidebarDefaultOpen} marks={{ ...latestMarks(), recent: recentNew() }}>
                               {children}
                             </SidebarLayout>
+                            </FiltersPreferenceProvider>
                           </CommandMenuPlatform>
                         </GitHubStarsProvider>
                         <SettingsToast />

@@ -43,6 +43,7 @@ import { useShape } from "@/lib/shape-context";
 import { useSize, typeClass } from "@/lib/size-context";
 import type { PlaygroundProps } from "./types";
 import { RowReveal, ViewTabs } from "./view-tabs";
+import { useFiltersPreference } from "@/lib/docs/filters-preference";
 import { NewItemDialog, newRow, useShowAddedRow, type NewItemValues } from "./new-item-dialog";
 import {
   DATA_TABLE_DEFAULT_CODE,
@@ -786,7 +787,11 @@ export function DataTablePlayground({
   children,
   initial,
   maxPageSize,
+  urlSync = true,
 }: PlaygroundProps & {
+  /** False keeps `?preset=` out of the address bar, for a page that only
+   *  shows the table (the changelog's preview). */
+  urlSync?: boolean;
   /** Settings the playground starts from, over the defaults: the docs page
    *  opens every table at 100 rows a page, where the /demo card keeps 10. */
   initial?: Partial<PlayState>;
@@ -889,7 +894,10 @@ export function DataTablePlayground({
     [state.rowReorder, state.selection, state.rowActions, state.lines, state.headerIcons, state.editable, icons, deleteRows]
   );
 
+  // The chips row, shown or hidden as the reader last left it.
+  const filtersPreference = useFiltersPreference();
   const table = useDataTable({
+    ...filtersPreference,
     data: tableData,
     columns,
     pageSize: Number(base.pageSize),
@@ -1007,7 +1015,7 @@ export function DataTablePlayground({
     const res = decodeDataTablePreset(raw);
     // The globals stay with the site settings; the rail takes the rest.
     if (res.ok) apply(omit(res.preset, PRESET_GLOBAL_KEYS) as PlayState, { animate: false });
-  });
+  }, urlSync);
 
   const randomize = () =>
     apply({
