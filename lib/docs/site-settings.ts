@@ -190,6 +190,25 @@ export function hoverModeCookie(value: HoverMode): string {
   return `${HOVER_COOKIE}=${value}; path=/; max-age=${MAX_AGE}; samesite=lax`;
 }
 
+// ---------------------------------------------------------------------------
+// Filters row: whether the reader keeps a table's filter chips shown or
+// tucked away (the DataTableFilters button). A preference for every table
+// on the site; unset until they press the button, so each table keeps its
+// own start (the Saved views demo opens with the row hidden).
+// ---------------------------------------------------------------------------
+
+export const FILTERS_COOKIE = "ff_filters";
+
+/** The saved choice: true hidden, false shown, null never chosen. */
+export function readFiltersHidden(get: (name: string) => string | undefined): boolean | null {
+  const value = get(FILTERS_COOKIE);
+  return value === "hidden" ? true : value === "shown" ? false : null;
+}
+
+export function filtersHiddenCookie(hidden: boolean): string {
+  return `${FILTERS_COOKIE}=${hidden ? "hidden" : "shown"}; path=/; max-age=${MAX_AGE}; samesite=lax`;
+}
+
 /** Whether the request comes from a Mac (or iPhone/iPad), from the
  *  `Sec-CH-UA-Platform` hint where the browser sends one, the User-Agent
  *  otherwise. Seeds CommandMenuPlatform so shortcut caps paint as ⌘ or Ctrl
