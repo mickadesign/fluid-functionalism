@@ -1094,13 +1094,18 @@ const CompactSlider = forwardRef<HTMLDivElement, SliderEngineProps>(
               : THUMB_SIZE + (valuePosition === "tooltip" ? 16 : 0),
             paddingTop: valuePosition === "tooltip" ? 16 : 0,
           }}
-          onPointerEnter={() => setIsHovered(true)}
+          // Hover is the mouse's alone: a touch has none, and the mouse
+          // events a browser sends after a tap would leave the hover bar
+          // behind with nothing to clear it.
+          onPointerEnter={(e) => {
+            if (e.pointerType === "mouse") setIsHovered(true);
+          }}
           onPointerLeave={() => {
             setIsHovered(false);
             setHoverPreview(null);
           }}
-          onMouseMove={(e) => {
-            if (dragging.current) return;
+          onPointerMove={(e) => {
+            if (e.pointerType !== "mouse" || dragging.current) return;
             const trackEl = trackRef.current;
             if (!trackEl) return;
             const trackRect = trackEl.getBoundingClientRect();
