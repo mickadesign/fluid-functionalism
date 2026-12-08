@@ -21,6 +21,7 @@ Systems first — their craft applies across every component below.
 - [Typography (type-scale, typography)](#typography)
 - [Scrollbars (scroll-area)](#scrollbars)
 - [Reveal (reveal)](#reveal)
+- [Icons (icons-fluid)](#icons)
 - [Accordion](#accordion)
 - [AskUserQuestions](#ask-user-questions)
 - [Badge](#badge)
@@ -166,6 +167,15 @@ Systems first — their craft applies across every component below.
 - No new token: landing steps ride `spring.slow` (0.24s, bounce 0.12), the tier for large surfaces; product steps ride `spring.moderate` (0.16s, no bounce), since app blocks are panels and a fade has no travel for a bounce to act on. Both are written as CSS `linear()` in `--reveal-motion`, and only the `from` keyframe is set, so each block lands on its own styles.
 - The header, sidebar, and footer stay outside the container, so they never move. A revealed landing section keeps a `transform`, so a `position: fixed` element inside one pins to the section: keep fixed elements outside too.
 - Browsers without view() timelines show landing sections still; the on-load steps play everywhere. Reduced motion drops the travel, keeps the on-load fade, and turns the scroll off.
+
+<a id="icons"></a>
+## Icons (icons-fluid)
+
+- Corners follow the Radius setting: Sharp draws sharp corners with flat ends and mitred joins, Rounded rounds them a little, Pill rounder still. The icons read `useShape()`, so the one ShapeProvider that shapes the components shapes their icons too.
+- A ShapeProvider inside another scopes its subtree only, so a demo can draw one column per shape while the page keeps its own radius (the outer provider alone publishes `--shape-input-radius`).
+- One 24 grid with 2 units of padding and four keyshapes (circle 20, square 18, landscape 20x16, portrait 16x20), at a 1.5 stroke: the stroke every component draws its icons at, so icons and text sit at one weight.
+- A part drawn over another knocks out clear space around itself, 5 strokes wide, so separate parts never merge at 16px. The cut scales with `strokeWidth`.
+- The set fills every IconName slot: pass `fluidIcons` to FluidProvider's `icons` prop (or IconProvider) and every component draws Fluid at once. No npm dependency, only icon-context and shape-context.
 
 # Components
 

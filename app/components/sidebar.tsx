@@ -11,9 +11,10 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
+  SidebarMenuBadge,
   useSidebar,
 } from "@/components/flavored/sidebar";
-import { componentList, systemNavList } from "@/lib/docs/components";
+import { componentList, systemNavList, systemSoonList } from "@/lib/docs/components";
 import { KIND_DOT } from "@/lib/changelog/kind-style";
 import { useReleaseMarks } from "@/lib/changelog/marks";
 import { GitHubStarButton, SettingsContent } from "@/app/components/right-panel";
@@ -22,6 +23,8 @@ import { SiteCommandMenuTrigger } from "@/app/components/site-command-menu";
 interface NavEntry {
   slug: string;
   name: string;
+  /** Announced, not built yet: a disabled row with a Soon badge. */
+  soon?: boolean;
 }
 
 /** The New dot, in the accent (the changelog's New color): on every page
@@ -61,7 +64,7 @@ function NavGroup({
           {/* Styled like the "⌘K" badge in the Search row, so the counts line
               up in the same right-hand column. */}
           <span className="ml-auto flex h-5 min-w-5 items-center justify-center px-1 font-sans text-site-caption tabular-nums text-muted-foreground">
-            {entries.length}
+            {entries.filter((e) => !e.soon).length}
           </span>
         </SidebarGroupLabel>
       )}
@@ -72,6 +75,14 @@ function NavGroup({
       {label && <div aria-hidden className="mb-1 ml-2 mr-3 h-px shrink-0 bg-border" />}
       <SidebarMenu aria-label={ariaLabel}>
         {entries.map((entry) => {
+          if (entry.soon) {
+            return (
+              <SidebarMenuItem key={entry.slug}>
+                <SidebarMenuButton disabled>{entry.name}</SidebarMenuButton>
+                <SidebarMenuBadge>Soon</SidebarMenuBadge>
+              </SidebarMenuItem>
+            );
+          }
           const href = `/docs/${entry.slug}`;
           return (
             <SidebarMenuItem key={entry.slug}>
@@ -148,7 +159,9 @@ export function SiteSidebar() {
 
         <NavGroup
           label="System"
-          entries={systemNavList}
+          entries={[...systemNavList, ...systemSoonList.map((e) => ({ ...e, soon: true }))].sort((a, b) =>
+            a.name.localeCompare(b.name)
+          )}
           pathname={pathname}
           ariaLabel="System navigation"
         />

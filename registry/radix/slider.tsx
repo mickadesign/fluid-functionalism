@@ -1524,7 +1524,15 @@ const ComfortableSlider = forwardRef<HTMLDivElement, SliderComfortableProps>(
           snappedVal = Math.max(min, Math.min(max, Math.round((raw - min) / step) * step + min));
         }
         const snappedPercent = max === min ? 0 : (snappedVal - min) / (max - min);
-        const snappedX = snappedPercent * w;
+        // Where the fill's edge and the handle line would sit at the snapped
+        // value. Pips offset both from the plain percentage (see
+        // pipsFillWidthStyle and pipsHandleLineLeftStyle): measuring the bar
+        // to the bare percentage left a stub beside the handle when the
+        // cursor was over the current value.
+        const snappedFillX =
+          variant === "pips" ? snappedPercent * w + (20 - 20 * snappedPercent) : snappedPercent * w;
+        const snappedLineX =
+          variant === "pips" ? snappedPercent * w + (12 - 24 * snappedPercent) : snappedPercent * w;
 
         // Current handle position — for pips, match the visual fill edge offset
         const currentPercent = fillPercent.get();
@@ -1537,7 +1545,7 @@ const ComfortableSlider = forwardRef<HTMLDivElement, SliderComfortableProps>(
         }
 
         // Extend hover bar to container edges at extremes so there's no gap
-        const edgeX = snappedVal === min ? 0 : snappedVal === max ? w : snappedX;
+        const edgeX = snappedVal === min ? 0 : snappedVal === max ? w : snappedFillX;
         const left = Math.min(handleX, edgeX);
         const width = Math.abs(edgeX - handleX);
         const gapPx = max === min ? 0 : (step / (max - min)) * w;
@@ -1545,7 +1553,8 @@ const ComfortableSlider = forwardRef<HTMLDivElement, SliderComfortableProps>(
           left,
           width,
           snappedValue: snappedVal,
-          cursorX: snappedX,
+          // The tooltip's anchor: over the handle line's place.
+          cursorX: snappedLineX,
           glide: gapPx >= STEP_GLIDE_MIN_GAP,
         });
       },
