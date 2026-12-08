@@ -1068,8 +1068,8 @@ function SettingsTile() {
 
 // ── One row of icons at every size ───────────────────────────
 
-// More than the widest tile can hold at the smallest size: each row shows as
-// many as fit.
+// More than the widest tile can hold at the smallest size: each row runs
+// off the tile's edge.
 const SHEET: string[] = [
   "search", "shield-check", "bell", "folder", "user", "scan-search", "trash", "calendar", "mail", "clipboard-check",
   "home", "settings", "heart", "star", "lock", "globe", "clock", "image", "inbox", "message-circle",
@@ -1092,12 +1092,12 @@ function SizesTile() {
   );
 }
 
-/** One size's row: as many icons as the tile's width holds, each one whole.
- *  The row wraps and is one icon tall, so the icons that don't fit drop to
- *  a second line the row hides. */
+/** One size's row, running past the tile: the icons never wrap, and the
+ *  tile cuts the first one that doesn't fit at its edge, so the row reads
+ *  as going on. */
 function SizesRow({ px, sheet, icons }: { px: number; sheet: string[]; icons: Record<string, IconComponent> }) {
   return (
-    <div className="flex flex-wrap items-center overflow-hidden [&>svg]:shrink-0" style={{ columnGap: px * 0.9, rowGap: px, height: px }}>
+    <div className="flex items-center [&>svg]:shrink-0" style={{ columnGap: px * 0.9, height: px }}>
       {sheet.map((slot) => {
         const Icon = icons[slot];
         return <Icon key={slot} size={px} strokeWidth={1.5} />;
