@@ -2366,11 +2366,11 @@ function AlphaInput({ value, onCommit }: { value: number; onCommit: (n: number) 
   );
 }
 
-// tabular-nums only evens out digits; hex letters A–F stay proportional, so
-// the trigger's width twitched while dragging through the panel. Each
+// tabular-nums evens out only the digits; hex letters A–F stay proportional,
+// so a plain label changes width as you drag through the panel. Each
 // character sits in a cell sized by an invisible stack of the widest hex
 // glyphs ("0" stands for every tabular digit), so the label keeps one width
-// in whatever font the theme sets, while still reading as the body face.
+// in whatever font the theme sets, and still reads in the body face.
 const HEX_GHOST_GLYPHS = ["0", "A", "B", "C", "D", "E", "F"];
 
 function FixedWidthHex({ value }: { value: string }) {
