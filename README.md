@@ -197,7 +197,7 @@ import { CaretRight, MagnifyingGlass } from "@phosphor-icons/react";
 
 Or install a whole set (`@fluid/icons-tabler`, `@fluid/icons-phosphor`, `@fluid/icons-hugeicons`, `@fluid/icons-untitledui`, `@fluid/icons-fluid`) and pass its map to `IconProvider`. Fluid's corners follow the Radius setting.
 
-The full Fluid set, and a skill that draws new icons in the same style, are at [icons.fluidfunctionalism.com](https://icons.fluidfunctionalism.com).
+The full Fluid set, and a skill that draws new icons in the same style, are at [icons.fluidfunctionalism.com](https://icons.fluidfunctionalism.com/?utm_source=github&utm_medium=readme).
 
 ## What makes these different
 
