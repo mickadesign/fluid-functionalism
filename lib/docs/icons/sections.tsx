@@ -1068,7 +1068,15 @@ function SettingsTile() {
 
 // ── One row of icons at every size ───────────────────────────
 
-const SHEET: string[] = ["search", "shield-check", "bell", "folder", "user", "scan-search", "trash", "calendar", "mail", "clipboard-check"];
+// More than the widest tile can hold at the smallest size: each row shows as
+// many as fit.
+const SHEET: string[] = [
+  "search", "shield-check", "bell", "folder", "user", "scan-search", "trash", "calendar", "mail", "clipboard-check",
+  "home", "settings", "heart", "star", "lock", "globe", "clock", "image", "inbox", "message-circle",
+  "mic", "monitor", "moon", "sun", "paperclip", "pencil", "play", "rocket", "share", "sparkles",
+  "thumbs-up", "users", "eye", "credit-card", "code", "copy", "link", "list", "keyboard", "lightbulb",
+  "brain", "git-branch", "info", "paintbrush", "pipette", "refresh", "shapes", "sliders-horizontal",
+];
 const SHEET_SIZES = [12, 16, 20, 24, 32, 48];
 
 function SizesTile() {
@@ -1084,11 +1092,12 @@ function SizesTile() {
   );
 }
 
-/** One size's row. Icons keep their size and the row never wraps: one wider
- *  than the tile runs on to the right and the tile's edge crops it. */
+/** One size's row: as many icons as the tile's width holds, each one whole.
+ *  The row wraps and is one icon tall, so the icons that don't fit drop to
+ *  a second line the row hides. */
 function SizesRow({ px, sheet, icons }: { px: number; sheet: string[]; icons: Record<string, IconComponent> }) {
   return (
-    <div className="flex items-center [&>svg]:shrink-0" style={{ columnGap: px * 0.9 }}>
+    <div className="flex flex-wrap items-center overflow-hidden [&>svg]:shrink-0" style={{ columnGap: px * 0.9, rowGap: px, height: px }}>
       {sheet.map((slot) => {
         const Icon = icons[slot];
         return <Icon key={slot} size={px} strokeWidth={1.5} />;
@@ -1119,7 +1128,7 @@ export function SectionHeading({ id, title, children }: { id?: string; title: Re
     );
   }
   return (
-    <div id={id} className="@container flex scroll-mt-6 flex-col items-start gap-4 pb-4 pt-24 md:col-span-2">
+    <div id={id} className="@container flex scroll-mt-6 flex-col items-start gap-4 pb-4 pt-40 md:col-span-2">
       <h2
         className="font-heading-display text-[28px] leading-[1.1] text-foreground [text-wrap:balance] @md:text-[34px] @2xl:text-[40px]"
         style={{ fontVariationSettings: fontWeights.semibold }}
