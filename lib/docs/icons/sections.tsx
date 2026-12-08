@@ -1485,20 +1485,20 @@ export function IconsSections({
       {hero}
       {/* Each section: its key visual, then a pair of real-UI tiles that
           show it at work, blue and dark alternating. */}
-      <SectionHeading id="the-set" title="Sharp, Rounded or Pill" />
+      <SectionHeading id="the-set" title="3 styles: Sharp, Rounded or Pill" />
       <CornersTile />
       <ToolbarTile />
       <SidebarTile />
       {cornersEnd}
       {/* A page that sets the stroke can set the text weight with it: the
           tiles below show icons and words thickening together. */}
-      <SectionHeading title="Slide to match your font weight" />
+      <SectionHeading title="Designed to match your boldness" />
       <WeightScope>
         <WeightsTile />
         <PosterTile />
         <MenuTile />
       </WeightScope>
-      <SectionHeading title="One grid and hundreds of rules to create consistency" />
+      <SectionHeading title="Built for consistency" />
       <KeylineTile slots={keylineSlots} pixels />
       <SettingsTile />
       <ComposerTile />
