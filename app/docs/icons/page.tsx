@@ -10,6 +10,9 @@ import { fluidIcons } from "@/registry/default/lib/icons-fluid";
 import { fluidDocsIcons } from "@/lib/docs/icons/icons-fluid-docs";
 import { Backdrop, ICONS_SITE, IconsSections, SectionHeading, SkillFilm, SkillRules, StrokeWeight, useAccentArt, withPageStroke } from "@/lib/docs/icons/sections";
 
+// The icon site, tagged so its analytics count the visits that come from here.
+const ICONS_LINK = `${ICONS_SITE}/?utm_source=fluidfunctionalism&utm_medium=docs`;
+
 // The page draws Fluid whatever the site's icon setting: it's the set's page.
 // Icons follow the stroke the weights tile's sliders set, in that section only.
 const ICONS = Object.fromEntries(
@@ -77,7 +80,7 @@ export default function IconsPage() {
               primary button, on its own line under the intro. */}
           <span className="mt-5 block">
             <Button asChild trailingIcon={ArrowRight}>
-              <a href={ICONS_SITE}>Discover the full library</a>
+              <a href={ICONS_LINK}>Discover the full library</a>
             </Button>
           </span>
         </>
@@ -108,14 +111,14 @@ export default function IconsPage() {
               {/* The film's call to action: the page's regular button, under its steps. */}
               <div className="md:col-span-2">
                 <Button asChild trailingIcon={ArrowRight}>
-                  <a href={ICONS_SITE}>Learn more about the skill</a>
+                  <a href={ICONS_LINK}>Learn more about the skill</a>
                 </Button>
               </div>
               <SectionHeading title="What you get" />
               <SkillRules />
               <div className="md:col-span-2">
                 <Button asChild trailingIcon={ArrowRight}>
-                  <a href={ICONS_SITE}>See everything included</a>
+                  <a href={ICONS_LINK}>See everything included</a>
                 </Button>
               </div>
             </>
