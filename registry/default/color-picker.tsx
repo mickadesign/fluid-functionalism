@@ -2366,6 +2366,31 @@ function AlphaInput({ value, onCommit }: { value: number; onCommit: (n: number) 
   );
 }
 
+// tabular-nums only evens out digits; hex letters A–F stay proportional, so
+// the trigger's width twitched while dragging through the panel. Each
+// character sits in a cell sized by an invisible stack of the widest hex
+// glyphs ("0" stands for every tabular digit), so the label keeps one width
+// in whatever font the theme sets, while still reading as the body face.
+const HEX_GHOST_GLYPHS = ["0", "A", "B", "C", "D", "E", "F"];
+
+function FixedWidthHex({ value }: { value: string }) {
+  return (
+    <span className="whitespace-nowrap">
+      <span className="sr-only">{value}</span>
+      {Array.from(value).map((char, i) => (
+        <span key={i} aria-hidden className="inline-grid justify-items-center">
+          {HEX_GHOST_GLYPHS.map((g) => (
+            <span key={g} className="invisible [grid-area:1/1]">
+              {g}
+            </span>
+          ))}
+          <span className="[grid-area:1/1]">{char}</span>
+        </span>
+      ))}
+    </span>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // ColorPickerPopover (trigger button + popover panel)
 //
@@ -2496,7 +2521,7 @@ const ColorPickerPopover = forwardRef<HTMLDivElement, ColorPickerPopoverProps>(
         <ColorTile color={swatchColor} size={compact ? 16 : 20} />
         {triggerShowValue && (
           <span className={cn("text-foreground tabular-nums", sizeClasses.text)}>
-            {valueLabel}
+            {parsed ? <FixedWidthHex value={valueLabel} /> : valueLabel}
           </span>
         )}
         {triggerLabel && triggerLabelPosition === "right" && (
