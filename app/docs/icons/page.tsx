@@ -111,7 +111,7 @@ export default function IconsPage() {
                   <a href={ICONS_SITE}>Learn more about the skill</a>
                 </Button>
               </div>
-              <SectionHeading title="Built for products that sweat the details" />
+              <SectionHeading title="What you get" />
               <SkillRules />
               <div className="md:col-span-2">
                 <Button asChild trailingIcon={ArrowRight}>

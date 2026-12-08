@@ -1409,12 +1409,12 @@ function FilmVideo({ ref, origin }: { ref: React.RefObject<HTMLVideoElement | nu
 
 // What the set and its skill give you, one short line each.
 const SKILL_PRACTICES: { icon: string; title: string }[] = [
-  { icon: "shapes", title: "Every icon stays consistent" },
-  { icon: "pencil", title: "Crisp down to the pixel" },
-  { icon: "rocket", title: "Ready to ship with your agent" },
-  { icon: "sliders-horizontal", title: "Any stroke from 1 to 2" },
-  { icon: "scaling", title: "Any size from 12 to 48" },
-  { icon: "refresh", title: "Free skill updates" },
+  { icon: "pencil", title: "New icons match the old ones" },
+  { icon: "scaling", title: "Crisp at any size" },
+  { icon: "rocket", title: "Works with any agent" },
+  { icon: "sliders-horizontal", title: "Any stroke from 1 to 2px" },
+  { icon: "shapes", title: "Sharp, rounded, pill library" },
+  { icon: "refresh", title: "Free skill and library updates" },
 ];
 
 /** What the set and its skill give you, six cards on the library's Card. */
@@ -1485,25 +1485,25 @@ export function IconsSections({
       {hero}
       {/* Each section: its key visual, then a pair of real-UI tiles that
           show it at work, blue and dark alternating. */}
-      <SectionHeading id="the-set" title="Icons that follow your product in every corner" />
+      <SectionHeading id="the-set" title="3 styles: Sharp, Rounded or Pill" />
       <CornersTile />
       <ToolbarTile />
       <SidebarTile />
       {cornersEnd}
       {/* A page that sets the stroke can set the text weight with it: the
           tiles below show icons and words thickening together. */}
-      <SectionHeading title="Icons that match your boldness" />
+      <SectionHeading title="Designed to match your boldness" />
       <WeightScope>
         <WeightsTile />
         <PosterTile />
         <MenuTile />
       </WeightScope>
-      <SectionHeading title="One grid. Every gap measured" />
+      <SectionHeading title="Built for consistency" />
       <KeylineTile slots={keylineSlots} pixels />
       <SettingsTile />
       <ComposerTile />
       {gridEnd}
-      <SectionHeading title="Crisp at 12px. Calm at 48px" />
+      <SectionHeading title="Crisp at 12px. Crisp at 48px" />
       <SizesTile />
       {sizesEnd}
       {end}
