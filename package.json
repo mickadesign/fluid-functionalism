@@ -57,7 +57,7 @@
     "dialkit": "^1.1.0",
     "lucide-react": "^0.564.0",
     "mdast-util-from-markdown": "^2.1.0",
-    "motion": "^14.1.0",
+    "motion": "^15.0.1",
     "next": "^15.5.29",
     "pdfjs-dist": "^5.7.284",
     "react": "^19.2.0",

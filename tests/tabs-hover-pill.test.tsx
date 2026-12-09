@@ -77,7 +77,8 @@ describe.each([
     expect(fills(container)).toHaveLength(1);
     hover(3);
     expect(pill()!.style.left).toBe("240px");
-    expect(pill()!.style.opacity).toBe("0");
+    // motion 15 writes a mounting opacity of 0 as 0.001.
+    expect(Number(pill()!.style.opacity)).toBeLessThan(0.01);
   });
 
   it("keeps the selected pill at full opacity while another tab is hovered", async () => {

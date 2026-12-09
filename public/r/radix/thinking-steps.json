@@ -5,7 +5,7 @@
   "description": "Collapsible AI reasoning steps with animated expand/collapse, per-step icons, sources, and nested details. Radix flavor.",
   "dependencies": [
     "@radix-ui/react-collapsible",
-    "motion",
+    "motion@^15.0.1",
     "lucide-react"
   ],
   "registryDependencies": [
