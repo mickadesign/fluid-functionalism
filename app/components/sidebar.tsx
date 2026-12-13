@@ -98,16 +98,62 @@ function NavGroup({
   );
 }
 
+/** Every page, grouped: the rail's menu, and the floating bar's popover. */
+export function SiteNav() {
+  const pathname = usePathname();
+  return (
+    <>
+    {/* Top-level navigation */}
+    <SidebarGroup>
+      <SidebarMenu aria-label="Main navigation">
+        <SidebarMenuItem>
+          <SidebarMenuButton render={<Link href="/" />} isActive={pathname === "/"}>
+            Showcase
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+        <SidebarMenuItem>
+          <SidebarMenuButton render={<Link href="/docs" />} isActive={pathname === "/docs"}>
+            Introduction
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+        <SidebarMenuItem>
+          <SidebarMenuButton render={<Link href="/changelog" />} isActive={pathname === "/changelog"}>
+            Changelog
+            {/* The page itself is new: dotted by hand, unlike the docs
+                rows, which follow the changelog. */}
+            <NewDot />
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    </SidebarGroup>
+
+    <NavGroup
+      label="System"
+      entries={[...systemNavList, ...systemSoonList.map((e) => ({ ...e, soon: true }))].sort((a, b) =>
+        a.name.localeCompare(b.name)
+      )}
+      pathname={pathname}
+      ariaLabel="System navigation"
+    />
+    <NavGroup
+      label="Components"
+      entries={componentList}
+      pathname={pathname}
+      ariaLabel="Component navigation"
+    />
+    </>
+  );
+}
+
 /** The site's own navigation rail — the Sidebar component, dogfooded. */
 export function SiteSidebar() {
-  const pathname = usePathname();
   const { isMobile } = useSidebar();
 
   return (
     <Sidebar collapsible="offcanvas" bordered={false} rail={false} className="ml-2">
       <SidebarContent className="py-2">
         {/* The settings block only ships in the mobile sheet (on desktop it
-            lives in the right panel), first and scrolling with the menu. */}
+            lives in the right panel), opened from the floating bar's menu. */}
         {isMobile && (
           <>
             <div className="flex flex-col gap-2 px-4 pt-2 pb-4">
@@ -124,53 +170,21 @@ export function SiteSidebar() {
                   up with here, unlike the right panel. */}
               <SettingsContent inset={false} />
             </div>
-            <div aria-hidden className="mx-4 mb-2 h-px shrink-0 bg-border" />
           </>
         )}
 
-        {/* Search: opens the site's command menu (⌘K anywhere). */}
-        <SidebarGroup>
-          <SiteCommandMenuTrigger />
-        </SidebarGroup>
+        {/* Below the breakpoint the floating bar (mobile-nav.tsx) carries
+            the pages and the search, so the sheet is the settings alone. */}
+        {!isMobile && (
+          <>
+            {/* Search: opens the site's command menu (⌘K anywhere). */}
+            <SidebarGroup>
+              <SiteCommandMenuTrigger />
+            </SidebarGroup>
 
-        {/* Top-level navigation */}
-        <SidebarGroup>
-          <SidebarMenu aria-label="Main navigation">
-            <SidebarMenuItem>
-              <SidebarMenuButton render={<Link href="/" />} isActive={pathname === "/"}>
-                Showcase
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton render={<Link href="/docs" />} isActive={pathname === "/docs"}>
-                Introduction
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton render={<Link href="/changelog" />} isActive={pathname === "/changelog"}>
-                Changelog
-                {/* The page itself is new: dotted by hand, unlike the docs
-                    rows, which follow the changelog. */}
-                <NewDot />
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroup>
-
-        <NavGroup
-          label="System"
-          entries={[...systemNavList, ...systemSoonList.map((e) => ({ ...e, soon: true }))].sort((a, b) =>
-            a.name.localeCompare(b.name)
-          )}
-          pathname={pathname}
-          ariaLabel="System navigation"
-        />
-        <NavGroup
-          label="Components"
-          entries={componentList}
-          pathname={pathname}
-          ariaLabel="Component navigation"
-        />
+            <SiteNav />
+          </>
+        )}
       </SidebarContent>
 
     </Sidebar>
