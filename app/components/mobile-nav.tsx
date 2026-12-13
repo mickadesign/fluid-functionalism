@@ -19,8 +19,8 @@ import { componentList, systemNavList } from "@/lib/docs/components";
 // The site's navigation below the rail's breakpoint: a bar floating over the
 // bottom of the page, in reach of the thumb. On the left, a pill names the
 // page you are on; pressing it opens every page in a menu that grows out of
-// the pill and scrolls inside its own height. On the right, settings and
-// search.
+// the pill and scrolls inside its own height, search at its top. On the
+// right, settings.
 // ---------------------------------------------------------------------------
 
 const TOP_LEVEL: Record<string, string> = {
@@ -36,7 +36,7 @@ function pageName(pathname: string): string {
   return entry ? entry.name : "Menu";
 }
 
-/** Every floating control: the page's own surface, lifted, 48px tall. */
+/** Both floating controls: the page's own surface, lifted, 48px tall. */
 const FLOATING = cn(
   "pointer-events-auto flex h-12 shrink-0 items-center text-foreground outline-none",
   "focus-visible:ring-2 focus-visible:ring-ring",
@@ -80,7 +80,7 @@ export function MobileNav() {
   const Chevrons = icons["chevrons-up-down"];
   const Search = icons.search;
   const Sliders = icons["sliders-horizontal"];
-  // The pill and the buttons are round unless the site is set sharp.
+  // The pill and the settings button are round unless the site is set sharp.
   const round = shape.variant === "sharp" ? shape.button : "rounded-full";
 
   return (
@@ -122,11 +122,11 @@ export function MobileNav() {
                 id={menuId}
                 role="dialog"
                 aria-label="Pages"
-                // Grows out of the pill's corner and covers it, the buttons
-                // left clear beside it.
+                // Grows out of the pill's corner and covers it, the settings
+                // button left clear beside it.
                 className={cn(
                   "pointer-events-auto absolute bottom-0 left-0 flex origin-bottom-left flex-col overflow-hidden",
-                  "w-[min(20rem,calc(100vw-8.75rem))] max-h-[min(34rem,calc(100svh-6rem))]",
+                  "w-[min(20rem,calc(100vw-5.25rem))] max-h-[min(34rem,calc(100svh-6rem))]",
                   shape.container,
                   surfaceClasses(3, 6)
                 )}
@@ -139,6 +139,23 @@ export function MobileNav() {
                 }}
                 transition={spring.moderate}
               >
+                {/* Search sits above the pages: the row opens the command
+                    menu, which finds pages, settings and actions. */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    setSearchOpen(true);
+                  }}
+                  className={cn(
+                    "flex h-12 shrink-0 items-center gap-3 border-b border-border px-7 text-left",
+                    "text-site-body text-muted-foreground outline-none",
+                    "focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                  )}
+                >
+                  <Search size={16} className="shrink-0" />
+                  Search
+                </button>
                 <div className="scroll-divider flex min-h-0 flex-1 flex-col">
                   <div
                     ref={scrollerRef}
@@ -152,32 +169,19 @@ export function MobileNav() {
           </AnimatePresence>
         </nav>
 
-        <div className="flex shrink-0 gap-2">
-          {/* The settings sheet ("Make them yours"), the rail's old home on
-              a phone. */}
-          <button
-            type="button"
-            aria-label="Settings"
-            onClick={() => {
-              setOpen(false);
-              setOpenMobile(true);
-            }}
-            className={cn(FLOATING, round, "w-12 justify-center")}
-          >
-            <Sliders size={20} />
-          </button>
-          <button
-            type="button"
-            aria-label="Search"
-            onClick={() => {
-              setOpen(false);
-              setSearchOpen(true);
-            }}
-            className={cn(FLOATING, round, "w-12 justify-center")}
-          >
-            <Search size={20} />
-          </button>
-        </div>
+        {/* The settings sheet ("Make them yours"), the rail's old home on a
+            phone. */}
+        <button
+          type="button"
+          aria-label="Settings"
+          onClick={() => {
+            setOpen(false);
+            setOpenMobile(true);
+          }}
+          className={cn(FLOATING, round, "w-12 justify-center")}
+        >
+          <Sliders size={20} />
+        </button>
       </div>
     </>
   );

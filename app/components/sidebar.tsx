@@ -153,7 +153,7 @@ export function SiteSidebar() {
     <Sidebar collapsible="offcanvas" bordered={false} rail={false} className="ml-2">
       <SidebarContent className="py-2">
         {/* The settings block only ships in the mobile sheet (on desktop it
-            lives in the right panel), opened from the floating bar's menu. */}
+            lives in the right panel), opened from the floating bar's settings button. */}
         {isMobile && (
           <>
             <div className="flex flex-col gap-2 px-4 pt-2 pb-4">
