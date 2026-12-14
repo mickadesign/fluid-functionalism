@@ -71,6 +71,7 @@ function buildPlaygroundCode(o: {
   border: PlayBorder;
   separated: boolean;
   fluidHover: boolean;
+  colored: boolean;
   media: PlayMedia;
   description: boolean;
   primaryBtn: boolean;
@@ -89,7 +90,9 @@ function buildPlaygroundCode(o: {
 
   const smallMedia =
     o.media === "icon"
-      ? "<CardMedia icon={Search} />"
+      ? o.colored
+        ? "<CardMedia icon={Search} accent />"
+        : "<CardMedia icon={Search} />"
       : o.media === "logo"
         ? "<CardMedia logo={logo} size={32} />"
         : null;
@@ -144,6 +147,7 @@ export function CardPlayground({ children }: PlaygroundProps) {
   const [border, setBorder] = useState<PlayBorder>("none");
   const [separated, setSeparated] = useState(false);
   const [fluidHover, setFluidHover] = useState(true);
+  const [colored, setColored] = useState(false);
   const [media, setMedia] = useState<PlayMedia>("icon");
   const [primaryBtn, setPrimaryBtn] = useState(false);
   const [secondaryBtn, setSecondaryBtn] = useState(false);
@@ -171,7 +175,8 @@ export function CardPlayground({ children }: PlaygroundProps) {
   // so it only reads right on separated tiles — force (and lock) Separated on.
   const effectiveSeparated = isImage || separated;
 
-  const code = buildPlaygroundCode({ orientation, cols, border, separated: effectiveSeparated, fluidHover, media, description, primaryBtn, secondaryBtn, ghostBtn, selected: selectedOn });
+  const coloredOn = colored && !fluidHover && media === "icon";
+  const code = buildPlaygroundCode({ orientation, cols, border, separated: effectiveSeparated, fluidHover, colored: coloredOn, media, description, primaryBtn, secondaryBtn, ghostBtn, selected: selectedOn });
 
   // ── Get code (presets) ─────────────────────────────────
   // The rail's configuration bit-packs into a stateless code (shadcn's
@@ -216,7 +221,7 @@ export function CardPlayground({ children }: PlaygroundProps) {
   // inline. The prominent "image" is handled separately with CardImage.
   const renderSmall = (icon: IconComponent) =>
     media === "icon" ? (
-      <CardMedia icon={icon} />
+      <CardMedia icon={icon} accent={coloredOn} />
     ) : media === "logo" ? (
       <CardMedia logo={art.thumb} size={32} />
     ) : null;
@@ -323,16 +328,12 @@ export function CardPlayground({ children }: PlaygroundProps) {
             ]}
           />
         </PlayField>
-        <PlayField label="Border">
-          <PlaySelect
-            value={border}
-            onChange={(v) => setBorder(v as PlayBorder)}
-            options={[
-              { value: "none", label: "None" },
-              { value: "outlined", label: "Outlined" },
-            ]}
-          />
-        </PlayField>
+        <Switch
+          label="Border"
+          checked={border === "outlined"}
+          onToggle={() => setBorder((v) => (v === "outlined" ? "none" : "outlined"))}
+          className={PLAY_SWITCH}
+        />
         <Switch
           label="Separated"
           checked={effectiveSeparated}
@@ -344,6 +345,15 @@ export function CardPlayground({ children }: PlaygroundProps) {
           label="Fluid hover"
           checked={fluidHover}
           onToggle={() => setFluidHover((v) => !v)}
+          className={PLAY_SWITCH}
+        />
+        {/* The accent tile is for cards with no hover fill, so it follows the
+            fluid hover switch; it isn't part of the preset code. */}
+        <Switch
+          label="Colored icon"
+          checked={coloredOn}
+          onToggle={() => setColored((v) => !v)}
+          disabled={fluidHover || media !== "icon"}
           className={PLAY_SWITCH}
         />
         <Switch

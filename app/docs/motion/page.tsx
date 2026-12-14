@@ -92,6 +92,7 @@ const REFERENCE_TIERS = [
       { label: "Sidebar",                 slug: "/docs/sidebar" },
       { label: "Selection merge / split", slug: "/docs/checkbox-group" },
       { label: "Reveal (product)",        slug: "/docs/reveal" },
+      { label: "Table of contents", slug: "/docs/table-of-contents" },
     ],
   },
   {
