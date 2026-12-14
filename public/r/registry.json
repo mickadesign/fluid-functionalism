@@ -770,7 +770,7 @@
       "title": "Tabler Icon Set",
       "description": "Tabler glyphs for every icon slot the components look up. Pass the map to IconProvider (or FluidProvider's icons prop) and every component draws Tabler.",
       "dependencies": [
-        "@tabler/icons-react@^3.55.0"
+        "@tabler/icons-react@^3.58.0"
       ],
       "registryDependencies": [
         "https://www.fluidfunctionalism.com/r/icon-context.json"
@@ -814,8 +814,8 @@
       "title": "HugeIcons Icon Set",
       "description": "HugeIcons glyphs for every icon slot the components look up. Pass the map to IconProvider (or FluidProvider's icons prop) and every component draws HugeIcons.",
       "dependencies": [
-        "@hugeicons/react@^1.1.10",
-        "@hugeicons/core-free-icons@^4.4.0",
+        "@hugeicons/react@^1.1.11",
+        "@hugeicons/core-free-icons@^4.5.0",
         "lucide-react@^0.577.0"
       ],
       "registryDependencies": [
@@ -1014,7 +1014,7 @@
       "description": "Collapsible accordion with animated height transitions, spring-animated chevron, and fluid hover in grouped mode. Built on Radix UI Accordion.",
       "dependencies": [
         "motion@^14.14.0",
-        "@radix-ui/react-accordion@^1.3.3",
+        "@radix-ui/react-accordion@^1.3.4",
         "lucide-react@^0.577.0"
       ],
       "registryDependencies": [
@@ -1181,7 +1181,7 @@
       "description": "Animated button with variants (primary, secondary, tertiary, ghost), icon support, loading spinner, and fluid font-weight transitions on hover.",
       "dependencies": [
         "motion@^14.14.0",
-        "@radix-ui/react-slot@^1.5.2",
+        "@radix-ui/react-slot@^1.5.3",
         "class-variance-authority@^0.7.1",
         "lucide-react@^0.577.0"
       ],
@@ -1282,7 +1282,7 @@
       "title": "Dropdown",
       "description": "Dropdown menu with fluid hover, animated selection indicator, inline panel or triggered popup with collision-aware positioning, typeahead, and close-on-select. Includes MenuItem, DropdownSearch (a search field inside the popup), submenus (DropdownSub) whose trigger row stays lit across the safe area, and multiple selection with merged backgrounds. Radix flavor.",
       "dependencies": [
-        "@radix-ui/react-dropdown-menu@^2.2.3",
+        "@radix-ui/react-dropdown-menu@^2.2.4",
         "motion@^14.14.0"
       ],
       "registryDependencies": [
@@ -1391,7 +1391,7 @@
       "description": "A single checkbox: a hairline square that darkens on hover and a check that draws itself. Pairs with Field. Radix flavor.",
       "dependencies": [
         "motion@^14.14.0",
-        "@radix-ui/react-checkbox@^1.4.3"
+        "@radix-ui/react-checkbox@^1.4.4"
       ],
       "registryDependencies": [
         "utils",
@@ -1446,7 +1446,7 @@
       "description": "Animated checkbox group with fluid hover, contiguous selection merging, and spring-animated check marks. Built on Radix UI Checkbox.",
       "dependencies": [
         "motion@^14.14.0",
-        "@radix-ui/react-checkbox@^1.4.3"
+        "@radix-ui/react-checkbox@^1.4.4"
       ],
       "registryDependencies": [
         "utils",
@@ -1509,7 +1509,7 @@
       "description": "Animated radio group with fluid hover, spring-animated selection dot, and optional Radix UI integration. Supports both controlled index and value-based APIs.",
       "dependencies": [
         "motion@^14.14.0",
-        "@radix-ui/react-radio-group@^1.5.3"
+        "@radix-ui/react-radio-group@^1.5.4"
       ],
       "registryDependencies": [
         "utils",
@@ -1569,7 +1569,7 @@
       "description": "Animated modal dialog with spring-based scale and opacity transitions in three widths (sm, lg, and an xl canvas for composed layouts such as a sidebar), plus a container prop to scope it to a region. Built on Radix UI Dialog with overlay, header, footer, title, and description sub-components.",
       "dependencies": [
         "motion@^14.14.0",
-        "@radix-ui/react-dialog@^1.3.3",
+        "@radix-ui/react-dialog@^1.3.4",
         "lucide-react@^0.577.0"
       ],
       "registryDependencies": [
@@ -1635,7 +1635,7 @@
       "title": "Mobile Drawer",
       "description": "Slide-in navigation drawer with scrim, focus trap, and scroll lock. Radix flavor.",
       "dependencies": [
-        "@radix-ui/react-dialog@^1.3.3",
+        "@radix-ui/react-dialog@^1.3.4",
         "motion@^14.14.0"
       ],
       "registryDependencies": [
@@ -2072,7 +2072,7 @@
       "title": "Tabs",
       "description": "Horizontal tab navigation with fluid hover, animated pill selection indicator, and fluid font-weight transitions. Radix flavor.",
       "dependencies": [
-        "@radix-ui/react-tabs@^1.2.3",
+        "@radix-ui/react-tabs@^1.2.4",
         "motion@^14.14.0",
         "lucide-react@^0.577.0"
       ],
@@ -2155,7 +2155,7 @@
       "description": "Animated toggle switch with spring-based thumb animation and fluid font-weight label transitions. Built on Radix UI Switch.",
       "dependencies": [
         "motion@^14.14.0",
-        "@radix-ui/react-switch@^1.4.3"
+        "@radix-ui/react-switch@^1.4.4"
       ],
       "registryDependencies": [
         "utils",
@@ -2368,7 +2368,7 @@
       "title": "Sidebar",
       "description": "Refined, composable app sidebar with offcanvas collapse, floating and inset variants, a mobile drawer, cookie-persisted state, keyboard shortcut, and fluid-hover menus with traveling selection, hover, and focus indicators. Radix flavor.",
       "dependencies": [
-        "@radix-ui/react-dialog@^1.3.3",
+        "@radix-ui/react-dialog@^1.3.4",
         "motion@^14.14.0",
         "lucide-react@^0.577.0",
         "class-variance-authority@^0.7.1"
@@ -2646,7 +2646,7 @@
       "description": "Animated slider with spring-snapped thumb, step dots, range mode, and click-to-edit value display. Built on Radix UI Slider.",
       "dependencies": [
         "motion@^14.14.0",
-        "@radix-ui/react-slider@^1.6.3"
+        "@radix-ui/react-slider@^1.6.4"
       ],
       "registryDependencies": [
         "utils",
@@ -2928,7 +2928,7 @@
       "title": "Scroll Area",
       "description": "Scroll container with a restyled overlay scrollbar that stays discoverable on hover and follows the shape system. Falls back to native overflow scrolling on touch-primary devices. Built on Radix UI Scroll Area; adapted from Lina (https://lina.sameer.sh).",
       "dependencies": [
-        "@radix-ui/react-scroll-area@^1.4.2"
+        "@radix-ui/react-scroll-area@^1.4.3"
       ],
       "registryDependencies": [
         "utils",
@@ -3255,7 +3255,7 @@
       "title": "Select",
       "description": "Animated select menu with collision-aware positioning, typeahead, fluid hover, spring-animated popover, and animated checkmark. Radix flavor.",
       "dependencies": [
-        "@radix-ui/react-select@^2.4.3",
+        "@radix-ui/react-select@^2.4.4",
         "motion@^14.14.0",
         "class-variance-authority@^0.7.1",
         "lucide-react@^0.577.0"
@@ -3333,7 +3333,7 @@
       "title": "Combobox",
       "description": "Type-to-filter combobox with single or multiple (chips, merged selection backgrounds) selection: a text field that filters a list as you type, with keyboard highlight, fluid hover, spring-animated popover, animated checkmark, and clear/chevron controls. Optional create-from-query row (onCreate) and hideSelected for chips fields. Radix flavor (Popover + hand-rolled listbox).",
       "dependencies": [
-        "@radix-ui/react-popover@^1.3.3",
+        "@radix-ui/react-popover@^1.3.4",
         "motion@^14.14.0",
         "class-variance-authority@^0.7.1",
         "lucide-react@^0.577.0"
@@ -3452,7 +3452,7 @@
       "title": "Calendar",
       "description": "Month grid on DayPicker v10 for a single day or a range: one fluid hover highlight across one or two months that follows keyboard focus, a range band that previews the end under the pointer, booked (struck through) and unavailable days, ISO week numbers, a cellSize prop and fill mode, and a direction-aware month slide.",
       "dependencies": [
-        "@daypicker/react@~10.0.2",
+        "@daypicker/react@~10.0.3",
         "motion@^14.14.0",
         "lucide-react@^0.577.0"
       ],
@@ -3489,7 +3489,7 @@
       "title": "Date Picker",
       "description": "Field or ghost trigger for a date, a range, or a date and a time: a calendar popover that opens on the selected day, optional range presets, and editable time fields with slot lists that show each duration. Radix flavor.",
       "dependencies": [
-        "@radix-ui/react-popover@^1.3.3",
+        "@radix-ui/react-popover@^1.3.4",
         "motion@^14.14.0",
         "lucide-react@^0.577.0"
       ],
@@ -3578,7 +3578,7 @@
       "description": "Floating tooltip with spring-based animations, configurable placement, and rich content support.",
       "dependencies": [
         "motion@^14.14.0",
-        "@radix-ui/react-tooltip@^1.4.3"
+        "@radix-ui/react-tooltip@^1.4.4"
       ],
       "registryDependencies": [
         "utils",
@@ -3638,7 +3638,7 @@
       "title": "Thinking Steps",
       "description": "Collapsible AI reasoning steps with animated expand/collapse, per-step icons, sources, and nested details. Radix flavor.",
       "dependencies": [
-        "@radix-ui/react-collapsible@^1.2.3",
+        "@radix-ui/react-collapsible@^1.2.4",
         "motion@^14.14.0",
         "lucide-react@^0.577.0"
       ],
@@ -3788,7 +3788,7 @@
       "title": "Table of Contents",
       "description": "A rail of bars in the page margin, one per heading and shorter for each level down, that opens into links when a mouse rests on it. The row under the pointer stays where its bar was while the others spread, the current section follows the scroll, and the labels sit on the page or on a card, on the left or the right.",
       "dependencies": [
-        "motion"
+        "motion@^14.14.0"
       ],
       "registryDependencies": [
         "utils",
