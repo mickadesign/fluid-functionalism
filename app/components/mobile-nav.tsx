@@ -14,6 +14,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { spring } from "@/registry/default/lib/springs";
 import { surfaceClasses } from "@/registry/default/lib/surface-classes";
+import { SurfaceProvider } from "@/lib/surface-context";
 import { cn } from "@/lib/utils";
 import { fontWeights } from "@/lib/font-weight";
 import { useShape } from "@/lib/shape-context";
@@ -137,6 +138,10 @@ function Swap({
 
 /** A menu opening above the control it belongs to, growing from that
  *  control's corner. */
+/** The menus' surface, a popover's: what opens inside them (a select's
+ *  list, the accent picker) reads it and lands a step above. */
+const MENU_SURFACE = 3;
+
 function BarMenu({
   id,
   label,
@@ -162,7 +167,7 @@ function BarMenu({
         "w-[min(18rem,calc(100vw-3rem))]",
         side === "left" ? "left-0 origin-bottom-left" : "right-0 origin-bottom-right",
         shape.container,
-        surfaceClasses(3, 6)
+        surfaceClasses(MENU_SURFACE, 6)
       )}
       initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
       animate={{ opacity: 1, scale: 1 }}
@@ -173,7 +178,7 @@ function BarMenu({
       }}
       transition={spring.moderate}
     >
-      {children}
+      <SurfaceProvider value={MENU_SURFACE}>{children}</SurfaceProvider>
     </motion.div>
   );
 }
