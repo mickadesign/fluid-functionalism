@@ -13,7 +13,6 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { usePathname } from "next/navigation";
 import { AnimatePresence, animate, motion, useReducedMotion } from "motion/react";
 import { spring } from "@/registry/default/lib/springs";
 import { Button } from "@/registry/radix/button";
@@ -869,9 +868,6 @@ export function RightPanel() {
   const isClient = useIsClient();
   const shown = open && isXl;
   const PanelRightIcon = useIcon("panel-right");
-  // The changelog's rail holds its Releases index alone: nothing on that
-  // page reacts to the settings, which stay a ⌘K or a shortcut away.
-  const showSettings = usePathname() !== "/changelog";
 
   return (
     <>
@@ -966,12 +962,12 @@ export function RightPanel() {
       {/* Groups stack like the left sidebar's: each later one brings its own
           16px (pt-4) above its label. */}
       <div className="flex flex-col px-1">
-        {showSettings && (
-        // contain-inline-size: the rail's scroll area sizes to its content,
-        // so the card's one-line labels would widen it past the rail;
-        // contained, it takes the rail's width and the values truncate.
-        // A group like the left sidebar's: no card, a small label with the
-        // star count on its right, a hairline under it.
+        {/* contain-inline-size: the rail's scroll area sizes to its content,
+            so the card's one-line labels would widen it past the rail;
+            contained, it takes the rail's width and the values truncate.
+            A group like the left sidebar's: no card, a small label with the
+            star count on its right, a hairline under it. On every page, the
+            changelog included. */}
         <aside className="contain-inline-size">
           <div className="flex h-8 items-center justify-between pl-2">
             <h2 className="text-site-caption text-foreground">Make them yours</h2>
@@ -982,7 +978,6 @@ export function RightPanel() {
               as the copy button sits under the sentence. */}
           <SettingsContent credit={false} className="pt-5" />
         </aside>
-        )}
 
         {/* Page-owned slot — e.g. the Card doc's Playground controls. */}
         <RightRailTarget />
