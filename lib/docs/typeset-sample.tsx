@@ -76,7 +76,7 @@ export const MARKDOWN_SAMPLE = [
 // "1. " numbered, "[] " to-do, "> " quote, "```" code, "---" rule, and
 // **bold**, *italic*, `code` inline. It emits plain elements, so the sheet
 // styles the live document the same way it styles rendered markdown.
-const EXTENSIONS = [
+export const EXTENSIONS = [
   StarterKit.configure({
     heading: { levels: [1, 2, 3, 4, 5, 6] },
     link: { openOnClick: false },
@@ -100,7 +100,7 @@ const EXTENSIONS = [
 // Its setProps would drop the role Tiptap adds on create, so the role is set
 // here too. `relative` keeps the editor above the inspect bands (both
 // positioned, painted in tree order).
-const editorPropsFor = (label: string) => ({
+export const editorPropsFor = (label: string) => ({
   attributes: {
     class: "relative outline-none",
     role: "textbox",
@@ -110,7 +110,7 @@ const editorPropsFor = (label: string) => ({
 });
 
 // Tiptap marks the empty line with data-placeholder; show it as a ghost.
-const PLACEHOLDER =
+export const PLACEHOLDER =
   "[&_.is-empty]:before:pointer-events-none [&_.is-empty]:before:float-left [&_.is-empty]:before:h-0 [&_.is-empty]:before:whitespace-nowrap [&_.is-empty]:before:text-muted-foreground [&_.is-empty]:before:content-[attr(data-placeholder)]";
 
 // ── Inspect ──────────────────────────────────────────────
