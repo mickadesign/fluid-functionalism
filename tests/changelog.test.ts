@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { parseRelease, releaseEntries, type Inline } from "@/lib/changelog/parse";
-import { AHEAD_OF_RELEASE, latestMarks, loadReleases, recentNew } from "@/lib/changelog/load";
+import { AHEAD_OF_RELEASE, PAGES_OUT, latestMarks, loadReleases, recentNew } from "@/lib/changelog/load";
 import { buildMigrationPrompt } from "@/lib/changelog/migration-prompt";
 import { highlightDiff } from "@/lib/docs/highlight";
 import { releasesToMarkdown } from "@/lib/changelog/markdown";
@@ -74,8 +74,10 @@ describe("changelog releases", () => {
     for (const group of release.groups) {
       const names = group.entries.map((e) => e.name);
       expect(new Set(names).size, `${group.kind}: ${names.join(", ")}`).toBe(names.length);
-      // System pages A to Z, then component pages, then other site
-      // routes, then bold labels, each A to Z.
+      // New is ordered by page visits at release time, which a test
+      // cannot see. Elsewhere: system pages A to Z, then component pages,
+      // then other site routes, then bold labels, each A to Z.
+      if (group.kind === "new") continue;
       const sorted = [...group.entries]
         .sort((a, b) => entryRank(a.href) - entryRank(b.href) || a.name.localeCompare(b.name))
         .map((e) => e.name);
@@ -341,23 +343,30 @@ describe("latestMarks", () => {
     }
   });
 
-  it("dots every page added since NEW_SINCE, past its own release", () => {
-    const dir = dirWith({
-      "2026-09.md": release("2026-09", "## New\n\n- [Badge](/docs/badge): Too early. (#1)\n"),
-      "2026-10.md": release(
-        "2026-10",
-        "## New\n\n- [Banner](/docs/banner): A status message. (#2)\n- [Starter](/): Not a docs page. (#3)\n\n## Updated\n\n- [Select](/docs/select): A fix. (#4)\n",
-      ),
-    });
-    try {
-      const ahead = [
-        { month: "2026-09", slugs: ["card"] },
-        { month: "2026-11", slugs: ["field"] },
-      ];
-      expect(recentNew(dir, "2026-10", ahead).sort()).toEqual(["banner", "field"]);
-    } finally {
-      rmSync(dir, { recursive: true, force: true });
+  it("dots each page for 30 days from the day it went out", () => {
+    const out = { banner: "2026-10-01", field: "2026-11-04", icons: "2026-12-07" };
+    const at = (iso: string) => recentNew(new Date(iso), out).sort();
+    // From its day through the 30th day after it, whatever the hour.
+    expect(at("2026-10-31T00:00:00Z")).not.toContain("banner");
+    expect(at("2026-10-30T23:59:00Z")).toContain("banner");
+    expect(at("2026-12-03T23:00:00Z")).toEqual(["field"]);
+    expect(at("2026-12-07T12:00:00Z")).toEqual(["icons"]);
+    // Never before its day: a page dated ahead waits for it.
+    expect(at("2026-12-06T23:59:00Z")).not.toContain("icons");
+    expect(at("2027-01-06T00:00:00Z")).toEqual([]);
+  });
+
+  it("has the day out of every page listed New or ahead of a release since October 2026", () => {
+    const listed = new Set(AHEAD_OF_RELEASE.flatMap((a) => a.slugs));
+    for (const r of loadReleases()) {
+      if (r.month < "2026-10") continue;
+      for (const e of releaseEntries(r)) {
+        const slug = e.kind === "new" && e.href ? /^\/docs\/([^/#?]+)/.exec(e.href)?.[1] : undefined;
+        if (slug) listed.add(slug);
+      }
     }
+    for (const slug of listed) expect(PAGES_OUT[slug], slug).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    for (const slug of Object.keys(PAGES_OUT)) expect(docSlugs.has(slug), slug).toBe(true);
   });
 
   it("costs the site its markers, never the page, on a malformed release", () => {

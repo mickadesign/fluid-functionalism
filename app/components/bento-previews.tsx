@@ -12,6 +12,7 @@ import { fontWeights } from "@/lib/font-weight";
 import { useNarrowFrame } from "@/lib/use-narrow-frame";
 import { SizeProvider } from "@/lib/size-context";
 import { ChatMessage } from "@/registry/default/chat-message";
+import { TableOfContents } from "@/registry/default/table-of-contents";
 import {
   ACCORDION_ITEMS,
   BADGE_ITEMS,
@@ -643,6 +644,39 @@ function CommandMenuPreview() {
   );
 }
 
+// A short page in the tile with its rail in the left margin: rest on the
+// rail for the list, click a section to scroll there. The headings' ids are
+// the tile's own, so they never meet the docs page's.
+const TOC_SECTIONS = [
+  ["Springs", "Every motion runs on 1 of 3 springs, picked by how far it travels."],
+  ["Quick exits", "What leaves goes faster than it came, and never bounces."],
+  ["Fluid hover", "1 highlight glides from row to row under your pointer."],
+  ["Steady weight", "A label gets heavier without moving the words around it."],
+  ["Surfaces", "Menus and cards stack on a ladder of surfaces, in light and in dark."],
+  ["2 flavors", "Radix or Base UI, with the same props."],
+] as const;
+
+function TableOfContentsPreview() {
+  return (
+    <div className="relative size-full">
+      <div className="scroll-fade h-full overflow-y-auto py-8 pl-16 pr-8">
+        <article className="typeset typeset-compact max-w-sm">
+          {TOC_SECTIONS.map(([title, body], i) => (
+            <Fragment key={title}>
+              <h3 id={`showcase-toc-${i}`}>{title}</h3>
+              <p>{body}</p>
+            </Fragment>
+          ))}
+        </article>
+      </div>
+      <TableOfContents
+        className="absolute left-6 top-1/2 -translate-y-1/2"
+        items={TOC_SECTIONS.map(([title], i) => ({ id: `showcase-toc-${i}`, label: title }))}
+      />
+    </div>
+  );
+}
+
 function TablePreview() {
   const inTile = useContext(BentoTileContext);
   return (
@@ -1125,6 +1159,7 @@ export const previewMap: Record<string, React.FC> = {
   slider: SliderPreview,
   switch: SwitchPreview,
   table: TablePreview,
+  "table-of-contents": TableOfContentsPreview,
   "data-table": DataTablePreview,
   "tabs": TabsPreview,
   "thinking-indicator": ThinkingIndicatorPreview,

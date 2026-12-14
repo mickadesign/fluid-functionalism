@@ -250,5 +250,25 @@ export function SettingsToast() {
     showShortcutToast(settingKeys[setting], message);
   }, [theme, shape, size, iconLibrary]);
 
-  return <Toaster position="bottom-center" />;
+  return (
+    <Toaster
+      position="bottom-center"
+      // Below xl the floating bar (app/components/mobile-nav.tsx) holds the
+      // bottom of the screen: toasts sit 8px above its 48px controls, not on
+      // them. From xl up, Sonner's own 24px.
+      className="[--site-toast-bottom:24px] max-xl:[--site-toast-bottom:calc(max(0.75rem,env(safe-area-inset-bottom))+3.5rem)]"
+      offset={{ bottom: "var(--site-toast-bottom)" }}
+      // On a phone the rows are set to the list's full width, so the list
+      // runs edge to edge: Sonner's 16px at the sides would push each toast
+      // 16px off center.
+      mobileOffset={{ bottom: "var(--site-toast-bottom)", left: 0, right: 0 }}
+      // A toast's row runs the list's full width so its body (fit to its
+      // text, `w-max`) can sit centered. Only the body takes presses: the
+      // row's empty sides would otherwise cover whatever is beside the toast.
+      toastOptions={{
+        className:
+          "pointer-events-none [&_.w-max]:pointer-events-auto [&_button]:pointer-events-auto",
+      }}
+    />
+  );
 }
