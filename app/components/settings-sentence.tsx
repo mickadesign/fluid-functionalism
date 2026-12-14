@@ -156,7 +156,7 @@ function useSentenceFlip(rootRef: RefObject<HTMLElement | null>, reduceMotion: b
       for (const [id, now] of next) {
         const before = spots.get(id);
         if (!before) {
-          // A word that wasn't there (Reset, the weight): fades in place.
+          // A word that wasn't there (the heading weight): fades in place.
           animate(now.el, { opacity: [0, 1] }, fade);
           continue;
         }
@@ -378,17 +378,6 @@ export function SettingsSentence({
     hover: hoverMode !== "fluid",
     base: base !== DEFAULT_SETTINGS.base,
   };
-  const anyChanged = Object.values(changed).some(Boolean);
-  const reset = () => {
-    setTheme(DEFAULT_SETTINGS.theme);
-    accent.setPreset(DEFAULT_SETTINGS.accent);
-    setFont(DEFAULT_HEADING_FONT);
-    setShape(DEFAULT_SETTINGS.shape);
-    setSize(DEFAULT_SETTINGS.size);
-    setIconLibrary(DEFAULT_SETTINGS.icons);
-    setHoverMode("fluid");
-    setBase(DEFAULT_SETTINGS.base);
-  };
 
   const themeOptions: { label: string; value: Theme }[] = [
     { label: "System", value: "system" },
@@ -561,24 +550,6 @@ export function SettingsSentence({
           </Word>
           <Text id="i" className="-ml-0.5">.</Text>
         </span>
-        {anyChanged && (
-          <>
-            {" "}
-            <Word id="reset" hoverIndex={9} label="Every setting back to its default">
-              <button
-                type="button"
-                onClick={reset}
-                className={cn(
-                  "inline-flex h-6 cursor-pointer items-center px-1 text-site-body text-muted-foreground outline-none transition-colors duration-80",
-                  "focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)] data-[fluid-hover-active]:text-foreground",
-                  shapeClasses.input
-                )}
-              >
-                Reset
-              </button>
-            </Word>
-          </>
-        )}
       </div>
       </TooltipGroup>
       </HoverContext.Provider>
