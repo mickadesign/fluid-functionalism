@@ -113,9 +113,12 @@ One optional line that says what the month was about.
   library, ending on how many entries need a migration when any do.
 - **Sections**: only `## New`, `## Breaking`, `## Updated`, in that order.
   Leave out a section with no entries.
-- **Order**: inside a section, system pages first (the sidebar's System
-  group: Fluid Hover, Motion, Skill, ...), then component pages, then other
-  site routes, then bold labels, each A to Z.
+- **Order**: New entries go by page views of their page since the month
+  began, most viewed first (`vercel api
+  "/v1/query/web-analytics/visits/aggregate?by=requestPath&..."`, the
+  `pageviews` column). In Breaking and Updated, system pages first (the
+  sidebar's System group: Fluid Hover, Motion, Skill, ...), then component
+  pages, then other site routes, then bold labels, each A to Z.
 - **Entry**: one list item: a label, a colon, one or two sentences, then the
   refs in parentheses.
   - Label: `[Name](/docs/slug)` when the change has a page, with `Name` as the
@@ -143,9 +146,12 @@ One optional line that says what the month was about.
   the site. A `/docs/` label under New dots its sidebar row and badges its
   Showcase card; one under Updated or Breaking reads Updated in ⌘K. The
   markers move on when the next release merges. A page that lands after a
-  release can keep its New badge and sidebar dot through
-  `AHEAD_OF_RELEASE` in `lib/changelog/load.ts`; its entry lapses once the
-  release for its month exists, and the routine deletes it in its PR.
+  release can keep its New badge through `AHEAD_OF_RELEASE` in
+  `lib/changelog/load.ts`; its entry lapses once the release for its month
+  exists, and the routine deletes it in its PR. The sidebar dot is apart
+  from releases: every new page gets its merge day in `PAGES_OUT`, in the
+  same file, and keeps its dot for 30 days from that day. The routine
+  never deletes those.
 
 
 ## Voice
