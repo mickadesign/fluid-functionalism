@@ -329,8 +329,10 @@ export function MobileNav() {
 
   const Sliders = icons["sliders-horizontal"];
   const Close = icons.x;
-  // The pill and the settings button are round unless the site is set sharp.
-  const round = shape.variant === "sharp" ? shape.button : "rounded-full";
+  // The pill and the settings button are round only when the site is set to
+  // pill. Otherwise they take the menus' own corners (12px rounded, 1px
+  // sharp): they float the way the menus above them do.
+  const round = shape.variant === "pill" ? "rounded-full" : shape.container;
   const toggle = (menu: Menu) => setOpen((v) => (v === menu ? null : menu));
 
   return (
