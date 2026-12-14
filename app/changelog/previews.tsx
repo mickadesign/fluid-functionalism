@@ -44,6 +44,7 @@ export const SHOWCASE_PREVIEW_SLUGS = new Set([
   "slider",
   "switch",
   "table",
+  "table-of-contents",
   "tabs",
   "thinking-indicator",
   "thinking-steps",

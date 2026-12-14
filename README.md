@@ -30,7 +30,7 @@ A new app can start with every component installed and wired, from one command:
 npx shadcn@latest create -n my-app -t next https://www.fluidfunctionalism.com/r/starter/default.json
 ```
 
-Replace `default` with the settings you want, joined by dashes: `radix`, `sharp`, `pill`, `compact`, `lucide`/`tabler`/`phosphor`/`hugeicons`, `light`/`dark`. The home page builds this command from your Make them yours settings.
+Replace `default` with the settings you want, joined by dashes: `radix`, `sharp`, `pill`, `compact`, `lucide`/`tabler`/`phosphor`/`hugeicons`/`fluid`, `light`/`dark`. The home page builds this command from your Make them yours settings.
 
 In an existing project, add the registry once:
 
@@ -141,6 +141,7 @@ Install with `npx shadcn@latest add @fluid/<name>`. A second name means the comp
 | [Slider](https://www.fluidfunctionalism.com/docs/slider) | `slider` · `base/slider` | Spring-snapped thumb, step dots, range mode, and a click-to-edit value |
 | [Switch](https://www.fluidfunctionalism.com/docs/switch) | `switch` · `base/switch` | Toggle with animated thumb and label |
 | [Table](https://www.fluidfunctionalism.com/docs/table) | `table` | Data table with fluid hover on rows and semantic markup |
+| [TableOfContents](https://www.fluidfunctionalism.com/docs/table-of-contents) | `table-of-contents` · `base/table-of-contents` | A rail of bars in the page margin, one per heading, that opens into links on hover, with the current section following the scroll |
 | [Tabs](https://www.fluidfunctionalism.com/docs/tabs) | `tabs` · `base/tabs` | Tab navigation with an animated pill indicator |
 | [Textarea](https://www.fluidfunctionalism.com/docs/textarea) | `textarea` | Multi-line text field with the Input's hairline that grows with its content |
 | [ThinkingIndicator](https://www.fluidfunctionalism.com/docs/thinking-indicator) | `thinking-indicator` | Animated status indicator with morphing SVG and cycling text |
@@ -154,6 +155,7 @@ The systems every component shares. Each installs as code, the same way.
 | System | Registry name | What it does |
 |---|---|---|
 | [Fluid Hover](https://www.fluidfunctionalism.com/docs/fluid-hover) | `use-fluid-hover` | One hook and one highlight per list. The highlight glides from item to item under your cursor instead of blinking between them |
+| [Icons](https://www.fluidfunctionalism.com/docs/icons) | `icons-fluid` | 68 icons for every slot the components look up, with corners that follow the Radius setting |
 | [Motion](https://www.fluidfunctionalism.com/docs/motion) | `springs` | 3 spring speeds, fast, moderate, and slow, each with an exit one tier quicker than its entrance |
 | [Reveal](https://www.fluidfunctionalism.com/docs/reveal) | `reveal` | 1 class reveals a whole page, on load and on scroll |
 | [Scrollbars](https://www.fluidfunctionalism.com/docs/scrollbars) | `scroll-area` · `base/scroll-area` | A scrollbar that stays out of the way but never disappears, with native scroll on touch |
@@ -194,7 +196,9 @@ import { CaretRight, MagnifyingGlass } from "@phosphor-icons/react";
 </IconProvider>
 ```
 
-Or install a whole set (`@fluid/icons-tabler`, `@fluid/icons-phosphor`, `@fluid/icons-hugeicons`, `@fluid/icons-untitledui`) and pass its map to `IconProvider`.
+Or install a whole set (`@fluid/icons-tabler`, `@fluid/icons-phosphor`, `@fluid/icons-hugeicons`, `@fluid/icons-untitledui`, `@fluid/icons-fluid`) and pass its map to `IconProvider`. Fluid's corners follow the Radius setting.
+
+The full Fluid set, and a skill that draws new icons in the same style, are at [icons.fluidfunctionalism.com](https://icons.fluidfunctionalism.com/?utm_source=github&utm_medium=readme).
 
 ## What makes these different
 
