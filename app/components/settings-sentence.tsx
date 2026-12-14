@@ -417,7 +417,9 @@ export function SettingsSentence({
         onMouseMove={menuOpen ? undefined : hoverHandlers.onMouseMove}
       >
         <FluidHoverHighlight hover={hover} className={shapeClasses.input} />
-        <Text id="a">A</Text>{" "}
+        {/* Word for word the install prompt's first line (starterSentence
+            in lib/docs/install-prompt.ts): change one, change the other. */}
+        <Text id="a">Start a new React app with a</Text>{" "}
         <Word id="theme" hoverIndex={0} label="Theme" shortcut="T" value={theme} changed={changed.theme}>
           <Select value={theme} onValueChange={(v) => setTheme(v as Theme)}>
             <SelectTrigger variant="borderless" className={cn(WORD, "lowercase")} aria-label="Theme" />
@@ -430,7 +432,7 @@ export function SettingsSentence({
             </SelectContent>
           </Select>
         </Word>{" "}
-        <Text id="b">theme with</Text>{" "}
+        <Text id="b">theme,</Text>{" "}
         <Word
           id="accent"
           hoverIndex={1}
