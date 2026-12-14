@@ -1,23 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { createPortal } from "react-dom";
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { fontWeights } from "@/registry/default/lib/font-weight";
 import { useShape } from "@/registry/default/lib/shape-context";
 import { spring } from "@/registry/default/lib/springs";
-import {
-  useFluidHover,
-  useRegisterFluidHoverItem,
-} from "@/registry/default/hooks/use-fluid-hover";
-import { FluidHoverHighlight } from "@/components/ui/fluid-hover-highlight";
 import { Button } from "@/registry/radix/button";
 import { Tooltip, TooltipGroup } from "@/registry/radix/tooltip";
 import { useIcon } from "@/lib/icon-context";
 import { useSizeVariant } from "@/lib/size-context";
+import { TableOfContents } from "@/registry/default/table-of-contents";
 import { useBase } from "@/lib/base-context";
-import { RailHairline, useRightRailNode } from "@/lib/right-rail";
 import { docOrder } from "@/lib/docs/components";
 import { CopyPromptButton } from "@/lib/docs/copy-prompt-button";
 import { cn } from "@/lib/utils";
@@ -63,20 +57,25 @@ export function ChangelogView({ releases }: { releases: ReleaseView[] }) {
   const reduceMotion = useReducedMotion() ?? false;
   const [userPaused, setUserPaused] = useState<boolean | null>(null);
   const paused = userPaused ?? reduceMotion;
-  // Memoized: the scroll-spy re-renders this view on scroll, and a fresh
-  // object would re-render every preview with it.
+  // Memoized: a new month in view re-renders this view, and a fresh object
+  // would re-render every preview with it.
   const playback = useMemo(() => ({ paused, setPaused: setUserPaused }), [paused]);
   const ArrowRight = useIcon("arrow-right");
   const iconSize =
     useSizeVariant() === "compact" ? ("icon-compact" as const) : ("icon" as const);
   const next = docOrder[0];
 
-  const sectionsRef = useRef(new Map<string, HTMLElement>());
-  const activeMonth = useScrollSpy(releases, sectionsRef);
+  // The month in view, as the table of contents reads it from the scroll:
+  // its timeline dot grows a step.
+  const [activeMonth, setActiveMonth] = useState<string | null>(releases[0]?.month ?? null);
+  const tocItems = useMemo(
+    () => releases.map((release) => ({ id: release.month, label: monthLabel(release.month) })),
+    [releases]
+  );
 
   return (
     <PagePlaybackContext.Provider value={playback}>
-      <div className="flex flex-col gap-8 px-6">
+      <div className="relative flex flex-col gap-8 px-6">
         <div>
           <div className="flex items-center justify-between gap-4">
             <h1
@@ -143,19 +142,23 @@ export function ChangelogView({ releases }: { releases: ReleaseView[] }) {
                   <div className="-ml-[22px] border-t border-border" />
                 </div>
               )}
-              <ReleaseSection
-                divided={i > 0}
-                release={release}
-                sectionRef={(el) => {
-                  if (el) sectionsRef.current.set(release.month, el);
-                  else sectionsRef.current.delete(release.month);
-                }}
-              />
+              <ReleaseSection divided={i > 0} release={release} />
             </div>
           ))}
         </div>
 
-        <ReleaseIndex releases={releases} activeMonth={activeMonth} />
+        {/* The months as a table of contents in the page's left margin,
+            12px before the column. A column the page's height holds it, and
+            sticky top-1/2 keeps it at the middle of the view the whole way
+            down. A phone has no margin: there the rail would crowd the
+            timeline, so it starts where the margin does. */}
+        <div className="pointer-events-none absolute inset-y-0 right-full mr-3 max-md:hidden">
+          <TableOfContents
+            items={tocItems}
+            onActiveChange={setActiveMonth}
+            className="pointer-events-auto sticky top-1/2 -translate-y-1/2"
+          />
+        </div>
       </div>
     </PagePlaybackContext.Provider>
   );
@@ -185,8 +188,8 @@ function TimelineMark({ first, active }: { first: boolean; active: boolean }) {
       {/* A filled dot for the month in the foreground color, the strongest
           on the page, so it reads over the faint line and apart from the
           entries' colored dots. 5px at 0 centers it on the line, with the
-          same 3px gap the entry dots keep. The month in view grows a step,
-          on the same spring as the Releases pill in the rail. */}
+          same 3px gap the entry dots keep. The month the table of contents
+          marks grows a step. */}
       <motion.span
         aria-hidden
         className="absolute left-0 size-[5px] -translate-y-1/2 rounded-full bg-foreground ring-[3px] ring-background"
@@ -203,18 +206,9 @@ function TimelineMark({ first, active }: { first: boolean; active: boolean }) {
 // One month
 // ---------------------------------------------------------------------------
 
-function ReleaseSection({
-  release,
-  divided,
-  sectionRef,
-}: {
-  release: ReleaseView;
-  divided: boolean;
-  sectionRef: (el: HTMLElement | null) => void;
-}) {
+function ReleaseSection({ release, divided }: { release: ReleaseView; divided: boolean }) {
   return (
     <section
-      ref={sectionRef}
       id={release.month}
       aria-labelledby={`${release.month}-title`}
       // Below xl the sidebar trigger floats at the top-left, so an anchor
@@ -479,174 +473,5 @@ function InlineText({ inline }: { inline: Inline[] }) {
         part.type === "code" ? <code key={i}>{part.value}</code> : <span key={i}>{part.value}</span>
       )}
     </>
-  );
-}
-
-// ---------------------------------------------------------------------------
-// Scroll-spy: the month whose section crosses the top quarter of the window
-// ---------------------------------------------------------------------------
-
-function useScrollSpy(
-  releases: ReleaseView[],
-  sectionsRef: React.RefObject<Map<string, HTMLElement>>
-) {
-  const [active, setActive] = useState<string | null>(releases[0]?.month ?? null);
-
-  useEffect(() => {
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const months = releases.map((r) => r.month);
-      if (months.length === 0) return setActive(null);
-      const atBottom =
-        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
-      if (atBottom) return setActive(months[months.length - 1]);
-      const line = window.innerHeight * 0.25;
-      let current = months[0];
-      for (const month of months) {
-        const el = sectionsRef.current.get(month);
-        if (el && el.getBoundingClientRect().top <= line) current = month;
-      }
-      setActive(current);
-    };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    return () => {
-      if (frame) cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-    };
-  }, [releases, sectionsRef]);
-
-  return active;
-}
-
-// ---------------------------------------------------------------------------
-// The Releases index: the right rail's only card on this page
-// ---------------------------------------------------------------------------
-
-function ReleaseIndex({
-  releases,
-  activeMonth,
-}: {
-  releases: ReleaseView[];
-  activeMonth: string | null;
-}) {
-  const node = useRightRailNode();
-  // Below xl the rail is display:none; the page scrolls on its own there.
-  if (!node) return null;
-  return createPortal(
-    <ReleaseIndexCard releases={releases} activeMonth={activeMonth} />,
-    node
-  );
-}
-
-function ReleaseIndexCard({
-  releases,
-  activeMonth,
-}: {
-  releases: ReleaseView[];
-  activeMonth: string | null;
-}) {
-  const shape = useShape();
-  const reduceMotion = useReducedMotion() ?? false;
-  const containerRef = useRef<HTMLDivElement>(null);
-  const hover = useFluidHover(containerRef);
-
-  const activeIndex = releases.findIndex((r) => r.month === activeMonth);
-  const activeRect = activeIndex >= 0 && hover.isMeasured ? hover.itemRects[activeIndex] : null;
-
-  return (
-    // A group like "Make them yours" on every other page: no card, a small
-    // label, a hairline under it, then the rows.
-    <aside aria-label="Releases" className="contain-inline-size">
-      <div className="flex h-8 items-center pl-2">
-        <h2 className="text-site-caption text-foreground">Releases</h2>
-      </div>
-      <RailHairline />
-      <div ref={containerRef} className="relative flex flex-col" {...hover.handlers}>
-        {/* The month in view: a filled pill that glides as the page scrolls,
-            under the hover highlight's lighter fill. */}
-        {activeRect && (
-          <motion.div
-            aria-hidden
-            className={cn("absolute left-0 top-0 bg-active pointer-events-none", shape.input)}
-            initial={false}
-            animate={{ x: activeRect.left, y: activeRect.top, width: activeRect.width, height: activeRect.height }}
-            transition={reduceMotion ? { duration: 0 } : spring.moderate}
-          />
-        )}
-        <FluidHoverHighlight hover={hover} className={shape.input} />
-        {releases.map((release, i) => (
-          <IndexRow
-            key={release.month}
-            release={release}
-            index={i}
-            active={release.month === activeMonth}
-            registerItem={hover.registerItem}
-          />
-        ))}
-      </div>
-    </aside>
-  );
-}
-
-function IndexRow({
-  release,
-  index,
-  active,
-  registerItem,
-}: {
-  release: ReleaseView;
-  index: number;
-  active: boolean;
-  registerItem: (index: number, element: HTMLElement | null) => void;
-}) {
-  const ref = useRef<HTMLAnchorElement>(null);
-  useRegisterFluidHoverItem(registerItem, index, ref);
-  const reduceMotion = useReducedMotion() ?? false;
-  // The ring takes the highlight's radius, so it follows the shape setting.
-  const shape = useShape();
-
-  return (
-    <a
-      ref={ref}
-      href={`#${release.month}`}
-      aria-current={active ? "location" : undefined}
-      onClick={(e) => {
-        e.preventDefault();
-        document.getElementById(release.month)?.scrollIntoView({
-          behavior: reduceMotion ? "auto" : "smooth",
-          block: "start",
-        });
-        window.history.replaceState(window.history.state, "", `${window.location.search}#${release.month}`);
-      }}
-      className={cn(
-        "relative z-10 flex h-8 items-center px-2 text-site-body outline-none transition-[color,opacity] duration-80",
-        "focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]",
-        shape.input,
-        active ? "text-foreground" : "text-muted-foreground"
-      )}
-    >
-      <span className="inline-grid">
-        <span
-          aria-hidden
-          className="invisible col-start-1 row-start-1 [text-box:trim-both_cap_alphabetic]"
-          style={{ fontVariationSettings: fontWeights.semibold }}
-        >
-          {monthLabel(release.month)}
-        </span>
-        <span
-          className="col-start-1 row-start-1 transition-[font-variation-settings] duration-80 [text-box:trim-both_cap_alphabetic]"
-          style={{ fontVariationSettings: active ? fontWeights.semibold : fontWeights.normal }}
-        >
-          {monthLabel(release.month)}
-        </span>
-      </span>
-    </a>
   );
 }
