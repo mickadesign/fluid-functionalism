@@ -12,6 +12,7 @@ import { DatePickerPlayground } from "./date-picker";
 import { DropdownPlayground } from "./dropdown";
 import { InputMessagePlayground } from "./input-message";
 import { SidebarPlayground } from "./sidebar";
+import { TableOfContentsPlayground } from "./table-of-contents";
 import type { PlaygroundComponent } from "./types";
 
 export type { PlaygroundParts, PlaygroundProps, PlaygroundComponent } from "./types";
@@ -42,6 +43,7 @@ export const playgroundMap: Record<string, PlaygroundComponent> = {
   dropdown: DropdownPlayground,
   "input-message": InputMessagePlayground,
   sidebar: SidebarPlayground,
+  "table-of-contents": TableOfContentsPlayground,
 };
 
 /** What the /demo deck renders: the same playgrounds, with a card-sized
