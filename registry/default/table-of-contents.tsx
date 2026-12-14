@@ -751,7 +751,6 @@ function TableOfContentsBody({
 
   const navRef = useRef<HTMLElement | null>(null);
   const scrollerRef = useRef<HTMLDivElement | null>(null);
-  const panelRef = useRef<HTMLDivElement | null>(null);
   // Set while the list stays closed after a pick: see holdClosed.
   const releasePick = useRef<(() => void) | null>(null);
   const [open, setOpen] = useState(false);
@@ -1014,31 +1013,35 @@ function TableOfContentsBody({
       window.history.replaceState(window.history.state, "", `#${id}`);
     }
     select(id);
-    // A pick is done with the list: it closes, and stays closed until the
-    // pointer has left the room the open list took and comes back, or
-    // clicks the rail.
+    // A pick is done with the list: it closes, and opens again the next
+    // time the pointer comes onto the rail, or clicks it.
     window.clearTimeout(openTimer.current);
     holdClosed();
     close();
   };
 
-  // After a pick, the room the open list took, rail included, with the
-  // rail's 8px of reach. The list folds out from under a pointer resting
-  // there, which then lands on the rail: neither counts as a new hover.
+  // After a pick, a pointer still on the rail is no new hover: the list
+  // just folded back onto it. The hold lasts while the pointer stays on the
+  // rail (its 8px of reach included), and only that: once it is off the
+  // rail, beside it where the list was or anywhere else, coming back opens
+  // the list as any hover does. Read on each move, since the click may
+  // have scrolled a rail that scrolls with the page.
   const holdClosed = () => {
     releasePick.current?.();
     const nav = navRef.current;
     if (!nav) return;
-    const rail = nav.getBoundingClientRect();
-    const list = panelRef.current?.getBoundingClientRect() ?? rail;
-    const reach = 8 * drawnScale(nav);
-    const left = Math.min(rail.left, list.left) - reach;
-    const right = Math.max(rail.right, list.right) + reach;
-    const top = Math.min(rail.top, list.top) - reach;
-    const bottom = Math.max(rail.bottom, list.bottom) + reach;
     const onMove = (event: PointerEvent) => {
+      const rail = nav.getBoundingClientRect();
+      const reach = 8 * drawnScale(nav);
       const { clientX: x, clientY: y } = event;
-      if (x >= left && x <= right && y >= top && y <= bottom) return;
+      if (
+        x >= rail.left - reach &&
+        x <= rail.right + reach &&
+        y >= rail.top - reach &&
+        y <= rail.bottom + reach
+      ) {
+        return;
+      }
       release();
     };
     const release = () => {
@@ -1162,7 +1165,6 @@ function TableOfContentsBody({
       }}
     >
       <motion.div
-        ref={panelRef}
         data-slot="table-of-contents-panel"
         className={cn(
           "absolute top-0 w-max min-w-32 max-w-[min(17.5rem,calc(100vw-2rem))]",

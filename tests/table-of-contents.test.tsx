@@ -196,7 +196,7 @@ describe("a click on a link", () => {
     }
   });
 
-  it("closes the list, which stays closed until the pointer comes back", () => {
+  it("closes the list, which opens again once the pointer comes back onto the rail", () => {
     vi.useFakeTimers();
     try {
       const { container } = render(<Page />);
@@ -206,16 +206,16 @@ describe("a click on a link", () => {
 
       fireEvent.click(links(container)[2]);
       expect(nav(container).hasAttribute("data-open")).toBe(false);
-      // The list folds out from under the pointer, which lands on the rail:
-      // still where the list was, so nothing opens.
+      // The list folds back onto the rail, under a pointer resting there:
+      // no new hover, so nothing opens. (jsdom lays the rail out at 0, 0.)
       fireEvent.pointerLeave(nav(container), { pointerType: "mouse" });
       fireEvent.pointerMove(document, { pointerType: "mouse", clientX: 2, clientY: 2 });
       fireEvent.pointerEnter(nav(container), { pointerType: "mouse" });
       act(() => void vi.advanceTimersByTime(500));
       expect(nav(container).hasAttribute("data-open")).toBe(false);
 
-      // Away, and back.
-      fireEvent.pointerMove(document, { pointerType: "mouse", clientX: 300, clientY: 300 });
+      // Just beside the rail, where the list was, and back onto it.
+      fireEvent.pointerMove(document, { pointerType: "mouse", clientX: 40, clientY: 4 });
       fireEvent.pointerLeave(nav(container), { pointerType: "mouse" });
       act(() => void vi.advanceTimersByTime(200));
       fireEvent.pointerEnter(nav(container), { pointerType: "mouse" });
