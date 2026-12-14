@@ -324,10 +324,14 @@ function Word({
 export function SettingsSentence({
   inset = true,
   credit,
+  className,
 }: {
   inset?: boolean;
   /** The credit line, under the copy button when the host shows it here. */
   credit?: ReactNode;
+  /** Space above the sentence, which the host sets to match the 24px
+   *  between its last line and the copy button. */
+  className?: string;
 }) {
   const { theme, setTheme } = useThemeContext();
   const { shape, setShape } = useShapeContext();
@@ -400,7 +404,7 @@ export function SettingsSentence({
   const customWeight = font === "custom" && custom;
 
   return (
-    <div ref={rootRef} className="flex flex-col gap-2">
+    <div ref={rootRef} className={cn("flex flex-col gap-2", className)}>
       <MenuOpenContext.Provider value={menuOpen}>
       <HoverContext.Provider value={registerHover}>
       <TooltipGroup>

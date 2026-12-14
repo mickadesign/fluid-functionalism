@@ -505,12 +505,22 @@ function readPanelVariant(): "rows" | "sentence" {
  *  `credit={false}` where the host shows the credit elsewhere. `inset` (on
  *  by default) starts the labels 8px in, under the right panel's group
  *  label; the mobile sheet turns it off, so they start under its heading. */
-export function SettingsContent({ credit = true, inset = true }: { credit?: boolean; inset?: boolean }) {
+export function SettingsContent({
+  credit = true,
+  inset = true,
+  className,
+}: {
+  credit?: boolean;
+  inset?: boolean;
+  /** Goes to the sentence only: the rows keep their own spacing. */
+  className?: string;
+}) {
   const variant = useSyncExternalStore(subscribeNever, readPanelVariant, () => "sentence" as const);
   if (variant === "rows") return <SettingsRows credit={credit} inset={inset} />;
   return (
     <SettingsSentence
       inset={inset}
+      className={className}
       credit={credit ? <Credit className={inset ? undefined : "pl-0"} /> : undefined}
     />
   );
@@ -968,7 +978,9 @@ export function RightPanel() {
             <GitHubStarButton />
           </div>
           <RailHairline />
-          <SettingsContent credit={false} />
+          {/* 20px on the hairline's 4: the sentence sits as far under it
+              as the copy button sits under the sentence. */}
+          <SettingsContent credit={false} className="pt-5" />
         </aside>
         )}
 

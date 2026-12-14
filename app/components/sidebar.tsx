@@ -174,7 +174,9 @@ export function MobileSettings({ className }: { className?: string }) {
         </h2>
         <GitHubStarButton />
       </div>
-      <SettingsContent inset={false} />
+      {/* 16px on the column's 8: as far under the heading as the copy
+          button sits under the sentence. */}
+      <SettingsContent inset={false} className="pt-4" />
     </div>
   );
 }
