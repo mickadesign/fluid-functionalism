@@ -161,6 +161,22 @@ describe("opening and closing", () => {
     expect(nav(container).hasAttribute("data-open")).toBe(false);
   });
 
+  it("lights the focused row, as a Dropdown's highlight follows focus", () => {
+    // Keyboard focus: jsdom's own answer depends on what earlier tests did.
+    const matches = Element.prototype.matches;
+    vi.spyOn(Element.prototype, "matches").mockImplementation(function (this: Element, selector) {
+      return selector === ":focus-visible" || matches.call(this, selector);
+    });
+    const { container } = render(<Page />);
+    const [first, second] = links(container);
+    act(() => first.focus());
+    expect(nav(container).hasAttribute("data-open")).toBe(true);
+    expect(first.hasAttribute("data-fluid-hover-active")).toBe(true);
+    fireEvent.keyDown(first, { key: "ArrowDown" });
+    expect(second.hasAttribute("data-fluid-hover-active")).toBe(true);
+    expect(first.hasAttribute("data-fluid-hover-active")).toBe(false);
+  });
+
   it("arrow keys move focus between links", () => {
     const { container } = render(<Page />);
     const [first, second, third] = links(container);
@@ -263,6 +279,56 @@ describe("a click on a link", () => {
     );
     fireEvent.click(links(container)[1]);
     expect(window.scrollTo).toHaveBeenCalledTimes(1);
+  });
+
+  it("takes focus along to the heading when the link is followed from the keyboard", () => {
+    const { container } = render(<Page />);
+    const [, second, third] = links(container);
+    // A pointer click (a click count of 1) leaves focus where it was.
+    fireEvent.click(second, { detail: 1 });
+    expect(document.activeElement).not.toBe(document.getElementById("requirements"));
+    // Enter on a link clicks it with a count of 0.
+    const heading = document.getElementById("usage")!;
+    fireEvent.click(third, { detail: 0 });
+    expect(document.activeElement).toBe(heading);
+    expect(heading.getAttribute("tabindex")).toBe("-1");
+    act(() => heading.blur());
+    expect(heading.hasAttribute("tabindex")).toBe(false);
+  });
+
+  it("finds an element that starts to scroll once the content grows", () => {
+    const watched = new Set<Element>();
+    const callbacks: Array<() => void> = [];
+    class Recording {
+      constructor(callback: () => void) {
+        callbacks.push(callback);
+      }
+      observe(target: Element) {
+        watched.add(target);
+      }
+      unobserve(target: Element) {
+        watched.delete(target);
+      }
+      disconnect() {}
+    }
+    vi.stubGlobal("ResizeObserver", Recording);
+    try {
+      const { getByTestId } = render(
+        <div data-testid="scroller" style={{ overflowY: "auto" }}>
+          <article>
+            <Page />
+          </article>
+        </div>
+      );
+      const scroller = getByTestId("scroller");
+      expect(watched.has(scroller)).toBe(false);
+      Object.defineProperty(scroller, "scrollHeight", { configurable: true, value: 1000 });
+      Object.defineProperty(scroller, "clientHeight", { configurable: true, value: 200 });
+      act(() => callbacks.forEach((callback) => callback()));
+      expect(watched.has(scroller)).toBe(true);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("leaves a modified click to the browser", () => {

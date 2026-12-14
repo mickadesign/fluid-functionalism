@@ -349,8 +349,10 @@ describe("latestMarks", () => {
     // From its day through the 30th day after it, whatever the hour.
     expect(at("2026-10-31T00:00:00Z")).not.toContain("banner");
     expect(at("2026-10-30T23:59:00Z")).toContain("banner");
-    expect(at("2026-12-03T23:00:00Z")).toEqual(["field", "icons"]);
+    expect(at("2026-12-03T23:00:00Z")).toEqual(["field"]);
     expect(at("2026-12-07T12:00:00Z")).toEqual(["icons"]);
+    // Never before its day: a page dated ahead waits for it.
+    expect(at("2026-12-06T23:59:00Z")).not.toContain("icons");
     expect(at("2027-01-06T00:00:00Z")).toEqual([]);
   });
 

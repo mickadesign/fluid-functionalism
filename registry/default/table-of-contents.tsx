@@ -218,8 +218,6 @@ function assignRef<T>(target: Ref<T> | undefined, node: T | null) {
   else if (target) (target as RefObject<T | null>).current = node;
 }
 
-/** Whether focus got there from the keyboard. Browsers without the selector
- *  count every focus. */
 /** Where a heading lands below the top edge on a click, in layout px: its
  *  own scroll-margin-top, the line the browser's hash links and find use
  *  too (a sticky header's height plus some air), or LANDING without one.
@@ -230,10 +228,39 @@ function landingOf(heading: Element) {
   return margin > 0 ? margin : LANDING;
 }
 
+/** Hands focus to a heading, as the browser's own fragment navigation does,
+ *  so the next Tab goes on from the section. A heading that takes no focus
+ *  gets tabindex -1 for as long as it holds it. In text being edited the
+ *  heading is no stop of its own (and a tabindex is the editor's to undo):
+ *  the caret goes to its start instead, as an editor's outline does. The
+ *  scroll under way stays the one that moves the page. */
+function focusHeading(heading: HTMLElement) {
+  if (heading.isContentEditable) {
+    let host = heading;
+    while (host.parentElement?.isContentEditable) host = host.parentElement;
+    host.focus({ preventScroll: true });
+    window.getSelection()?.collapse(heading, 0);
+    return;
+  }
+  if (!heading.hasAttribute("tabindex")) {
+    heading.setAttribute("tabindex", "-1");
+    heading.addEventListener("blur", () => heading.removeAttribute("tabindex"), { once: true });
+  }
+  // Focus moves for the next Tab, not to be pointed at: no ring round a
+  // heading, where browsers honor the option (TypeScript's DOM types lag).
+  const options: FocusOptions & { focusVisible?: boolean } = {
+    preventScroll: true,
+    focusVisible: false,
+  };
+  heading.focus(options);
+}
+
 /** What scrolls `element` into view: its nearest ancestor that scrolls on
- *  the y axis and holds more than it shows, or null for the window. Found
- *  from the headings on each use, so a pane that starts to scroll as its
- *  content grows is picked up without a prop to pass. */
+ *  the y axis and holds more than it shows, or null for the window. The
+ *  rail finds it from its first heading, keeps it, and looks again when the
+ *  content, that element or the window resizes (subscribeView), so a pane
+ *  that starts to scroll as its content grows is picked up without a prop
+ *  to pass. */
 function scrollerOf(element: Element | null): HTMLElement | null {
   for (let node = element?.parentElement; node; node = node.parentElement) {
     if (node === document.body || node === document.documentElement) return null;
@@ -251,6 +278,8 @@ function drawnScale(element: HTMLElement) {
   return element.offsetHeight ? element.getBoundingClientRect().height / element.offsetHeight : 1;
 }
 
+/** Whether focus got there from the keyboard. Browsers without the selector
+ *  count every focus. */
 function isFocusVisible(element: Element) {
   try {
     return element.matches(":focus-visible");
@@ -409,10 +438,10 @@ const Row = memo(function Row({
         shape.item,
         "text-muted-foreground transition-colors duration-80",
         "data-[fluid-hover-active]:text-foreground aria-[current]:text-foreground",
-        // The ring belongs to the open row. Closed, the row's box is still
-        // the label's, which is not drawn: the bar takes the focus color.
-        "focus-visible:text-foreground group-data-[open]/toc:focus-visible:ring-1",
-        "group-data-[open]/toc:focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
+        // As in the library's menus, the highlight is the focus indicator
+        // of an open row: no ring. Closed, the row's box is still the
+        // label's, which is not drawn: the bar takes the focus color.
+        "focus-visible:text-foreground"
       )}
       style={{ y }}
       onClick={(event) => onNavigate(event, item.id)}
@@ -542,23 +571,50 @@ function TableOfContentsBody({
   // from the page itself: a state would paint the uncut rail once before it
   // knew.
   const firstId = items[0]?.id ?? "";
+  // What scrolls the headings, kept for the heading it was found from: the
+  // view is read on every render and the spy on every scroll frame, so the
+  // ancestors are walked again only when something may have changed it.
+  const scrollerCache = useRef<{ id: string; element: HTMLElement | null } | null>(null);
+  const scrollerFor = useCallback((id: string) => {
+    const heading = document.getElementById(id);
+    if (!heading) return null;
+    if (scrollerCache.current?.id !== id) {
+      scrollerCache.current = { id, element: scrollerOf(heading) };
+    }
+    return scrollerCache.current.element;
+  }, []);
   const subscribeView = useCallback(
     (onChange: () => void) => {
-      const root = scrollerOf(document.getElementById(firstId));
+      let watched: HTMLElement | null = null;
+      // Looked up again whenever the content, the element that scrolls it
+      // or the window resizes: a pane that starts to scroll as its content
+      // grows is found then, and watched from there on.
+      const refresh = () => {
+        scrollerCache.current = null;
+        const next = scrollerFor(firstId);
+        if (next !== watched) {
+          if (watched) observer?.unobserve(watched);
+          if (next) observer?.observe(next);
+          watched = next;
+        }
+        onChange();
+      };
       const observer =
-        root && typeof ResizeObserver !== "undefined" ? new ResizeObserver(onChange) : null;
-      if (root) observer?.observe(root);
-      window.addEventListener("resize", onChange);
+        typeof ResizeObserver !== "undefined" ? new ResizeObserver(refresh) : null;
+      const content = document.getElementById(firstId)?.parentElement;
+      if (content) observer?.observe(content);
+      refresh();
+      window.addEventListener("resize", refresh);
       return () => {
         observer?.disconnect();
-        window.removeEventListener("resize", onChange);
+        window.removeEventListener("resize", refresh);
       };
     },
-    [firstId]
+    [firstId, scrollerFor]
   );
   const readView = useCallback(
-    () => scrollerOf(document.getElementById(firstId))?.clientHeight ?? window.innerHeight,
-    [firstId]
+    () => scrollerFor(firstId)?.clientHeight ?? window.innerHeight,
+    [firstId, scrollerFor]
   );
   const viewHeight = useSyncExternalStore(subscribeView, readView, () => 0);
   // The rail's drawn height: its bars', or the view's less a margin.
@@ -676,7 +732,7 @@ function TableOfContentsBody({
     const read = () => {
       frame = 0;
       if (scrollLock.current) return;
-      const root = scrollerOf(first());
+      const root = scrollerFor(ids[0] ?? "");
       const top = root ? root.getBoundingClientRect().top : 0;
       const scale = root ? drawnScale(root) : 1;
       let current = ids[0] ?? null;
@@ -739,7 +795,7 @@ function TableOfContentsBody({
       document.removeEventListener("scrollend", onScrollEnd, listen);
       window.removeEventListener("resize", onScroll);
     };
-  }, [spies, idKey, select]);
+  }, [spies, idKey, select, scrollerFor]);
 
   // ── Open and closed ──────────────────────────────────────────────────────
 
@@ -887,7 +943,7 @@ function TableOfContentsBody({
     if (!nav || !count) return;
     const rail = nav.getBoundingClientRect();
     const scale = drawnScale(nav);
-    const bounds = scrollerOf(document.getElementById(items[0]?.id ?? ""))?.getBoundingClientRect();
+    const bounds = scrollerFor(items[0]?.id ?? "")?.getBoundingClientRect();
     // The room there is, measured from the rail's top in the rail's own px.
     const top = (Math.max(bounds?.top ?? 0, 0) - rail.top) / scale + EDGE;
     const bottom =
@@ -1012,6 +1068,9 @@ function TableOfContentsBody({
     window.clearTimeout(openTimer.current);
     holdClosed();
     close();
+    // A link followed from the keyboard (or a screen reader: a click with
+    // no pointer count) takes focus along to its section.
+    if (event.detail === 0) focusHeading(heading);
   };
 
   // After a pick, a pointer still on the rail is no new hover: the list
@@ -1125,9 +1184,14 @@ function TableOfContentsBody({
       }}
       onFocus={(event) => {
         onFocus?.(event);
-        if (open) return;
         const link = (event.target as HTMLElement).closest<HTMLElement>("[data-toc-index]");
-        if (link && isFocusVisible(link)) openAt(Number(link.dataset.tocIndex));
+        if (!link) return;
+        // The highlight follows focus, as in a Dropdown: in the open list it
+        // is the focus indicator. Closed, only keyboard focus opens it.
+        const index = Number(link.dataset.tocIndex);
+        if (!open && !isFocusVisible(link)) return;
+        if (!open) openAt(index);
+        setActiveIndex(index);
       }}
       onBlur={(event) => {
         onBlur?.(event);

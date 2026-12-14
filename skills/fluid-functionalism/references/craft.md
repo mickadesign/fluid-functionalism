@@ -788,7 +788,7 @@ Systems first — their craft applies across every component below.
 - useHeadings lists a heading only when it carries an id and some text, and the first of a repeated id. It watches the container's children, text and ids, so the rail follows a heading as it is typed, renamed or removed. Levels count from the highest heading found.
 - Every distance crosses the drawn scale: rects are read in drawn px and transforms are set in layout px, so the rail opens on the right row inside a scaled stage.
 - With reduced motion nothing scales or travels: the list is put in place at its own size and fades in over 160ms, fades out over 120ms before it is put back on the rail, and the mark is put on its bar. The click scroll is instant.
-- Keyboard focus landing on a link opens the list around that link; arrows, Home and End move between links, Escape closes it and keeps focus. The 1px focus ring is drawn on the open row only: closed, the focused link's bar takes the focus color.
+- Keyboard focus landing on a link opens the list around that link; arrows, Home and End move between links, Escape closes it and keeps focus. As in the library's menus, the hover highlight follows focus and is the focus indicator of an open row, with no ring: closed, the focused link's bar takes the focus color. A link followed from the keyboard (a click count of 0) hands focus to its heading, as the browser's own hash links do, so the next Tab goes on from that section, without a ring round it (focusVisible: false); a heading without a tabindex gets -1 until it loses focus. In text being edited, the caret goes to the heading's start instead, as an editor's outline does.
 
 <a id="tabs"></a>
 ## Tabs
