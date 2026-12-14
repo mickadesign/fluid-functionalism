@@ -5,7 +5,7 @@
   "description": "Slide-in navigation drawer with scrim, focus trap, and scroll lock. Radix flavor.",
   "dependencies": [
     "@radix-ui/react-dialog",
-    "motion@^15.0.1"
+    "motion@^15.0.2"
   ],
   "registryDependencies": [
     "https://www.fluidfunctionalism.com/r/springs.json",
