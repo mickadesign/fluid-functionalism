@@ -79,7 +79,7 @@ describe("links", () => {
     const widths = Array.from(
       container.querySelectorAll<HTMLElement>("[data-slot=table-of-contents-bar]")
     ).map((bar) => bar.style.width);
-    expect(widths).toEqual(["16px", "10px", "16px"]);
+    expect(widths).toEqual(["16px", "12px", "16px"]);
   });
 
   it("renders nothing without items, and renders on the server", () => {

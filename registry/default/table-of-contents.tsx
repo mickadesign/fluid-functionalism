@@ -104,7 +104,7 @@ type Geometry = (typeof GEOMETRY)[keyof typeof GEOMETRY];
 const ROW_GAP = 2;
 /** The padding of the list, and of the card around it. */
 const PANEL_PAD = 4;
-const BAR_WIDTH = { 1: 16, 2: 10, 3: 6 } as const;
+const BAR_WIDTH = { 1: 16, 2: 12, 3: 6 } as const;
 /** How dark a bar is drawn, of the current section's. */
 const BAR_TONE = 0.25;
 /** Where the mark waits while no section is current: off the rail. */
