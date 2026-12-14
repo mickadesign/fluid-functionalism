@@ -37,6 +37,7 @@ import {
 } from "@/lib/docs/icon-playground";
 import { cn } from "@/lib/utils";
 import { KeyCap } from "@/lib/key-cap";
+import { inKeyboardScope } from "@/lib/keyboard-scope";
 import { useFluidHover } from "@/hooks/use-fluid-hover";
 import { FluidHoverHighlight } from "@/components/ui/fluid-hover-highlight";
 import { Tooltip, TooltipGroup } from "@/registry/radix/tooltip";
@@ -268,6 +269,8 @@ function Word({
     if (!shortcut) return;
     let release: ReturnType<typeof setTimeout> | undefined;
     const onKeyDown = (e: KeyboardEvent) => {
+      // Keys typed in a preview belong to the component in it.
+      if (inKeyboardScope(e.target)) return;
       if (!e.defaultPrevented || e.key.toLowerCase() !== shortcut.toLowerCase()) return;
       const key = keyRef.current;
       if (!key) return;
