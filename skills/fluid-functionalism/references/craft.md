@@ -21,6 +21,7 @@ Systems first — their craft applies across every component below.
 - [Typography (type-scale, typography)](#typography)
 - [Scrollbars (scroll-area)](#scrollbars)
 - [Reveal (reveal)](#reveal)
+- [Icons (icons-fluid)](#icons)
 - [Accordion](#accordion)
 - [AskUserQuestions](#ask-user-questions)
 - [Badge](#badge)
@@ -53,6 +54,7 @@ Systems first — their craft applies across every component below.
 - [Slider](#slider)
 - [Switch](#switch)
 - [Table](#table)
+- [TableOfContents](#table-of-contents)
 - [Tabs](#tabs)
 - [Textarea](#textarea)
 - [ThinkingIndicator](#thinking-indicator)
@@ -166,6 +168,15 @@ Systems first — their craft applies across every component below.
 - No new token: landing steps ride `spring.slow` (0.24s, bounce 0.12), the tier for large surfaces; product steps ride `spring.moderate` (0.16s, no bounce), since app blocks are panels and a fade has no travel for a bounce to act on. Both are written as CSS `linear()` in `--reveal-motion`, and only the `from` keyframe is set, so each block lands on its own styles.
 - The header, sidebar, and footer stay outside the container, so they never move. A revealed landing section keeps a `transform`, so a `position: fixed` element inside one pins to the section: keep fixed elements outside too.
 - Browsers without view() timelines show landing sections still; the on-load steps play everywhere. Reduced motion drops the travel, keeps the on-load fade, and turns the scroll off.
+
+<a id="icons"></a>
+## Icons (icons-fluid)
+
+- Corners follow the Radius setting: Sharp draws sharp corners with flat ends and mitred joins, Rounded rounds them a little, Pill rounder still. The icons read `useShape()`, so the one ShapeProvider that shapes the components shapes their icons too.
+- A ShapeProvider inside another scopes its subtree only, so a demo can draw one column per shape while the page keeps its own radius (the outer provider alone publishes `--shape-input-radius`).
+- One 24 grid with 2 units of padding and four keyshapes (circle 20, square 18, landscape 20x16, portrait 16x20), at a 1.5 stroke: the stroke every component draws its icons at, so icons and text sit at one weight.
+- A part drawn over another knocks out clear space around itself, 5 strokes wide, so separate parts never merge at 16px. The cut scales with `strokeWidth`.
+- The set fills every IconName slot: pass `fluidIcons` to FluidProvider's `icons` prop (or IconProvider) and every component draws Fluid at once. No npm dependency, only icon-context and shape-context.
 
 # Components
 
@@ -753,6 +764,31 @@ Systems first — their craft applies across every component below.
 - While an arrow key auto-repeats inside the table, the highlight snaps row to row (`transition={false}`) and stays on the focused row instead of trailing its spring; a single press, and the pointer, still glide.
 - `snapKey`: change it in the render that moves rows without animating them (sub-rows opened or closed above). For that commit the selection fill and the highlight jump with the rows: the selection layer remounts so a block that leaves goes at once, and the rows are measured before paint. The next frame hands the fills back to their springs.
 - Header cells can join their own fluid hover scope: TableHead `hoverIndex` registers the cell in a second, x-axis scope (the cell under the pointer only), whose fill glides along the header row the way the row highlight runs down the body. `hideHeadHighlight` puts it away, e.g. while a header is dragged.
+
+<a id="table-of-contents"></a>
+## TableOfContents
+
+- The bars and the labels are the same links. A bar is a link drawn small, so the Tab key and a screen reader reach every section while the rail is closed, and nothing mounts or unmounts on hover. The current section's link carries aria-current="location".
+- Bars are 2px high and 10px apart (8px compact), 16px, 12px and 6px long for levels 1 to 3, and line up on the rail's outer edge. The current section's bar is foreground and the others foreground at 25%, every bar at its own length: a mark that grew would change the rail's outline as it moves, and tone alone reads at a glance. The rail is 16px wide, as wide as its longest bar, and takes the pointer 8px past each side.
+- A mouse rests 100ms on the rail before it opens, so a pointer that only crosses the margin opens nothing, and it closes 150ms after the pointer leaves: Dropdown's hover delays. A tap or a click opens it at once, and a press anywhere else closes it. A click or tap on a link closes it too: a pick is done with the list. A pointer still on the rail after the pick is no new hover, since the list folds back under it: the list opens again the moment the pointer comes back onto the rail from anywhere off it, beside it where the list was included, or clicks the rail.
+- It opens around the row under the pointer: that row stays on its bar's line and the list grows out of it, so what was pointed at is what a click hits. The list is then brought back inside the view, with 8px to spare.
+- The view is found, not passed: the nearest element around the headings that scrolls on the y axis and holds more than it shows, or the window. It is looked up on each use, so a pane that starts to scroll as its content grows is picked up, and an overflow-x wrapper that scrolls nothing is passed over. Scrolls are heard from the whole page and only the ones that move the headings count, so the open list's own scroll or a code block's never moves the mark.
+- More headings than the view has room for: the rail is cut to the view's height less 24px a side (the element that scrolls the headings, or the window), the same room it is placed from the side with (left-6), so it sits in the margin with as much air above and below as beside it, and becomes a window on its bars. It keeps the current section's bar at its middle, and bars fade over 32px at an edge with more past it, never at the first or last bar. Its list is cut to the view less 8px a side and scrolls under the library's scroll-fade, with no scrollbar. It opens scrolled so the row pointed at is still under the pointer, and the list glides to that scroll position with the rows instead of jumping.
+- The list is the rail, magnified. Closed, it is drawn at the scale that puts its rows a bar apart (10px over 30px of row and gap, 1 third), each on its bar's line. Opening scales it up as 1 thing, card, rows and text together, so the text grows with its card instead of rows growing on their own. Rows are moved and labels scaled as transforms: nothing is measured and nothing animates a layout property.
+- Opening is 1 shared value, 0 to 1, on spring.moderate and back on its exit tween, that every part reads its scale, place and opacity from: no animation per row, and a pointer that turns back mid-way starts from the frame it is on. The list is whole by 30% of the way, while still close to the rail's size, and the bars are gone well ahead of it, keeping to their own lines as their rows leave, so no bar is left inside a list that reads.
+- Text never shows past the card. A list cut to its view is cropped by its scroller only at full size, so while it scales each label is clipped to the view itself: rows out of it are hidden and the 2 at its edges cut at the card's edge, exactly where the scroller cuts them once it lands.
+- The fluid hover highlight is on the pointed row from the first frame: it is laid out where the row will be, so on the way there it rides that row and takes the list's scale.
+- Open rows are one fluid hover scope: 28px rows (24px compact), 2px apart, the ladder's row padding, muted-foreground at rest and foreground under the highlight. The current section is foreground at the semibold weight, over a hidden copy at that weight so its row never changes width. Levels 2 and 3 indent 12px each (10px compact).
+- The open list sits on the menus' surface: Elevated, 2 levels above the page with the surfaces' 1px hairline and the menus' shadow, the popup radius and 4px of padding, so text behind it never runs through a label. It scales with the rows, from the bars' starting line and the top of the first row, so it grows around what it holds. There is 1 open look, with no variant: a list without a surface lets the page's text run through its labels.
+- The list is as wide as its longest label, from 128px up to 280px. A longer label is cut with an ellipsis and shows whole in the library Tooltip on the text side, read as the pointer or keyboard focus arrives and closed while the label fits.
+- side="right" moves the rail, not the reading order: bars line up on the right edge, the list opens toward the left and the tooltip moves to the left, while labels stay left-aligned and levels still indent from the left, like any list.
+- The mark is 1 thing that glides along the rail, not a state each bar switches. Its head runs to the current section on spring.fast, and its tail follows where the head was last drawn, closing on it over spring.moderate's length. Every bar between the 2 is drawn marked, so a slow scroll hands the mark from a bar to the next and a fast one stretches it over the bars it crosses: none is skipped, even across a stalled frame. The scroll spy aims the mark in the frame it reads the scroll, ahead of the React render. Bars read the mark, the cut rail's window and the open and closed states from shared motion values: no animation per row, and a new current section re-renders 2 rows. With reduced motion the mark is put on its bar.
+- The scroll spy marks the last heading whose top has reached the line a click lands it on, the first section above that, and the last one at the end of the scroll, read once per frame. A click marks its section at once and scrolls there; the spy stands aside until that scroll ends (scrollend, or 150ms with no scroll where the browser has no such event), and reads again only on the next scroll, so a section too close to the end to reach the top keeps the mark the click gave it.
+- A click scrolls the view so the heading lands at its own scroll-margin-top, the line the browser's hash links and find use too, or 24px below the top without one: no offset prop to keep in step with the CSS. It scrolls smoothly unless motion is reduced, and replaces the address hash without a history entry. A modified click is left to the browser. When an element scrolls the headings, a preview or a pane, the address is left alone: it is not that element's to change.
+- useHeadings lists a heading only when it carries an id and some text, and the first of a repeated id. It watches the container's children, text and ids, so the rail follows a heading as it is typed, renamed or removed. Levels count from the highest heading found.
+- Every distance crosses the drawn scale: rects are read in drawn px and transforms are set in layout px, so the rail opens on the right row inside a scaled stage.
+- With reduced motion nothing scales or travels: the list is put in place at its own size and fades in over 160ms, fades out over 120ms before it is put back on the rail, and the mark is put on its bar. The click scroll is instant.
+- Keyboard focus landing on a link opens the list around that link; arrows, Home and End move between links, Escape closes it and keeps focus. As in the library's menus, the hover highlight follows focus and is the focus indicator of an open row, with no ring: closed, the focused link's bar takes the focus color. A link followed from the keyboard (a click count of 0) hands focus to its heading, as the browser's own hash links do, so the next Tab goes on from that section, without a ring round it (focusVisible: false); a heading without a tabindex gets -1 until it loses focus. In text being edited, the caret goes to the heading's start instead, as an editor's outline does.
 
 <a id="tabs"></a>
 ## Tabs
