@@ -140,7 +140,7 @@ const HANDBOOK = [
   { id: "panes", level: 3, title: "Scrolling panes", body: "In a pane that scrolls on its own, like this one, the rail finds the pane and scrolls it, and leaves the page and its address alone." },
   { id: "access", level: 2, title: "Keyboard and screen readers", body: "Every bar is a link, so the Tab key and a screen reader reach each section while the rail is closed." },
   { id: "motion", level: 3, title: "Reduced motion", body: "With reduced motion the list fades in place, and a click jumps straight to its section." },
-  { id: "try", level: 2, title: "Try it", body: "Scroll this pane and watch the longest bar follow, then rest on the rail and click a section." },
+  { id: "try", level: 2, title: "Try it", body: "Scroll this pane and watch the dark bar follow, then rest on the rail and click a section." },
 ] as const;
 
 function Guide() {
@@ -228,7 +228,7 @@ export default function TableOfContentsDoc() {
 
       <DocSection title="Basic">
         <p className="text-site-body text-muted-foreground">
-          Hover the rail, click a section to scroll there, or scroll and watch the longer bar follow.
+          Hover the rail, click a section to scroll there, or scroll and watch the dark bar follow.
         </p>
         <ComponentPreview code={guideCode} padding="none" minHeightClass="min-h-[420px]">
           <Guide />

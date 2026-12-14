@@ -39,8 +39,9 @@ import { Tooltip } from "@/components/ui/tooltip";
 // ---------------------------------------------------------------------------
 // The sections of a page as a rail of short bars in its margin, one per
 // heading, shorter for each level down, with the section being read drawn
-// longer and darker. A mouse resting on the rail (or keyboard focus landing
-// in it) opens it into the list of headings, each a link.
+// darker at its own length, so the rail's outline never changes shape. A
+// mouse resting on the rail (or keyboard focus landing in it) opens it into
+// the list of headings, each a link.
 //
 //   <TableOfContents items={[{ id: "install", label: "Install" }]} />
 //
@@ -104,8 +105,6 @@ const ROW_GAP = 2;
 /** The padding of the list, and of the card around it. */
 const PANEL_PAD = 4;
 const BAR_WIDTH = { 1: 16, 2: 10, 3: 6 } as const;
-/** How much longer the current section's bar is drawn. */
-const BAR_ACTIVE = 1.5;
 /** How dark a bar is drawn, of the current section's. */
 const BAR_TONE = 0.25;
 /** Where the mark waits while no section is current: off the rail. */
@@ -117,7 +116,7 @@ const TRAIL = (spring.moderate.duration * 1000) / 4;
  *  still takes frames to close. */
 const TRAIL_FRAME = 32;
 /** The rail is as wide as its longest bar. */
-const RAIL_WIDTH = BAR_WIDTH[1] * BAR_ACTIVE;
+const RAIL_WIDTH = BAR_WIDTH[1];
 /** Space kept between the open list and the edges of the view. */
 const EDGE = 8;
 /** Space a rail cut to its view keeps from the view's top and bottom: the
@@ -370,9 +369,6 @@ const Row = memo(function Row({
     const at = (index + 0.5) * geometry.pitch - scroll;
     return shown * railFade(at, rail.height, scroll, rail.hidden);
   });
-  const barScale = useTransform(
-    () => 1 + (BAR_ACTIVE - 1) * markAt(index, rail.head.get(), rail.tail.get())
-  );
   const barTone = useTransform(() => {
     const mark = markAt(index, rail.head.get(), rail.tail.get());
     return `${Math.round((BAR_TONE + (1 - BAR_TONE) * mark) * 100)}%`;
@@ -430,7 +426,6 @@ const Row = memo(function Row({
           "pointer-events-none absolute top-1/2 -mt-px h-0.5 rounded-full",
           // No color transition: the mark sets the tone frame by frame.
           "bg-foreground/[var(--toc-tone,25%)]",
-          side === "left" ? "origin-left" : "origin-right",
           "[a:focus-visible>&]:bg-[color:var(--focus-ring,#6B97FF)]"
         )}
         style={
@@ -439,7 +434,6 @@ const Row = memo(function Row({
             [side]: geometry.inset,
             y: barY,
             opacity: barOpacity,
-            scaleX: barScale,
             "--toc-tone": barTone,
           } as MotionStyle
         }

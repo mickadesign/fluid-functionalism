@@ -359,13 +359,12 @@ describe("the mark", () => {
     Array.from(container.querySelectorAll<HTMLElement>("[data-slot=table-of-contents-bar]"));
   const tone = (bar: HTMLElement) => parseFloat(bar.style.getPropertyValue("--toc-tone"));
 
-  it("draws the current section's bar longer and darker", () => {
+  it("draws the current section's bar darker, at its own length", () => {
     const { container } = render(<TableOfContents items={SECTIONS} activeId="m2" />);
     const [, other, current] = bars(container);
     expect(tone(current)).toBe(100);
-    expect(current.style.transform).toContain("scaleX(1.5)");
     expect(tone(other)).toBe(25);
-    expect(other.style.transform).not.toContain("scaleX");
+    for (const bar of [current, other]) expect(bar.style.transform).not.toContain("scale");
   });
 
   it("marks none while no section is current", () => {
