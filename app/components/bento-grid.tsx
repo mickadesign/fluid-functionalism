@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
  * left/right band by band.
  *
  * The size mix is balanced so the grid fills with NO holes at xl:
- * smalls needed = 2·(larges) + 1·(mediums) = 2·7 + 5 = 19 = smalls available.
+ * smalls needed = 2·(larges) + 1·(mediums) = 2·6 + 7 = 19 = smalls available.
  * At md (2 cols) only smalls take one column, so an odd small count leaves a
  * half row: the last small then spans the full row there (and goes back to
  * one column at xl). Adding a card or changing a gridSize breaks the xl
@@ -46,13 +46,14 @@ const displayOrder: { slug: string; side?: "right" }[] = [
   { slug: "input-copy" },
   { slug: "accordion" },                      // band 9 · medium left
   { slug: "input-group" },
-  { slug: "carousel-dots", side: "right" },   // band 10 · large right
+  { slug: "carousel-dots", side: "right" },   // band 10 · medium right
   { slug: "button" },
+  { slug: "table-of-contents" },              // band 11 · medium left
   { slug: "breadcrumb" },
-  { slug: "data-table" },                     // band 11 · large left
+  { slug: "data-table", side: "right" },      // band 12 · large right
   { slug: "table" },
   { slug: "dialog" },
-  { slug: "calendar", side: "right" },        // band 12 · medium right
+  { slug: "calendar" },                       // band 13 · medium left
   { slug: "date-picker" },
 ];
 
@@ -64,6 +65,8 @@ const STAGE_PADDING: Record<string, string> = {
   card: "px-6 py-5",
   "command-menu": "px-6 py-8",
   calendar: "px-4 py-2",
+  // The page scrolls inside the tile, edge to edge, under its own fades.
+  "table-of-contents": "px-0 py-0",
 };
 
 /**
