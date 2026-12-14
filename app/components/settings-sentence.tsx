@@ -1,9 +1,7 @@
 "use client";
 
-// PROTOTYPE: "The prompt is the panel". The settings read as one sentence,
-// each value a word that opens the menu its row opens in the list version.
-// The list stays in right-panel.tsx (SettingsRows), reachable with
-// ?panel=rows for a side-by-side check.
+// The settings as one sentence, word for word the install prompt's first
+// line: each value is a word that opens its menu, with its key after it.
 
 import {
   Fragment,
@@ -227,8 +225,8 @@ function Text({ id, className, children }: { id: string; className?: string; chi
 /** A setting's key cap, pressed: down 2px a side on its 18px. */
 const KEY_PRESS = 0.85;
 
-/** A value of the sentence: its control, named by its tooltip (the label
- *  the list showed), then the key that cycles it. Heavier once it differs
+/** A value of the sentence: its control, named by its tooltip (the
+ *  setting's name), then the key that cycles it. Heavier once it differs
  *  from what a first visit sees. */
 function Word({
   id,
@@ -250,18 +248,26 @@ function Word({
   const ref = useRef<HTMLSpanElement>(null);
   const register = useContext(HoverContext);
   const menuOpen = useContext(MenuOpenContext);
-  // The control's trigger, once mounted: the highlight sits on it, and it
-  // holds the key cap.
+  // The control's trigger: the highlight sits on it, and it holds the key
+  // cap. Read again whenever the control's content changes, not only on
+  // mount: a flavored Select swaps its implementation when the Primitive
+  // changes, and the button it renders is a new one.
   const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null);
   useLayoutEffect(() => {
-    setTrigger(ref.current?.querySelector("button") ?? null);
+    const host = ref.current;
+    if (!host) return;
+    const read = () => setTrigger(host.querySelector("button"));
+    read();
+    const observer = new MutationObserver(read);
+    observer.observe(host, { childList: true, subtree: true });
+    return () => observer.disconnect();
   }, []);
   useLayoutEffect(() => {
     if (!register || !trigger) return;
     register(hoverIndex, trigger);
     return () => register(hoverIndex, null);
   }, [register, hoverIndex, trigger]);
-  // Pressing the key presses its cap, as in the list: down, held 80ms,
+  // Pressing the key presses its cap, like the settings toast: down, held 80ms,
   // then back on the fast spring. Only for a key the shortcut acted on
   // (it marks those with preventDefault), so typing in a field never does.
   const keyRef = useRef<HTMLElement>(null);
@@ -353,17 +359,18 @@ export function SettingsSentence({
   const sentenceRef = useRef<HTMLDivElement>(null);
   const hover = useFluidHover(sentenceRef, { axis: "xy" });
   const { registerItem: registerHover, handlers: hoverHandlers } = hover;
-  // While a word's menu is open the highlight goes out and stays out, as in
-  // the list: the pointer crosses the sentence on its way to the menu.
+  // While a word's menu is open the highlight goes out and stays out: the
+  // pointer crosses the sentence on its way to the menu.
   const [menuOpen, setMenuOpen] = useState(false);
   // Watched from the root: the sentence itself mounts a commit later, inside
-  // the tooltip group.
+  // the tooltip group. Nodes coming and going count too: picking a Primitive
+  // swaps every trigger, the open one included, without it ever closing.
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
     const sync = () => setMenuOpen(!!root.querySelector('[aria-expanded="true"]'));
     const observer = new MutationObserver(sync);
-    observer.observe(root, { subtree: true, attributes: true, attributeFilter: ["aria-expanded"] });
+    observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-expanded"] });
     sync();
     return () => observer.disconnect();
   }, []);

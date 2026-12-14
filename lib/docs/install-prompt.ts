@@ -251,11 +251,6 @@ function headingLines(heading: StarterHeading): string[] {
   ];
 }
 
-/** Builds the home page's "Copy prompt": a brief that has an agent start a
- *  new app from the starter with the visitor's "Make them yours" settings,
- *  or, in a folder that already holds an app, install the same components
- *  and settings into it. A heading font other than Inter adds a step that
- *  sets it up the way the site draws it. */
 /** The settings in one sentence, word for word what the site's settings
  *  panel reads, so the prompt opens with what the visitor just read: "Start
  *  a new React app with a system theme, blue accents, Inter headings, sharp
@@ -280,6 +275,11 @@ export function starterSentence(
   );
 }
 
+/** Builds the home page's "Copy prompt": a brief that has an agent start a
+ *  new app from the starter with the visitor's "Make them yours" settings,
+ *  or, in a folder that already holds an app, install the same components
+ *  and settings into it. A heading font other than Inter adds a step that
+ *  sets it up the way the site draws it. */
 export function buildStarterPrompt(
   settings: StarterSettings,
   heading?: StarterHeading,
