@@ -30,7 +30,7 @@ interface NavEntry {
 }
 
 /** The New dot, in the accent (the changelog's New color): on every page
- *  added since NEW_SINCE (recentNew in lib/changelog/load.ts). */
+ *  out in the last 30 days (recentNew in lib/changelog/load.ts). */
 function NewDot() {
   // Rendered as a flex sibling of the weight-animated label (the row's gap
   // provides the spacing), matching the old NavItem dot's visual position.

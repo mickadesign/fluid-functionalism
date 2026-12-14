@@ -38,6 +38,7 @@ import { apiReference as sizesApi } from "@/lib/docs/api/sizes";
 import { apiReference as sliderApi } from "@/lib/docs/api/slider";
 import { apiReference as switchApi } from "@/lib/docs/api/switch";
 import { apiReference as tableApi } from "@/lib/docs/api/table";
+import { apiReference as tableOfContentsApi } from "@/lib/docs/api/table-of-contents";
 import { apiReference as tabsApi } from "@/lib/docs/api/tabs";
 import { apiReference as codeBlockApi } from "@/lib/docs/api/code-block";
 import { apiReference as thinkingIndicatorApi } from "@/lib/docs/api/thinking-indicator";
@@ -82,6 +83,7 @@ export const API_REFERENCE: Record<string, ApiTable[]> = {
   slider: sliderApi,
   switch: switchApi,
   table: tableApi,
+  "table-of-contents": tableOfContentsApi,
   "tabs": tabsApi,
   "thinking-indicator": thinkingIndicatorApi,
   "thinking-steps": thinkingStepsApi,

@@ -61,6 +61,7 @@ export const COMPONENTS = [
   ["slider", "Slider"],
   ["switch", "Switch"],
   ["table", "Table"],
+  ["table-of-contents", "TableOfContents"],
   ["tabs", "Tabs"],
   ["textarea", "Textarea"],
   ["thinking-indicator", "ThinkingIndicator"],
