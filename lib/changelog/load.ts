@@ -32,17 +32,41 @@ export interface AheadOfRelease {
 
 /** Docs pages that landed after the latest release, badged New ahead of the
  *  release that will list them. An entry lapses on its own once a release
- *  for its month exists, so nothing needs undoing on release day. The
- *  sidebar dots them too, so a new page is marked from the day it lands. */
+ *  for its month exists, so nothing needs undoing on release day. Each page
+ *  here also needs its day in PAGES_OUT, for the sidebar's dot. */
 export const AHEAD_OF_RELEASE: AheadOfRelease[] = [
   // Merged in October 2026; the October release ships Friday 2026-11-06.
   { month: "2026-10", slugs: ["banner", "typography", "reveal", "calendar", "date-picker"] },
   { month: "2026-11", slugs: ["field", "checkbox", "input", "textarea", "breadcrumb", "context-menu", "data-table"] },
-  { month: "2026-12", slugs: ["icons"] },
+  { month: "2026-12", slugs: ["icons", "table-of-contents"] },
 ];
 
-/** The first month whose new pages the sidebar dots (recentNew below). */
-export const NEW_SINCE = "2026-10";
+/** The day each docs page went out, its pull request merged on main, for
+ *  every page since October 2026. The sidebar dots a page for NEW_FOR_DAYS
+ *  from that day, whichever release lists it. Add a page the day it merges:
+ *  the routine deletes AHEAD_OF_RELEASE entries, never these. */
+export const PAGES_OUT: Record<string, string> = {
+  banner: "2026-10-01",
+  typography: "2026-10-05",
+  reveal: "2026-10-22",
+  calendar: "2026-10-25",
+  "date-picker": "2026-10-25",
+  checkbox: "2026-11-04",
+  field: "2026-11-04",
+  input: "2026-11-04",
+  textarea: "2026-11-04",
+  breadcrumb: "2026-11-08",
+  "data-table": "2026-11-09",
+  "context-menu": "2026-11-11",
+  "code-block": "2026-11-15",
+  icons: "2026-12-07",
+  "table-of-contents": "2026-12-14",
+};
+
+/** How many days the sidebar dots a page after it went out. */
+export const NEW_FOR_DAYS = 30;
+
+const DAY = 24 * 60 * 60 * 1000;
 
 let marksCache: ReleaseMarks | null = null;
 
@@ -81,31 +105,13 @@ export function latestMarks(dir = CHANGELOG_DIR, ahead = AHEAD_OF_RELEASE): Rele
   return marks;
 }
 
-let recentCache: string[] | null = null;
-
-/** Every docs page added since NEW_SINCE: the New entries of each release
- *  from that month on, plus the pages listed ahead of a release. The sidebar
- *  dots these, so a page stays marked past its own release; the New badges
- *  elsewhere keep the narrower latestMarks().ahead. */
-export function recentNew(
-  dir = CHANGELOG_DIR,
-  since = NEW_SINCE,
-  ahead = AHEAD_OF_RELEASE
-): string[] {
-  if (recentCache && process.env.NODE_ENV === "production") return recentCache;
-  const slugs = new Set<string>();
-  try {
-    for (const release of loadReleases(dir)) {
-      if (release.month < since) continue;
-      for (const e of releaseEntries(release)) {
-        const slug = e.kind === "new" && e.href ? /^\/docs\/([^/#?]+)/.exec(e.href)?.[1] : undefined;
-        if (slug) slugs.add(slug);
-      }
-    }
-  } catch (error) {
-    console.error("[changelog] Recent New dots skipped:", error);
-  }
-  for (const a of ahead) if (a.month >= since) a.slugs.forEach((slug) => slugs.add(slug));
-  recentCache = [...slugs];
-  return recentCache;
+/** The docs pages out in the last NEW_FOR_DAYS days, `now` included: the
+ *  sidebar's dots. A page out on the 1st keeps its dot as long as one out
+ *  on the 30th, whichever month its release comes in. Read on every
+ *  request, so a dot goes out on its day without a deploy. */
+export function recentNew(now = new Date(), out = PAGES_OUT, days = NEW_FOR_DAYS): string[] {
+  const since = now.getTime() - days * DAY;
+  return Object.entries(out)
+    .filter(([, day]) => Date.parse(day) > since)
+    .map(([slug]) => slug);
 }
