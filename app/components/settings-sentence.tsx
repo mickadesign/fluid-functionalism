@@ -16,6 +16,7 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
+import { createPortal } from "react-dom";
 import { animate, useReducedMotion } from "motion/react";
 import { spring } from "@/registry/default/lib/springs";
 import { fontWeights } from "@/registry/default/lib/font-weight";
@@ -35,6 +36,7 @@ import {
   type IconLibrary,
 } from "@/lib/docs/icon-playground";
 import { cn } from "@/lib/utils";
+import { KeyCap } from "@/lib/key-cap";
 import { useFluidHover } from "@/hooks/use-fluid-hover";
 import { FluidHoverHighlight } from "@/components/ui/fluid-hover-highlight";
 import { Tooltip, TooltipGroup } from "@/registry/radix/tooltip";
@@ -105,7 +107,7 @@ const WORD = "h-6 min-w-0 w-auto gap-1 px-1 text-site-body hover:bg-transparent 
 // later), before the browser paints it.
 // ---------------------------------------------------------------------------
 
-type Spot = { x: number; y: number; value: string | undefined };
+type Spot = { x: number; y: number; value: string | undefined; changed: boolean };
 
 function useSentenceFlip(rootRef: RefObject<HTMLElement | null>, reduceMotion: boolean) {
   useEffect(() => {
@@ -130,6 +132,7 @@ function useSentenceFlip(rootRef: RefObject<HTMLElement | null>, reduceMotion: b
           x: (r.left - box.left) / scale - tx,
           y: (r.top - box.top) / scale - ty,
           value: el.dataset.flipValue,
+          changed: el.dataset.changed !== undefined,
         });
       }
       return spots;
@@ -138,6 +141,18 @@ function useSentenceFlip(rootRef: RefObject<HTMLElement | null>, reduceMotion: b
     const fade = { duration: spring.moderate.duration, ease: "linear" } as const;
     const play = () => {
       const next = read();
+      // Only a change of setting plays: a value, a word coming or going.
+      // Anything else (the key caps mounting, a highlight) just remeasures.
+      const settingChanged =
+        next.size !== spots.size ||
+        [...next].some(([id, now]) => {
+          const before = spots.get(id);
+          return !before || before.value !== now.value || before.changed !== now.changed;
+        });
+      if (!settingChanged) {
+        spots = next;
+        return;
+      }
       for (const [id, now] of next) {
         const before = spots.get(id);
         if (!before) {
@@ -208,8 +223,11 @@ function Text({ id, className, children }: { id: string; className?: string; chi
   );
 }
 
+/** A setting's key cap, pressed: down 2px a side on its 18px. */
+const KEY_PRESS = 0.85;
+
 /** A value of the sentence: its control, named by its tooltip (the label
- *  the list showed) with the key that cycles it. Heavier once it differs
+ *  the list showed), then the key that cycles it. Heavier once it differs
  *  from what a first visit sees. */
 function Word({
   id,
@@ -231,16 +249,41 @@ function Word({
   const ref = useRef<HTMLSpanElement>(null);
   const register = useContext(HoverContext);
   const menuOpen = useContext(MenuOpenContext);
+  // The control's trigger, once mounted: the highlight sits on it, and it
+  // holds the key cap.
+  const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null);
   useLayoutEffect(() => {
-    const button = ref.current?.querySelector("button") ?? null;
-    if (!register || !button) return;
-    register(hoverIndex, button);
+    setTrigger(ref.current?.querySelector("button") ?? null);
+  }, []);
+  useLayoutEffect(() => {
+    if (!register || !trigger) return;
+    register(hoverIndex, trigger);
     return () => register(hoverIndex, null);
-  }, [register, hoverIndex]);
+  }, [register, hoverIndex, trigger]);
+  // Pressing the key presses its cap, as in the list: down, held 80ms,
+  // then back on the fast spring. Only for a key the shortcut acted on
+  // (it marks those with preventDefault), so typing in a field never does.
+  const keyRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!shortcut) return;
+    let release: ReturnType<typeof setTimeout> | undefined;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!e.defaultPrevented || e.key.toLowerCase() !== shortcut.toLowerCase()) return;
+      const key = keyRef.current;
+      if (!key) return;
+      clearTimeout(release);
+      animate(key, { scale: KEY_PRESS }, spring.fast);
+      release = setTimeout(() => animate(key, { scale: 1 }, spring.fast), 80);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      clearTimeout(release);
+    };
+  }, [shortcut]);
   return (
     <Tooltip
       content={label}
-      shortcut={shortcut}
       // The bubble sits over the line above: the pointer passes through it.
       hoverable={false}
       // A menu open on a word has the pointer's attention.
@@ -257,6 +300,22 @@ function Word({
         style={{ fontVariationSettings: changed ? fontWeights.semibold : fontWeights.normal }}
       >
         {children}
+        {/* The key sits in the trigger, after the value, so it reads as
+            part of the control and the hover fill takes it in. Hidden from
+            the control's name, and on touch screens: no keyboard there. */}
+        {shortcut &&
+          trigger &&
+          createPortal(
+            <KeyCap
+              ref={keyRef}
+              aria-hidden
+              className="normal-case pointer-coarse:hidden"
+              style={{ fontVariationSettings: fontWeights.normal }}
+            >
+              {shortcut}
+            </KeyCap>,
+            trigger
+          )}
       </span>
     </Tooltip>
   );
