@@ -118,6 +118,7 @@ export const CUSTOM_ITEMS = new Set([
   "message-scroller",
   "select",
   "table",
+  "table-of-contents",
   "tabs",
   "textarea",
   "thinking-indicator",

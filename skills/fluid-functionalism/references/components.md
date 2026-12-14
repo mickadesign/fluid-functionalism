@@ -48,6 +48,7 @@ behavior they extend.
 | [Slider](https://www.fluidfunctionalism.com/docs/slider) | `slider` · `base/slider` | Spring-snapped thumb, step dots, range mode, and a click-to-edit value | [Slider](craft.md#slider) |
 | [Switch](https://www.fluidfunctionalism.com/docs/switch) | `switch` · `base/switch` | Toggle with animated thumb and label | [Switch](craft.md#switch) |
 | [Table](https://www.fluidfunctionalism.com/docs/table) | `table` | Data table with fluid hover on rows and semantic markup | [Table](craft.md#table) |
+| [TableOfContents](https://www.fluidfunctionalism.com/docs/table-of-contents) | `table-of-contents` | A rail of bars in the page margin that opens into section links on hover: `items` (`id`, `label`, `level`), `side`, scroll spy or `activeId`, finds its own scroll container, and `useHeadings` to read them off the page | [TableOfContents](craft.md#table-of-contents) |
 | [Tabs](https://www.fluidfunctionalism.com/docs/tabs) | `tabs` · `base/tabs` | Tab navigation with an animated pill indicator | [Tabs](craft.md#tabs) |
 | [Textarea](https://www.fluidfunctionalism.com/docs/textarea) | `textarea` | Multi-line text field with the Input's hairline that grows with its content | [Textarea](craft.md#textarea) |
 | [ThinkingIndicator](https://www.fluidfunctionalism.com/docs/thinking-indicator) | `thinking-indicator` | Animated status indicator with morphing SVG and cycling text | [ThinkingIndicator](craft.md#thinking-indicator) |

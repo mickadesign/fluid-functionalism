@@ -63,6 +63,7 @@ export const componentEntries: ComponentEntry[] = [
   { slug: "slider", name: "Slider", description: "One slider, two ladder steps: the default pip/scrubber design and the compact design with range mode and value display.", gridSize: "small" },
   { slug: "switch", name: "Switch", description: "Toggle switch with animated thumb and label.", gridSize: "small" },
   { slug: "table", name: "Table", description: "Data table with row hover effects and semantic markup.", gridSize: "small" },
+  { slug: "table-of-contents", name: "TableOfContents", description: "A rail of bars in the page margin, one per heading, that opens into links on hover: the row under the pointer stays put, the current section follows the scroll, and the open list sits on the menus' surface.", gridSize: "small" },
   { slug: "tabs", name: "Tabs", description: "Tab navigation with smooth pill animations.", gridSize: "small" },
   { slug: "textarea", name: "Textarea", description: "A multi-line text field with the Input's hairline that grows with its content.", gridSize: "small" },
   { slug: "thinking-indicator", name: "ThinkingIndicator", description: "Animated status indicator with morphing SVG and cycling text.", gridSize: "small" },
