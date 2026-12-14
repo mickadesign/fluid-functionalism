@@ -856,6 +856,26 @@
       ]
     },
     {
+      "name": "icons-fluid",
+      "type": "registry:lib",
+      "title": "Fluid Icon Set",
+      "description": "Fluid glyphs for every icon slot the components look up, with corners that follow the radius (sharp, rounded or pill). Pass the map to IconProvider (or FluidProvider's icons prop) and every component draws Fluid.",
+      "registryDependencies": [
+        "icon-context",
+        "shape-context"
+      ],
+      "files": [
+        {
+          "path": "registry/default/lib/icons-fluid.tsx",
+          "type": "registry:lib"
+        }
+      ],
+      "docs": "Docs: https://www.fluidfunctionalism.com/docs (Icons). Part of Fluid Functionalism — https://www.fluidfunctionalism.com",
+      "categories": [
+        "lib"
+      ]
+    },
+    {
       "name": "fluid-provider",
       "type": "registry:lib",
       "title": "Fluid Provider",
@@ -1173,7 +1193,8 @@
         "icon-context",
         "size-context",
         "tokens",
-        "type-scale"
+        "type-scale",
+        "key-cap"
       ],
       "files": [
         {
@@ -1223,7 +1244,8 @@
         "icon-context",
         "size-context",
         "tokens",
-        "type-scale"
+        "type-scale",
+        "key-cap"
       ],
       "files": [
         {
@@ -2633,6 +2655,7 @@
         "font-weight",
         "shape-context",
         "size-context",
+        "tooltip",
         "tokens",
         "type-scale"
       ],
@@ -2664,6 +2687,7 @@
         "font-weight",
         "shape-context",
         "size-context",
+        "tooltip",
         "tokens",
         "type-scale"
       ],
@@ -3754,6 +3778,38 @@
         }
       },
       "docs": "Docs & live playground: https://www.fluidfunctionalism.com/docs/color-picker. Craft notes, the color, layout and motion decisions to keep when you change it: https://github.com/mickadesign/fluid-functionalism/blob/main/skills/fluid-functionalism/references/craft.md#color-picker.",
+      "categories": [
+        "components"
+      ]
+    },
+    {
+      "name": "table-of-contents",
+      "type": "registry:ui",
+      "title": "Table of Contents",
+      "description": "A rail of bars in the page margin, one per heading and shorter for each level down, that opens into links when a mouse rests on it. The row under the pointer stays where its bar was while the others spread, the current section follows the scroll, and the labels sit on the page or on a card, on the left or the right.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "springs",
+        "font-weight",
+        "shape-context",
+        "size-context",
+        "elevated",
+        "use-fluid-hover",
+        "tooltip",
+        "scroll-area",
+        "tokens",
+        "type-scale"
+      ],
+      "files": [
+        {
+          "path": "registry/default/table-of-contents.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "docs": "Docs & live playground: https://www.fluidfunctionalism.com/docs/table-of-contents. Craft notes, the color, layout and motion decisions to keep when you change it: https://github.com/mickadesign/fluid-functionalism/blob/main/skills/fluid-functionalism/references/craft.md#table-of-contents.",
       "categories": [
         "components"
       ]

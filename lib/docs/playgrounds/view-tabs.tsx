@@ -44,7 +44,8 @@ interface ViewTabsProps {
  *  the draft, so the tab grows as you type and pushes the ones after it,
  *  and a bare field sits on that label (the tab's fill shows through, no
  *  box or shadow of its own), with a × fading in at the tab's end. Clicking
- *  the open tab again opens it to rename. Enter or a click away keeps the
+ *  the open tab again opens it to rename (the click that opens a tab only
+ *  opens it). Enter or a click away keeps the
  *  name, Esc keeps the old one, and the × deletes the view.
  *
  *  Saved tabs reorder the way the table's column headers do (the first
@@ -144,8 +145,16 @@ export function ViewTabs({
     endNaming();
   };
   // (The tabs fire no change for the tab already open: its own click does.)
+  // Only a click on the tab that was open when the press began, pointer
+  // or key: the Radix tabs open one on the press (mousedown, or keydown for
+  // Enter and Space), so by its click the tab just opened is the open one
+  // too, and switching views went straight to naming. A click with no
+  // press before it (a script, assistive tech) goes by the open tab.
+  const openAtPress = useRef<number | null>(null);
   const renameView = (i: number) => {
-    if (i !== selected || i === 0) return;
+    const wasOpen = openAtPress.current ?? selected;
+    openAtPress.current = null;
+    if (i !== selected || i !== wasOpen || i === 0) return;
     nameView(i, views[i - 1]?.name ?? "");
   };
 
@@ -172,6 +181,7 @@ export function ViewTabs({
     }
   }, [views]);
   const onTabsPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    openAtPress.current = selected;
     if (e.button !== 0 || naming) return;
     const box = tabsRef.current;
     const from = tabEls().findIndex((t) => t.contains(e.target as Node));
@@ -231,6 +241,7 @@ export function ViewTabs({
     window.addEventListener("pointercancel", up);
   };
   const onTabsKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Enter" || e.key === " ") openAtPress.current = selected;
     if (!e.altKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
     const from = tabEls().findIndex((t) => t === document.activeElement);
     if (from < 1) return;

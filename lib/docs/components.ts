@@ -19,6 +19,7 @@ export interface SystemEntry {
 
 export const systemList: SystemEntry[] = [
   { slug: "fluid-hover", name: "Fluid Hover", description: "Hover that glides from item to item under your cursor instead of blinking between them.", installSlug: "use-fluid-hover", installNote: "The useFluidHover hook and its highlight, already in every list and menu." },
+  { slug: "icons", name: "Icons", description: "68 icons for every slot the components look up, on one 24 grid. Their corners follow the Radius setting.", installSlug: "icons-fluid", installNote: "Installs the 68 Fluid icons. Pass fluidIcons to FluidProvider's icons prop and every component draws them." },
   { slug: "motion", name: "Motion", description: "Spring tokens, faster exits, fluid hover, and reflow-free weight animation — the motion rules shared by every component.", installSlug: "springs", installNote: "Installs the springs lib — the fast / moderate / slow spring presets every component animates with." },
   { slug: "reveal", name: "Reveal", description: "1 class reveals a whole page, on load and on scroll.", installNote: "Installs the 4 preset classes, reveal-landing, reveal-product, and their -subtle steps, plus shadcn's Skeleton for slow data." },
   { slug: "scrollbars", name: "Scrollbars", description: "A scrollbar that stays out of the way but never disappears, over shadcn's scroll-fade baseline — restyled to the shape system, native scroll on touch.", installSlug: "scroll-area", installNote: "Installs the ScrollArea component with the shape-system scrollbar and the scroll-fade edge treatment." },
@@ -38,7 +39,7 @@ export const componentEntries: ComponentEntry[] = [
   { slug: "button", name: "Button", description: "Versatile button with variants, sizes, loading state, and icon support.", gridSize: "small" },
   { slug: "calendar", name: "Calendar", description: "Month grid for a day or a range: one fluid hover across both months, a range band that follows the pointer, booked and unavailable days, and week numbers.", gridSize: "medium" },
   { slug: "card", name: "Card", description: "shadcn's compositional card, dressed in Fluid Functionalism — stacked, inline, and grid layouts, borderless dividers, and 2-D fluid hover.", gridSize: "medium" },
-  { slug: "carousel-dots", name: "CarouselDots", description: "Dots for a carousel, static or on autoplay: fluid-hover click areas, and a current pill that fills over each slide.", gridSize: "large" },
+  { slug: "carousel-dots", name: "CarouselDots", description: "Dots for a carousel, static or on autoplay: fluid-hover click areas, and a current pill that fills over each slide.", gridSize: "medium" },
   { slug: "chat-message", name: "ChatMessage", description: "Chat transcript bubble with baked-in motion, user/assistant alignment, and file attachments.", gridSize: "small" },
   { slug: "checkbox", name: "Checkbox", description: "A single checkbox: a hairline square that darkens on hover and a check that draws itself.", gridSize: "small" },
   { slug: "checkbox-group", name: "CheckboxGroup", description: "Checkbox group with merged backgrounds for contiguous selections.", gridSize: "small" },
@@ -62,6 +63,7 @@ export const componentEntries: ComponentEntry[] = [
   { slug: "slider", name: "Slider", description: "One slider, two ladder steps: the default pip/scrubber design and the compact design with range mode and value display.", gridSize: "small" },
   { slug: "switch", name: "Switch", description: "Toggle switch with animated thumb and label.", gridSize: "small" },
   { slug: "table", name: "Table", description: "Data table with row hover effects and semantic markup.", gridSize: "small" },
+  { slug: "table-of-contents", name: "TableOfContents", description: "A rail of bars in the page margin, one per heading, that opens into links on hover: the row under the pointer stays put, the current section follows the scroll, and the open list sits on the menus' surface.", gridSize: "medium" },
   { slug: "tabs", name: "Tabs", description: "Tab navigation with smooth pill animations.", gridSize: "small" },
   { slug: "textarea", name: "Textarea", description: "A multi-line text field with the Input's hairline that grows with its content.", gridSize: "small" },
   { slug: "thinking-indicator", name: "ThinkingIndicator", description: "Animated status indicator with morphing SVG and cycling text.", gridSize: "small" },
@@ -87,11 +89,17 @@ export const skillEntry: SystemEntry = {
   description: "Gives your coding agent the components and the craft behind them, then puts both to work on your project.",
 };
 
-/** The sidebar's System group, in its order: the systems plus the skill
- *  page, alphabetical like the rest of the list. */
-export const systemNavList: SystemEntry[] = [...systemList, skillEntry].sort((a, b) =>
-  a.name.localeCompare(b.name)
-);
+/** The sidebar's System group, in its order: the listed systems plus the
+ *  skill page, alphabetical like the rest of the list. An unlisted system
+ *  stays in `systemList`, which its own page and install prompt read. */
+export const systemNavList: SystemEntry[] = [...systemList, skillEntry]
+  .filter((s) => !UNLISTED_SLUGS.has(s.slug))
+  .sort((a, b) => a.name.localeCompare(b.name));
+
+/** System pages announced in the sidebar before they exist: a disabled row
+ *  marked Soon, in alphabetical place, and nowhere else (no URL, ⌘K,
+ *  prev/next or count). Move an entry to `systemList` when its page ships. */
+export const systemSoonList: Pick<SystemEntry, "slug" | "name">[] = [];
 
 /** Combined prev/next navigation order for doc pages.
  *  Used by DocPage's arrow nav. Keep in sync with the sidebar order in

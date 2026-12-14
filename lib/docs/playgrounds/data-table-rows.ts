@@ -10,33 +10,25 @@ import {
   FLUID_HOVER_SLUGS,
 } from "@/lib/dual-flavor-slugs.mjs";
 import { dataTableTagsFor } from "@/lib/preset/data-table-options";
+import { PAGES_OUT } from "@/lib/changelog/pages-out";
 
-/** The day each component first landed in the repo (its first registry
- *  file in git history). Snapshot: add a row when a component ships. */
+/** The day each component first landed: its first registry file in git
+ *  history before October 2026, the day its page went out (PAGES_OUT) since.
+ *  Add a row when a component ships. */
 export const ADDED: Record<string, string> = {
   accordion: "2026-02-27",
   "ask-user-questions": "2026-05-16",
   badge: "2026-03-09",
-  banner: "2026-09-29",
-  breadcrumb: "2026-11-08",
   button: "2026-02-16",
-  calendar: "2026-10-19",
   card: "2026-07-20",
   "carousel-dots": "2026-09-25",
   "chat-message": "2026-05-28",
-  checkbox: "2026-11-04",
   "checkbox-group": "2026-02-16",
-  "code-block": "2026-11-14",
   "color-picker": "2026-04-24",
   combobox: "2026-09-06",
   "command-menu": "2026-09-08",
-  "context-menu": "2026-11-10",
-  "data-table": "2026-11-08",
-  "date-picker": "2026-10-19",
   dialog: "2026-02-16",
   dropdown: "2026-02-16",
-  field: "2026-11-04",
-  input: "2026-11-04",
   "input-copy": "2026-04-03",
   "input-group": "2026-02-16",
   "input-message": "2026-05-16",
@@ -47,10 +39,12 @@ export const ADDED: Record<string, string> = {
   switch: "2026-02-16",
   table: "2026-02-16",
   tabs: "2026-04-05",
-  textarea: "2026-11-04",
   "thinking-indicator": "2026-02-16",
   "thinking-steps": "2026-04-08",
   tooltip: "2026-03-06",
+  // Every page since October 2026: the day it went out, the one source
+  // the sidebar's New dots read too.
+  ...PAGES_OUT,
 };
 
 type Primitives = "Radix + Base UI" | "None";

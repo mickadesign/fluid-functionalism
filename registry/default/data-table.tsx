@@ -2,6 +2,7 @@
 
 import {
   Fragment,
+  cloneElement,
   createContext,
   forwardRef,
   memo,
@@ -15,6 +16,7 @@ import {
   useState,
   useSyncExternalStore,
   startTransition,
+  type ComponentProps,
   type CSSProperties,
   type HTMLAttributes,
   type FocusEvent,
@@ -22,11 +24,13 @@ import {
   type MouseEvent,
   type PointerEvent,
   type TouchEvent,
+  type ReactElement,
   type ReactNode,
   type RefObject,
 } from "react";
 import {
   flexRender,
+  functionalUpdate,
   getCoreRowModel,
   getExpandedRowModel,
   getFilteredRowModel,
@@ -35,6 +39,7 @@ import {
   useReactTable,
   type Column,
   type ColumnDef,
+  type ColumnSizingState,
   type Row,
   type RowData,
   type Table as TanStackTable,
@@ -277,6 +282,12 @@ type UseDataTableOptions<TData> = Omit<TableOptions<TData>, "getCoreRowModel"> &
    *  (the DataTableFilters button shows it): for a table that opens on a
    *  saved view, where the view's name says what is filtered. @default false */
   filtersHidden?: boolean;
+  /** The reader showed or hid the chips row with the DataTableFilters
+   *  button: keep it with their preferences (a cookie, storage, your
+   *  database) and hand it back as `filtersHidden` next time. Not called
+   *  when the row comes back on its own, for a filter just added, nor
+   *  for `table.setFiltersHidden` called from code. */
+  onFiltersHiddenChange?: (hidden: boolean) => void;
 };
 
 /** A column definition's id, as TanStack derives it: its `id`, else its
@@ -311,6 +322,7 @@ function defaultPinning<TData>(columns: ColumnDef<TData, unknown>[]) {
 function useDataTable<TData>({
   pageSize = 10,
   filtersHidden: startFiltersHidden = false,
+  onFiltersHiddenChange,
   initialState,
   ...options
 }: UseDataTableOptions<TData>) {
@@ -343,6 +355,20 @@ function useDataTable<TData>({
     // from the first page, and a page past the end steps back (both below).
     autoResetPageIndex: false,
     ...options,
+    // A dragged column stops at MIN_COLUMN_WIDTH (TanStack's own floor is
+    // 20px, a header cut to one letter). Only the column being dragged:
+    // measured widths and a reader's saved ones pass as they are.
+    onColumnSizingChange: (updater) => {
+      const clamp = (old: ColumnSizingState) => {
+        const next = functionalUpdate(updater, old);
+        const id = table.getState().columnSizingInfo.isResizingColumn;
+        if (!id || next[id] === undefined || old[id] === undefined) return next;
+        if (next[id] >= MIN_COLUMN_WIDTH || next[id] >= old[id]) return next;
+        return { ...next, [id]: Math.min(old[id], MIN_COLUMN_WIDTH) };
+      };
+      if (options.onColumnSizingChange) options.onColumnSizingChange(clamp);
+      else table.setState((state) => ({ ...state, columnSizing: clamp(state.columnSizing) }));
+    },
     // Every column filters the way DataTableFilters sets it, unless it
     // brings its own filterFn; DataTableSearch has the global filter.
     // A column shown after the widths were read (from the Columns menu)
@@ -417,7 +443,14 @@ function useDataTable<TData>({
   // The filter a part asked to open (a column's header menu, the Filter
   // menu): DataTableFilterChips opens that chip's editor. The count opens
   // a chip that's already there again.
-  const [filterRequest, setFilterRequest] = useState<{ id: string; n: number } | null>(null);
+  const [filterRequest, setFilterRequest] = useState<{ id: string; n: number; met?: boolean } | null>(null);
+  // Asked for once: when the filter goes (removed, or a saved view without
+  // it opened), the request goes with it, so the filter coming back later
+  // shows its chip closed. `met` marks a request whose filter has been in
+  // the state, for a filter kept outside that lands a render after its request.
+  const requestFiltered = !!filterRequest && state.columnFilters.some((f) => f.id === filterRequest.id);
+  if (filterRequest && requestFiltered && !filterRequest.met) setFilterRequest({ ...filterRequest, met: true });
+  if (filterRequest?.met && !requestFiltered) setFilterRequest(null);
   // How many DataTableFilterChips are mounted to show added filters.
   // State, not a ref: the headers' menus read it while rendering (their
   // Filter item), so mounting or unmounting the chips must redraw them.
@@ -431,6 +464,12 @@ function useDataTable<TData>({
   // The chips row tucked away by its button (DataTableFilters, which
   // toggles the row while filters are set). The filters stay on.
   const [filtersHidden, setFiltersHidden] = useState(startFiltersHidden);
+  // The latest callback, read when the button is pressed: a new function
+  // each render must not make a new view of the table each render.
+  const hiddenChangeRef = useRef(onFiltersHiddenChange);
+  useLayoutEffect(() => {
+    hiddenChangeRef.current = onFiltersHiddenChange;
+  });
   return useMemo(
     () =>
       Object.assign(Object.create(table) as TanStackTable<TData>, {
@@ -450,6 +489,15 @@ function useDataTable<TData>({
         filterRequest,
         _registerChips: registerChips,
         filtersHidden,
+        // The reader's own press on the DataTableFilters button: the one
+        // change that is reported. Set from code (setFiltersHidden below,
+        // the row back with no filter left to tuck away), it is not theirs
+        // to remember.
+        _pressFiltersHidden: (hidden: boolean) => {
+          setFiltersHidden(hidden);
+          if (hidden) setFilterRequest(null);
+          hiddenChangeRef.current?.(hidden);
+        },
         setFiltersHidden: (hidden: boolean) => {
           setFiltersHidden(hidden);
           // The chip last asked to open has been seen: brought back, the
@@ -523,6 +571,8 @@ interface DataTableExtras {
    *  DataTableFilters button toggles it). The filters still apply. */
   filtersHidden: boolean;
   setFiltersHidden: (hidden: boolean) => void;
+  /** @internal The DataTableFilters button: sets it and reports it. */
+  _pressFiltersHidden: (hidden: boolean) => void;
 }
 
 type DataTableInstance<TData> = TanStackTable<TData> & DataTableExtras;
@@ -564,7 +614,9 @@ interface DataTableProps<TData> {
   /** Adds a handle on each header's right edge: drag it, or focus it and
    *  press ← / →, to set the column's width. Columns start at the widths the
    *  table lays out on its own (or their `size`); the last resizable one takes the
-   *  rest, and a table wider than its box scrolls sideways. Double-click a
+   *  rest, and a table wider than its box scrolls sideways (following a
+   *  column dragged past its edge). No column drags narrower than 64px (or
+   *  its width, if it starts narrower). Double-click a
    *  handle to let its column share the free width again. */
   resizeColumns?: boolean;
   /** Lets data columns be dragged by their header to a new place, or moved
@@ -727,7 +779,8 @@ const EDGE_SCROLL_SPEED = 720;
 const EDGE_SCROLL_MAX_DT = 50;
 // Keyboard resizing moves a column this many px per arrow press.
 const RESIZE_STEP = 16;
-const MIN_COLUMN_WIDTH = 48;
+// The narrowest a column drags or steps to: room for a short header.
+const MIN_COLUMN_WIDTH = 64;
 /** The row-menu column: its 28px button with 4px each side, 4px less in
  *  compact (the button flush right, on the compact controls' line). */
 const ACTIONS_WIDTH = 36;
@@ -1396,7 +1449,7 @@ function DataTable<TData>({
         const fills = [...wrap.querySelectorAll<HTMLElement>("[data-slot=fluid-hover-highlight]")];
         // The rows' fill is the table's width; a header's is one cell's.
         const fill = fills.sort((a, b) => b.offsetWidth - a.offsetWidth)[0];
-        return { fill, rest: [hoverFadeRef.current, pinHoverRef.current] };
+        return { fill, rest: [hoverFadeRef.current, pinHoverRef.current, bottomHoverRef.current, pinMarkerRef.current] };
       };
       const hold = () => {
         const { fill, rest } = riders();
@@ -1502,8 +1555,9 @@ function DataTable<TData>({
       if (!shown) return;
       const edge = ref.getBoundingClientRect();
       const x = next.place === "before" ? edge.left : edge.right;
-      // Kept inside the table's box: past it the edge has scrolled away.
-      line.style.left = `${Math.min(Math.max(x, box.left), box.right) - 1}px`;
+      // On the last pixel before the edge, where the resize line sits too,
+      // and kept inside the table's box: past it the edge has scrolled away.
+      line.style.left = `${Math.min(Math.max(Math.round(x) - 1, box.left), box.right - 1)}px`;
     };
     // Near an edge of a table that scrolls sideways, the table scrolls that
     // way, so a column can be carried to one that's out of view (narrow
@@ -1820,6 +1874,27 @@ function DataTable<TData>({
   // nothing sticks.
   const pinWidth = (column: Column<TData, unknown>) =>
     trim(column.id, (resizeColumns ? column.getSize() : fitted?.[column.id]) ?? 0);
+  // While a column drags wider, its edge stays in view: past the box's
+  // right edge (or under the frozen columns there), the table scrolls with
+  // it. Without this the last column grew out of sight and a drag to the
+  // right looked like it did nothing.
+  const resizingId = table.getState().columnSizingInfo.isResizingColumn || null;
+  const resizingWidth = resizingId ? sizing[resizingId] : undefined;
+  useLayoutEffect(() => {
+    const headRow = headRowRef.current;
+    const viewport = wrapRef.current?.querySelector<HTMLElement>("[data-slot=scroll-area-viewport]");
+    if (!resizingId || !headRow || !viewport) return;
+    const th = headRow.querySelector<HTMLElement>(`th[data-column-id="${CSS.escape(resizingId)}"]`);
+    const rightIds = tableRef.current.getRightVisibleLeafColumns().map((c) => c.id);
+    if (!th || rightIds.includes(resizingId)) return;
+    let edge = viewport.getBoundingClientRect().right;
+    for (const id of rightIds) {
+      const pinned = headRow.querySelector<HTMLElement>(`th[data-column-id="${CSS.escape(id)}"]`);
+      if (pinned) edge = Math.min(edge, pinned.getBoundingClientRect().left);
+    }
+    const over = th.getBoundingClientRect().right - edge;
+    if (over > 0) viewport.scrollLeft += over;
+  }, [resizingId, resizingWidth]);
   const pinsKey = sized
     ? [
         ...table.getLeftVisibleLeafColumns().map((c) => `l:${c.id}:${pinWidth(c)}`),
@@ -1904,18 +1979,33 @@ function DataTable<TData>({
   const hoverFadeRef = useRef<HTMLDivElement>(null);
   // And the highlight's own copy over the frozen columns (see its portal).
   const pinHoverRef = useRef<HTMLDivElement>(null);
+  // The fills again over the bottom scroll fade, between the frozen
+  // columns: the fade thins the rows' text into the page, and a selected
+  // or hovered row's fill under it went dark with it, while the frozen
+  // columns' own copies (drawn above the fade) kept theirs.
+  const bottomFillHostRef = useRef<HTMLDivElement>(null);
+  const bottomHoverRef = useRef<HTMLDivElement>(null);
+  // The box and grip the highlight carries, over frozen leading columns
+  // (whose opaque cells hide the highlight's own): this band follows the
+  // highlight as the frozen columns' fill does, and the markers render
+  // into its host.
+  const pinMarkerRef = useRef<HTMLDivElement>(null);
+  const [pinMarkerHost, setPinMarkerHost] = useState<HTMLDivElement | null>(null);
   // The selection over the frozen columns: Table draws a live copy of its
   // fills into each of these, one per frozen side (see the overlay below).
   const [mirrorLeft, setMirrorLeft] = useState<HTMLDivElement | null>(null);
   const [mirrorRight, setMirrorRight] = useState<HTMLDivElement | null>(null);
   const selectionMirrors = useMemo(() => [mirrorLeft, mirrorRight], [mirrorLeft, mirrorRight]);
   const fadeBase = useRef(0);
+  // The runs the bands were last built for: a render that leaves them
+  // where they were (a drag step elsewhere, a hover) rebuilds nothing.
+  const bandsKey = useRef("");
   // The highlight's last frame, to place the bands again when the table
   // moves under them without the highlight moving in it (a scroll).
   const lastHoverBox = useRef<{ y: number; height: number; opacity: number } | null>(null);
   const placeHoverFade = useCallback((box: { y: number; height: number; opacity: number }) => {
     lastHoverBox.current = box;
-    for (const band of [hoverFadeRef.current, pinHoverRef.current]) {
+    for (const band of [hoverFadeRef.current, pinHoverRef.current, bottomHoverRef.current, pinMarkerRef.current]) {
       if (!band) continue;
       band.style.transform = `translateY(${fadeBase.current + box.y}px)`;
       band.style.height = `${box.height}px`;
@@ -1944,7 +2034,7 @@ function DataTable<TData>({
           fadeBase.current = base;
           const box = lastHoverBox.current;
           if (box)
-            for (const band of [hoverFadeRef.current, pinHoverRef.current])
+            for (const band of [hoverFadeRef.current, pinHoverRef.current, bottomHoverRef.current, pinMarkerRef.current])
               if (band) band.style.transform = `translateY(${base + box.y}px)`;
         }
       }
@@ -2003,8 +2093,11 @@ function DataTable<TData>({
     const picked = Array.from(wrap.querySelectorAll<HTMLElement>("tbody tr[data-state=selected]:not([data-row-dragging])"));
     const viewport = wrap.querySelector<HTMLElement>("[data-slot=scroll-area-viewport]");
     const container = wrap.querySelector("table")?.parentElement;
+    const bottomHost = bottomFillHostRef.current;
     if (!picked.length || !viewport || !container) {
+      bandsKey.current = "";
       if (host.childElementCount) host.replaceChildren();
+      if (bottomHost?.childElementCount) bottomHost.replaceChildren();
       return;
     }
     const base = fadeBase.current;
@@ -2018,6 +2111,9 @@ function DataTable<TData>({
       if (last && Math.abs(last.bottom - top) < 1) last.bottom = bottom;
       else runs.push({ top, bottom });
     }
+    const key = runs.map((r) => `${r.top}:${r.bottom}`).join(",");
+    if (key === bandsKey.current && host.childElementCount && (!bottomHost || bottomHost.childElementCount)) return;
+    bandsKey.current = key;
     const bands = runs.flatMap(({ top, bottom }) =>
       (["l", "r"] as const).map((side) => {
         const band = document.createElement("div");
@@ -2031,6 +2127,13 @@ function DataTable<TData>({
       })
     );
     host.replaceChildren(...bands);
+    bottomHost?.replaceChildren(
+      ...runs.map(({ top, bottom }) => {
+        const band = document.createElement("div");
+        band.style.cssText = `position:absolute;left:0;right:0;top:${top}px;height:${bottom - top}px;background:var(--active)`;
+        return band;
+      })
+    );
   }, []);
   // After every render (a selection, a sort, a page turn), and when the
   // rows change size or the table scrolls up and down inside its box.
@@ -2072,6 +2175,15 @@ function DataTable<TData>({
   // the body (the row last focused, else the first). A hovered
   // row counts as focused while nothing else is (see below).
   const hasSelection = table.getAllLeafColumns().some((c) => c.id === "select");
+  // A drag down the boxes is under way (see startDragSelect).
+  const [dragSelecting, setDragSelecting] = useState(false);
+  useEffect(() => {
+    const key = table.getState;
+    dragSelectListeners.set(key, setDragSelecting);
+    return () => {
+      dragSelectListeners.delete(key);
+    };
+  }, [table.getState]);
   const rowsFocusable = hasSelection || !!onRowClick || !!onRowReorder || table.getCanSomeRowsExpand();
   // The hover fill says "this row does something". Where nothing does (no
   // click, no box, no menu, no handle, no sub-rows, no editors), there is
@@ -2138,6 +2250,11 @@ function DataTable<TData>({
     });
     return true;
   };
+  // Whether a key other than Escape was pressed since the last press of
+  // the pointer in the table: Escape after a click (on Select all, say)
+  // clears the selection without leaving a focus ring behind. Any key
+  // makes the browser show the ring on what has focus, Escape included.
+  const keyedSincePointer = useRef(true);
   const onBodyKeyDown = (e: KeyboardEvent<HTMLTableElement>) => {
     const target = e.target as HTMLElement;
     // Typing in a field (a search, an editable cell) keeps its keys.
@@ -2168,6 +2285,11 @@ function DataTable<TData>({
       table.resetRowSelection();
       selectionAnchors.delete(table.getState);
       rangeHead.current = null;
+      if (!keyedSincePointer.current) {
+        // Focused again, as it was by the click: no ring.
+        target.blur();
+        target.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
+      }
       return;
     }
     // Alt + ↑ / ↓ moves rows a place, as Alt + ← / → moves a column from
@@ -2630,7 +2752,8 @@ function DataTable<TData>({
       const box = wrap.getBoundingClientRect();
       line.style.display = target ? "block" : "none";
       if (target) {
-        line.style.top = `${target.line - 1}px`;
+        // 1px, over the rule between the two rows.
+        line.style.top = `${Math.round(target.line) - 1}px`;
         line.style.left = `${box.left}px`;
         line.style.width = `${box.width}px`;
       }
@@ -2781,6 +2904,10 @@ function DataTable<TData>({
   const boxColumn = visible.findIndex((c) => c.id === "select");
   const boxAt =
     boxColumn === 0 ? 8 : boxColumn === 1 && visible[0].id === "drag" ? HANDLE_WIDTH + 8 : -1;
+  // A frozen column's cells are opaque and cover the highlight behind the
+  // table, so its box (or grip) is carried over them instead (PinnedMarkers).
+  const boxPinned = boxAt >= 0 && pins.select?.side === "left";
+  const gripPinned = reorderShown && pins.drag?.side === "left";
 
   // The column whose header menu is open. Its header stays pressed, as
   // every trigger does while its popup is open: the layer under the menu
@@ -2814,6 +2941,7 @@ function DataTable<TData>({
       // carries it.
       selectedIndices={rows.flatMap((row, i) => (row.getIsSelected() && !rowGhost?.ids.includes(row.id) ? [i] : []))}
       snapKey={expandTick}
+      fastSelection={dragSelecting}
       hideHeadHighlight={!!drag}
       heldHeadIndex={heldHeadIndex}
       // The handles' and the boxes' columns, leading: one grip and one
@@ -2824,16 +2952,27 @@ function DataTable<TData>({
         !loading && (reorderShown || boxAt >= 0)
           ? (i) => {
               const row = rows[i];
+              const grip = reorderShown && <HandleMarker top={alignTop} shown={!!row && row.depth === 0} />;
+              const box = boxAt >= 0 && (
+                <SelectMarker
+                  top={alignTop}
+                  left={boxAt}
+                  shown={!!row && row.getCanSelect() && !row.getIsSelected() && !row.getIsSomeSelected()}
+                />
+              );
               return (
                 <>
-                  {reorderShown && <HandleMarker top={alignTop} shown={!!row && row.depth === 0} />}
-                  {boxAt >= 0 && (
-                    <SelectMarker
-                      top={alignTop}
-                      left={boxAt}
-                      shown={!!row && row.getCanSelect() && !row.getIsSelected() && !row.getIsSomeSelected()}
-                    />
-                  )}
+                  {!gripPinned && grip}
+                  {!boxPinned && box}
+                  {pinMarkerHost &&
+                    (gripPinned || boxPinned) &&
+                    createPortal(
+                      <PinnedMarkers index={i} wrap={wrapEl}>
+                        {gripPinned && grip}
+                        {boxPinned && box}
+                      </PinnedMarkers>,
+                      pinMarkerHost
+                    )}
                 </>
               );
             }
@@ -2845,6 +2984,12 @@ function DataTable<TData>({
       // table is loading rather than empty.
       aria-busy={loading || undefined}
       onKeyDown={onBodyKeyDown}
+      onPointerDownCapture={() => {
+        keyedSincePointer.current = false;
+      }}
+      onKeyDownCapture={(e) => {
+        if (e.key !== "Escape") keyedSincePointer.current = true;
+      }}
       // Fixed layout keeps the widths you set. The min width is every
       // column's width summed, so past the box the table scrolls instead of
       // crushing the column that takes the rest.
@@ -3060,7 +3205,7 @@ function DataTable<TData>({
                         const from = Math.max(header.getSize(), rendered);
                         table.setColumnSizing((old) => ({
                           ...old,
-                          [column.id]: Math.max(MIN_COLUMN_WIDTH, from + delta),
+                          [column.id]: Math.max(Math.min(from, MIN_COLUMN_WIDTH), from + delta),
                         }));
                       }}
                     />
@@ -3177,6 +3322,8 @@ function DataTable<TData>({
         // (placeFadeBands) can sit behind the rows without leaving the box.
         data-ff-table=""
         data-no-row-hover={rowHoverOn ? undefined : ""}
+        data-carry-box={boxPinned || undefined}
+        data-carry-grip={gripPinned || undefined}
         className={cn("group/pin isolate w-full", fill && "group/scroll min-h-0 flex-1")}
         // Content fades while there's more to a side, at the line where it
         // meets the pinned columns (the box's own edge when none are):
@@ -3264,6 +3411,20 @@ function DataTable<TData>({
           // height and opacity each frame, and shows only while its side
           // is frozen over content (the pin's own 2px scroll range).
           <div aria-hidden className="pointer-events-none absolute inset-0 z-[11] overflow-hidden">
+            {/* The box and grip the highlight carries over the frozen
+                columns, first: the fills below draw over it as they draw
+                over a row's own box, and the bottom fade covers it as it
+                covers the row. Cut off at the header's bottom. */}
+            <div data-pin-marker-band="" className="absolute inset-0 [clip-path:inset(var(--ff-head,0px)_0_0_0)]">
+              <div className="ff-ride absolute inset-0">
+                <div ref={pinMarkerRef} className="absolute inset-x-0 top-0 opacity-0">
+                  <div
+                    ref={setPinMarkerHost}
+                    className="absolute inset-y-0 left-(--ff-inset-l,0px) w-[calc(var(--pin-l,0px)-var(--ff-inset-l,0px))] overflow-hidden"
+                  />
+                </div>
+              </div>
+            </div>
             {fill && (
               // Filled, the rows scroll inside the box: while there are more
               // under its bottom edge they fade into the page there, over a
@@ -3272,6 +3433,19 @@ function DataTable<TData>({
               <div className="absolute inset-x-0 bottom-0 h-(--ff-fade,48px) opacity-0 transition-opacity duration-80 group-data-more-below/scroll:opacity-100">
                 <div className="absolute inset-0 bg-linear-to-t from-background to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 h-px bg-foreground/[0.08]" />
+              </div>
+            )}
+            {fill && (
+              // The selection and hover fills over that fade, between the
+              // frozen columns (theirs are drawn above it already): only the
+              // rows' content fades, a selected row keeps its fill. Masked
+              // by the fade's own gradient, so the copy comes in as the fill
+              // under the fade goes out and the two add up to one.
+              <div className="absolute inset-0 opacity-0 transition-opacity duration-80 group-data-more-below/scroll:opacity-100 [clip-path:inset(0_var(--pin-r,0px)_0_var(--pin-l,0px))] [mask-image:linear-gradient(to_top,black,transparent)] [mask-position:bottom] [mask-repeat:no-repeat] [mask-size:100%_var(--ff-fade,48px)]">
+                <div className="ff-ride absolute inset-0">
+                  <div ref={bottomFillHostRef} />
+                  <div ref={bottomHoverRef} data-row-hover="" className="absolute inset-x-0 top-0 bg-hover opacity-0" />
+                </div>
               </div>
             )}
             {/* The selection, under the hover as it is behind the table:
@@ -3385,7 +3559,7 @@ function DataTable<TData>({
             <div
               ref={dropLineRef}
               aria-hidden
-              className="pointer-events-none fixed z-[var(--z-popover,60)] hidden h-0.5 rounded-full bg-[var(--fluid-accent,#6B97FF)]"
+              className="pointer-events-none fixed z-[var(--z-popover,60)] hidden h-px bg-[var(--fluid-accent,#6B97FF)]"
             />
           </>,
           document.body
@@ -3410,7 +3584,7 @@ function DataTable<TData>({
             <div
               ref={columnLineRef}
               aria-hidden
-              className="pointer-events-none fixed z-[var(--z-popover,60)] hidden w-0.5 rounded-full bg-[var(--fluid-accent,#6B97FF)]"
+              className="pointer-events-none fixed z-[var(--z-popover,60)] hidden w-px bg-[var(--fluid-accent,#6B97FF)]"
               style={{ top: ghost.top, height: ghost.column }}
             />
           </>,
@@ -3429,7 +3603,7 @@ interface ResizeHandleProps {
   onStep: (delta: number, handle: HTMLElement) => void;
 }
 
-/** An 8px grab strip over the header's right edge, showing a 1px rule on
+/** An 8px grab strip over the header's right edge, its full height, showing a 1px rule on
  *  hover, focus and drag. A separator, so keyboard users can size it too. */
 function ResizeHandle({ label, width, resizing, onStart, onReset, onStep }: ResizeHandleProps) {
   return (
@@ -3464,9 +3638,11 @@ function ResizeHandle({ label, width, resizing, onStart, onReset, onStep }: Resi
     >
       <span
         className={cn(
-          "absolute inset-y-1.5 left-1/2 w-px -translate-x-1/2 transition-colors duration-80",
-          "in-[th:last-child]:left-auto in-[th:last-child]:right-0 in-[th:last-child]:translate-x-0",
-          "bg-transparent group-hover/resize:bg-foreground/40 group-focus-visible/resize:bg-[var(--focus-ring,#6B97FF)] group-data-resizing/resize:bg-foreground/60"
+          // On a whole pixel, the last one of the column it sizes: centered
+          // with a half-pixel shift, it was smeared across two.
+          "absolute inset-y-0 left-[3px] w-px transition-colors duration-80",
+          "in-[th:last-child]:left-auto in-[th:last-child]:right-0",
+          "bg-transparent group-hover/resize:bg-[var(--fluid-accent,#6B97FF)] group-focus-visible/resize:bg-[var(--focus-ring,#6B97FF)] group-data-resizing/resize:bg-[var(--fluid-accent,#6B97FF)]"
         )}
       />
     </div>
@@ -3705,6 +3881,9 @@ function DataTableColumnHeader<TData, TValue>({
 // function, the one object the table keeps for its whole life (the view
 // useDataTable hands out is new on every change).
 const selectionAnchors = new WeakMap<object, string>();
+// Told when a drag down the boxes starts and ends, per table (same key):
+// the selection fill follows the pointer on the fast spring meanwhile.
+const dragSelectListeners = new WeakMap<object, (on: boolean) => void>();
 
 /** Scrolls a row into view vertically, by as little as it takes, in its
  *  nearest scrolling box (a filled table's viewport, a panel) or the page.
@@ -3746,6 +3925,204 @@ function selectRange<TData>(table: TanStackTable<TData>, fromId: string, toId: s
   });
 }
 
+/** Drag down the boxes to select (or clear) a run of rows. The row pressed
+ *  sets the direction: start on an empty box and the drag checks every row
+ *  it covers, start on a checked one and it clears them. It covers a range
+ *  from that row to the row under the pointer, not a trail: back off a row
+ *  and it returns to how it was before the press. Near the scroll box's
+ *  top or bottom edge, the box scrolls and the range follows. Escape (or a
+ *  cancelled pointer) puts the whole selection back. The pressed row
+ *  flips on the press, not the click, so the box answers at once; a press
+ *  that never leaves its row is the click. At most one selection update a
+ *  frame: a fast pointer crossing rows faster than the table renders
+ *  lands on the latest range instead of queueing every row on the way. */
+function startDragSelect<TData>(e: PointerEvent<HTMLElement>, table: TanStackTable<TData>, row: Row<TData>) {
+  if (e.button !== 0 || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || !row.getCanSelect()) return;
+  const hit = e.currentTarget;
+  const tbody = hit.closest("tbody");
+  if (!tbody) return;
+  const trs = () => Array.from(tbody.querySelectorAll<HTMLElement>(":scope > tr[data-row-id]"));
+  const startIndex = trs().findIndex((tr) => tr.dataset.rowId === row.id);
+  if (startIndex === -1) return;
+
+  const value = !row.getIsSelected();
+  const snapshot = table.getState().rowSelection;
+  const pointerId = e.pointerId;
+  const slop = e.pointerType === "touch" ? 10 : 2;
+  const startY = e.clientY;
+  let y = e.clientY;
+  let current = startIndex;
+  let applied = -1;
+  let gate = 0;
+  let dragging = false;
+  let frame = 0;
+  let last = 0;
+
+  // The nearest box that scrolls vertically, else the page.
+  let box: HTMLElement | null = tbody.parentElement;
+  while (box && box !== document.body && box !== document.documentElement) {
+    const overflow = getComputedStyle(box).overflowY;
+    if ((overflow === "auto" || overflow === "scroll") && box.scrollHeight > box.clientHeight) break;
+    box = box.parentElement;
+  }
+  const scroller = box && box !== document.body && box !== document.documentElement ? box : null;
+  const head = tbody.parentElement?.querySelector("thead");
+
+  const apply = (to: number) => {
+    const list = trs();
+    const lo = Math.min(startIndex, to);
+    const hi = Math.max(startIndex, to);
+    const next = { ...snapshot };
+    for (let i = lo; i <= hi; i++) {
+      const id = list[i]?.dataset.rowId;
+      if (!id) continue;
+      const r = table.getRow(id, true);
+      if (!r?.getCanSelect()) continue;
+      if (value) next[id] = true;
+      else delete next[id];
+    }
+    applied = to;
+    table.setRowSelection(() => next);
+  };
+  // The first change goes out at once; any more in the same frame wait
+  // for it, and only the latest one is drawn.
+  const request = () => {
+    if (gate || current === applied) return;
+    apply(current);
+    gate = requestAnimationFrame(() => {
+      gate = 0;
+      request();
+    });
+  };
+
+  /** The row under the pointer's height, clamped to the first and last. */
+  const indexAt = (clientY: number) => {
+    const list = trs();
+    for (let i = 0; i < list.length; i++) {
+      if (clientY < list[i].getBoundingClientRect().bottom) return i;
+    }
+    return list.length - 1;
+  };
+
+  const track = () => {
+    const index = indexAt(y);
+    if (!dragging) {
+      if (index === startIndex || Math.abs(y - startY) < slop) return;
+      dragging = true;
+      document.getSelection()?.removeAllRanges();
+      dragSelectListeners.get(table.getState)?.(true);
+    }
+    if (index === current) return;
+    current = index;
+    request();
+  };
+
+  // Scrolls toward an edge the pointer is near and has moved toward:
+  // depth² × 14px a frame at 60Hz, faster the deeper into the 48px zone.
+  const ZONE = 48;
+  const tick = (now: number) => {
+    frame = requestAnimationFrame(tick);
+    const dt = last ? Math.min(now - last, 50) / (1000 / 60) : 1;
+    last = now;
+    if (!dragging) return;
+    const rect = scroller?.getBoundingClientRect();
+    let top = rect ? rect.top : 0;
+    const bottom = rect ? rect.bottom : window.innerHeight;
+    // Clear of a header stuck to the box's top.
+    const headBottom = head?.getBoundingClientRect().bottom;
+    if (headBottom !== undefined && headBottom > top && headBottom < top + ZONE * 2) top = headBottom;
+    let step = 0;
+    if (y > bottom - ZONE && y > startY + slop) {
+      const depth = Math.min(1, (y - (bottom - ZONE)) / ZONE);
+      step = Math.max(1, depth * depth * 14);
+    } else if (y < top + ZONE && y < startY - slop) {
+      const depth = Math.min(1, (top + ZONE - y) / ZONE);
+      step = -Math.max(1, depth * depth * 14);
+    }
+    if (!step) return;
+    if (scroller) scroller.scrollTop += step * dt;
+    else window.scrollBy(0, step * dt);
+  };
+
+  const onMove = (ev: globalThis.PointerEvent) => {
+    if (ev.pointerId !== pointerId) return;
+    y = ev.clientY;
+    track();
+  };
+  // Scrolling (by the edge or the wheel) moves rows under a still pointer.
+  const onScroll = () => track();
+  const onKey = (ev: globalThis.KeyboardEvent) => {
+    if (ev.key !== "Escape" || !dragging) return;
+    // Not the table's Escape (clear all) nor a dialog's around it.
+    ev.preventDefault();
+    ev.stopPropagation();
+    cancel();
+  };
+  const noSelect = (ev: Event) => ev.preventDefault();
+  // The click the press ends in (if the browser sends one) would toggle
+  // the pressed row again: the press already did. Gone after that click or the next press, so it
+  // never eats a later one, whenever the timer gets to run.
+  const swallowClick = (ev: globalThis.MouseEvent) => {
+    if (ev.detail === 0) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    unswallow();
+  };
+  const unswallow = () => {
+    window.removeEventListener("click", swallowClick, true);
+    window.removeEventListener("pointerdown", unswallow, true);
+  };
+
+  const cleanup = () => {
+    cancelAnimationFrame(frame);
+    cancelAnimationFrame(gate);
+    window.removeEventListener("pointermove", onMove);
+    window.removeEventListener("pointerup", onUp);
+    window.removeEventListener("pointercancel", onCancel);
+    window.removeEventListener("blur", cancel);
+    window.removeEventListener("keydown", onKey, true);
+    (scroller ?? window).removeEventListener("scroll", onScroll);
+    document.removeEventListener("selectstart", noSelect);
+    delete tbody.dataset.dragSelect;
+  };
+  const end = (keep: boolean) => {
+    cleanup();
+    if (!keep) table.setRowSelection(() => snapshot);
+    else {
+      // Whatever the last frame held back.
+      if (current !== applied) apply(current);
+      selectionAnchors.set(table.getState, trs()[current]?.dataset.rowId ?? row.id);
+    }
+    if (dragging) dragSelectListeners.get(table.getState)?.(false);
+    window.addEventListener("click", swallowClick, true);
+    window.addEventListener("pointerdown", unswallow, true);
+    setTimeout(unswallow);
+  };
+  function onUp(ev: globalThis.PointerEvent) {
+    if (ev.pointerId === pointerId) end(true);
+  }
+  function onCancel(ev: globalThis.PointerEvent) {
+    if (ev.pointerId === pointerId) end(false);
+  }
+  function cancel() {
+    end(false);
+  }
+
+  // A touch would otherwise hand the pointer to the browser's scrolling.
+  hit.releasePointerCapture?.(pointerId);
+  tbody.dataset.dragSelect = "";
+  window.addEventListener("pointermove", onMove);
+  window.addEventListener("pointerup", onUp);
+  window.addEventListener("pointercancel", onCancel);
+  window.addEventListener("blur", cancel);
+  window.addEventListener("keydown", onKey, true);
+  (scroller ?? window).addEventListener("scroll", onScroll, { passive: true });
+  document.addEventListener("selectstart", noSelect);
+  frame = requestAnimationFrame(tick);
+  // The pressed row answers now; its click is swallowed on release.
+  apply(startIndex);
+}
+
 /** The whole selection cell is the box's hit area: padding included, from
  *  the row's top rule to its bottom one. It cancels the cell's padding with
  *  negative margins and puts it back as its own, so the row keeps its size.
@@ -3754,16 +4131,22 @@ function selectRange<TData>(table: TanStackTable<TData>, fromId: string, toId: s
 interface SelectHitProps extends HTMLAttributes<HTMLSpanElement> {
   disabled?: boolean;
   onToggle: () => void;
+  /** A press in the cell, apart from any handed down by a Tooltip. */
+  onPress?: (e: PointerEvent<HTMLSpanElement>) => void;
 }
 
 // forwardRef and a props spread, so it can be a Tooltip's trigger: the
 // tooltip hands its hover and focus handlers and its ref through here.
 const SelectHit = forwardRef<HTMLSpanElement, SelectHitProps>(
-  ({ disabled, onToggle, onClick, className, children, ...props }, ref) => (
+  ({ disabled, onToggle, onPress, onClick, onPointerDown, className, children, ...props }, ref) => (
     <span
       ref={ref}
       data-select-hit=""
       {...props}
+      onPointerDown={(e) => {
+        onPointerDown?.(e);
+        if (!disabled) onPress?.(e);
+      }}
       onClick={(e) => {
         onClick?.(e);
         // The box handles its own clicks; this catches the rest of the cell.
@@ -3785,6 +4168,21 @@ const SelectHit = forwardRef<HTMLSpanElement, SelectHitProps>(
   )
 );
 SelectHit.displayName = "SelectHit";
+
+/** A Tooltip that opens for the pointer only. Arrow keys step focus from
+ *  box to box down the rows, and a bubble on each one they land on (with
+ *  the pointer still resting on the box above) read as two tooltips. */
+function PointerTooltip({ children, ...props }: ComponentProps<typeof Tooltip>) {
+  const [hovered, setHovered] = useState(false);
+  return (
+    <Tooltip {...props} forceOpen={hovered ? props.forceOpen : false}>
+      {cloneElement(children as ReactElement<HTMLAttributes<HTMLElement>>, {
+        onPointerEnter: () => setHovered(true),
+        onPointerLeave: () => setHovered(false),
+      })}
+    </Tooltip>
+  );
+}
 
 /** A hidden box that gets checked (select all, a range) shows up already
  *  checked: its border doesn't fade out while the box fades in, which
@@ -3899,8 +4297,9 @@ const SELECT_REVEAL =
  *  border) while the highlight is on that row: once the pointer takes the
  *  highlight to another row, the focused row's box goes with it rather
  *  than staying behind as a second box. Also on touch screens, and in a
- *  frozen column (`--ff-frozen`): a frozen cell is opaque, scrolled or
- *  not, and covers the carried box. */
+ *  frozen column (`--ff-frozen`) that nothing is carried over: a frozen
+ *  cell is opaque and covers the highlight's box, so DataTable carries it
+ *  over the frozen columns instead (PinnedMarkers) and turns this off. */
 const SELECT_REVEAL_CARRIED =
   `opacity-0 transition-opacity duration-80 group-[.is-active]/row:opacity-(--ff-frozen,0) hover:opacity-100! group-[.is-active:focus-visible]/row:opacity-100 group-[.is-active:has(:focus-visible)]/row:opacity-100 has-[[aria-checked=true],[aria-checked=mixed]]:opacity-100 [@media(hover:none)]:opacity-100 ${SELECT_SNAP}`;
 
@@ -3915,7 +4314,7 @@ function SelectMarker({ shown, left, top }: { shown: boolean; left: number; top:
     <span
       aria-hidden
       className={cn(
-        "absolute flex items-center transition-opacity duration-80 [@media(hover:none)]:hidden",
+        "absolute flex items-center transition-opacity duration-80 group-data-own-box/carry:opacity-0 [@media(hover:none)]:hidden",
         // Where the row's own box sits: on the first line of a row that
         // reads from the top, else in the middle of the row, whatever its
         // height (a fixed 36px slot sat 2px high in a 40px row).
@@ -3935,6 +4334,35 @@ function SelectMarker({ shown, left, top }: { shown: boolean; left: number; top:
   );
 }
 
+/** The carried box and grip over frozen columns. They draw over the row's
+ *  own, so each steps aside wherever the row shows its own instead (the
+ *  darker border or grip): the pointer on the box or the grip, or keyboard
+ *  focus in the row. Read from the DOM on pointer and focus events, never
+ *  from state: those fire far more often than the highlight moves. */
+function PinnedMarkers({ index, wrap, children }: { index: number; wrap: HTMLElement | null; children: ReactNode }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !wrap) return;
+    const update = () => {
+      const tr = wrap.querySelector<HTMLElement>(`tbody tr[data-fluid-hover-index="${index}"]`);
+      const focused = !!tr && (tr.matches(":focus-visible") || !!tr.querySelector(":focus-visible"));
+      el.toggleAttribute("data-own-box", focused || !!tr?.querySelector("[data-select-hit]:hover"));
+      el.toggleAttribute("data-own-grip", !!tr?.querySelector("[data-row-handle]:hover"));
+    };
+    update();
+    // On focusout the focus has already left (and lands with focusin).
+    const events = ["pointerover", "pointerout", "focusin", "focusout"] as const;
+    events.forEach((type) => wrap.addEventListener(type, update));
+    return () => events.forEach((type) => wrap.removeEventListener(type, update));
+  }, [index, wrap]);
+  return (
+    <span ref={ref} className="group/carry absolute inset-0">
+      {children}
+    </span>
+  );
+}
+
 // The row handles' column: 4px, then the 16px handle.
 const HANDLE_WIDTH = 20;
 
@@ -3946,7 +4374,7 @@ function HandleMarker({ shown, top }: { shown: boolean; top: boolean }) {
     <span
       aria-hidden
       className={cn(
-        "absolute left-1 flex w-4 items-center justify-center text-muted-foreground transition-opacity duration-80 [@media(hover:none)]:hidden",
+        "absolute left-1 flex w-4 items-center justify-center text-muted-foreground transition-opacity duration-80 group-data-own-grip/carry:opacity-0 [@media(hover:none)]:hidden",
         // As SelectMarker: the first line, or the row's middle.
         top ? (compact ? "top-0 h-7" : "top-0 h-9") : "inset-y-0",
         !shown && "opacity-0"
@@ -4064,8 +4492,10 @@ function selectColumn<TData>(): ColumnDef<TData> {
       return (
         // The tooltip names what the next click does: a dash selects the
         // rest, a check clears it. Its trigger is the hit area, not the
-        // box, so it works whichever primitive the box is built on.
-        <Tooltip content={`${all ? "Unselect" : "Select"} all ${count}`} side="top" hoverable={false}>
+        // box, so it works whichever primitive the box is built on. For the
+        // pointer only, as the rows' boxes: focused again after Escape
+        // clears a selection, it opened with the pointer far away.
+        <PointerTooltip content={`${all ? "Unselect" : "Select"} all ${count}`} side="top" hoverable={false}>
           <SelectHit className={SELECT_REVEAL} onToggle={() => selectAllRows(table, !all)}>
             <Checkbox
               aria-label="Select all rows"
@@ -4082,12 +4512,12 @@ function selectColumn<TData>(): ColumnDef<TData> {
               }}
             />
           </SelectHit>
-        </Tooltip>
+        </PointerTooltip>
       );
     },
     cell: ({ row, table }) => (
       // Names the next click, with the key that does the same from the row.
-      <Tooltip
+      <PointerTooltip
         // Over the row above: the pointer passes through to it.
         hoverable={false}
         side="top"
@@ -4100,6 +4530,10 @@ function selectColumn<TData>(): ColumnDef<TData> {
         className={row.getCanSelect() ? SELECT_REVEAL_CARRIED : SELECT_REVEAL}
         disabled={!row.getCanSelect()}
         onToggle={() => row.toggleSelected()}
+        // Press and drag down the boxes to select or clear a run of rows.
+        onPress={(e) => startDragSelect(e, table, row)}
+        // A touch on the box drags; the rest of the row still scrolls.
+        style={{ touchAction: "none" }}
         // Shift-click selects (or clears) every row from the last one
         // clicked to this one, to match this row's new state.
         onClick={(e) => {
@@ -4124,7 +4558,7 @@ function selectColumn<TData>(): ColumnDef<TData> {
           onCheckedChange={(checked) => row.toggleSelected(checked)}
         />
       </SelectHit>
-      </Tooltip>
+      </PointerTooltip>
     ),
   };
 }
@@ -4189,7 +4623,8 @@ function pinProps(pin: PinInfo | undefined) {
       // the pinned cells in DOM order as it scrolled under them; a raised
       // editor (z-30) still covers them, as it covers its neighbors.
       // --ff-frozen: the cell covers what rides behind the table (the box
-      // carried by the highlight), so its own box answers the hover.
+      // carried by the highlight), so its own box answers the hover, unless
+      // the table carries one over the frozen columns (PIN_CSS).
       "sticky z-[2] [--ff-pin:0] [--ff-frozen:1]",
       // The cell's own bottom rule sits in its border, outside the layers
       // below (and out of reach where the cell clips), so the rules of the
@@ -4221,6 +4656,8 @@ const PIN_CSS = `
 [data-ff-table][data-text-editing] .table-row-highlight, [data-ff-table][data-text-editing] [data-row-hover] { visibility: hidden; }
 [data-ff-table][data-no-row-hover] .table-row-highlight { background-color: transparent !important; }
 [data-ff-table][data-no-row-hover] [data-row-hover] { visibility: hidden; }
+[data-ff-table][data-text-editing] [data-pin-marker-band] { visibility: hidden; }
+[data-ff-table][data-carry-box] tbody td[data-column-id=select], [data-ff-table][data-carry-grip] tbody td[data-column-id=drag] { --ff-frozen: 0; }
 [data-ff-table][data-no-row-hover] tbody tr.is-active > td.text-muted-foreground { color: var(--muted-foreground); }
 [data-ff-table][data-text-editing] tbody td[data-column-id=select] [role=checkbox][aria-checked=false], [data-ff-table][data-text-editing] tbody [data-row-handle] { visibility: hidden; }
 .ff-fade-l, .ff-fade-r { opacity: 0; }
@@ -5563,8 +6000,28 @@ function CellTextEditor({
     const room = el.parentElement?.clientWidth ?? 0;
     const text = textWidth(el, el.value || el.placeholder);
     // 8px of padding a side, the 1px hairline, room for the caret.
-    if (text <= room) setWidth(null);
-    else setWidth(Math.min(EXPANDED_MAX, Math.max(room + 18, Math.ceil(text) + 22)));
+    if (text <= room) {
+      setWidth(null);
+      return;
+    }
+    // Raised, it stops short of the frozen columns on the right (or the
+    // box's edge) and wraps instead: past them it slid under the row
+    // menus with the text still being typed.
+    let cap = EXPANDED_MAX;
+    const parent = el.parentElement;
+    const box = el.closest<HTMLElement>("[data-slot=scroll-area-viewport]");
+    if (parent && box) {
+      let edge = box.getBoundingClientRect().right;
+      el.closest("tr")
+        ?.querySelectorAll<HTMLElement>(".ff-pin-r")
+        .forEach((pinned) => {
+          if (!pinned.contains(el)) edge = Math.min(edge, pinned.getBoundingClientRect().left);
+        });
+      // From the field's left edge (9px out from its cell's text), 4px
+      // clear of that edge.
+      cap = Math.min(cap, Math.floor(edge - (parent.getBoundingClientRect().left - 9) - 4));
+    }
+    setWidth(Math.max(room + 18, Math.min(cap, Math.ceil(text) + 22)));
   };
   useLayoutEffect(() => {
     const el = ref.current;
@@ -6668,7 +7125,7 @@ function DataTableFilters<TData>({
             aria-label="Filters"
             aria-pressed={!hidden}
             active={!hidden}
-            onClick={() => extras.setFiltersHidden?.(!hidden)}
+            onClick={() => extras._pressFiltersHidden?.(!hidden)}
           >
             <FilterIcon />
           </Button>
@@ -7916,6 +8373,36 @@ function DataTableSelectionBar<TData>({
   const items = typeof actions === "function" ? actions(selected) : (actions ?? []);
   const [menuOpen, setMenuOpen] = useState(false);
   const getRoot = (table as Partial<DataTableExtras>).getRootElement;
+  // The menu hands focus back to what held it when it opened. That is the
+  // Actions button only when it was pressed: from the keyboard (Enter or
+  // Space on it), the button is the right place and its ring the right
+  // mark. Otherwise (a pointer click, or ⌘K while the button still held
+  // focus from an earlier click) the keys belong to the table, and the
+  // ring lit on a button nobody went to. Focus goes to the table's row
+  // instead (its tab stop, where Tab would enter), or nowhere.
+  const actionsRef = useRef<HTMLButtonElement>(null);
+  const keyOpened = useRef(false);
+  const settleFocus = () => {
+    const button = actionsRef.current;
+    if (keyOpened.current || !button) return;
+    function redirect(e: Event) {
+      // Only where focus first lands: later focus is the user's own.
+      document.removeEventListener("focusin", redirect, { capture: true });
+      if (e.target !== button) return;
+      const row = getRoot?.()?.querySelector<HTMLElement>('tbody tr[tabindex="0"]');
+      if (row) row.focus({ preventScroll: true });
+      else (e.target as HTMLElement).blur();
+    }
+    // Focus comes back once the dialog has left (its exit animation).
+    document.addEventListener("focusin", redirect, { capture: true });
+    setTimeout(() => document.removeEventListener("focusin", redirect, { capture: true }), 1000);
+  };
+  const onMenuOpenChange = (next: boolean) => {
+    // Opened by its shortcut, not by the button.
+    if (next) keyOpened.current = false;
+    else settleFocus();
+    setMenuOpen(next);
+  };
 
   // Placed by hand over the table (fixed, so it takes no room and needs no
   // particular parent), written straight to the element on scroll and
@@ -8048,12 +8535,6 @@ function DataTableSelectionBar<TData>({
             aria-label="Selected rows"
             className={cn(
               "flex items-center whitespace-nowrap",
-              // Inverted, like a toast: the page's foreground as the bar's
-              // ground and its background as the bar's text, so it stands
-              // off the rows it floats over in either theme. The two are
-              // read here (--bar-bg, --bar-fg) and handed to everything
-              // inside as its own tokens (see the wrapper below).
-              "[--bar-bg:var(--foreground)] [--bar-fg:var(--background)] bg-(--bar-bg) text-(--bar-fg)",
               // A menu's own insets, 4px around the buttons; the count sits
               // 8px further in than a menu item's label (20px, 18px
               // compact), so it reads with room at the bar's rounded end.
@@ -8063,20 +8544,6 @@ function DataTableSelectionBar<TData>({
               className
             )}
           >
-            {/* The bar's parts are the library's own (a ghost Button, key
-                caps): inside this box the color tokens they read are the
-                bar's, so they invert with it and need no styles of their
-                own. A box of no layout; the tokens are set a level under
-                where --bar-bg and --bar-fg are read, so neither refers to
-                itself. */}
-            <div
-              className={cn(
-                "contents",
-                "[--foreground:var(--bar-fg)] [--background:var(--bar-bg)]",
-                "[--muted-foreground:color-mix(in_oklab,var(--bar-fg)_65%,transparent)]",
-                "[--hover:color-mix(in_oklab,var(--bar-fg)_12%,transparent)] [--active:color-mix(in_oklab,var(--bar-fg)_20%,transparent)]"
-              )}
-            >
             <span aria-live="polite" className="tabular-nums text-foreground">
               {/* Read as one phrase; the digits that roll are for the eye. */}
               <span className="sr-only">{shown} selected</span>
@@ -8088,7 +8555,12 @@ function DataTableSelectionBar<TData>({
               <Button
                 variant="ghost"
                 size={compact ? "compact" : "default"}
-                onClick={() => setMenuOpen(true)}
+                ref={actionsRef}
+                // detail 0: pressed from the keyboard, not clicked.
+                onClick={(e) => {
+                  keyOpened.current = e.detail === 0;
+                  setMenuOpen(true);
+                }}
                 aria-keyshortcuts={shortcut ?? undefined}
                 // The key caps end the button like a trailing icon does, so
                 // it takes Button's own trailing inset (12px, 8px compact)
@@ -8113,7 +8585,6 @@ function DataTableSelectionBar<TData>({
                 <XIcon />
               </Button>
             </Tooltip>
-            </div>
           </Elevated>
         </motion.div>
       )}
@@ -8126,7 +8597,7 @@ function DataTableSelectionBar<TData>({
       {items.length > 0 && (
         <CommandMenuDialog
           open={menuOpen}
-          onOpenChange={setMenuOpen}
+          onOpenChange={onMenuOpenChange}
           // Bound only while rows are selected, so ⌘K reaches the page's
           // own palette the rest of the time.
           shortcut={count > 0 ? shortcut : null}
