@@ -49,7 +49,8 @@ import { useBase, type Base } from "@/lib/base-context";
 import { StarterPromptButton } from "@/app/components/starter-install";
 import { ColorPickerPopover } from "@/registry/default/color-picker";
 import { accentHexOf, accentSwatches, useAccent } from "@/lib/docs/accent";
-import { ACCENT_ORDER, LOW_ACCENT_CONTRAST, accentLabel, contrastRatio } from "@/lib/accent";
+import { ACCENT_ORDER, accentLabel } from "@/lib/accent";
+import { AccentContrastNote, SettingsSentence } from "@/app/components/settings-sentence";
 import { useHeadingFont, headingFontLabel, HeadingWeightSelect } from "@/lib/docs/heading-font";
 import { HOVER_MODE_LABELS, useHoverModeSetting } from "@/lib/docs/hover-mode";
 import { HOVER_MODES, type HeadingFont, type HoverMode } from "@/lib/docs/site-settings";
@@ -58,42 +59,6 @@ const REPO = "mickadesign/fluid-functionalism";
 
 /** The heading font select's action row: opens the Google Fonts picker. */
 const BROWSE = "__browse";
-
-/** The page background on each theme, as globals.css's --surface-1. Read
- *  as constants, not off the screen: the accent flips shade the moment the
- *  theme does, while the painted background is still crossfading, and a
- *  read mid-fade paired the new shade with a half-changed page. */
-const PAGE_BG = { light: "#FAFAFA", dark: "#171717" };
-
-/** Warns under the Accent row when a custom color nearly vanishes against
- *  the page: focus rings are 1px of the accent. Worded and styled like a
- *  field's error caption, after the Banner's warning glyph. */
-function AccentContrastNote({ hex, dark }: { hex: string; dark: boolean }) {
-  if (contrastRatio(hex, PAGE_BG[dark ? "dark" : "light"]) >= LOW_ACCENT_CONTRAST) return null;
-  return (
-    <p className="flex items-start gap-1.5 py-2 text-site-caption text-destructive">
-      {/* Banner's filled warning triangle, its mark cut out in the page
-          color; one caption line tall, centered on the first line. */}
-      <svg width={14} height={14} viewBox="0 0 24 24" fill="none" aria-hidden="true" className="mt-px shrink-0">
-        <path
-          d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"
-          fill="currentColor"
-          stroke="currentColor"
-          strokeWidth={1.5}
-          strokeLinejoin="round"
-        />
-        <path
-          d="M12 9.5v3.5M12 17h.01"
-          className="stroke-background"
-          strokeWidth={2.25}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-      Low contrast: Accent color will be hard to see
-    </p>
-  );
-}
 
 /** How far a setting's value travels as it rolls in or out. */
 const ROLL = 16;
@@ -524,11 +489,35 @@ export function Credit({ className }: { className?: string }) {
   );
 }
 
+/** PROTOTYPE switch: the sentence by default, the list with ?panel=rows
+ *  (remembered for the tab, so moving between pages keeps it). */
+function readPanelVariant(): "rows" | "sentence" {
+  const param = new URLSearchParams(window.location.search).get("panel");
+  try {
+    if (param === "rows" || param === "sentence") sessionStorage.setItem("ff_panel", param);
+    return sessionStorage.getItem("ff_panel") === "rows" ? "rows" : "sentence";
+  } catch {
+    return param === "rows" ? "rows" : "sentence";
+  }
+}
+
 /** The inner settings content: reused in the right column and mobile drawer.
  *  `credit={false}` where the host shows the credit elsewhere. `inset` (on
  *  by default) starts the labels 8px in, under the right panel's group
  *  label; the mobile sheet turns it off, so they start under its heading. */
 export function SettingsContent({ credit = true, inset = true }: { credit?: boolean; inset?: boolean }) {
+  const variant = useSyncExternalStore(subscribeNever, readPanelVariant, () => "sentence" as const);
+  if (variant === "rows") return <SettingsRows credit={credit} inset={inset} />;
+  return (
+    <SettingsSentence
+      inset={inset}
+      credit={credit ? <Credit className={inset ? undefined : "pl-0"} /> : undefined}
+    />
+  );
+}
+
+/** The settings as a list of rows: the design before the sentence. */
+function SettingsRows({ credit = true, inset = true }: { credit?: boolean; inset?: boolean }) {
   const { theme, setTheme } = useThemeContext();
   const { shape, setShape } = useShapeContext();
   const { size, setSize } = useSizeContext();
