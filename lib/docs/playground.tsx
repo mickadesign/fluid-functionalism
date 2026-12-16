@@ -385,7 +385,7 @@ export function PlaygroundPanel({
               setQuery("");
             }}
             placeholder="Search"
-            aria-label="Search the playground's options"
+            aria-label="Search the playground’s options"
             // 16px on touch: under it iOS zooms the page on focus.
             className="h-full min-w-0 flex-1 bg-transparent text-site-body text-foreground outline-none placeholder:text-muted-foreground pointer-coarse:text-[16px]"
           />
@@ -426,11 +426,14 @@ export function PlaygroundPanel({
         <div ref={rowsRef} className="contents">
           {children}
         </div>
-        {searchable && counts.shown === 0 && (
-          <p role="status" className="px-2 py-2 text-site-body text-muted-foreground">
-            No option matches.
-          </p>
-        )}
+        <p
+          role="status"
+          className={cn(
+            searchable && counts.shown === 0 ? "px-2 py-2 text-site-body text-muted-foreground" : "sr-only"
+          )}
+        >
+          {searchable && counts.shown === 0 ? "No option matches." : ""}
+        </p>
       </div>
     </div>
   );

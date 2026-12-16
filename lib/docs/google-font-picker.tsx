@@ -142,7 +142,7 @@ export function GoogleFontPicker({
       }}
       shortcut={null}
       title="Google Fonts"
-      description="Pick a family for the site's headings."
+      description="Pick a family for the site’s headings."
     >
       {previewHref && <link rel="stylesheet" href={previewHref} />}
       <CommandMenu
@@ -160,7 +160,7 @@ export function GoogleFontPicker({
             catalog
               ? `Search ${catalog.length.toLocaleString("en-US")} Google Fonts…`
               : failed
-                ? "Google Fonts didn't load"
+                ? "Google Fonts didn’t load"
                 : "Loading Google Fonts…"
           }
         />
@@ -181,7 +181,7 @@ export function GoogleFontPicker({
             {catalog
               ? "No family matches."
               : failed
-                ? "The font list didn't load. Close and reopen to try again."
+                ? "The font list didn’t load. Close and reopen to try again."
                 : "Loading…"}
           </CommandMenuEmpty>
         </CommandMenuList>

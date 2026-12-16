@@ -976,7 +976,7 @@ const AccordionContent = forwardRef<HTMLDivElement, AccordionContentProps>(
                   groupCtx?.remeasure();
                   if (!isOpen) setExitComplete(true);
                 }}
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any -- div props onto a motion.div, whose handler types differ
                 {...(props as any)}
               >
                 <div

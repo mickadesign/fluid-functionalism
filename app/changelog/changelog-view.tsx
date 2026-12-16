@@ -274,7 +274,7 @@ function MonthHeading({ release }: { release: ReleaseView }) {
           void copy();
         }}
         aria-label={`Copy link to ${monthLabel(release.month)}`}
-        className="relative grid size-5 place-items-center rounded-md text-muted-foreground opacity-0 outline-none transition-opacity duration-80 hover:text-foreground focus-visible:opacity-100 focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)] group-hover/month:opacity-100 max-sm:opacity-100"
+        className="relative grid size-5 place-items-center after:absolute after:-inset-0.5 after:content-[''] rounded-md text-muted-foreground opacity-0 outline-none transition-opacity duration-80 hover:text-foreground focus-visible:opacity-100 focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)] group-hover/month:opacity-100 max-sm:opacity-100"
       >
         <AnimatePresence initial={false} mode="popLayout">
           <motion.span

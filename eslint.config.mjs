@@ -2,6 +2,7 @@ import tsParser from "@typescript-eslint/parser";
 import tsPlugin from "@typescript-eslint/eslint-plugin";
 import nextPlugin from "@next/eslint-plugin-next";
 import reactHooks from "eslint-plugin-react-hooks";
+import outtrue from "outtrue";
 
 // Tailwind utilities reserved for the canonical-shadcn theme on /compare.
 // See app/compare/shadcn-theme.css. These render as transparent outside
@@ -251,6 +252,48 @@ export default [
     rules: {
       "@typescript-eslint/no-unused-vars": ["error", {}],
       "@next/next/no-img-element": "error",
+    },
+  },
+  // Outtrue (github.com/jakubkrehel/outtrue): the rules that catch real
+  // interface bugs here. The rest of its presets argue with house style
+  // (exact pixel values, explanatory comments, the registry wrapping Radix
+  // and Base UI), so they stay off. The canonical shadcn install and
+  // /compare keep shadcn's own markup, so they're exempt.
+  {
+    files: ["**/*.tsx"],
+    ignores: [
+      "components/shadcn/**",
+      "app/compare/**",
+      "app/components/shadcn-previews.tsx",
+    ],
+    plugins: { outtrue },
+    rules: {
+      // Accessibility
+      "outtrue/aria-label-needs-role": "error",
+      "outtrue/dialog-needs-name": "error",
+      "outtrue/image-needs-name": "error",
+      "outtrue/label-in-name": "error",
+      "outtrue/no-double-disabled": "error",
+      "outtrue/no-hidden-focusable": "error",
+      "outtrue/no-hidden-live-region": "error",
+      "outtrue/reveal-on-focus": "error",
+      "outtrue/visible-focus": "error",
+      "outtrue/stable-live-region": "error",
+      "outtrue/min-hit-area": "error",
+      "outtrue/link-for-navigation": "error",
+      // Typography
+      "outtrue/smart-punctuation": "error",
+      // Layout
+      "outtrue/no-squashed-icons": "error",
+      // Motion
+      "outtrue/inert-when-invisible": "error",
+      "outtrue/no-press-when-disabled": "error",
+      "outtrue/transition-covers-change": "error",
+      "outtrue/unique-layout-id": "error",
+      "outtrue/valid-transition-list": "error",
+      "outtrue/no-transition-all": "error",
+      // Codebase
+      "outtrue/disable-needs-reason": "error",
     },
   },
 ];

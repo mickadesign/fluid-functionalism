@@ -981,7 +981,6 @@ const ComboboxChips = forwardRef<HTMLInputElement, ComboboxChipsProps>(
                     // Grow from the left edge, where the typed text just
                     // was — not from the middle of the chip.
                     style={{ originX: 0 }}
-                    aria-label={label}
                     className={cn(
                       "inline-flex max-w-full shrink-0 items-center gap-0.5 bg-hover pl-2 pr-0.5 text-foreground",
                       chipRadius[shape.variant],

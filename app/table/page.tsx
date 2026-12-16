@@ -307,7 +307,7 @@ function RowCheckbox({
       className="relative w-[18px] h-[18px] shrink-0 appearance-none bg-transparent p-0 border-0 outline-none cursor-pointer"
     >
       <div
-        className={`absolute inset-0 rounded-[5px] border-solid transition-all duration-80 ${
+        className={`absolute inset-0 rounded-[5px] border-solid transition-colors duration-80 ${
           checked
             ? "border-[1.5px] border-transparent"
             : "border-[1.5px] border-border"

@@ -87,7 +87,7 @@ function hugeicons(iconDef: unknown): IconComponent {
   return function HugeIconsAdapter({ size, strokeWidth, className }: IconComponentProps) {
     return (
       <HugeiconsIcon
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the adapter takes any Hugeicons definition
         icon={iconDef as any}
         size={size}
         strokeWidth={strokeWidth}

@@ -431,7 +431,7 @@ export default function MotionDoc() {
           <Code>lib/springs</Code>. Hover states and small toggles use{" "}
           <Code>fast</Code>. Dropdowns and tabs use <Code>moderate</Code>.
           Dialogs and drawers use <Code>slow</Code>. No component invents its
-          own timing, so things you've never thought about together will move
+          own timing, so things you’ve never thought about together will move
           at the same pace. <Code>moderate</Code> is critically damped — it
           lands exactly with no overshoot, so it also carries panels and sheets
           that must settle precisely (the mobile drawer, the merged selection
@@ -446,7 +446,7 @@ export default function MotionDoc() {
           the close: the left exits on the same <Code>spring.slow</Code>, the
           right on <Code>spring.slow.exit</Code> — one tier faster. Toggle the
           left one first. That slight drag on the way out is exactly what
-          you're trying to avoid.
+          you’re trying to avoid.
         </p>
         <ModalExitDemo />
       </DocSection>

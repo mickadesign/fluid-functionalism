@@ -140,7 +140,7 @@ import { badgeColors, type BadgeColor } from "@/components/ui/badge";
 // ---------------------------------------------------------------------------
 
 declare module "@tanstack/react-table" {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- the augmentation must repeat TanStack's type parameters
   interface ColumnMeta<TData extends RowData, TValue> {
     /** The column's name in the Columns menu. Defaults to a string `header`,
      *  then the column id. */
@@ -1918,7 +1918,7 @@ function DataTable<TData>({
     });
     return map;
     // visible is read for the outer column only, which pinsKey's order settles.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- pinsKey settles visible
   }, [pinsKey]);
   const pinnedLeft = pinsKey.includes("l:");
   const pinnedRight = pinsKey.includes("r:");
@@ -2674,7 +2674,7 @@ function DataTable<TData>({
     slot.replaceChildren(...blocks);
     for (const block of blocks) block.scrollLeft = scrollLeft;
     // The shape is read when the drag starts; it can't change during one.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the shape is fixed during a drag
   }, [ghostUp]);
 
   /** Where a set of top-level rows would land for a pointer at `y`: the
@@ -3497,7 +3497,7 @@ function DataTable<TData>({
             <DialogHeader>
               <DialogTitle>Remove sorting?</DialogTitle>
               <DialogDescription>
-                Rows can only be moved while the table isn't sorted.
+                Rows can only be moved while the table isn’t sorted.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
@@ -6910,7 +6910,7 @@ interface DataTableTitleProps extends HTMLAttributes<HTMLHeadingElement> {
   /** The table it names: with a selection column, the title steps in to
    *  start where the first data column does (past the 28px column of
    *  boxes), the edge it shares with the table when there are none. */
-  table?: TanStackTable<any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+  table?: TanStackTable<any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- any row type
   size?: SizeVariant;
 }
 
@@ -7069,7 +7069,7 @@ function useFilters<TData>(table: TanStackTable<TData>) {
   const kinds = useMemo(
     () => new Map(table.getAllLeafColumns().map((c) => [c.id, filterOf(table, c)] as const)),
     // table is a new view on every state change; the kinds follow data and defs.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- table changes every state; kinds follow data and defs
     [data, defs]
   );
   const active = table
@@ -7527,7 +7527,7 @@ function FilterChip({ label, filter, value, autoOpen, compact, size, onChange, o
     const id = setTimeout(() => setOpen(true), wait);
     return () => clearTimeout(id);
     // Once, as it mounts: the wait ends when the chip lands.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on mount
   }, []);
   const [typing, setTyping] = useState(false);
   // The DatePicker field's recipe: a hairline box, its parts 2px inside

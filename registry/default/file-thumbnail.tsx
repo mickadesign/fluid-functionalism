@@ -194,7 +194,7 @@ function FileThumbnail({ file, size, radius, className }: FileThumbnailProps) {
       }}
     >
       {previewUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
+        // eslint-disable-next-line @next/next/no-img-element -- a blob: or any-host URL, which next/image can't take
         <img
           src={previewUrl}
           alt={name}

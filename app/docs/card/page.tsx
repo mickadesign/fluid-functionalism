@@ -367,7 +367,7 @@ export default function CardDoc() {
     <DocPage
       title="Card"
       slug="card"
-      description="shadcn's compositional card, dressed in Fluid Functionalism. Stacked, inline, or grid — borderless by default with fluid hover that previews where a click will land."
+      description="shadcn’s compositional card, dressed in Fluid Functionalism. Stacked, inline, or grid — borderless by default with fluid hover that previews where a click will land."
     >
       <DocSection title="Playground">
         <CardPlaygroundSection />

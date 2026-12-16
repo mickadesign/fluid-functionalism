@@ -179,7 +179,7 @@ function SidebarItems() {
           key={team}
           className="flex items-center gap-2 rounded-md px-2 py-1.5 text-site-caption text-muted-foreground"
         >
-          <span className="flex size-4 items-center justify-center">
+          <span className="flex size-4 items-center justify-center shrink-0">
             <span className="size-1.5 rounded-full bg-muted-foreground" />
           </span>
           {team}

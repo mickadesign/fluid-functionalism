@@ -90,6 +90,12 @@ const Confirmation = forwardRef<HTMLDivElement, ConfirmationProps>(
           <BannerDescription id={descriptionId}>{description}</BannerDescription>
         )}
         <BannerActions>
+          {/* Mounted from the start, so the answer is a change inside a
+              live region screen readers already watch. The visible answer
+              below is aria-hidden so it isn't read twice. */}
+          <span className="sr-only" role="status">
+            {state === "approved" ? approvedLabel : state === "denied" ? deniedLabel : ""}
+          </span>
           {state === "requested" ? (
             <>
               {/* Primary first in the markup, for tab order; the Banner
@@ -106,7 +112,7 @@ const Confirmation = forwardRef<HTMLDivElement, ConfirmationProps>(
             // not change height when the answer lands.
             <motion.span
               key={state}
-              role="status"
+              aria-hidden
               className={cn(
                 "flex h-7 items-center gap-1.5 text-foreground",
                 typeClass("body", compact ? "compact" : "default")
