@@ -34,7 +34,7 @@ import { ACCENT_VAR } from "@/lib/accent";
 /** Inline code chip used throughout the prose. */
 function Code({ children }: { children: ReactNode }) {
   return (
-    <code className="mx-1 rounded bg-[light-dark(#EBEBED,#2C2C2C)] px-1 py-0.5 text-site-caption text-foreground">
+    <code className="mx-1 py-0.5 text-site-caption">
       {children}
     </code>
   );
@@ -84,7 +84,7 @@ function TokenTable() {
           {TOKEN_ROWS.map((row) => (
             <tr key={row.token} className="border-b border-border/50">
               <td className="px-3 py-2">
-                <code className="rounded bg-[light-dark(#EBEBED,#2C2C2C)] px-1 py-0.5 text-site-caption text-foreground">
+                <code className="py-0.5 text-site-caption">
                   {row.token}
                 </code>
               </td>

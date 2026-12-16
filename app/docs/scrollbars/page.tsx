@@ -512,17 +512,17 @@ export default function ScrollbarsDoc() {
             scroll-fade
           </a>
           , vendored as a CSS utility in{" "}
-          <code className="px-1 py-0.5 rounded bg-[light-dark(#EBEBED,#2C2C2C)] text-site-caption text-foreground">
+          <code className="py-0.5 text-site-caption">
             globals.css
           </code>
           . A mask dissolves the content toward the edges that have more to
           scroll, and a scroll-driven animation keeps the true start and end
           crisp. Drop{" "}
-          <code className="px-1 py-0.5 rounded bg-[light-dark(#EBEBED,#2C2C2C)] text-site-caption text-foreground">
+          <code className="py-0.5 text-site-caption">
             scroll-fade
           </code>{" "}
           (or{" "}
-          <code className="px-1 py-0.5 rounded bg-[light-dark(#EBEBED,#2C2C2C)] text-site-caption text-foreground">
+          <code className="py-0.5 text-site-caption">
             scroll-fade-x
           </code>
           ) on the viewport and it rides under the scrollbar — no JavaScript.
@@ -538,7 +538,7 @@ export default function ScrollbarsDoc() {
         <H3>Double overflow</H3>
         <P>
           A table taller and wider than its box.{" "}
-          <code className="px-1 py-0.5 rounded bg-[light-dark(#EBEBED,#2C2C2C)] text-site-caption text-foreground">
+          <code className="py-0.5 text-site-caption">
             orientation=&quot;both&quot;
           </code>{" "}
           adds both scrollbars and the corner.
