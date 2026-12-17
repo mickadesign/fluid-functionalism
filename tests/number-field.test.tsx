@@ -53,6 +53,24 @@ describe("NumberField keyboard", () => {
     expect(input.value).toBe("3");
   });
 
+  it("steps from the parent's value when it turns a change down", () => {
+    function Capped() {
+      const [value, setValue] = useState<number | null>(10);
+      return (
+        <NumberField
+          value={value}
+          onValueChange={(v) => v != null && v <= 10 && setValue(v)}
+          aria-label="Seats"
+        />
+      );
+    }
+    render(<Capped />);
+    fireEvent.keyDown(field(), { key: "ArrowUp" });
+    expect(field().value).toBe("10");
+    fireEvent.keyDown(field(), { key: "ArrowDown" });
+    expect(field().value).toBe("9");
+  });
+
   it("calls onValueChange with numbers in controlled mode", () => {
     const seen: (number | null)[] = [];
     function Controlled() {

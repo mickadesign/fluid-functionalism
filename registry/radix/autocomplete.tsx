@@ -282,9 +282,9 @@ function Autocomplete<T extends AutocompleteItemData = AutocompleteItemData>({
         <PopoverPrimitive.Root open={open} onOpenChange={setOpen} modal={false}>
           {children}
         </PopoverPrimitive.Root>
-        {/* The field stays live under the open list. */}
-{/* Only while the field is in use: a list held open without focus
-            (an example at rest) leaves the page's hover alone. */}
+        {/* The field stays live under the open list. Only while the field
+            is in use: a list held open without focus (an example at rest)
+            leaves the page's hover alone. */}
         <PopupShield
           open={focused && open && (visible.length > 0 || (!loading && value.trim() !== ""))}
           anchor={anchorRef}
@@ -324,32 +324,44 @@ const AutocompleteInput = forwardRef<HTMLInputElement, AutocompleteInputProps>(
 
     const handleKeyDown = (e: ReactKeyboardEvent<HTMLInputElement>) => {
       onKeyDown?.(e);
-      if (e.defaultPrevented || disabled) return;
+      // Keys that confirm or browse an IME conversion belong to the IME.
+      if (e.defaultPrevented || disabled || e.nativeEvent.isComposing) return;
       if (handleCompletionKey(e, state)) return;
       const count = visible.length;
+      // A disabled row is skipped by the arrows and refused by Enter.
+      const rowDisabled = (i: number) =>
+        document.getElementById(`${listId}-${i}`)?.getAttribute("aria-disabled") === "true";
       switch (e.key) {
         case "ArrowDown":
         case "ArrowUp": {
           e.preventDefault();
+          const step = e.key === "ArrowDown" ? 1 : -1;
+          // The next enabled row from `from`, or null past the end.
+          const enabledFrom = (from: number) => {
+            for (let i = from; i >= 0 && i < count; i += step) if (!rowDisabled(i)) return i;
+            return null;
+          };
           if (!open) {
             setOpen(true);
-            if (count > 0) setHighlight({ index: e.key === "ArrowDown" ? 0 : count - 1, keyboard: true });
+            // Rows still mounted from the last open are checked; rows that
+            // mount with this open can't be, and Enter refuses them anyway.
+            const first = count > 0 ? enabledFrom(step === 1 ? 0 : count - 1) : null;
+            if (first != null) setHighlight({ index: first, keyboard: true });
             return;
           }
           if (count === 0) return;
           // Loop through the field: past the last row the highlight clears
           // (the input is the stop) and the next press wraps around.
-          const step = e.key === "ArrowDown" ? 1 : -1;
           const current = highlight?.index ?? (step === 1 ? -1 : count);
-          const next = current + step;
-          setHighlight(next < 0 || next >= count ? null : { index: next, keyboard: true });
+          const next = enabledFrom(current + step);
+          setHighlight(next == null ? null : { index: next, keyboard: true });
           return;
         }
         case "Enter": {
           if (!open) return;
           if (highlight && visible[highlight.index]) {
             e.preventDefault();
-            accept(visible[highlight.index]);
+            if (!rowDisabled(highlight.index)) accept(visible[highlight.index]);
             return;
           }
           // No row chosen: the typed text stands, and a form still submits.
@@ -432,8 +444,8 @@ const AutocompleteInput = forwardRef<HTMLInputElement, AutocompleteInputProps>(
             <AutocompleteGhost inputRef={inputRef} />
           </span>
           <AutocompleteDownHint />
-        <AutocompleteTrailingSpinner icon={icon} />
-        {clearable && <AutocompleteClearButton />}
+          <AutocompleteTrailingSpinner icon={icon} />
+          {clearable && <AutocompleteClearButton />}
         </div>
       </PopoverPrimitive.Anchor>
     );

@@ -150,6 +150,15 @@ describe.each([
     expect(input.value).toBe("bu");
   });
 
+  it("leaves Tab to an IME conversion in progress", async () => {
+    const { type, input } = setup();
+    await type("dro");
+    await act(async () => {
+      fireEvent.keyDown(input, { key: "Tab", isComposing: true });
+    });
+    expect(input.value).toBe("dro");
+  });
+
   it("Escape closes the list", async () => {
     const { type, key, input, findAllByRole } = setup();
     await type("t");
@@ -170,5 +179,62 @@ describe.each([
     const { type, findByText } = setup();
     await type("zzz");
     expect(await findByText("No components match.")).toBeTruthy();
+  });
+});
+
+describe("radix Autocomplete keyboard", () => {
+  function setup() {
+    function Harness() {
+      const [value, setValue] = useState("");
+      return (
+        <Radix.Autocomplete items={COMPONENTS} value={value} onValueChange={setValue}>
+          <Radix.AutocompleteInput placeholder="Find a component" />
+          <Radix.AutocompleteContent>
+            <Radix.AutocompleteList>
+              {(item) => {
+                const v = typeof item === "string" ? item : item.value;
+                return <Radix.AutocompleteItem key={v} value={v} disabled={v === "Badge"} />;
+              }}
+            </Radix.AutocompleteList>
+          </Radix.AutocompleteContent>
+        </Radix.Autocomplete>
+      );
+    }
+    const utils = render(<Harness />);
+    const input = utils.getByRole("combobox") as HTMLInputElement;
+    const type = async (text: string) => {
+      await act(async () => {
+        input.focus();
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, text);
+        input.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: text }));
+      });
+    };
+    const key = async (k: string, init: Record<string, unknown> = {}) => {
+      await act(async () => {
+        fireEvent.keyDown(input, { key: k, ...init });
+      });
+    };
+    return { ...utils, input, type, key };
+  }
+
+  it("skips a disabled row with the arrows", async () => {
+    const { type, key, input, findAllByRole } = setup();
+    await type("b");
+    const rows = await findAllByRole("option");
+    expect(rows.slice(0, 2).map((r) => r.textContent)).toEqual(["Badge", "Button"]);
+    await key("ArrowDown");
+    await key("Enter");
+    expect(input.value).toBe("Button");
+  });
+
+  it("leaves Enter and the arrows to an IME conversion in progress", async () => {
+    const { type, key, input, findAllByRole } = setup();
+    await type("bu");
+    await findAllByRole("option");
+    await key("ArrowDown", { isComposing: true });
+    expect(input.getAttribute("aria-activedescendant")).toBeNull();
+    await key("ArrowDown");
+    await key("Enter", { isComposing: true });
+    expect(input.value).toBe("bu");
   });
 });

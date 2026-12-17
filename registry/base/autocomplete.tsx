@@ -260,9 +260,9 @@ function Autocomplete<T extends AutocompleteItemData = AutocompleteItemData>({
         >
           {children}
         </AutocompletePrimitive.Root>
-        {/* The field stays live under the open list. */}
-{/* Only while the field is in use: a list held open without focus
-            (an example at rest) leaves the page's hover alone. */}
+        {/* The field stays live under the open list. Only while the field
+            is in use: a list held open without focus (an example at rest)
+            leaves the page's hover alone. */}
         <PopupShield
           open={focused && open && (visible.length > 0 || (!loading && value.trim() !== ""))}
           anchor={anchorRef}
@@ -336,7 +336,7 @@ const AutocompleteInput = forwardRef<HTMLInputElement, AutocompleteInputProps>(
             spellCheck={false}
             onKeyDown={(e: ReactKeyboardEvent<HTMLInputElement> & { preventBaseUIHandler?: () => void }) => {
               onKeyDown?.(e);
-              if (e.defaultPrevented || state.disabled) return;
+              if (e.defaultPrevented || state.disabled || e.nativeEvent.isComposing) return;
               if (handleCompletionKey(e, state)) e.preventBaseUIHandler?.();
             }}
             className={cn(autocompleteInputClass(compact), sizeClasses.field)}

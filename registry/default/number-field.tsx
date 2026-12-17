@@ -263,8 +263,12 @@ const NumberField = forwardRef<HTMLDivElement, NumberFieldProps>(
         const clamped = next == null ? null : clamp(next);
         setDraft(null);
         if (clamped === valueRef.current) return;
-        valueRef.current = clamped;
-        if (!c.controlled) setUncontrolled(clamped);
+        // Controlled, the parent's next render sets the ref: a value it
+        // turns down never becomes the base of the next step.
+        if (!c.controlled) {
+          valueRef.current = clamped;
+          setUncontrolled(clamped);
+        }
         c.onValueChange?.(clamped);
       },
       [clamp, setDraft]
