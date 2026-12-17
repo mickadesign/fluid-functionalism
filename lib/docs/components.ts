@@ -58,7 +58,7 @@ export const componentEntries: ComponentEntry[] = [
   { slug: "input-copy", name: "InputCopy", description: "Read-only input with copy-to-clipboard button and animated feedback.", gridSize: "small" },
   { slug: "input-group", name: "InputGroup", description: "Input field group with fluid hover and validation.", gridSize: "small" },
   { slug: "input-message", name: "InputMessage", description: "Chat-style message composer with auto-resizing textarea and configurable action slots.", gridSize: "medium" },
-  { slug: "kbd", name: "Kbd", description: "Keys and shortcuts in one filled cap, drawn for the reader's platform, with a hook that listens for the same combo.", gridSize: "small" },
+  { slug: "kbd", name: "Kbd", description: "Keys and shortcuts in one filled cap, drawn for the reader's platform, with a hook that listens for the same combo.", gridSize: "medium" },
   { slug: "number-field", name: "NumberField", description: "A numeric field in the Input's hairline, with steppers, a scrub label and Intl formatting.", gridSize: "small" },
   { slug: "radio-group", name: "RadioGroup", description: "Radio button group with fluid hover and animated selection.", gridSize: "small" },
   { slug: "select", name: "Select", description: "Animated select menu with bordered/borderless variants and optional icons.", gridSize: "small" },
@@ -71,7 +71,7 @@ export const componentEntries: ComponentEntry[] = [
   { slug: "textarea", name: "Textarea", description: "A multi-line text field with the Input's hairline that grows with its content.", gridSize: "small" },
   { slug: "thinking-indicator", name: "ThinkingIndicator", description: "Animated status indicator with morphing SVG and cycling text.", gridSize: "small" },
   { slug: "thinking-steps", name: "ThinkingSteps", description: "Chain-of-thought display with sequential animation and collapsible steps.", gridSize: "large" },
-  { slug: "toolbar", name: "Toolbar", description: "A row of controls with one tab stop: arrow keys between items, one gliding fill, tooltips on one side, and single or multiple toggle groups.", gridSize: "small" },
+  { slug: "toolbar", name: "Toolbar", description: "A row of controls with one tab stop: arrow keys between items, one gliding fill, tooltips on one side, and single or multiple toggle groups.", gridSize: "medium" },
   { slug: "tooltip", name: "Tooltip", description: "Floating tooltip with spring-based animations and configurable placement.", gridSize: "small" },
 ];
 

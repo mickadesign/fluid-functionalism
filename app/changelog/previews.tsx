@@ -19,6 +19,7 @@ import { usePreviewPlayback } from "@/lib/docs/preview-playback";
 export const SHOWCASE_PREVIEW_SLUGS = new Set([
   "accordion",
   "ask-user-questions",
+  "autocomplete",
   "badge",
   "banner",
   "breadcrumb",
@@ -38,6 +39,8 @@ export const SHOWCASE_PREVIEW_SLUGS = new Set([
   "input-copy",
   "input-group",
   "input-message",
+  "kbd",
+  "number-field",
   "radio-group",
   "select",
   "sidebar",
@@ -48,6 +51,7 @@ export const SHOWCASE_PREVIEW_SLUGS = new Set([
   "tabs",
   "thinking-indicator",
   "thinking-steps",
+  "toolbar",
   "tooltip",
 ]);
 
