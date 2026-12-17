@@ -15,6 +15,7 @@ behavior they extend.
 |---|---|---|---|
 | [Accordion](https://www.fluidfunctionalism.com/docs/accordion) | `accordion` · `base/accordion` | Collapsible sections with animated expand/collapse and fluid hover in grouped mode | [Accordion](craft.md#accordion) |
 | [AskUserQuestions](https://www.fluidfunctionalism.com/docs/ask-user-questions) | `ask-user-questions` · `base/ask-user-questions` | Stepped question flow with single/multi-select, an inline "other" input, skip, and multi-question navigation | [AskUserQuestions](craft.md#ask-user-questions) |
+| [Autocomplete](https://www.fluidfunctionalism.com/docs/autocomplete) | `autocomplete` · `base/autocomplete` | Free-text field with inline completion (Tab takes the rest of the best match), suggestions that draw the match heavier, a limit, and async loading | [Autocomplete](craft.md#autocomplete) |
 | [Badge](https://www.fluidfunctionalism.com/docs/badge) | `badge` | Compact label with solid, dot, and ghost variants, the Tailwind color palette, and 2 sizes | [Badge](craft.md#badge) |
 | [Banner](https://www.fluidfunctionalism.com/docs/banner) | `banner` | Status message in 5 statuses and 2 contrasts (`contrast` low or high): status icon, title, optional description, up to 3 actions (primary, secondary, ghost), a dismiss that collapses its height, and a fixed full-bleed variant | [Banner](craft.md#banner) |
 | [Confirmation](https://www.fluidfunctionalism.com/docs/banner) | `confirmation` | A Banner that asks a yes or no question before something runs (an agent's tool call): Approve and Deny give way to the answer in the same slot | [Banner](craft.md#banner) |
@@ -42,6 +43,8 @@ behavior they extend.
 | [InputCopy](https://www.fluidfunctionalism.com/docs/input-copy) | `input-copy` · `base/input-copy` | Read-only input with copy-to-clipboard and animated check feedback | [InputCopy](craft.md#input-copy) |
 | [InputGroup](https://www.fluidfunctionalism.com/docs/input-group) | `input-group` | Input fields with fluid hover, animated labels, and validation | [InputGroup](craft.md#input-group) |
 | [InputMessage](https://www.fluidfunctionalism.com/docs/input-message) | `input-message` · `base/input-message` | Chat-style composer with auto-resizing textarea, file drop, action slots, and a built-in send button | [InputMessage](craft.md#input-message) |
+| [Kbd](https://www.fluidfunctionalism.com/docs/kbd) | `kbd` | Keys and shortcuts in one filled cap: write "mod+k" once, it draws for the reader's platform, and useKeyboardShortcut listens for the same combo | [Kbd](craft.md#kbd) |
+| [NumberField](https://www.fluidfunctionalism.com/docs/number-field) | `number-field` | Numeric field with hold-to-repeat steppers, a scrub label, and Intl formatting for currency, percent and units | [NumberField](craft.md#number-field) |
 | [RadioGroup](https://www.fluidfunctionalism.com/docs/radio-group) | `radio-group` · `base/radio-group` | Radio buttons with fluid hover and animated selection | [RadioGroup](craft.md#radio-group) |
 | [Select](https://www.fluidfunctionalism.com/docs/select) | `select` · `base/select` | Animated select with bordered/borderless variants, typeahead, and optional icons | [Select](craft.md#select) |
 | [Sidebar](https://www.fluidfunctionalism.com/docs/sidebar) | `sidebar` · `base/sidebar` | Composable app sidebar: drag its edge to resize, collapse it away or press `[` or `]`, and a drawer on mobile | [Sidebar](craft.md#sidebar) |
@@ -53,6 +56,7 @@ behavior they extend.
 | [Textarea](https://www.fluidfunctionalism.com/docs/textarea) | `textarea` | Multi-line text field with the Input's hairline that grows with its content | [Textarea](craft.md#textarea) |
 | [ThinkingIndicator](https://www.fluidfunctionalism.com/docs/thinking-indicator) | `thinking-indicator` | Animated status indicator with morphing SVG and cycling text | [ThinkingIndicator](craft.md#thinking-indicator) |
 | [ThinkingSteps](https://www.fluidfunctionalism.com/docs/thinking-steps) | `thinking-steps` · `base/thinking-steps` | Chain-of-thought display with sequential animation and collapsible steps | [ThinkingSteps](craft.md#thinking-steps) |
+| [Toolbar](https://www.fluidfunctionalism.com/docs/toolbar) | `toolbar` · `base/toolbar` | Row or column of controls with one tab stop, arrow-key focus, one fluid hover fill, shared tooltips, and single or multiple toggle groups | [Toolbar](craft.md#toolbar) |
 | [Tooltip](https://www.fluidfunctionalism.com/docs/tooltip) | `tooltip` · `base/tooltip` | Spring-based floating tooltip with configurable placement; `TooltipGroup` glides one bubble along a row of triggers | [Tooltip](craft.md#tooltip) |
 | [MobileDrawer](https://www.fluidfunctionalism.com/docs/sidebar) | `mobile-drawer` · `base/mobile-drawer` | Slide-in navigation drawer with scrim, focus trap, and scroll lock | [Sidebar](craft.md#sidebar) |
 
