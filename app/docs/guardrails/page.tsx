@@ -1,5 +1,3 @@
-"use client";
-
 import { DocPage, DocSection, DocSectionTitle } from "@/lib/docs/DocPage";
 import {
   GUARDRAIL_COUNT,
@@ -7,13 +5,20 @@ import {
   GUARDRAIL_RULES,
   GUARDRAILS_NEXT,
   GUARDRAILS_OFF,
+  guardrailUrl,
+  type Guardrail,
   type GuardrailSource,
 } from "@/lib/docs/guardrails";
-import { GuardrailsOverview, RuleList, type OverviewRow } from "./rule-list";
+import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
+import { highlightDiff } from "@/lib/docs/highlight";
+import { GuardrailsOverview, LeftOffCards, RuleCards, type OverviewRow, type RuleView } from "./rule-list";
+
+// A server component: every example is colored here, at build time, so the
+// page ships HTML and no highlighter.
 
 const count = (source: GuardrailSource) => GUARDRAIL_RULES.filter((r) => r.source === source).length;
 
-/** "9 of our own, 55 from outtrue, …": where the rules come from, count first. */
+/** "9 of our own, 56 from outtrue, …": where the rules come from, count first. */
 const SOURCES = [
   `${count("Fluid Functionalism")} of our own`,
   `${count("outtrue")} from outtrue`,
@@ -27,10 +32,38 @@ const slug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 const OFF_COUNT = GUARDRAILS_OFF.reduce((n, g) => n + g.ids.length, 0);
 
 const OVERVIEW: OverviewRow[] = [
-  ...GUARDRAIL_GROUPS.map((g) => ({ id: slug(g.title), title: g.title, intro: g.intro, count: g.rules.length })),
-  { id: "next", title: "Next", intro: "Rules our own code doesn’t pass yet.", count: GUARDRAILS_NEXT.length },
-  { id: "left-off", title: "Left off", intro: "Rules we tried and turned off, and why.", count: OFF_COUNT },
+  ...GUARDRAIL_GROUPS.map((g) => ({ id: slug(g.title), title: g.title, intro: g.intro, count: g.rules.length, icon: g.icon })),
+  { id: "next", title: "Next", intro: "Rules our own code doesn’t pass yet.", count: GUARDRAILS_NEXT.length, icon: "clock" },
+  { id: "left-off", title: "Left off", intro: "Rules we tried and turned off, and why.", count: OFF_COUNT, icon: "minus" },
 ];
+
+/** The fix alone, for the copy button: the `+` lines without their marker. */
+const fixOf = (diff: string) =>
+  diff
+    .split("\n")
+    .filter((line) => !line.startsWith("-"))
+    .map((line) => line.replace(/^[+ ] ?/, ""))
+    .join("\n");
+
+async function views(rules: Guardrail[]): Promise<RuleView[]> {
+  return Promise.all(
+    rules.map(async (rule) => {
+      const example = GUARDRAIL_EXAMPLES[rule.id];
+      return {
+        id: rule.id,
+        name: rule.name,
+        why: rule.why,
+        url: guardrailUrl(rule),
+        shipped: rule.shipped,
+        example: example && {
+          file: example.file,
+          fix: fixOf(example.diff),
+          html: await highlightDiff(example.diff, example.file.endsWith(".css") ? "css" : "tsx"),
+        },
+      };
+    }),
+  );
+}
 
 function GroupHeader({ index, title, intro }: { index: number; title: string; intro: string }) {
   return (
@@ -42,7 +75,9 @@ function GroupHeader({ index, title, intro }: { index: number; title: string; in
   );
 }
 
-export default function GuardrailsDoc() {
+export default async function GuardrailsDoc() {
+  const groups = await Promise.all(GUARDRAIL_GROUPS.map(async (g) => ({ ...g, views: await views(g.rules) })));
+  const next = await views(GUARDRAILS_NEXT);
   return (
     <DocPage
       title="Guardrails"
@@ -55,10 +90,10 @@ export default function GuardrailsDoc() {
         <GuardrailsOverview rows={OVERVIEW} />
       </DocSection>
 
-      {GUARDRAIL_GROUPS.map((group, i) => (
+      {groups.map((group, i) => (
         <DocSection key={group.title}>
           <GroupHeader index={i + 1} title={group.title} intro={group.intro} />
-          <RuleList rules={group.rules} />
+          <RuleCards rules={group.views} />
         </DocSection>
       ))}
 
@@ -68,7 +103,7 @@ export default function GuardrailsDoc() {
           title="Next"
           intro={`${GUARDRAILS_NEXT.length} rules our own code doesn’t pass yet. Each one goes on once it does.`}
         />
-        <RuleList rules={GUARDRAILS_NEXT} />
+        <RuleCards rules={next} />
       </DocSection>
 
       <DocSection>
@@ -77,19 +112,7 @@ export default function GuardrailsDoc() {
           title="Left off"
           intro={`${OFF_COUNT} rules we tried and turned off, and why.`}
         />
-        <dl className="flex flex-col gap-4">
-          {GUARDRAILS_OFF.map((group) => (
-            <div key={group.reason} className="flex flex-col gap-1">
-              <dt className="text-site-body text-foreground">{group.reason}</dt>
-              <dd className="flex flex-col gap-1">
-                <span className="text-site-body text-muted-foreground">{group.why}</span>
-                <span className="font-mono text-site-caption text-muted-foreground">
-                  {group.ids.map((id) => `outtrue/${id}`).join(", ")}
-                </span>
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <LeftOffCards groups={GUARDRAILS_OFF} />
       </DocSection>
     </DocPage>
   );

@@ -6,6 +6,7 @@
 // page can't promise a rule that isn't on, or hide one that is.
 
 import { FF_CHECKS } from "@/lib/lint/ff-checks.mjs";
+import type { IconName } from "@/lib/icon-context";
 
 export type GuardrailSource = "Fluid Functionalism" | "outtrue" | "React" | "Next.js" | "TypeScript";
 
@@ -22,6 +23,9 @@ export interface Guardrail {
 
 export interface GuardrailGroup {
   title: string;
+  /** An icon from the library's set (useIcon), so it follows the site's
+   *  icon setting. */
+  icon: IconName;
   intro: string;
   rules: Guardrail[];
 }
@@ -57,6 +61,7 @@ const ts = (id: string, name: string, why: string): Guardrail => ({ id: `@typesc
 export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
   {
     title: "Type",
+    icon: "pencil",
     intro: "5 styles, 3 weights, 2 colors. Hierarchy comes from size and weight, never from case or spacing.",
     rules: [
       ff("ff/type-styles"),
@@ -73,18 +78,21 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
   },
   {
     title: "Color",
+    icon: "palette",
     intro: "Every color is a token. Text is foreground or muted, and the accent and focus ring follow the theme.",
     rules: [
       ff("ff/two-text-colors"),
       ff("ff/focus-ring-token"),
       ff("ff/accent-token"),
       ff("ff/no-shadcn-only-colors"),
+      { ...o("semantic-tokens-only", "Roles, not palette steps", "border-neutral-400 says nothing about when to use it. A token for the role does, and follows the theme."), shipped: true },
       o("known-tokens", "Colors exist in the theme", "A typo like border-zin-500 renders nothing and fails quietly."),
       o("dark-variant-matches-theme", "dark: follows the same switch as the theme", "Otherwise a dark: class and the dark tokens disagree about which mode you’re in."),
     ],
   },
   {
     title: "Accessibility",
+    icon: "user",
     intro: "Everything a pointer can reach, a keyboard and a screen reader can reach too.",
     rules: [
       o("visible-focus", "Focus is always visible", "A control that drops its outline draws a focus style of its own."),
@@ -109,6 +117,7 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
   },
   {
     title: "Controls",
+    icon: "sliders-horizontal",
     intro: "The right element for the job, and components that take exactly the props they document.",
     rules: [
       o("link-for-navigation", "Navigation is a link", "So the address can be copied, opened in a new tab, or read before you click."),
@@ -124,6 +133,7 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
   },
   {
     title: "Layout and surfaces",
+    icon: "scaling",
     intro: "Rows that hold their shape when the content doesn’t cooperate.",
     rules: [
       o("no-squashed-icons", "Icons never shrink", "An icon beside long text keeps its size."),
@@ -138,6 +148,7 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
   },
   {
     title: "Motion",
+    icon: "play",
     intro: "Transitions that run, cover what changes, and stand still when asked to.",
     rules: [
       o("valid-transition-list", "Transition lists name real properties", "transition-[shadow] names a Tailwind class, so the browser ignores it."),
@@ -156,6 +167,7 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
   },
   {
     title: "React",
+    icon: "brain",
     intro: "The React Compiler’s rules, on every component that ships, so an install never opens with lint errors.",
     rules: [
       react("rules-of-hooks", "Hooks run in the same order every render", "No hooks inside conditions, loops or callbacks."),
@@ -178,6 +190,7 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
   },
   {
     title: "Next.js",
+    icon: "rocket",
     intro: "Next.js’s own rules for fonts, scripts, images and pages.",
     rules: [
       next("no-img-element", "Images go through next/image", "Smaller files, sized slots, faster first paint. Shipped components may use <img> with a reason."),
@@ -205,6 +218,7 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
   },
   {
     title: "Code",
+    icon: "file",
     intro: "TypeScript that says what it means, and exceptions that say why.",
     rules: [
       o("disable-needs-reason", "Every exception says why", "A lint disable carries its reason after two dashes, so the next reader knows if it still holds."),
@@ -237,8 +251,7 @@ export const GUARDRAILS_NEXT: Guardrail[] = [
   o("layout-only-classname", "Components are placed, not restyled", "A className on a component positions it; how it looks comes from its props."),
   o("no-rebuilt-primitives", "Use the component, not the raw element", "A plain <input> or <button> where Input or Button exists."),
   o("no-reach-in-selectors", "No styling a component’s insides", "[&_svg]:size-4 reaches past a component’s API."),
-  o("no-theme-overrides", "No one-off dark colors", "dark:bg-gray-900 at the call site instead of a token that already switches."),
-  o("semantic-tokens-only", "Roles, not palette steps", "border-neutral-400 says nothing about when to use it."),
+  o("no-theme-overrides", "No one-off dark colors", "A dark: color at the call site instead of a token that already switches. 19 left in shipped code: scrims, image outlines and accent tints, each waiting on a token."),
   o("text-contrast", "Readable contrast in both themes", "Measured with APCA, warning under 55 Lc."),
   o("wrapped-libraries", "Radix and Base UI come through the components", "Not imported directly in pages."),
 ];

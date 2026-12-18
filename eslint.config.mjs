@@ -4,7 +4,7 @@ import nextPlugin from "@next/eslint-plugin-next";
 import reactHooks from "eslint-plugin-react-hooks";
 import outtrue from "outtrue";
 import { restrictedSyntax } from "./lib/lint/ff-checks.mjs";
-import { OUTTRUE_ON } from "./lib/lint/outtrue-on.mjs";
+import { OUTTRUE_ON, OUTTRUE_SHIPPED } from "./lib/lint/outtrue-on.mjs";
 
 // Fluid Functionalism's own checks live in lib/lint/ff-checks.mjs, which
 // /docs/guardrails reads too: one list for the linter and the page.
@@ -123,5 +123,15 @@ export default [
       },
     },
     rules: Object.fromEntries(OUTTRUE_ON.map((id) => [`outtrue/${id}`, "error"])),
+  },
+  {
+    files: ["registry/**/*.tsx"],
+    plugins: { outtrue },
+    // semantic-tokens-only leaves the primitives folder alone (it's where a
+    // theme maps its tokens), and here every component is a primitive.
+    // Pointing it at the shared libs instead checks every component that ships.
+    rules: Object.fromEntries(
+      OUTTRUE_SHIPPED.map((id) => [`outtrue/${id}`, ["error", { primitives: "registry/default/lib" }]]),
+    ),
   },
 ];

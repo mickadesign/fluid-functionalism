@@ -1,129 +1,112 @@
 "use client";
 
-import { useRef } from "react";
-import { cn } from "@/lib/utils";
-import { fontWeights } from "@/registry/default/lib/font-weight";
-import { useShape } from "@/lib/shape-context";
-import { useFluidHover, useRegisterFluidHoverItem } from "@/hooks/use-fluid-hover";
-import { FluidHoverHighlight } from "@/components/ui/fluid-hover-highlight";
-import { useIcon } from "@/lib/icon-context";
-import { surfaceClasses } from "@/registry/default/lib/surface-classes";
-import { guardrailUrl, type Guardrail } from "@/lib/docs/guardrails";
-
-/** One group of rules: a row per rule, each a link to the rule's own docs,
- *  under one fluid hover. */
-export function RuleList({ rules }: { rules: Guardrail[] }) {
-  const listRef = useRef<HTMLUListElement>(null);
-  const hover = useFluidHover(listRef);
-  const shape = useShape();
-  return (
-    <ul ref={listRef} className="relative -mx-3 flex flex-col gap-0.5" {...hover.handlers}>
-      <FluidHoverHighlight hover={hover} className={shape.bg} />
-      {rules.map((rule, i) => (
-        <RuleRow key={rule.id} rule={rule} index={i} registerItem={hover.registerItem} />
-      ))}
-    </ul>
-  );
-}
-
-function RuleRow({
-  rule,
-  index,
-  registerItem,
-}: {
-  rule: Guardrail;
-  index: number;
-  registerItem: (index: number, element: HTMLElement | null) => void;
-}) {
-  const ref = useRef<HTMLLIElement>(null);
-  useRegisterFluidHoverItem(registerItem, index, ref);
-  const shape = useShape();
-  return (
-    <li ref={ref} className="relative">
-      <a
-        href={guardrailUrl(rule)}
-        target="_blank"
-        rel="noopener noreferrer"
-        className={cn(
-          "flex flex-col gap-1 px-3 py-2.5 outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)] sm:flex-row sm:items-baseline sm:gap-4",
-          shape.bg,
-        )}
-      >
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-site-body text-foreground" style={{ fontVariationSettings: fontWeights.semibold }}>
-            {rule.name}
-          </span>
-          <span className="text-site-body text-muted-foreground">{rule.why}</span>
-        </span>
-        <span className="flex shrink-0 items-baseline gap-2 font-mono text-site-caption text-muted-foreground">
-          {rule.shipped && <span className="font-sans">Shipped</span>}
-          {rule.id}
-        </span>
-      </a>
-    </li>
-  );
-}
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardGroup,
+  CardHeader,
+  CardMedia,
+  CardTitle,
+} from "@/registry/default/card";
+import { CodeBlock } from "@/registry/default/code-block";
+import { useIcon, useIcons, type IconName } from "@/lib/icon-context";
 
 export interface OverviewRow {
   id: string;
   title: string;
   intro: string;
   count: number;
+  icon: IconName;
 }
 
-/** The page's first view: every group on one card, its count on the right,
- *  each row a jump to the group below. */
+/** The page's first view: every group as a row of one outlined CardGroup,
+ *  its count on the right, each row a jump to the group below. */
 export function GuardrailsOverview({ rows }: { rows: OverviewRow[] }) {
-  const listRef = useRef<HTMLUListElement>(null);
-  const hover = useFluidHover(listRef);
-  const shape = useShape();
+  const icons = useIcons();
+  const ChevronRight = useIcon("chevron-right");
   return (
-    <ul
-      ref={listRef}
-      className={cn("relative flex flex-col gap-0.5 p-1", shape.container, surfaceClasses(2, 2))}
-      {...hover.handlers}
-    >
-      <FluidHoverHighlight hover={hover} className={shape.bg} />
-      {rows.map((row, i) => (
-        <OverviewItem key={row.id} row={row} index={i} registerItem={hover.registerItem} />
+    <CardGroup orientation="inline" border="outlined">
+      {rows.map((row) => (
+        <Card key={row.id} href={`#${row.id}`} label={row.title}>
+          <CardMedia icon={icons[row.icon]} />
+          <CardHeader>
+            <CardTitle>{row.title}</CardTitle>
+            <CardDescription>{row.intro}</CardDescription>
+          </CardHeader>
+          <CardFooter className="pointer-events-none gap-2 text-site-body text-muted-foreground">
+            <span className="whitespace-nowrap tabular-nums">
+              {row.count} {row.count === 1 ? "rule" : "rules"}
+            </span>
+            <ChevronRight aria-hidden className="size-4 shrink-0" />
+          </CardFooter>
+        </Card>
       ))}
-    </ul>
+    </CardGroup>
   );
 }
 
-function OverviewItem({
-  row,
-  index,
-  registerItem,
-}: {
-  row: OverviewRow;
-  index: number;
-  registerItem: (index: number, element: HTMLElement | null) => void;
-}) {
-  const ref = useRef<HTMLLIElement>(null);
-  useRegisterFluidHoverItem(registerItem, index, ref);
-  const shape = useShape();
-  const ChevronRight = useIcon("chevron-right");
+export interface RuleView {
+  id: string;
+  name: string;
+  why: string;
+  url: string;
+  shipped?: boolean;
+  example?: { file: string; fix: string; html: string };
+}
+
+/** One group's rules: a card each, the do or don't over its why, and the
+ *  before/after under it. Not clickable, so no hover fill competes with the
+ *  code; the rule id is the link. */
+export function RuleCards({ rules }: { rules: RuleView[] }) {
   return (
-    <li ref={ref} className="relative">
-      <a
-        href={`#${row.id}`}
-        className={cn(
-          "flex items-center gap-4 px-3 py-2.5 outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]",
-          shape.bg,
-        )}
-      >
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-site-body text-foreground" style={{ fontVariationSettings: fontWeights.semibold }}>
-            {row.title}
-          </span>
-          <span className="text-site-body text-muted-foreground">{row.intro}</span>
-        </span>
-        <span className="shrink-0 whitespace-nowrap text-site-body text-muted-foreground tabular-nums">
-          {row.count} {row.count === 1 ? "rule" : "rules"}
-        </span>
-        <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-      </a>
-    </li>
+    <CardGroup border="outlined" fluidHover={false}>
+      {rules.map((rule) => (
+        <Card key={rule.id} className="pb-4">
+          <CardHeader>
+            <CardTitle>{rule.name}</CardTitle>
+            <CardDescription>{rule.why}</CardDescription>
+            <span className="flex flex-wrap items-baseline gap-x-2 pt-1 font-mono text-site-caption text-muted-foreground">
+              {rule.shipped && <span className="font-sans">Shipped</span>}
+              <a
+                href={rule.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-sm underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
+              >
+                {rule.id}
+              </a>
+            </span>
+          </CardHeader>
+          {rule.example && (
+            <CardContent>
+              <CodeBlock title={rule.example.file} code={rule.example.fix}>
+                <div className="rule-diff -mx-[1em]" dangerouslySetInnerHTML={{ __html: rule.example.html }} />
+              </CodeBlock>
+            </CardContent>
+          )}
+        </Card>
+      ))}
+    </CardGroup>
+  );
+}
+
+/** The rules left off, a card per reason with the rules it covers. */
+export function LeftOffCards({ groups }: { groups: { reason: string; why: string; ids: string[] }[] }) {
+  return (
+    <CardGroup border="outlined" fluidHover={false}>
+      {groups.map((group) => (
+        <Card key={group.reason} className="pb-4">
+          <CardHeader>
+            <CardTitle>{group.reason}</CardTitle>
+            <CardDescription>{group.why}</CardDescription>
+          </CardHeader>
+          <CardContent className="font-mono text-site-caption text-muted-foreground">
+            {group.ids.map((id) => `outtrue/${id}`).join(", ")}
+          </CardContent>
+        </Card>
+      ))}
+    </CardGroup>
   );
 }

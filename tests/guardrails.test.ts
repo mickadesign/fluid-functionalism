@@ -10,8 +10,9 @@ import { describe, expect, it } from "vitest";
 import { ESLint } from "eslint";
 import outtrue from "outtrue";
 import { FF_CHECKS } from "@/lib/lint/ff-checks.mjs";
-import { OUTTRUE_ON } from "@/lib/lint/outtrue-on.mjs";
+import { OUTTRUE_ON, OUTTRUE_SHIPPED } from "@/lib/lint/outtrue-on.mjs";
 import { GUARDRAIL_RULES, GUARDRAILS_NEXT, GUARDRAILS_OFF } from "@/lib/docs/guardrails";
+import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
 
 const root = new URL("..", import.meta.url).pathname;
 
@@ -61,10 +62,21 @@ describe("guardrails page", () => {
     const on = GUARDRAIL_RULES.filter((r) => r.source === "outtrue").map((r) => r.id.replace("outtrue/", ""));
     const next = GUARDRAILS_NEXT.map((r) => r.id.replace("outtrue/", ""));
     const off = GUARDRAILS_OFF.flatMap((g) => g.ids);
-    expect([...on].sort()).toEqual([...OUTTRUE_ON].sort());
+    expect([...on].sort()).toEqual([...OUTTRUE_ON, ...OUTTRUE_SHIPPED].sort());
     const all = [...on, ...next, ...off];
     expect(new Set(all).size).toBe(all.length);
     expect(all.sort()).toEqual(Object.keys(outtrue.rules).sort());
+  });
+
+  it("shows a before and after for every rule on the page", () => {
+    const listed = [...GUARDRAIL_RULES, ...GUARDRAILS_NEXT].map((r) => r.id);
+    expect(Object.keys(GUARDRAIL_EXAMPLES).sort()).toEqual([...listed].sort());
+    for (const id of listed) {
+      const lines = GUARDRAIL_EXAMPLES[id].diff.split("\n");
+      expect(lines.some((l) => l.startsWith("- ")), `${id} has no - line`).toBe(true);
+      expect(lines.some((l) => l.startsWith("+ ")), `${id} has no + line`).toBe(true);
+      expect(lines.every((l) => /^[-+ ] /.test(l)), `${id}: every line starts with "- ", "+ " or two spaces`).toBe(true);
+    }
   });
 
   it("writes copy the way the site does", () => {

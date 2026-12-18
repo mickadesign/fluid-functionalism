@@ -35,7 +35,8 @@ import {
   plainDescription,
 } from "@/lib/docs/install-brief";
 import { DEFAULT_SLUG } from "@/lib/starter/settings";
-import { GUARDRAIL_COUNT, GUARDRAIL_GROUPS, GUARDRAILS_NEXT, GUARDRAILS_OFF, guardrailUrl } from "@/lib/docs/guardrails";
+import { GUARDRAIL_COUNT, GUARDRAIL_GROUPS, GUARDRAILS_NEXT, GUARDRAILS_OFF, guardrailUrl, type Guardrail } from "@/lib/docs/guardrails";
+import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
 
 const REPO = "https://github.com/mickadesign/fluid-functionalism";
 const CRAFT = `${REPO}/blob/main/skills/fluid-functionalism/references/craft.md`;
@@ -185,6 +186,18 @@ function pageMarkdown(entry: DocEntry): string {
   return lines.join("\n") + "\n";
 }
 
+/** One rule: its do or don't, why, id and link, then the before/after. */
+function guardrailBlock(rule: Guardrail): string[] {
+  const example = GUARDRAIL_EXAMPLES[rule.id];
+  return [
+    `### ${rule.name}`,
+    "",
+    `${rule.why} \`${rule.id}\`${rule.shipped ? " (shipped)" : ""} ${guardrailUrl(rule)}`,
+    "",
+    ...(example ? ["```diff", example.diff, "```", ""] : []),
+  ];
+}
+
 function guardrailsMarkdown(entry: DocEntry): string {
   const lines = [
     "# Guardrails",
@@ -196,13 +209,10 @@ function guardrailsMarkdown(entry: DocEntry): string {
   ];
   for (const group of GUARDRAIL_GROUPS) {
     lines.push(`## ${group.title}`, "", group.intro, "");
-    for (const rule of group.rules) {
-      lines.push(`- ${rule.name}: ${rule.why} \`${rule.id}\`${rule.shipped ? " (shipped)" : ""} ${guardrailUrl(rule)}`);
-    }
-    lines.push("");
+    for (const rule of group.rules) lines.push(...guardrailBlock(rule));
   }
   lines.push("## Next", "", "Rules the code doesn't pass yet. Each goes on once it does.", "");
-  for (const rule of GUARDRAILS_NEXT) lines.push(`- ${rule.name}: ${rule.why} \`${rule.id}\``);
+  for (const rule of GUARDRAILS_NEXT) lines.push(...guardrailBlock(rule));
   lines.push("", "## Left off", "");
   for (const group of GUARDRAILS_OFF) {
     lines.push(`- ${group.reason}: ${group.why} ${group.ids.map((id) => `\`outtrue/${id}\``).join(", ")}`);
