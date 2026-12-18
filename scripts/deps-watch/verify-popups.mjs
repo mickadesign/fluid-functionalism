@@ -310,7 +310,7 @@ for (const flavor of flavors) {
     await run("color picker: Escape", "base", () =>
       closeCase({
         path: "/docs/color-picker",
-        open: () => page.locator("button[aria-haspopup]").first().click(),
+        open: () => page.locator("button[aria-haspopup]:visible").first().click(),
         popup: { selector: '[role="menu"], [role="dialog"]' },
         close: () => page.keyboard.press("Escape"),
       }),
