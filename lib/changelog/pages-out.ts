@@ -23,8 +23,8 @@ export const PAGES_OUT: Record<string, string> = {
   "code-block": "2026-11-15",
   icons: "2026-12-07",
   "table-of-contents": "2026-12-14",
-  autocomplete: "2026-12-16",
-  kbd: "2026-12-16",
-  "number-field": "2026-12-16",
-  toolbar: "2026-12-16",
+  autocomplete: "2026-12-18",
+  kbd: "2026-12-18",
+  "number-field": "2026-12-18",
+  toolbar: "2026-12-18",
 };
