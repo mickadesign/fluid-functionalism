@@ -93,10 +93,19 @@ export const skillEntry: SystemEntry = {
   description: "Gives your coding agent the components and the craft behind them, then puts both to work on your project.",
 };
 
+/** The guardrails page: every lint rule the repo runs, from
+ *  lib/docs/guardrails.ts. Not a registry item, so it stays out of
+ *  `systemList` like the skill page. */
+export const guardrailsEntry: SystemEntry = {
+  slug: "guardrails",
+  name: "Guardrails",
+  description: "The dos and don’ts of the system, as lint rules that check every change before it ships.",
+};
+
 /** The sidebar's System group, in its order: the listed systems plus the
  *  skill page, alphabetical like the rest of the list. An unlisted system
  *  stays in `systemList`, which its own page and install prompt read. */
-export const systemNavList: SystemEntry[] = [...systemList, skillEntry]
+export const systemNavList: SystemEntry[] = [...systemList, skillEntry, guardrailsEntry]
   .filter((s) => !UNLISTED_SLUGS.has(s.slug))
   .sort((a, b) => a.name.localeCompare(b.name));
 

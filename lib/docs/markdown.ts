@@ -14,6 +14,7 @@ import {
   UNLISTED_SLUGS,
   systemList,
   skillEntry,
+  guardrailsEntry,
   type ComponentEntry,
   type SystemEntry,
 } from "@/lib/docs/components";
@@ -34,6 +35,7 @@ import {
   plainDescription,
 } from "@/lib/docs/install-brief";
 import { DEFAULT_SLUG } from "@/lib/starter/settings";
+import { GUARDRAIL_COUNT, GUARDRAIL_GROUPS, GUARDRAILS_NEXT, GUARDRAILS_OFF, guardrailUrl } from "@/lib/docs/guardrails";
 
 const REPO = "https://github.com/mickadesign/fluid-functionalism";
 const CRAFT = `${REPO}/blob/main/skills/fluid-functionalism/references/craft.md`;
@@ -44,13 +46,16 @@ const SUMMARY =
 const FONT_LINE =
   'Load Inter with its `opsz` axis as well as `wght` (with next/font: `Inter({ subsets: ["latin"], axes: ["opsz"] })`), so labels change weight without changing width.';
 
-type DocEntry = (SystemEntry | ComponentEntry) & { kind: "system" | "component" | "skill" };
+type DocEntry = (SystemEntry | ComponentEntry) & { kind: "system" | "component" | "skill" | "guardrails" };
 
 /** Every doc page that has a Markdown version, in sidebar order. */
 export const MARKDOWN_PAGES: DocEntry[] = [
-  ...[...systemList, skillEntry]
+  ...[...systemList, skillEntry, guardrailsEntry]
     .sort((a, b) => a.name.localeCompare(b.name))
-    .map((e) => ({ ...e, kind: e === skillEntry ? ("skill" as const) : ("system" as const) })),
+    .map((e) => ({
+      ...e,
+      kind: e === skillEntry ? ("skill" as const) : e === guardrailsEntry ? ("guardrails" as const) : ("system" as const),
+    })),
   ...componentEntries.map((e) => ({ ...e, kind: "component" as const })),
 ];
 
@@ -66,7 +71,9 @@ export function markdownUrl(slug: string): string {
 export function docMarkdown(slug: string): string | null {
   const entry = MARKDOWN_PAGES.find((e) => e.slug === slug);
   if (!entry) return null;
-  return entry.kind === "skill" ? skillMarkdown(entry) : pageMarkdown(entry);
+  if (entry.kind === "skill") return skillMarkdown(entry);
+  if (entry.kind === "guardrails") return guardrailsMarkdown(entry);
+  return pageMarkdown(entry);
 }
 
 /** /llms.txt, and /docs.md: what the library is, how to install it, and
@@ -176,6 +183,32 @@ function pageMarkdown(entry: DocEntry): string {
     `The exact behaviors and values behind ${name} ship in the Fluid Functionalism skill: \`npx skills add mickadesign/fluid-functionalism\`. Read them without installing: ${CRAFT}#${slug}`,
   );
   return lines.join("\n") + "\n";
+}
+
+function guardrailsMarkdown(entry: DocEntry): string {
+  const lines = [
+    "# Guardrails",
+    "",
+    `> ${plainDescription(entry.description)}`,
+    "",
+    `${GUARDRAIL_COUNT} ESLint rules check every change to Fluid Functionalism. Each one below is a do or a don't, the rule that enforces it, and why. Rules marked (shipped) run on the components that install into your project. Live page: ${SITE}/docs/guardrails`,
+    "",
+  ];
+  for (const group of GUARDRAIL_GROUPS) {
+    lines.push(`## ${group.title}`, "", group.intro, "");
+    for (const rule of group.rules) {
+      lines.push(`- ${rule.name}: ${rule.why} \`${rule.id}\`${rule.shipped ? " (shipped)" : ""} ${guardrailUrl(rule)}`);
+    }
+    lines.push("");
+  }
+  lines.push("## Next", "", "Rules the code doesn't pass yet. Each goes on once it does.", "");
+  for (const rule of GUARDRAILS_NEXT) lines.push(`- ${rule.name}: ${rule.why} \`${rule.id}\``);
+  lines.push("", "## Left off", "");
+  for (const group of GUARDRAILS_OFF) {
+    lines.push(`- ${group.reason}: ${group.why} ${group.ids.map((id) => `\`outtrue/${id}\``).join(", ")}`);
+  }
+  lines.push("");
+  return lines.join("\n");
 }
 
 function skillMarkdown(entry: DocEntry): string {

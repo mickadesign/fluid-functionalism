@@ -107,7 +107,7 @@ describe("docs pages", () => {
     }
   });
 
-  it("every public docs page is listed; the skill page is navigation only", async () => {
+  it("every public docs page is listed; the skill and guardrails pages are navigation only", async () => {
     const { componentList, componentEntries, UNLISTED_SLUGS, systemList, systemNavList } = await import(
       "../lib/docs/components.ts"
     );
@@ -120,13 +120,16 @@ describe("docs pages", () => {
     const pages = readdirSync(join(ROOT, "app/docs"), { withFileTypes: true })
       .filter((e) => e.isDirectory() && existsSync(join(ROOT, "app/docs", e.name, "page.tsx")))
       .map((e) => e.name);
-    // The skill page sits in the sidebar's System group but is not a
-    // registry item, so it stays out of systemList (which feeds the README
-    // install table and the install prompts).
-    expect(pages).toContain("skill");
-    expect(listed.has("skill")).toBe(false);
-    expect(systemNavList.some((e) => e.slug === "skill")).toBe(true);
-    for (const page of pages.filter((slug) => slug !== "skill")) {
+    // The skill and guardrails pages sit in the sidebar's System group but
+    // are not registry items, so they stay out of systemList (which feeds
+    // the README install table and the install prompts).
+    const NAV_ONLY = ["skill", "guardrails"];
+    for (const slug of NAV_ONLY) {
+      expect(pages).toContain(slug);
+      expect(listed.has(slug)).toBe(false);
+      expect(systemNavList.some((e) => e.slug === slug)).toBe(true);
+    }
+    for (const page of pages.filter((slug) => !NAV_ONLY.includes(slug))) {
       expect(listed.has(page), `app/docs/${page} is not in componentEntries/systemList`).toBe(true);
     }
   });
