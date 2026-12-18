@@ -79,6 +79,7 @@ export const CUSTOM_ITEMS = new Set([
   "popup",
   "omit",
   "key-cap",
+  "shortcut",
   "use-keyboard-nav-gate",
   // themes (cssVars/css-only items: the elevation surface ladder and the
   // shared interaction/focus tokens)
@@ -112,6 +113,9 @@ export const CUSTOM_ITEMS = new Set([
   "field",
   "file-thumbnail",
   "input",
+  "toolbar",
+  "number-field",
+  "kbd",
   "input-copy",
   "input-group",
   "input-message",
