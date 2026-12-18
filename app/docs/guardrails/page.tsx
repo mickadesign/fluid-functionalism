@@ -9,7 +9,7 @@ import {
   GUARDRAILS_OFF,
   type GuardrailSource,
 } from "@/lib/docs/guardrails";
-import { RuleList } from "./rule-list";
+import { GuardrailsOverview, RuleList, type OverviewRow } from "./rule-list";
 
 const count = (source: GuardrailSource) => GUARDRAIL_RULES.filter((r) => r.source === source).length;
 
@@ -22,9 +22,19 @@ const SOURCES = [
   `${count("TypeScript")} from TypeScript`,
 ].join(", ");
 
+const slug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+
+const OFF_COUNT = GUARDRAILS_OFF.reduce((n, g) => n + g.ids.length, 0);
+
+const OVERVIEW: OverviewRow[] = [
+  ...GUARDRAIL_GROUPS.map((g) => ({ id: slug(g.title), title: g.title, intro: g.intro, count: g.rules.length })),
+  { id: "next", title: "Next", intro: "Rules our own code doesn’t pass yet.", count: GUARDRAILS_NEXT.length },
+  { id: "left-off", title: "Left off", intro: "Rules we tried and turned off, and why.", count: OFF_COUNT },
+];
+
 function GroupHeader({ index, title, intro }: { index: number; title: string; intro: string }) {
   return (
-    <div className="flex flex-col gap-2">
+    <div id={slug(title)} className="flex scroll-mt-6 flex-col gap-2">
       <span className="font-mono text-site-caption text-muted-foreground">{String(index).padStart(2, "0")}</span>
       <DocSectionTitle>{title}</DocSectionTitle>
       <p className="text-site-body text-muted-foreground">{intro}</p>
@@ -41,6 +51,10 @@ export default function GuardrailsDoc() {
       description="The dos and don’ts of the system, as lint rules that check every change before it ships."
       intro={`${GUARDRAIL_COUNT} rules check every change: ${SOURCES}. Every component you install was built against them, and the list grows as the system does.`}
     >
+      <DocSection>
+        <GuardrailsOverview rows={OVERVIEW} />
+      </DocSection>
+
       {GUARDRAIL_GROUPS.map((group, i) => (
         <DocSection key={group.title}>
           <GroupHeader index={i + 1} title={group.title} intro={group.intro} />
@@ -61,7 +75,7 @@ export default function GuardrailsDoc() {
         <GroupHeader
           index={GUARDRAIL_GROUPS.length + 2}
           title="Left off"
-          intro={`${GUARDRAILS_OFF.reduce((n, g) => n + g.ids.length, 0)} rules we tried and turned off, and why.`}
+          intro={`${OFF_COUNT} rules we tried and turned off, and why.`}
         />
         <dl className="flex flex-col gap-4">
           {GUARDRAILS_OFF.map((group) => (
