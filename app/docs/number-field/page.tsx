@@ -63,7 +63,7 @@ export default function NumberFieldDoc() {
     <DocPage
       title="NumberField"
       slug="number-field"
-      description="A numeric field in the Input's hairline, with steppers, a scrub label and Intl formatting."
+      description="A numeric field in the Input’s hairline, with steppers, a scrub label and Intl formatting."
     >
       <DocSection title="Basic">
         <ComponentPreview code={basicCode}>
