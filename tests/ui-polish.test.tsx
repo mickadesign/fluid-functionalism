@@ -12,7 +12,7 @@
  *   a searchable Dropdown;
  * - the file-remove badge never takes taps while hidden, and shows on touch.
  */
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
@@ -46,6 +46,15 @@ import {
 } from "@/registry/default/command-menu";
 import { InputMessage } from "@/registry/default/input-message";
 import { readMacPlatform } from "@/lib/docs/site-settings";
+
+// The file-remove tests attach a PDF, which starts a thumbnail render in the
+// background. These tests only read the badge, so pdf.js stays out: its fake
+// worker calls Promise.try, which Node 22 does not have.
+vi.mock("pdfjs-dist", () => ({
+  version: "0.0.0",
+  GlobalWorkerOptions: { workerSrc: "" },
+  getDocument: () => ({ promise: Promise.reject(new Error("pdf.js is mocked")) }),
+}));
 
 afterEach(cleanup);
 
