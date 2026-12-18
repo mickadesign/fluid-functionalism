@@ -108,12 +108,12 @@ const NavItem = forwardRef<HTMLAnchorElement, NavItemProps>(
           >
             {label}
             {isUpdated ? (
-              <span className="inline-block ml-2 size-1.5 rounded-full bg-blue-500 align-middle" />
+              <span className="inline-block ml-2 size-1.5 rounded-full bg-[var(--fluid-accent,#6B97FF)] align-middle" />
             ) : isNew ? (
               <span
                 className={cn(
                   "inline-block ml-2 size-1.5 rounded-full align-middle",
-                  dotColorClass ?? "bg-blue-500"
+                  dotColorClass ?? "bg-[var(--fluid-accent,#6B97FF)]"
                 )}
               />
             ) : null}

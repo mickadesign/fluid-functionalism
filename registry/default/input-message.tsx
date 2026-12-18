@@ -263,12 +263,13 @@ function FilePreviewTile({ file, onRemove, size, isTouch }: FilePreviewTileProps
             onRemove();
           }}
           aria-label={`Remove ${file.name}`}
-          // Force the light-mode palette (dark circle + white X) regardless
-          // of theme — the close badge needs to read as a "delete affordance"
-          // over arbitrary image/PDF content, so it sits at a fixed contrast
-          // instead of flipping with the surrounding surface.
+          // A dark circle and white X whatever the theme: the close badge
+          // reads as a "delete affordance" over arbitrary image/PDF content,
+          // so it keeps one contrast instead of flipping with the surface.
+          // Black and white, not theme tokens, because the media under it
+          // has no theme.
           className={cn(
-            "absolute top-1 right-1 w-5 h-5 rounded-full bg-neutral-900 text-white transition-opacity duration-80 flex items-center justify-center cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]",
+            "absolute top-1 right-1 w-5 h-5 rounded-full bg-black/90 text-white transition-opacity duration-80 flex items-center justify-center cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]",
             // The 20px badge takes taps across a 32px square (a pseudo-element
             // that stays inside the tile's corner).
             "before:absolute before:-inset-1.5",
