@@ -5,7 +5,7 @@
   "description": "Free-text field that suggests as you type: the rest of the best match shows inline after the caret with a Tab cap, rows draw the match heavier, a keyboard path marked by ↓ and ↵, fluid hover, spring-animated popover, limit with an N more line, and async loading. Base UI flavor.",
   "dependencies": [
     "@base-ui/react@^1.9.0",
-    "motion",
+    "motion@^15.0.3",
     "lucide-react"
   ],
   "registryDependencies": [

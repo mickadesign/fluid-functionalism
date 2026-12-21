@@ -4,7 +4,7 @@
   "title": "Accordion (Base UI)",
   "description": "Collapsible accordion with animated height transitions, spring-animated chevron, and fluid hover in grouped mode. Base UI flavor.",
   "dependencies": [
-    "motion@^15.0.2",
+    "motion@^15.0.3",
     "@base-ui/react@^1.9.0",
     "lucide-react"
   ],

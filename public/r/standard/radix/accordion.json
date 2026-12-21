@@ -4,7 +4,7 @@
   "title": "Accordion",
   "description": "Collapsible accordion with animated height transitions, spring-animated chevron, and fluid hover in grouped mode. Built on Radix UI Accordion.",
   "dependencies": [
-    "motion@^15.0.2",
+    "motion@^15.0.3",
     "@radix-ui/react-accordion",
     "lucide-react"
   ],
