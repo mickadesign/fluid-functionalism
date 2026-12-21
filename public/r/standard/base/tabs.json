@@ -4,7 +4,7 @@
   "title": "Tabs",
   "description": "Horizontal tab navigation with fluid hover, animated pill selection indicator, and fluid font-weight transitions. Base UI flavor.",
   "dependencies": [
-    "@base-ui/react@^1.9.0",
+    "@base-ui/react@^1.10.0",
     "motion@^14.14.0",
     "lucide-react@^0.577.0"
   ],

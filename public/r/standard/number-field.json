@@ -4,7 +4,7 @@
   "title": "Number Field",
   "description": "Numeric field in the Input's hairline: inset minus and plus buttons that repeat while held, a label you drag sideways to scrub, Shift and Alt step sizes, and Intl.NumberFormat display (currency, percent, units) that typed text is parsed back through.",
   "dependencies": [
-    "lucide-react"
+    "lucide-react@^0.577.0"
   ],
   "registryDependencies": [
     "utils",

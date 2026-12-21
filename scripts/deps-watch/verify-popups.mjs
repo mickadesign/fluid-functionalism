@@ -152,7 +152,10 @@ for (const flavor of flavors) {
   let errors = [];
   page.on("pageerror", (error) => errors.push(String(error).split("\n")[0]));
   page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text().split("\n")[0]);
+    if (message.type() !== "error") return;
+    // Vercel's analytics scripts only exist on Vercel, so `next start` 404s them.
+    if (message.location()?.url?.includes("/_vercel/")) return;
+    errors.push(message.text().split("\n")[0]);
   });
 
   const go = async (path) => {

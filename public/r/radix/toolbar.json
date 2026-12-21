@@ -4,7 +4,7 @@
   "title": "Toolbar",
   "description": "A row or column of related controls with one tab stop: arrows, Home and End move between items, one fluid hover fill glides under the pointer, icon buttons name themselves with a tooltip, and typed groups make single or multiple toggles.",
   "dependencies": [
-    "motion"
+    "motion@^14.14.0"
   ],
   "registryDependencies": [
     "utils",
