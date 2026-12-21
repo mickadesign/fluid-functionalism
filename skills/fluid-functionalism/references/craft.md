@@ -24,6 +24,7 @@ Systems first — their craft applies across every component below.
 - [Icons (icons-fluid)](#icons)
 - [Accordion](#accordion)
 - [AskUserQuestions](#ask-user-questions)
+- [Autocomplete](#autocomplete)
 - [Badge](#badge)
 - [Banner](#banner)
 - [Breadcrumb](#breadcrumb)
@@ -48,6 +49,8 @@ Systems first — their craft applies across every component below.
 - [InputCopy](#input-copy)
 - [InputGroup](#input-group)
 - [InputMessage](#input-message)
+- [Kbd](#kbd)
+- [NumberField](#number-field)
 - [RadioGroup](#radio-group)
 - [Select](#select)
 - [Sidebar](#sidebar)
@@ -59,6 +62,7 @@ Systems first — their craft applies across every component below.
 - [Textarea](#textarea)
 - [ThinkingIndicator](#thinking-indicator)
 - [ThinkingSteps](#thinking-steps)
+- [Toolbar](#toolbar)
 - [Tooltip](#tooltip)
 - [Queued message stack (queued-stack)](#queued-stack)
 - [App Sidebar (sidebar-app)](#sidebar-app)
@@ -204,6 +208,16 @@ Systems first — their craft applies across every component below.
 - A11y structure: the visible rows carry role radio/checkbox with a roving tabindex (one tab stop — first selected row, else first row), while hidden sr-only Base UI primitives carry the group plumbing; every keyboard query is scoped to `[data-fluid-hover-index]` because a bare role selector would also match the hidden primitive and land arrow focus on invisible controls.
 - Question changes restore keyboard focus to the new question's first row only when the user was actually keyboard-driving (the component's own focusedIndexRef is the modality signal, since the DOM can't distinguish); restoring after a mouse click would leave the ring stuck on screen.
 - Footer Back/Skip show ←/→ icons as keyboard hints on desktop only — mobile has no equivalent keys — while the inline per-row submit arrows stay everywhere because "those are tap affordances, not keyboard hints"; the single-select submit arrow overlays the numbered chip on hover/focus (chipPosition "left" moves it to its own right-edge slot so the action stays where the eye expects).
+
+<a id="autocomplete"></a>
+## Autocomplete
+
+- Free text, not a pick: the value is what was typed, and a suggestion only fills the field. Nothing is highlighted until an arrow key asks, so Enter on a plain query keeps the typed text (and still submits a form); Enter on an arrowed-to row fills it.
+- Inline completion: the rest of the best match is drawn muted right after the caret with a Tab cap (an overlay, not text in the input, so the value stays what was typed). The overlay repeats the typed text invisibly to land the rest exactly at the caret, shares the input's font-variation-settings through their wrapper, and steps aside when the text overflows the field. Tab, or ArrowRight at the end of the text, takes it. A row arrowed onto previews that row's completion; a pointer resting on a row does not change it.
+- Ranking: labels that start with the query come first, so the top row is always the one the completion finishes. `filter={null}` hands ranking to the consumer for async results.
+- Rows draw the matched substring at the semibold token (weight, not color: the row's color already says highlighted, and the token's opsz holds the width). One fixed key slot per row: ↵ on the active row. The keyboard path into the list, a muted ↓, sits at the field's end (not on the first row) while the list is on show and nothing is highlighted; its slot is kept while hidden so the field never changes width.
+- Everything else is Combobox's popup: same chrome (Elevated, popupMotionClass, ScrollArea with scroll-fade), fluid hover that snaps during filter reflow, the popup holding its last height when nothing matches, the field staying live under a PopupShield. The field itself is Input's hairline (fixed border, hover fill, neutral focus border that wins over the error tint).
+- Loading lives in the field, not the popup: while `loading`, the leading icon crossfades to a spinner after 150ms (a fast answer never flashes it; with no icon the spinner takes the trailing slot), the input carries aria-busy, the last results stay on show until the new ones land, and a list with nothing in yet waits closed rather than opening on a bare "Searching…" row. Empty waits for loading too. AutocompleteStatus shows "N more" when `limit` cut the list. A click on the field opens its matches, so a field that already holds text shows them without typing.
 
 <a id="badge"></a>
 ## Badge
@@ -687,6 +701,27 @@ Systems first — their craft applies across every component below.
 - MessageScrollerButton is mounted only while the view is away from the end: it enters on spring.moderate (opacity, scale 0.9, 4px rise) and leaves on the quicker exit, so there is never a dead button to tab to. The scrolling region itself is focusable, labelled, and shows the focus ring inset. The content is a `role="log"`: pass it `aria-busy` while a reply streams, so the reply is read once complete and not chunk by chunk.
 - With the AI SDK's `useChat`: map `message.parts`. A `text` part is a ChatMessage; a `file` part goes straight into ChatMessage `files`; a `reasoning` part is a ThinkingSteps with `running={part.state === "streaming"}`; a tool part with an `approval` is a Confirmation answering with `addToolApprovalResponse`, its `state` read back from `approval.approved` so the banner stays once answered. `status` passes straight to InputMessage and `stop` to `onStop`; show ThinkingIndicator while status is `submitted`. `sendMessage` takes a FileList, not File[]: convert the composer's files through a DataTransfer.
 
+<a id="kbd"></a>
+## Kbd
+
+- Every cap is the library's one KeyCap: 18px high, 2px corners, a foreground/8 fill and no outline, mono 11px for letters and the sans face for glyphs (⌘ ↵ ←) so they draw at letter size. The inverted tone (background/15) is the same cap on a tooltip, a toast or a primary button.
+- A shortcut is written once, in the syntax CommandMenu uses: "mod+shift+p". KbdGroup draws it ⌘⇧P on a Mac and Ctrl Shift P elsewhere, and useKeyboardShortcut listens for the same string, so the caps shown and the key handled cannot disagree.
+- The server can't see the platform, so it draws ⌘ unless a ShortcutPlatform (CommandMenuPlatform is the same provider) passes the request's platform; each cap silences its own hydration mismatch for the visitor whose guess was wrong.
+- useKeyboardShortcut lets a combo with a modifier fire inside text fields and keeps a bare key ("/") out of them, so typing never triggers it. Without a scope it answers anywhere except inside a data-keyboard-scope region, whose keys stay its own; with scope it listens only while focus is inside that element. Repeats from a held key are ignored unless repeat is set.
+
+<a id="number-field"></a>
+## NumberField
+
+- The field is Input's own: it reuses inputClasses (hairline, hover fill, neutral focus border, focus beats aria-invalid) and the ladder's height, px and field text, plus tabular-nums so a stepped value never moves its neighbors.
+- The − and + buttons copy Input type=number: 28px buttons 4px from the right edge (24px, 2px compact) with corners nested inside the field's, out of the tab order (arrow keys already step), active:bg-active under the press. Each disables at its bound instead of doing nothing.
+- The 2 buttons share one fluid hover fill (useFluidHover on axis x, radius nested like theirs) that glides from − to + instead of each lighting its own; a button at its bound is skipped, so the fill never lands on a disabled one. Steppers placed outside NumberFieldGroup fall back to their own hover:bg-hover.
+- A button steps on pointerdown, not click, with preventDefault on pointerdown and mousedown, so focus stays in the input and the same press starts the repeat: one step, then after 400ms one every 60ms until pointerup, pointercancel or window blur. A click with detail 0 (assistive tech) steps once.
+- Steps land on the grid of the step used, counted from min (or 0): from 12 with step 5, + gives 15 and − gives 10. Shift takes largeStep (10 × step) and Alt smallStep (step / 10), on the keys, the buttons and the scrub alike; PageUp / PageDown take the large step, Home / End jump to min / max when set.
+- The value is a number; the text is Intl.NumberFormat of it. Typed text stays a draft until blur or Enter, then is parsed in the field's locale (group separators, currency symbols, units and % dropped; a percent format reads 50 as 0.5), rounded to the fraction digits the format shows, and clamped. Text that is not a number goes back to the last value; Escape drops the draft. An arrow key or a scrub starts from the pending draft.
+- The locale defaults to en-US rather than the runtime's, so the server and the browser render the same text and hydration never replays.
+- NumberFieldScrubArea is the label itself (htmlFor the input): drag it sideways to scrub, one step per 4px of accumulated movement, under pointer capture with an ew-resize cursor and touch-pan-y so vertical swipes still scroll. The label goes muted → foreground on hover and semibold while scrubbing, over an invisible semibold ghost in the same grid cell, so the weight change never shifts the field. A drag swallows the label's closing click; a plain click focuses the input like any label.
+- role=spinbutton on a text input (inputMode numeric or decimal when min ≥ 0) with aria-valuenow, min, max and aria-valuetext set to the formatted text; a hidden input carries the value for forms when name is set.
+
 <a id="radio-group"></a>
 ## RadioGroup
 
@@ -831,6 +866,17 @@ Systems first — their craft applies across every component below.
 - A panel that is already open at mount SNAPs (duration 0) to its first measured pixel target instead of springing — the auto→pixel hand-off would otherwise animate on load; later opens spring normally with `bounce: 0` because "pure height looks better without overshoot".
 - Each step's icon column is a fixed 14px cell with a 1px connector line stretching from below the icon to the step's bottom; `isLast` hides the line so the rail terminates cleanly.
 - Source badges enter with a blur(4px)→0 + scale 0.85→1 + fade on spring.moderate, staggerable via per-badge `delay` (docs use 0.05s increments); step images use the same blur-in without the scale, plus a 1px inset pure-black/pure-white 10% outline so screenshots keep a visible edge on either theme.
+
+<a id="toolbar"></a>
+## Toolbar
+
+- One tab stop for the whole toolbar: the item focused last, else the first enabled one. Left and Right (Up and Down when vertical) move focus, Home and End jump to the ends, loop wraps, disabled items are skipped. Tab indexes are written to the DOM and a MutationObserver keeps exactly one stop as items come, go or get disabled. Keys typed into a field inside the toolbar stay the field's.
+- Items are the library's ghost Button, so they press, thicken their icons and show key caps like every button; any element with data-toolbar-item joins the focus ring.
+- One fluid hover scope per toolbar, its axis along the orientation, items 2px apart (gap-0.5) so the seam holds and the fill glides. The button's own hover fill steps aside inside a toolbar (its press and held fills stay), so there is never a second fill under the pointer.
+- A pressed toggle takes no part in hover: the fill hides over it, and the next item lit fades in fresh instead of sliding across it. Pressed toggles use Button's active look (bg-active) with foreground text.
+- Icon buttons name themselves with label: it is their aria-label and their tooltip, with shortcut as key caps in the bubble. Every tooltip in a toolbar shares one TooltipGroup on one side (tooltipSide: top, or right when vertical), so the bubble never glides across the buttons.
+- ToolbarGroup type="single" is a radio group (role radiogroup, items role radio with aria-checked) that never empties; multiple uses aria-pressed. Separators are 1px hairlines, 20px long (16px compact) with 4px either side, turned to the orientation.
+- variant="outline" frames the items 4px in with a hairline, its corners the items' radius plus 5px (pill stays a full pill); ghost draws nothing, for a toolbar inside another surface.
 
 <a id="tooltip"></a>
 ## Tooltip

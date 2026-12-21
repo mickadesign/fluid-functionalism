@@ -124,7 +124,7 @@ export function buildTableOfContentsPlaygroundCode(o: PlayState): string {
   ].join("\n");
 }
 
-function Stage({ side, levels, compact = false }: PlayState & { compact?: boolean }) {
+function Stage({ side, levels, fill = false }: PlayState & { fill?: boolean }) {
   const article = useRef<HTMLDivElement>(null);
   const items = useHeadings(article, SELECTOR[levels]);
   const typesetCompact = useSizeVariant() === "compact";
@@ -136,10 +136,24 @@ function Stage({ side, levels, compact = false }: PlayState & { compact?: boolea
     immediatelyRender: false,
     editorProps,
   });
+  const rail = (
+    <TableOfContents
+      side={side}
+      className={cn(
+        "absolute top-1/2 -translate-y-1/2",
+        fill && "pointer-events-auto",
+        side === "left" ? "left-6" : "right-6"
+      )}
+      items={items}
+    />
+  );
   return (
-    <div className={cn("relative w-full", compact ? "h-[300px]" : "h-[420px]")}>
+    <div className={cn("relative w-full", fill ? "h-full" : "h-[420px]")}>
       <div
-        className={cn("h-full overflow-y-auto py-10", compact ? "px-14" : "px-16 sm:px-24")}
+        className={cn(
+          "h-full overflow-y-auto",
+          fill ? "px-14 py-16" : "px-16 py-10 sm:px-24"
+        )}
       >
         <div
           ref={article}
@@ -157,14 +171,15 @@ function Stage({ side, levels, compact = false }: PlayState & { compact?: boolea
           )}
         </div>
       </div>
-      <TableOfContents
-        side={side}
-        className={cn(
-          "absolute top-1/2 -translate-y-1/2",
-          side === "left" ? "left-6" : "right-6"
-        )}
-        items={items}
-      />
+      {fill ? (
+        // The page scrolls edge to edge; the rail keeps to the text column's
+        // margin, where it sits on a real page.
+        <div className="pointer-events-none absolute inset-y-0 left-1/2 w-full max-w-[35rem] -translate-x-1/2">
+          {rail}
+        </div>
+      ) : (
+        rail
+      )}
     </div>
   );
 }
@@ -207,7 +222,8 @@ export function TableOfContentsPlayground({ children }: PlaygroundProps) {
 
   return children({
     preview: <Stage {...state} />,
-    demoPreview: <Stage {...state} compact />,
+    demoPreview: <Stage {...state} fill />,
+    demoFill: true,
     controls,
     code: buildTableOfContentsPlaygroundCode(state),
   });

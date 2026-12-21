@@ -31,6 +31,7 @@ export const SYSTEMS = [
 export const COMPONENTS = [
   ["accordion", "Accordion"],
   ["ask-user-questions", "AskUserQuestions"],
+  ["autocomplete", "Autocomplete"],
   ["badge", "Badge"],
   ["banner", "Banner"],
   ["breadcrumb", "Breadcrumb"],
@@ -55,6 +56,8 @@ export const COMPONENTS = [
   ["input-copy", "InputCopy"],
   ["input-group", "InputGroup"],
   ["input-message", "InputMessage"],
+  ["kbd", "Kbd"],
+  ["number-field", "NumberField"],
   ["radio-group", "RadioGroup"],
   ["select", "Select"],
   ["sidebar", "Sidebar"],
@@ -66,6 +69,7 @@ export const COMPONENTS = [
   ["textarea", "Textarea"],
   ["thinking-indicator", "ThinkingIndicator"],
   ["thinking-steps", "ThinkingSteps"],
+  ["toolbar", "Toolbar"],
   ["tooltip", "Tooltip"],
 ];
 export const BLOCKS = [

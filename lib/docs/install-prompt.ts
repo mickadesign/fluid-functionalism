@@ -3,10 +3,10 @@ import { installUrl, DUAL_FLAVOR_SLUGS, FLUID_HOVER_SLUGS, type Base } from "@/l
 import { PROMPT_ENTRIES, type PromptEntry } from "@/lib/docs/prompt-entries";
 import { decodePreset, type PresetComponentDef } from "@/lib/preset/components";
 import { PRESET_OUTLINES } from "@/lib/preset/outlines";
-import { SETTING_LABELS, describeSettings } from "@/lib/starter/install";
+import { SETTING_LABELS } from "@/lib/starter/install";
 import { starterSlug, type StarterSettings } from "@/lib/starter/settings";
 import type { HeadingFont, HoverMode } from "@/lib/docs/site-settings";
-import { googleFontWeights, nearestGoogleFontWeight, type GoogleFont } from "@/lib/docs/google-fonts";
+import { WEIGHT_NAMES, googleFontWeights, nearestGoogleFontWeight, type GoogleFont } from "@/lib/docs/google-fonts";
 import { ACCENT_PRESETS, DEFAULT_ACCENT, accentCss } from "@/lib/accent";
 import {
   SITE,
@@ -251,6 +251,30 @@ function headingLines(heading: StarterHeading): string[] {
   ];
 }
 
+/** The settings in one sentence, word for word what the site's settings
+ *  panel reads, so the prompt opens with what the visitor just read: "Start
+ *  a new React app with a system theme, blue accents, Inter headings, sharp
+ *  corners at default size, Fluid Functionalism icons and fluid hover, built
+ *  on Base UI." A Google font adds its weight after the headings. */
+export function starterSentence(
+  settings: StarterSettings,
+  heading?: StarterHeading,
+  customAccent: string | null = null,
+  hover: HoverMode = "fluid",
+): string {
+  const accent = customAccent ? customAccent.toUpperCase() : SETTING_LABELS.accent[settings.accent].toLowerCase();
+  const weight =
+    heading?.font === "custom" && heading.custom
+      ? ` at ${heading.weight === null ? "auto" : `${(WEIGHT_NAMES[heading.weight] ?? "Weight").toLowerCase()} ${heading.weight}`} weight,`
+      : "";
+  return (
+    `Start a new React app with a ${SETTING_LABELS.theme[settings.theme].toLowerCase()} theme, ` +
+    `${accent} accents, ${headingFamily(heading) ?? "Inter"} headings,${weight} ` +
+    `${SETTING_LABELS.shape[settings.shape].toLowerCase()} corners at ${SETTING_LABELS.size[settings.size].toLowerCase()} size, ` +
+    `${SETTING_LABELS.icons[settings.icons]} icons and ${hover} hover, built on ${SETTING_LABELS.base[settings.base]}.`
+  );
+}
+
 /** Builds the home page's "Copy prompt": a brief that has an agent start a
  *  new app from the starter with the visitor's "Make them yours" settings,
  *  or, in a folder that already holds an app, install the same components
@@ -265,16 +289,14 @@ export function buildStarterPrompt(
   const slug = starterSlug(settings);
   const flavor = settings.base === "base" ? "Base UI" : "Radix";
   const family = headingFamily(heading);
-  // A custom accent replaces the preset in words; the slug keeps the preset.
-  const summary = describeSettings(settings, customAccent);
   // The color an existing app has to set itself: the tokens item installs
   // the default blue.
   const accent = accentCss(settings.accent, customAccent);
   const setAccent = accent !== accentCss(DEFAULT_ACCENT, null);
   const lines: string[] = [];
-  lines.push(
-    `Start a new React app with Fluid Functionalism: every component installed, every system wired, set to ${summary}${family ? `, ${family} headings` : ""}${hover === "standard" ? ", standard hover" : ""}.`,
-  );
+  // A custom accent replaces the preset in words; the slug keeps the preset.
+  lines.push(starterSentence(settings, heading, customAccent, hover));
+  lines.push("It runs Fluid Functionalism, every component installed and every system wired.");
   lines.push("");
   lines.push("Run (shadcn CLI, Next.js template, asks nothing):");
   lines.push(starterCommand(settings, hover));

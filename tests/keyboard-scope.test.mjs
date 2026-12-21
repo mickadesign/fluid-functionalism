@@ -34,13 +34,6 @@ const EXEMPT = {
   // Escape closes the /demo pen menu, which sits outside the stage.
   "app/components/playground-menu.tsx::PlaygroundMenu::onKeyDown":
     "Escape closes the /demo pen menu",
-  // Visual only: presses a settings key chip after the shortcut's own
-  // (guarded) listener marked the key with preventDefault.
-  "app/components/right-panel.tsx::SettingRow::onKeyDown":
-    "key chip press, keyed off defaultPrevented from the guarded shortcut",
-  // Capture-phase timestamp for the chip press above, acts on nothing.
-  "app/components/right-panel.tsx::SettingRow::onKeyCapture":
-    "records when the key went down, acts on nothing",
   // Not a shortcut: while a docs demo's script holds focus (its own field
   // or menu), a visitor's key press is dropped rather than typed into it,
   // and the script stands down. It must hear keys inside previews too.

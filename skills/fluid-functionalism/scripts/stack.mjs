@@ -38,6 +38,7 @@ export const FF_MODULES = [
   "use-touch-primary",
   "use-keyboard-nav-gate",
   "use-merge-split",
+  "key-cap",
 ];
 
 /** Files that install under their own names beside the catalog items: parts
@@ -47,7 +48,8 @@ export const FF_MODULES = [
 export const FF_PARTS = [
   "popup",
   "omit",
-  "key-cap",
+  "shortcut",
+  "autocomplete-core",
   "menu-item",
   "dropdown-search",
   "dropdown-sub",

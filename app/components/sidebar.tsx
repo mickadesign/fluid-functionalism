@@ -159,7 +159,7 @@ export function SiteNav({ query = "", empty }: { query?: string; empty?: ReactNo
 }
 
 /** The settings as the small screens show them: "Make them yours", the star
- *  button, and the rows starting under the heading (no group label to line
+ *  button, and the sentence starting under the heading (no group label to line
  *  up with, unlike the right panel). The floating bar opens them in a
  *  popover; the sheet keeps them for the "[" key in a narrow window. */
 export function MobileSettings({ className }: { className?: string }) {
@@ -174,7 +174,9 @@ export function MobileSettings({ className }: { className?: string }) {
         </h2>
         <GitHubStarButton />
       </div>
-      <SettingsContent inset={false} />
+      {/* 16px on the column's 8: as far under the heading as the copy
+          button sits under the sentence. */}
+      <SettingsContent inset={false} className="pt-4" />
     </div>
   );
 }

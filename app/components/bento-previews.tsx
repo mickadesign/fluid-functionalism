@@ -193,6 +193,26 @@ import {
   type AskUserQuestion,
 } from "@/registry/default/ask-user-questions";
 import { demoToday } from "@/lib/demo-today";
+import { KbdGroup } from "@/registry/default/kbd";
+import {
+  NumberField,
+  NumberFieldGroup,
+  NumberFieldScrubArea,
+} from "@/registry/default/number-field";
+import {
+  Toolbar,
+  ToolbarButton,
+  ToolbarGroup,
+  ToolbarSeparator,
+  ToolbarToggle,
+} from "@/registry/default/toolbar";
+import {
+  Autocomplete,
+  AutocompleteInput,
+  AutocompleteContent,
+  AutocompleteList,
+  AutocompleteEmpty,
+} from "@/components/flavored/autocomplete";
 
 function InputMessagePreview() {
   const [value, setValue] = useState("");
@@ -1132,7 +1152,92 @@ function SidebarPreview() {
   );
 }
 
+// A canvas toolbar: history, one tool at a time, then inserts. Every icon
+// comes from the site's icon set.
+function ToolbarPreview() {
+  const icons = useIcons();
+  const [tool, setTool] = useState("rectangle");
+  const Undo = icons["rotate-ccw"];
+  const Rect = icons.square;
+  const Ellipse = icons.circle;
+  const Draw = icons.pencil;
+  const Img = icons.image;
+  const LinkIcon = icons.link;
+  return (
+    <Toolbar aria-label="Canvas">
+      <ToolbarButton label="Undo" shortcut="⌘Z"><Undo /></ToolbarButton>
+      <ToolbarSeparator />
+      <ToolbarGroup type="single" value={tool} onValueChange={(v) => v && setTool(v)} aria-label="Tool">
+        <ToolbarToggle value="rectangle" label="Rectangle" shortcut="R"><Rect /></ToolbarToggle>
+        <ToolbarToggle value="ellipse" label="Ellipse" shortcut="O"><Ellipse /></ToolbarToggle>
+        <ToolbarToggle value="draw" label="Draw" shortcut="P"><Draw /></ToolbarToggle>
+      </ToolbarGroup>
+      <ToolbarSeparator />
+      <ToolbarButton label="Insert image"><Img /></ToolbarButton>
+      <ToolbarButton label="Add link" shortcut="⌘K"><LinkIcon /></ToolbarButton>
+      <ToolbarSeparator />
+      <ToolbarButton>Share</ToolbarButton>
+    </Toolbar>
+  );
+}
+
+const KBD_SHORTCUTS: { label: string; keys: string }[] = [
+  { label: "Search", keys: "mod+k" },
+  { label: "New page", keys: "mod+n" },
+  { label: "Toggle sidebar", keys: "mod+b" },
+  { label: "Command palette", keys: "mod+shift+p" },
+  { label: "Next tab", keys: "ctrl+tab" },
+  { label: "Move line up", keys: "alt+↑" },
+];
+
+// A shortcuts sheet in 2 columns, drawn for the reader's platform.
+function KbdPreview() {
+  return (
+    <div className="grid w-full max-w-[520px] grid-cols-1 gap-x-10 gap-y-3 sm:grid-cols-2">
+      {KBD_SHORTCUTS.map((s) => (
+        <div key={s.label} className="flex items-center justify-between gap-4">
+          <span className="text-[13px] text-muted-foreground">{s.label}</span>
+          <KbdGroup keys={s.keys} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// The scrub label: drag "Duration" sideways to change the value.
+function NumberFieldPreview() {
+  return (
+    <div className="w-full max-w-44">
+      <NumberField defaultValue={200} min={0} max={1000} step={10} format={{ style: "unit", unit: "millisecond" }}>
+        <NumberFieldScrubArea>Duration</NumberFieldScrubArea>
+        <NumberFieldGroup />
+      </NumberField>
+    </div>
+  );
+}
+
+const AUTOCOMPLETE_ITEMS = COMBOBOX_COMPONENTS.map((c) => c.label);
+
+function AutocompletePreview() {
+  const icons = useIcons();
+  return (
+    <div className="w-full max-w-[280px]">
+      <Autocomplete items={AUTOCOMPLETE_ITEMS}>
+        <AutocompleteInput placeholder="Find a component…" aria-label="Component" icon={icons.search} />
+        <AutocompleteContent>
+          <AutocompleteList />
+          <AutocompleteEmpty>No component matches.</AutocompleteEmpty>
+        </AutocompleteContent>
+      </Autocomplete>
+    </div>
+  );
+}
+
 export const previewMap: Record<string, React.FC> = {
+  autocomplete: AutocompletePreview,
+  kbd: KbdPreview,
+  "number-field": NumberFieldPreview,
+  toolbar: ToolbarPreview,
   banner: BannerPreview,
   "input-message": InputMessagePreview,
   "chat-message": ChatMessagePreview,
