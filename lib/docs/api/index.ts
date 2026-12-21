@@ -27,6 +27,10 @@ import { apiReference as textareaApi } from "@/lib/docs/api/textarea";
 import { apiReference as fieldApi } from "@/lib/docs/api/field";
 import { apiReference as fluidHoverApi } from "@/lib/docs/api/fluid-hover";
 import { apiReference as inputCopyApi } from "@/lib/docs/api/input-copy";
+import { apiReference as kbdApi } from "@/lib/docs/api/kbd";
+import { apiReference as autocompleteApi } from "@/lib/docs/api/autocomplete";
+import { apiReference as toolbarApi } from "@/lib/docs/api/toolbar";
+import { apiReference as numberFieldApi } from "@/lib/docs/api/number-field";
 import { apiReference as inputGroupApi } from "@/lib/docs/api/input-group";
 import { apiReference as inputMessageApi } from "@/lib/docs/api/input-message";
 import { apiReference as radioGroupApi } from "@/lib/docs/api/radio-group";
@@ -72,6 +76,10 @@ export const API_REFERENCE: Record<string, ApiTable[]> = {
   checkbox: checkboxApi,
   "fluid-hover": fluidHoverApi,
   "input-copy": inputCopyApi,
+  kbd: kbdApi,
+  "autocomplete": autocompleteApi,
+  "toolbar": toolbarApi,
+  "number-field": numberFieldApi,
   "input-group": inputGroupApi,
   "input-message": inputMessageApi,
   "radio-group": radioGroupApi,
