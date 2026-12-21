@@ -702,6 +702,23 @@
       ]
     },
     {
+      "name": "shortcut",
+      "type": "registry:lib",
+      "title": "Shortcut",
+      "description": "One shortcut syntax for the library: parse \"mod+shift+p\", match it against a keydown, and format it as caps for the reader's platform (⌘ on a Mac, Ctrl elsewhere).",
+      "files": [
+        {
+          "path": "registry/default/lib/shortcut.tsx",
+          "type": "registry:lib"
+        }
+      ],
+      "docs": "Part of Fluid Functionalism — https://www.fluidfunctionalism.com",
+      "categories": [
+        "lib"
+      ],
+      "registryDependencies": []
+    },
+    {
       "name": "shape-context",
       "type": "registry:lib",
       "title": "Shape Context",
@@ -1768,6 +1785,57 @@
         }
       ],
       "docs": "Docs & live playground: https://www.fluidfunctionalism.com/docs/input. Craft notes, the color, layout and motion decisions to keep when you change it: https://github.com/mickadesign/fluid-functionalism/blob/main/skills/fluid-functionalism/references/craft.md#input.",
+      "categories": [
+        "components"
+      ]
+    },
+    {
+      "name": "kbd",
+      "type": "registry:ui",
+      "title": "Kbd",
+      "description": "Keys and shortcuts in the library's one filled cap: Kbd for a key, KbdGroup for a combo written once (\"mod+k\") and drawn for the reader's platform, and useKeyboardShortcut to listen for the same string.",
+      "registryDependencies": [
+        "utils",
+        "https://www.fluidfunctionalism.com/r/key-cap.json",
+        "https://www.fluidfunctionalism.com/r/shortcut.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/kbd.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "docs": "Docs & live playground: https://www.fluidfunctionalism.com/docs/kbd. Craft notes, the color, layout and motion decisions to keep when you change it: https://github.com/mickadesign/fluid-functionalism/blob/main/skills/fluid-functionalism/references/craft.md#kbd.",
+      "categories": [
+        "components"
+      ]
+    },
+    {
+      "name": "number-field",
+      "type": "registry:ui",
+      "title": "Number Field",
+      "description": "Numeric field in the Input's hairline: inset minus and plus buttons that repeat while held, a label you drag sideways to scrub, Shift and Alt step sizes, and Intl.NumberFormat display (currency, percent, units) that typed text is parsed back through.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://www.fluidfunctionalism.com/r/font-weight.json",
+        "https://www.fluidfunctionalism.com/r/icon-context.json",
+        "https://www.fluidfunctionalism.com/r/shape-context.json",
+        "https://www.fluidfunctionalism.com/r/size-context.json",
+        "https://www.fluidfunctionalism.com/r/tokens.json",
+        "https://www.fluidfunctionalism.com/r/type-scale.json",
+        "https://www.fluidfunctionalism.com/r/input.json",
+        "https://www.fluidfunctionalism.com/r/use-fluid-hover.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/number-field.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "docs": "Docs & live playground: https://www.fluidfunctionalism.com/docs/number-field. Craft notes, the color, layout and motion decisions to keep when you change it: https://github.com/mickadesign/fluid-functionalism/blob/main/skills/fluid-functionalism/references/craft.md#number-field.",
       "categories": [
         "components"
       ]
@@ -3409,6 +3477,94 @@
       ]
     },
     {
+      "name": "autocomplete",
+      "type": "registry:ui",
+      "title": "Autocomplete",
+      "description": "Free-text field that suggests as you type: the rest of the best match shows inline after the caret with a Tab cap, rows draw the match heavier, a keyboard path marked by ↓ and ↵, fluid hover, spring-animated popover, limit with an N more line, and async loading. Radix flavor (Popover + hand-rolled listbox).",
+      "dependencies": [
+        "@radix-ui/react-popover",
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://www.fluidfunctionalism.com/r/springs.json",
+        "https://www.fluidfunctionalism.com/r/font-weight.json",
+        "https://www.fluidfunctionalism.com/r/shape-context.json",
+        "https://www.fluidfunctionalism.com/r/surface-context.json",
+        "https://www.fluidfunctionalism.com/r/surface-classes.json",
+        "https://www.fluidfunctionalism.com/r/icon-context.json",
+        "https://www.fluidfunctionalism.com/r/use-fluid-hover.json",
+        "https://www.fluidfunctionalism.com/r/elevated.json",
+        "https://www.fluidfunctionalism.com/r/scroll-area.json",
+        "https://www.fluidfunctionalism.com/r/popup.json",
+        "https://www.fluidfunctionalism.com/r/size-context.json",
+        "https://www.fluidfunctionalism.com/r/key-cap.json",
+        "https://www.fluidfunctionalism.com/r/tokens.json",
+        "https://www.fluidfunctionalism.com/r/type-scale.json"
+      ],
+      "files": [
+        {
+          "path": "registry/radix/autocomplete.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/autocomplete.tsx"
+        },
+        {
+          "path": "registry/default/autocomplete-core.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/autocomplete-core.tsx"
+        }
+      ],
+      "docs": "Docs & live playground: https://www.fluidfunctionalism.com/docs/autocomplete. Craft notes, the color, layout and motion decisions to keep when you change it: https://github.com/mickadesign/fluid-functionalism/blob/main/skills/fluid-functionalism/references/craft.md#autocomplete.",
+      "categories": [
+        "components"
+      ]
+    },
+    {
+      "name": "base/autocomplete",
+      "type": "registry:ui",
+      "title": "Autocomplete",
+      "description": "Free-text field that suggests as you type: the rest of the best match shows inline after the caret with a Tab cap, rows draw the match heavier, a keyboard path marked by ↓ and ↵, fluid hover, spring-animated popover, limit with an N more line, and async loading. Base UI flavor.",
+      "dependencies": [
+        "@base-ui/react@^1.9.0",
+        "motion",
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://www.fluidfunctionalism.com/r/springs.json",
+        "https://www.fluidfunctionalism.com/r/font-weight.json",
+        "https://www.fluidfunctionalism.com/r/shape-context.json",
+        "https://www.fluidfunctionalism.com/r/surface-context.json",
+        "https://www.fluidfunctionalism.com/r/surface-classes.json",
+        "https://www.fluidfunctionalism.com/r/icon-context.json",
+        "https://www.fluidfunctionalism.com/r/use-fluid-hover.json",
+        "https://www.fluidfunctionalism.com/r/elevated.json",
+        "https://www.fluidfunctionalism.com/r/base/scroll-area.json",
+        "https://www.fluidfunctionalism.com/r/popup.json",
+        "https://www.fluidfunctionalism.com/r/size-context.json",
+        "https://www.fluidfunctionalism.com/r/key-cap.json",
+        "https://www.fluidfunctionalism.com/r/tokens.json",
+        "https://www.fluidfunctionalism.com/r/type-scale.json"
+      ],
+      "files": [
+        {
+          "path": "registry/base/autocomplete.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/autocomplete.tsx"
+        },
+        {
+          "path": "registry/default/autocomplete-core.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/autocomplete-core.tsx"
+        }
+      ],
+      "docs": "Docs & live playground: https://www.fluidfunctionalism.com/docs/autocomplete. Craft notes, the color, layout and motion decisions to keep when you change it: https://github.com/mickadesign/fluid-functionalism/blob/main/skills/fluid-functionalism/references/craft.md#autocomplete.",
+      "categories": [
+        "components"
+      ]
+    },
+    {
       "name": "command-menu",
       "type": "registry:ui",
       "title": "Command Menu",
@@ -3433,7 +3589,8 @@
         "https://www.fluidfunctionalism.com/r/tabs.json",
         "https://www.fluidfunctionalism.com/r/tokens.json",
         "https://www.fluidfunctionalism.com/r/type-scale.json",
-        "https://www.fluidfunctionalism.com/r/key-cap.json"
+        "https://www.fluidfunctionalism.com/r/key-cap.json",
+        "https://www.fluidfunctionalism.com/r/shortcut.json"
       ],
       "files": [
         {
@@ -3628,6 +3785,35 @@
         }
       ],
       "docs": "Docs & live playground: https://www.fluidfunctionalism.com/docs/tooltip. Craft notes, the color, layout and motion decisions to keep when you change it: https://github.com/mickadesign/fluid-functionalism/blob/main/skills/fluid-functionalism/references/craft.md#tooltip.",
+      "categories": [
+        "components"
+      ]
+    },
+    {
+      "name": "toolbar",
+      "type": "registry:ui",
+      "title": "Toolbar",
+      "description": "A row or column of related controls with one tab stop: arrows, Home and End move between items, one fluid hover fill glides under the pointer, icon buttons name themselves with a tooltip, and typed groups make single or multiple toggles.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "https://www.fluidfunctionalism.com/r/shape-context.json",
+        "https://www.fluidfunctionalism.com/r/size-context.json",
+        "https://www.fluidfunctionalism.com/r/use-fluid-hover.json",
+        "https://www.fluidfunctionalism.com/r/button.json",
+        "https://www.fluidfunctionalism.com/r/tooltip.json",
+        "https://www.fluidfunctionalism.com/r/tokens.json",
+        "https://www.fluidfunctionalism.com/r/type-scale.json"
+      ],
+      "files": [
+        {
+          "path": "registry/default/toolbar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "docs": "Docs & live playground: https://www.fluidfunctionalism.com/docs/toolbar. Craft notes, the color, layout and motion decisions to keep when you change it: https://github.com/mickadesign/fluid-functionalism/blob/main/skills/fluid-functionalism/references/craft.md#toolbar.",
       "categories": [
         "components"
       ]

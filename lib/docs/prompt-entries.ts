@@ -1375,6 +1375,112 @@ const [value, setValue] = useState("");
       "MessageScrollerButton / useMessageScroller(): the button back to the latest message, and { atEnd, scrollToEnd } from anywhere inside.",
     ],
   },
+  kbd: {
+    craft: [
+      "Every cap is the library's one KeyCap: 18px high, 2px corners, a foreground/8 fill and no outline, mono 11px for letters and the sans face for glyphs (⌘ ↵ ←) so they draw at letter size. The inverted tone (background/15) is the same cap on a tooltip, a toast or a primary button.",
+      "A shortcut is written once, in the syntax CommandMenu uses: \"mod+shift+p\". KbdGroup draws it ⌘⇧P on a Mac and Ctrl Shift P elsewhere, and useKeyboardShortcut listens for the same string, so the caps shown and the key handled cannot disagree.",
+      "The server can't see the platform, so it draws ⌘ unless a ShortcutPlatform (CommandMenuPlatform is the same provider) passes the request's platform; each cap silences its own hydration mismatch for the visitor whose guess was wrong.",
+      "useKeyboardShortcut lets a combo with a modifier fire inside text fields and keeps a bare key (\"/\") out of them, so typing never triggers it. Without a scope it answers anywhere except inside a data-keyboard-scope region, whose keys stay its own; with scope it listens only while focus is inside that element. Repeats from a held key are ignored unless repeat is set.",
+    ],
+    usage: `import { Kbd, KbdGroup, useKeyboardShortcut } from "@/components/ui/kbd";
+
+function Toolbar({ onSave }: { onSave: () => void }) {
+  useKeyboardShortcut("mod+s", onSave);
+  return (
+    <p>
+      Press <KbdGroup keys="mod+s" /> to save, <Kbd>Esc</Kbd> to close.
+    </p>
+  );
+}`,
+    props: [
+      "Kbd tone: \"default\" | \"inverted\" (default \"default\"). inverted for dark surfaces.",
+      "KbdGroup keys: string | string[]. \"mod+k\" is platform aware, \"⌘K\" draws as written, an array draws one cap per entry.",
+      "useKeyboardShortcut(shortcut, handler, { enabled, scope, repeat }). Fires on the combo and prevents the browser default.",
+    ],
+  },
+  "number-field": {
+    craft: [
+      "The field is Input's own: it reuses inputClasses (hairline, hover fill, neutral focus border, focus beats aria-invalid) and the ladder's height, px and field text, plus tabular-nums so a stepped value never moves its neighbors.",
+      "The − and + buttons copy Input type=number: 28px buttons 4px from the right edge (24px, 2px compact) with corners nested inside the field's, out of the tab order (arrow keys already step), active:bg-active under the press. Each disables at its bound instead of doing nothing.",
+      "The 2 buttons share one fluid hover fill (useFluidHover on axis x, radius nested like theirs) that glides from − to + instead of each lighting its own; a button at its bound is skipped, so the fill never lands on a disabled one. Steppers placed outside NumberFieldGroup fall back to their own hover:bg-hover.",
+      "A button steps on pointerdown, not click, with preventDefault on pointerdown and mousedown, so focus stays in the input and the same press starts the repeat: one step, then after 400ms one every 60ms until pointerup, pointercancel or window blur. A click with detail 0 (assistive tech) steps once.",
+      "Steps land on the grid of the step used, counted from min (or 0): from 12 with step 5, + gives 15 and − gives 10. Shift takes largeStep (10 × step) and Alt smallStep (step / 10), on the keys, the buttons and the scrub alike; PageUp / PageDown take the large step, Home / End jump to min / max when set.",
+      "The value is a number; the text is Intl.NumberFormat of it. Typed text stays a draft until blur or Enter, then is parsed in the field's locale (group separators, currency symbols, units and % dropped; a percent format reads 50 as 0.5), rounded to the fraction digits the format shows, and clamped. Text that is not a number goes back to the last value; Escape drops the draft. An arrow key or a scrub starts from the pending draft.",
+      "The locale defaults to en-US rather than the runtime's, so the server and the browser render the same text and hydration never replays.",
+      "NumberFieldScrubArea is the label itself (htmlFor the input): drag it sideways to scrub, one step per 4px of accumulated movement, under pointer capture with an ew-resize cursor and touch-pan-y so vertical swipes still scroll. The label goes muted → foreground on hover and semibold while scrubbing, over an invisible semibold ghost in the same grid cell, so the weight change never shifts the field. A drag swallows the label's closing click; a plain click focuses the input like any label.",
+      "role=spinbutton on a text input (inputMode numeric or decimal when min ≥ 0) with aria-valuenow, min, max and aria-valuetext set to the formatted text; a hidden input carries the value for forms when name is set.",
+    ],
+    usage: `import { NumberField, NumberFieldGroup, NumberFieldScrubArea } from "@/components/ui/number-field";
+
+<NumberField defaultValue={200} min={0} max={1000} step={10} format={{ style: "unit", unit: "millisecond" }}>
+  <NumberFieldScrubArea>Duration</NumberFieldScrubArea>
+  <NumberFieldGroup />
+</NumberField>`,
+    props: [
+      "value / defaultValue: number | null; onValueChange(value: number | null) after a step, scrub or committed edit.",
+      "min, max, step (default 1, 0.01 for percent), largeStep (step × 10, Shift), smallStep (step / 10, Alt).",
+      "format: Intl.NumberFormatOptions; locale (default \"en-US\").",
+      "size: \"default\" | \"compact\"; steppers (default true); disabled; readOnly; id and aria-* go to the input; name submits through a hidden input.",
+    ],
+  },
+  toolbar: {
+    craft: [
+      "One tab stop for the whole toolbar: the item focused last, else the first enabled one. Left and Right (Up and Down when vertical) move focus, Home and End jump to the ends, loop wraps, disabled items are skipped. Tab indexes are written to the DOM and a MutationObserver keeps exactly one stop as items come, go or get disabled. Keys typed into a field inside the toolbar stay the field's.",
+      "Items are the library's ghost Button, so they press, thicken their icons and show key caps like every button; any element with data-toolbar-item joins the focus ring.",
+      "One fluid hover scope per toolbar, its axis along the orientation, items 2px apart (gap-0.5) so the seam holds and the fill glides. The button's own hover fill steps aside inside a toolbar (its press and held fills stay), so there is never a second fill under the pointer.",
+      "A pressed toggle takes no part in hover: the fill hides over it, and the next item lit fades in fresh instead of sliding across it. Pressed toggles use Button's active look (bg-active) with foreground text.",
+      "Icon buttons name themselves with label: it is their aria-label and their tooltip, with shortcut as key caps in the bubble. Every tooltip in a toolbar shares one TooltipGroup on one side (tooltipSide: top, or right when vertical), so the bubble never glides across the buttons.",
+      "ToolbarGroup type=\"single\" is a radio group (role radiogroup, items role radio with aria-checked) that never empties; multiple uses aria-pressed. Separators are 1px hairlines, 20px long (16px compact) with 4px either side, turned to the orientation.",
+      "variant=\"outline\" frames the items 4px in with a hairline, its corners the items' radius plus 5px (pill stays a full pill); ghost draws nothing, for a toolbar inside another surface.",
+    ],
+    usage: `import { Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator, ToolbarToggle } from "@/components/ui/toolbar";
+import { Bold, Italic, Link2, Undo2 } from "lucide-react";
+
+<Toolbar aria-label="Formatting">
+  <ToolbarButton label="Undo" shortcut="⌘Z"><Undo2 /></ToolbarButton>
+  <ToolbarSeparator />
+  <ToolbarGroup type="multiple" aria-label="Style">
+    <ToolbarToggle value="bold" label="Bold" shortcut="⌘B"><Bold /></ToolbarToggle>
+    <ToolbarToggle value="italic" label="Italic" shortcut="⌘I"><Italic /></ToolbarToggle>
+  </ToolbarGroup>
+  <ToolbarSeparator />
+  <ToolbarButton label="Add link" shortcut="⌘K"><Link2 /></ToolbarButton>
+</Toolbar>`,
+    props: [
+      "Toolbar orientation: \"horizontal\" | \"vertical\" (default horizontal); loop (default true); variant: \"outline\" | \"ghost\" (default outline); size; tooltipSide.",
+      "ToolbarButton label: string. Makes it an icon button named by its tooltip; shortcut shows as key caps there (inline on a text button). Every Button prop passes through, render included.",
+      "ToolbarToggle pressed / defaultPressed / onPressedChange, or value inside a typed ToolbarGroup.",
+      "ToolbarGroup type: \"single\" | \"multiple\"; value / defaultValue / onValueChange.",
+      "ToolbarSeparator: a hairline turned to the orientation.",
+    ],
+  },
+  autocomplete: {
+    craft: [
+      "Free text, not a pick: the value is what was typed, and a suggestion only fills the field. Nothing is highlighted until an arrow key asks, so Enter on a plain query keeps the typed text (and still submits a form); Enter on an arrowed-to row fills it.",
+      "Inline completion: the rest of the best match is drawn muted right after the caret with a Tab cap (an overlay, not text in the input, so the value stays what was typed). The overlay repeats the typed text invisibly to land the rest exactly at the caret, shares the input's font-variation-settings through their wrapper, and steps aside when the text overflows the field. Tab, or ArrowRight at the end of the text, takes it. A row arrowed onto previews that row's completion; a pointer resting on a row does not change it.",
+      "Ranking: labels that start with the query come first, so the top row is always the one the completion finishes. `filter={null}` hands ranking to the consumer for async results.",
+      "Rows draw the matched substring at the semibold token (weight, not color: the row's color already says highlighted, and the token's opsz holds the width). One fixed key slot per row: ↵ on the active row. The keyboard path into the list, a muted ↓, sits at the field's end (not on the first row) while the list is on show and nothing is highlighted; its slot is kept while hidden so the field never changes width.",
+      "Everything else is Combobox's popup: same chrome (Elevated, popupMotionClass, ScrollArea with scroll-fade), fluid hover that snaps during filter reflow, the popup holding its last height when nothing matches, the field staying live under a PopupShield. The field itself is Input's hairline (fixed border, hover fill, neutral focus border that wins over the error tint).",
+      "Loading lives in the field, not the popup: while `loading`, the leading icon crossfades to a spinner after 150ms (a fast answer never flashes it; with no icon the spinner takes the trailing slot), the input carries aria-busy, the last results stay on show until the new ones land, and a list with nothing in yet waits closed rather than opening on a bare \"Searching…\" row. Empty waits for loading too. AutocompleteStatus shows \"N more\" when `limit` cut the list. A click on the field opens its matches, so a field that already holds text shows them without typing.",
+    ],
+    usage: `import { Autocomplete, AutocompleteContent, AutocompleteEmpty, AutocompleteInput, AutocompleteList } from "@/components/ui/autocomplete";
+
+const components = ["Accordion", "Badge", "Button", "Card", "Combobox"];
+
+<Autocomplete items={components}>
+  <AutocompleteInput placeholder="Find a component…" aria-label="Component" />
+  <AutocompleteContent>
+    <AutocompleteList />
+    <AutocompleteEmpty>No component matches.</AutocompleteEmpty>
+  </AutocompleteContent>
+</Autocomplete>`,
+    props: [
+      "Autocomplete items: (string | { value, label })[]; value / defaultValue / onValueChange(text) for the typed text; filter: function | null (null = you rank, for async); limit; inlineComplete (default true); loading; disabled; open / defaultOpen / onOpenChange (the list; the hover shield only runs while the field has focus, so a list held open at rest leaves the page alone); size.",
+      "AutocompleteInput icon, placeholder, error, clearable.",
+      "AutocompleteContent side, align, offset; AutocompleteList renders the rows (optional function child for custom rows); AutocompleteItem value, icon, disabled.",
+      "AutocompleteEmpty (shown when nothing matches, after loading), AutocompleteStatus loadingLabel / moreLabel, AutocompleteMatch draws the matched text heavier.",
+    ],
+  },
   "radio-group": {
     craft: [
       "The selected-row background is one shared motion.div that springs (spring.moderate, 0.16s critically damped) from the old row to the new one instead of fading out/in per row.",

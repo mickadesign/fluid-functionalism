@@ -80,6 +80,10 @@ function DemoPageInner() {
     "banner",
     "input-copy",
     "carousel-dots",
+    "toolbar",
+    "number-field",
+    "autocomplete",
+    "kbd",
     // Any component with a registered playground gets a slide automatically
     // (see lib/docs/playgrounds) — a playground on the doc page always shows
     // up here too, under the pen menu. Curate the position by naming the slug
@@ -194,21 +198,30 @@ function DemoPageInner() {
   // The scaling stage, shared by every slide type. A plain helper (not a
   // component) so it inlines into the same tree on each render — a nested
   // component would be a new type every render and remount the slide.
-  const stage = (children: ReactNode, maxWidth = 420, align: "center" | "top" = "center") => (
+  const stage = (
+    children: ReactNode,
+    maxWidth = 420,
+    align: "center" | "top" = "center",
+    fill = false
+  ) => (
     <motion.div
       ref={setScaleEl}
       // Keys typed in the slide reach its component, not the site's shortcuts.
       data-keyboard-scope=""
-      className="w-full mx-auto flex justify-center relative"
+      className={cn("w-full mx-auto flex justify-center relative", fill && "h-full")}
       // Springs between the two scales on toggle instead of snapping, and
       // chases the resize-driven scale closely enough to feel immediate.
       // initial={false} — a slide arrives already at its scale; without this
       // every mount plays a zoom-in from 1.
       initial={false}
-      animate={{ scale: scaleOn ? scale : 1 }}
+      // A filling preview already takes the whole card: nothing to scale.
+      animate={{ scale: scaleOn && !fill ? scale : 1 }}
       transition={spring.moderate}
       // Top-aligned, it scales from its top edge so it stays put up there.
-      style={{ transformOrigin: align === "top" ? "top center" : "center", maxWidth }}
+      style={{
+        transformOrigin: align === "top" ? "top center" : "center",
+        maxWidth: fill ? "none" : maxWidth,
+      }}
     >
       <TooltipPortalContainer value={scaleEl}>
         <ColorPickerPortalContainer value={scaleEl}>
@@ -310,7 +323,7 @@ function DemoPageInner() {
             </BentoCard>
           ) : Playground ? (
             <Playground key={current.slug}>
-              {({ demoPreview, demoMaxWidth, demoAlign, controls, overlay }) => (
+              {({ demoPreview, demoMaxWidth, demoAlign, demoFill, controls, overlay }) => (
                 <BentoCard
                   slug={current.slug}
                   name={current.name}
@@ -318,14 +331,18 @@ function DemoPageInner() {
                   style={{ height: "100%" }}
                   // Anchors the playground overlay to the preview area,
                   // above the footer and outside the stage's scaling.
-                  previewClassName={cn("relative", demoAlign === "top" && "items-start")}
+                  previewClassName={cn(
+                    "relative",
+                    demoAlign === "top" && "items-start",
+                    demoFill && "items-stretch p-0"
+                  )}
                   action={cardActions(
                     <PlaygroundMenu label={`Customize ${current.name}`}>
                       {controls}
                     </PlaygroundMenu>
                   )}
                 >
-                  {stage(demoPreview, demoMaxWidth, demoAlign)}
+                  {stage(demoPreview, demoMaxWidth, demoAlign, demoFill)}
                   <PlaygroundOverlay>{overlay}</PlaygroundOverlay>
                 </BentoCard>
               )}
