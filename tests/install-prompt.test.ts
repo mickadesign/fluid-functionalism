@@ -3,6 +3,7 @@ import {
   buildInstallPrompt,
   buildPresetPrompt,
   buildStarterPrompt,
+  starterSentence,
   starterCommand,
 } from "@/lib/docs/install-prompt";
 import { STARTER_DEFAULTS } from "@/lib/starter/settings";
@@ -61,8 +62,11 @@ describe("the starter Copy prompt", () => {
     expect(prompt).toContain(command);
   });
 
-  it("names the settings in words and where to change them", () => {
-    expect(prompt).toContain("Radix, pill, compact size, Phosphor icons, dark theme");
+  it("opens with the settings panel's sentence, then says where to change them", () => {
+    expect(prompt.split("\n")[0]).toBe(
+      "Start a new React app with a dark theme, blue accents, Inter headings, pill corners at compact size, Phosphor icons and fluid hover, built on Radix.",
+    );
+    expect(starterSentence(settings, undefined, null, "standard")).toContain("Phosphor icons and standard hover, built on Radix.");
     expect(prompt).toContain("components/providers.tsx");
   });
 
@@ -90,7 +94,7 @@ describe("the starter Copy prompt's heading font", () => {
 
   it("sets up Geist Serif from the geist package", () => {
     const prompt = buildStarterPrompt(settings, { font: "geist-serif", custom: null, weight: null });
-    expect(prompt).toContain(", Geist Serif headings.");
+    expect(prompt).toContain(" blue accents, Geist Serif headings, rounded corners ");
     expect(prompt).toContain('import { GeistSerifRegular } from "geist/font/serif/regular"');
     expect(prompt).toContain("font-weight: 400 !important");
     expect(prompt).toContain("--fs-display: 32px");
@@ -103,7 +107,7 @@ describe("the starter Copy prompt's heading font", () => {
       custom: { n: "Fraunces", a: { opsz: [9, 144], wght: [100, 900] } },
       weight: 600,
     });
-    expect(prompt).toContain(", Fraunces headings.");
+    expect(prompt).toContain(" blue accents, Fraunces headings, at semibold 600 weight, rounded corners ");
     expect(prompt).toContain('{ subsets: ["latin"], axes: ["opsz"], variable: "--font-heading" }');
     expect(prompt).toContain("font-weight: 600 !important; }");
     expect(prompt).not.toContain("h1 { font-weight: 700");
@@ -115,6 +119,7 @@ describe("the starter Copy prompt's heading font", () => {
       custom: { n: "DM Mono", w: [300, 400, 500] },
       weight: null,
     });
+    expect(prompt).toContain("DM Mono headings, at auto weight, rounded corners");
     expect(prompt).toContain('import { DM_Mono } from "next/font/google"');
     expect(prompt).toContain('weight: ["500"]');
     expect(prompt).toContain("font-weight: 550 !important; } and h1 { font-weight: 700 !important; }");
