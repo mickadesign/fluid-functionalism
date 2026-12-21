@@ -16,7 +16,7 @@ const OUT =
         new URL("../skills/fluid-functionalism/references/craft.md", import.meta.url),
       );
 
-// Section order: the seven systems first (one adopted system lifts every
+// Section order: the eight systems first (one adopted system lifts every
 // surface), then components alphabetically. Display names match the docs.
 export const SYSTEMS = [
   ["motion", "Motion (springs)"],
@@ -26,10 +26,12 @@ export const SYSTEMS = [
   ["typography", "Typography (type-scale, typography)"],
   ["scrollbars", "Scrollbars (scroll-area)"],
   ["reveal", "Reveal (reveal)"],
+  ["icons", "Icons (icons-fluid)"],
 ];
 export const COMPONENTS = [
   ["accordion", "Accordion"],
   ["ask-user-questions", "AskUserQuestions"],
+  ["autocomplete", "Autocomplete"],
   ["badge", "Badge"],
   ["banner", "Banner"],
   ["breadcrumb", "Breadcrumb"],
@@ -54,16 +56,20 @@ export const COMPONENTS = [
   ["input-copy", "InputCopy"],
   ["input-group", "InputGroup"],
   ["input-message", "InputMessage"],
+  ["kbd", "Kbd"],
+  ["number-field", "NumberField"],
   ["radio-group", "RadioGroup"],
   ["select", "Select"],
   ["sidebar", "Sidebar"],
   ["slider", "Slider"],
   ["switch", "Switch"],
   ["table", "Table"],
+  ["table-of-contents", "TableOfContents"],
   ["tabs", "Tabs"],
   ["textarea", "Textarea"],
   ["thinking-indicator", "ThinkingIndicator"],
   ["thinking-steps", "ThinkingSteps"],
+  ["toolbar", "Toolbar"],
   ["tooltip", "Tooltip"],
 ];
 export const BLOCKS = [

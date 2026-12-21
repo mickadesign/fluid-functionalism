@@ -27,6 +27,10 @@ import { apiReference as textareaApi } from "@/lib/docs/api/textarea";
 import { apiReference as fieldApi } from "@/lib/docs/api/field";
 import { apiReference as fluidHoverApi } from "@/lib/docs/api/fluid-hover";
 import { apiReference as inputCopyApi } from "@/lib/docs/api/input-copy";
+import { apiReference as kbdApi } from "@/lib/docs/api/kbd";
+import { apiReference as autocompleteApi } from "@/lib/docs/api/autocomplete";
+import { apiReference as toolbarApi } from "@/lib/docs/api/toolbar";
+import { apiReference as numberFieldApi } from "@/lib/docs/api/number-field";
 import { apiReference as inputGroupApi } from "@/lib/docs/api/input-group";
 import { apiReference as inputMessageApi } from "@/lib/docs/api/input-message";
 import { apiReference as radioGroupApi } from "@/lib/docs/api/radio-group";
@@ -38,6 +42,7 @@ import { apiReference as sizesApi } from "@/lib/docs/api/sizes";
 import { apiReference as sliderApi } from "@/lib/docs/api/slider";
 import { apiReference as switchApi } from "@/lib/docs/api/switch";
 import { apiReference as tableApi } from "@/lib/docs/api/table";
+import { apiReference as tableOfContentsApi } from "@/lib/docs/api/table-of-contents";
 import { apiReference as tabsApi } from "@/lib/docs/api/tabs";
 import { apiReference as codeBlockApi } from "@/lib/docs/api/code-block";
 import { apiReference as thinkingIndicatorApi } from "@/lib/docs/api/thinking-indicator";
@@ -71,6 +76,10 @@ export const API_REFERENCE: Record<string, ApiTable[]> = {
   checkbox: checkboxApi,
   "fluid-hover": fluidHoverApi,
   "input-copy": inputCopyApi,
+  kbd: kbdApi,
+  "autocomplete": autocompleteApi,
+  "toolbar": toolbarApi,
+  "number-field": numberFieldApi,
   "input-group": inputGroupApi,
   "input-message": inputMessageApi,
   "radio-group": radioGroupApi,
@@ -82,6 +91,7 @@ export const API_REFERENCE: Record<string, ApiTable[]> = {
   slider: sliderApi,
   switch: switchApi,
   table: tableApi,
+  "table-of-contents": tableOfContentsApi,
   "tabs": tabsApi,
   "thinking-indicator": thinkingIndicatorApi,
   "thinking-steps": thinkingStepsApi,

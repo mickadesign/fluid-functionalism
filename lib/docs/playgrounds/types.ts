@@ -23,6 +23,9 @@ export interface PlaygroundParts {
   /** Where the /demo stage sits demoPreview: centered by default, "top"
    *  for a preview whose height changes (a table's pages and filters). */
   demoAlign?: "center" | "top";
+  /** The /demo stage drops its padding and max width so demoPreview fills
+   *  the card's whole preview area, edge to edge (a page that scrolls). */
+  demoFill?: boolean;
   controls: ReactNode;
   /** Source snippet kept in sync with the controls, for the doc Code tab. */
   code: string;
