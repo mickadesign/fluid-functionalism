@@ -14,7 +14,6 @@ import {
   UNLISTED_SLUGS,
   systemList,
   skillEntry,
-  guardrailsEntry,
   type ComponentEntry,
   type SystemEntry,
 } from "@/lib/docs/components";
@@ -51,11 +50,11 @@ type DocEntry = (SystemEntry | ComponentEntry) & { kind: "system" | "component" 
 
 /** Every doc page that has a Markdown version, in sidebar order. */
 export const MARKDOWN_PAGES: DocEntry[] = [
-  ...[...systemList, skillEntry, guardrailsEntry]
+  ...[...systemList, skillEntry]
     .sort((a, b) => a.name.localeCompare(b.name))
     .map((e) => ({
       ...e,
-      kind: e === skillEntry ? ("skill" as const) : e === guardrailsEntry ? ("guardrails" as const) : ("system" as const),
+      kind: e === skillEntry ? ("skill" as const) : e.slug === "guardrails" ? ("guardrails" as const) : ("system" as const),
     })),
   ...componentEntries.map((e) => ({ ...e, kind: "component" as const })),
 ];
@@ -192,7 +191,7 @@ function guardrailBlock(rule: Guardrail): string[] {
   return [
     `### ${rule.name}`,
     "",
-    `${rule.why} \`${rule.id}\`${rule.shipped ? " (shipped)" : ""} ${guardrailUrl(rule)}`,
+    `${rule.why} \`${rule.id}\`${rule.shipped ? " (shipped)" : ""}${rule.installs ? " (installs)" : ""} ${guardrailUrl(rule)}`,
     "",
     ...(example ? ["```diff", example.diff, "```", ""] : []),
   ];
@@ -206,9 +205,25 @@ function guardrailsMarkdown(entry: DocEntry): string {
     "",
     GUARDRAILS_WHY,
     "",
-    `${GUARDRAIL_COUNT} ESLint rules check every change to Fluid Functionalism. Each one below is a do or a don't, the rule that enforces it, and why. Rules marked (shipped) run on the components that install into your project. Live page: ${SITE}/docs/guardrails`,
+    `${GUARDRAIL_COUNT} ESLint rules check every change to Fluid Functionalism. Each one below is a do or a don't, the rule that enforces it, and why. Rules marked (shipped) check the components themselves; rules marked (installs) come with @fluid/guardrails and check your code. Live page: ${SITE}/docs/guardrails`,
     "",
   ];
+  lines.push(
+    "## Install",
+    "",
+    plainDescription((entry as SystemEntry).installNote ?? ""),
+    "",
+    "```bash",
+    `npx shadcn@latest add ${installUrl("guardrails", "radix")} --overwrite`,
+    "```",
+    "",
+    "```js",
+    PROMPT_ENTRIES.guardrails.usage.trim(),
+    "```",
+    "",
+    PROMPT_ENTRIES.guardrails.needs!,
+    "",
+  );
   for (const group of GUARDRAIL_GROUPS) {
     lines.push(`## ${group.title}`, "", group.intro, "");
     for (const part of group.parts ?? [{ title: "", intro: "", rules: group.rules }]) {

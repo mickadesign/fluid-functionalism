@@ -357,7 +357,7 @@ export function FooterCalloutStack({
                       opacity: i <= CALLOUT_MAX_PEEK ? 1 : 0,
                     }
               }
-              exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.12 } }}
+              exit={{ opacity: 0, scale: 0.9, transition: spring.moderate.exit }}
               transition={spring.moderate}
               style={{ transformOrigin: "bottom center", zIndex: 100 - i }}
             >

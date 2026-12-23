@@ -140,6 +140,35 @@ export default function RootLayout({
 `;
 }
 
+/** The Next.js template's ESLint config (create-next-app 16) with the
+ *  guardrails spread last. */
+function eslintFile(): string {
+  return `import { defineConfig, globalIgnores } from "eslint/config";
+import nextVitals from "eslint-config-next/core-web-vitals";
+import nextTs from "eslint-config-next/typescript";
+
+import fluidGuardrails from "./fluid-guardrails/index.mjs";
+
+const eslintConfig = defineConfig([
+  ...nextVitals,
+  ...nextTs,
+  // Fluid Functionalism's dos and don'ts, for the code around the components:
+  // ${SITE}/docs/guardrails
+  ...fluidGuardrails,
+  // Override default ignores of eslint-config-next.
+  globalIgnores([
+    // Default ignores of eslint-config-next:
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+  ]),
+]);
+
+export default eslintConfig;
+`;
+}
+
 function providersFile(s: StarterSettings): string {
   const set = s.icons === "lucide" ? null : ICON_SETS[s.icons];
   const lines = [
@@ -451,6 +480,7 @@ function shellFiles(s: StarterSettings): StarterFile[] {
 export function starterFiles(s: StarterSettings): StarterFile[] {
   return [
     { path: "app/layout.tsx", type: "registry:file", target: "app/layout.tsx", content: layoutFile(s) },
+    { path: "eslint.config.mjs", type: "registry:file", target: "~/eslint.config.mjs", content: eslintFile() },
     { path: "app/page.tsx", type: "registry:page", target: "app/page.tsx", content: pageFile() },
     { path: "components/providers.tsx", type: "registry:file", target: "components/providers.tsx", content: providersFile(s) },
     { path: "components/theme-provider.tsx", type: "registry:file", target: "components/theme-provider.tsx", content: themeProviderFile() },
@@ -514,7 +544,7 @@ export function buildSetupItem(s: StarterSettings, items: readonly ManifestItem[
     type: "registry:item",
     title: "Fluid Functionalism setup",
     description: `Every Fluid Functionalism component, plus a FluidRoot wrapper with these settings: ${describeSettings(s)}.`,
-    docs: `Wrap the root layout's children in <FluidRoot> from components/fluid-root.tsx, and load Inter with axes: ["opsz"]. Docs: ${SITE}/docs`,
+    docs: `Wrap the root layout's children in <FluidRoot> from components/fluid-root.tsx, load Inter with axes: ["opsz"], and spread fluid-guardrails/index.mjs last in eslint.config.mjs. Docs: ${SITE}/docs`,
     dependencies: ["motion"],
     registryDependencies: registryDepsFor(s, items, depUrl),
     files: setupFiles(s),

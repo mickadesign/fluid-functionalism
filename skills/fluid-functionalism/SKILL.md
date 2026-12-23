@@ -211,6 +211,18 @@ The stack read tells you which of these are already done. Skip those.
    Without the `opsz` axis everything still works — labels just widen
    slightly when they get heavier.
 
+5. **Offer the guardrails**, the rules below as lint. The starter already has
+   them. In any other project, ask first, since it changes the lint setup:
+
+   ```bash
+   npx shadcn@latest add @fluid/guardrails --overwrite
+   ```
+
+   Then spread it last in `eslint.config.mjs`:
+   `import fluidGuardrails from "./fluid-guardrails/index.mjs"`, then
+   `...fluidGuardrails`. Every rule, with a before and after:
+   <https://www.fluidfunctionalism.com/docs/guardrails.md>.
+
 ## Installing components
 
 ```bash
@@ -252,6 +264,12 @@ install it directly as a composed block:
 `npx shadcn@latest add https://www.fluidfunctionalism.com/r/preset/<code>.json`.
 
 ## Composing with the system
+
+**With the guardrails installed** (the stack read's WIRING says so), run
+`npx eslint <the files you wrote>` after writing any UI and fix what it
+reports before you finish. Disable a rule only on the line where it is wrong,
+with the reason after two dashes, and tell the user. The rules catch what a
+class name or a prop can show; the rest of this section still applies.
 
 Installed components already follow every rule. The rules matter when you
 write UI *around* them — a custom list, a bespoke card grid, an animated icon

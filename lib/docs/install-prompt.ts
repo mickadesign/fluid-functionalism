@@ -55,7 +55,7 @@ export function buildInstallPrompt({ slug, installSlug, base, hover = "fluid" }:
   lines.push("");
   lines.push("Install (shadcn CLI, pulls the shared libs and npm dependencies on its own):");
   lines.push(`npx shadcn@latest add ${installUrl(registrySlug, base, hover)} --overwrite`);
-  lines.push(OVERWRITE_NOTE);
+  if (!details?.needs) lines.push(OVERWRITE_NOTE);
 
   if (details?.usage) {
     lines.push("");
@@ -88,9 +88,7 @@ export function buildInstallPrompt({ slug, installSlug, base, hover = "fluid" }:
       `Standard hover: the item under the pointer lights, with no highlight gliding between items. Same API with fluid hover: ${installUrl(registrySlug, base)}.`,
     );
   }
-  about.push(
-    `${PROJECT_NEEDS} ${INSTALLED_FILES}`,
-  );
+  about.push(details?.needs ?? `${PROJECT_NEEDS} ${INSTALLED_FILES}`);
   lines.push(about.join(" "));
   lines.push(`Docs: ${SITE}/docs/${slug}`);
   lines.push(CHANGELOG_LINE);
@@ -318,6 +316,7 @@ export function buildStarterPrompt(
       ? `- app/layout.tsx sets the accent on <html> as --fluid-accent (focus rings, the switch track and every accented detail read it). Change its value to "${customAccent}", the color picked on the site.`
       : `- app/layout.tsx sets the accent on <html> as --fluid-accent (${ACCENT_PRESETS[settings.accent].label.toLowerCase()}, ${accent}): focus rings, the switch track and every accented detail read it.`,
   );
+  lines.push("- eslint.config.mjs runs the guardrails, the system's dos and don'ts as lint rules. Run npm run lint after writing UI and fix what it reports.");
   lines.push("- app/page.tsx: an app shell (sidebar and topbar) around a home screen to replace.");
   lines.push(
     settings.base === "base"
@@ -329,7 +328,7 @@ export function buildStarterPrompt(
   lines.push(`npx shadcn@latest add ${SITE}/r/${hoverPath(hover)}setup/${slug}.json --overwrite`);
   lines.push(OVERWRITE_NOTE);
   lines.push(
-    `Then wrap the root layout's children in <FluidRoot> from components/fluid-root.tsx (inside the theme provider, if any), load Inter with axes: ["opsz"], and default the theme to ${settings.theme}.${setAccent ? ` For the accent, put style={{ "--fluid-accent": "${accent}" }} on <html>.` : ""}`,
+    `Then wrap the root layout's children in <FluidRoot> from components/fluid-root.tsx (inside the theme provider, if any), load Inter with axes: ["opsz"], and default the theme to ${settings.theme}. For the guardrails, import fluidGuardrails from "./fluid-guardrails/index.mjs" in eslint.config.mjs and spread it last.${setAccent ? ` For the accent, put style={{ "--fluid-accent": "${accent}" }} on <html>.` : ""}`,
   );
   lines.push("");
   if (family && heading) {

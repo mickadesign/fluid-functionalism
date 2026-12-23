@@ -2815,6 +2815,31 @@
       ]
     },
     {
+      "name": "guardrails",
+      "type": "registry:item",
+      "title": "Guardrails",
+      "description": "The system's dos and don'ts as an ESLint flat config: its own checks (3 springs, 1 hover per list, 5 type styles, 2 text colors, token fills and focus rings), plus outtrue's rules for accessibility, forms, layout and motion. Installed components are skipped; the code you write around them is checked.",
+      "devDependencies": [
+        "outtrue"
+      ],
+      "files": [
+        {
+          "path": "registry/default/guardrails/index.mjs",
+          "type": "registry:file",
+          "target": "~/fluid-guardrails/index.mjs"
+        },
+        {
+          "path": "registry/default/guardrails/checks.mjs",
+          "type": "registry:file",
+          "target": "~/fluid-guardrails/checks.mjs"
+        }
+      ],
+      "docs": "Spread it at the end of eslint.config.mjs: import fluidGuardrails from \"./fluid-guardrails/index.mjs\", then ...fluidGuardrails. Every rule, with a before and after: https://www.fluidfunctionalism.com/docs/guardrails.",
+      "categories": [
+        "lib"
+      ]
+    },
+    {
       "name": "reveal",
       "type": "registry:item",
       "title": "Reveal",

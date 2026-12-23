@@ -12,6 +12,10 @@ export interface PromptEntry {
   usage: string;
   /** One line per prop: `name: type (default X). What it does.` */
   props: string[];
+  /** What the project has to have, and where the files land, for an item
+   *  that isn't a component (the lint config). Replaces the shared lines
+   *  about Inter, components/ui and --overwrite, which don't apply. */
+  needs?: string;
   /** Extra sentence when the two primitive flavors differ in usage. */
   flavorNote?: string;
   /** The craft: the interaction-design decisions built into the component
@@ -153,6 +157,31 @@ import { spring } from "@/lib/springs";
       "spring.<tier>.exit: tween config. Pass as the transition of an exit prop; never reuse the enter spring for a dismissal.",
       "exitFallbackMs(tier): number. Exit duration in ms plus a 100ms buffer, for deferred-unmount timers that guard an exit tween.",
     ],
+  },
+  guardrails: {
+    craft: [
+      "`@fluid/guardrails` is an ESLint flat config in `fluid-guardrails/` at the project root: spread it last in `eslint.config.mjs`, so its rules win. It works on ESLint 9.30 and later, needs a config that already parses TSX (every Next.js and Vite template does), and adds one dev dependency, `outtrue`.",
+      "It checks the code written around the components and skips the components themselves: `components/ui`, the fluid hover highlight, and the shared files that hold the exact values a rule points to. Blocks meant to be edited (the sidebar-app shell, the settings dialog) are checked.",
+      "Every rule has its own id: `ff/<rule>` for the system's, `outtrue/<rule>` for accessibility, forms, layout and motion. When a rule is wrong for one line, disable that line with a reason after two dashes; when it is wrong for the project, turn that id off in a later block. Never edit the installed files: the next update would undo it.",
+      "Fix what a message says rather than hiding it: a hand-written duration becomes a `spring` tier, a `hover:bg-*` on mapped rows becomes one `useFluidHover` highlight, a raw `shadow-lg` becomes `Elevated`, a `<kbd>` becomes `KeyCap`, `whileInView` becomes a `reveal-*` class.",
+      "`ff/one-flavor` reads the `style` in `components.json` (`base-*` or `radix-*`) and flags imports from the other primitive library. An older style name doesn't say which it is, so the rule stays off there.",
+      "The shadcn palette passes (`primary`, `secondary`, `popover`): the project's theme defines those colors. So does a duration on a loop (`repeat`) or `duration: 0`, which is how motion snaps.",
+    ],
+    usage: `// eslint.config.mjs: keep what is there, spread the guardrails last
+import fluidGuardrails from "./fluid-guardrails/index.mjs";
+
+export default [
+  ...yourConfig,
+  ...fluidGuardrails,
+];
+
+// Then run npx eslint . and fix what it reports. In an app that already
+// has UI, list the findings by rule first and ask before a large change.
+// A rule that doesn't fit goes off by id, in a block after it:
+// { files: ["**/*.tsx"], rules: { "ff/one-hover": "off" } }`,
+    props: [],
+    needs:
+      "Needs ESLint 9.30 or later with a flat config that parses TSX, which every Next.js and Vite template has. The files land in fluid-guardrails/ at the project root, with outtrue as a dev dependency. Leave them as installed, so an update can replace them.",
   },
   reveal: {
     craft: [

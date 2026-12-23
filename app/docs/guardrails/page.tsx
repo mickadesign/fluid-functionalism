@@ -7,6 +7,7 @@ import {
   GUARDRAILS_NEXT,
   GUARDRAILS_OFF,
   GUARDRAILS_WHY,
+  INSTALLS_COUNT,
   guardrailUrl,
   type Guardrail,
   type GuardrailSource,
@@ -58,6 +59,7 @@ async function views(rules: Guardrail[]): Promise<RuleView[]> {
         why: rule.why,
         url: guardrailUrl(rule),
         shipped: rule.shipped,
+        installs: rule.installs,
         example: example && {
           file: example.file,
           fix: fixOf(example.diff),
@@ -103,13 +105,12 @@ export default async function GuardrailsDoc() {
     <DocPage
       title="Guardrails"
       slug="guardrails"
-      showInstall={false}
       description="The dos and don’ts of the system, as lint rules that check every change before it ships."
       intro={GUARDRAILS_WHY}
     >
       <DocSection>
         <p className="text-site-body text-muted-foreground">
-          {`${GUARDRAIL_COUNT} rules: ${SOURCES}. Every component you install was built against them, and the list grows as the system does.`}
+          {`${GUARDRAIL_COUNT} rules: ${SOURCES}. ${INSTALLS_COUNT} of them install into your project and are marked “In your project”.`}
         </p>
         <GuardrailsOverview rows={OVERVIEW} />
       </DocSection>

@@ -196,7 +196,8 @@ describe("readStack on a project", () => {
     expect(s.flavor).toMatchObject({ flavor: "base", open: false });
     expect(s.flavor.reason).toContain("src/components/ui/select.tsx");
     expect(s.requirements.map((r) => r.ok)).toEqual([true, true, true, true, true]);
-    expect(s.wiring.map((w) => w.ok)).toEqual([true, true, true]);
+    // The last one is the guardrails: optional, so "not installed" is no miss.
+    expect(s.wiring.map((w) => w.ok)).toEqual([true, true, true, null]);
     expect(s.wiring[0].text).toContain("src/components/providers.tsx:3");
     expect(s.installed.fluid.sort()).toEqual(["select", "springs"]);
     expect(s.installed.builtOnFluid).toEqual(["project-list"]);
@@ -204,6 +205,16 @@ describe("readStack on a project", () => {
     expect(s.installed.other).toEqual(["avatar"]);
     expect(s.decisions).toEqual(["AGENTS.md:3"]);
     expect(s.legacy).toEqual([]);
+  });
+
+  it("tells guardrails that run from ones nobody wired in", () => {
+    const base = { "package.json": {}, "fluid-guardrails/index.mjs": "export default [];" };
+    const last = (files) => readStack(project(files)).wiring.at(-1);
+    expect(last(base)).toMatchObject({ ok: false, text: expect.stringContaining("no eslint.config file") });
+    expect(last({ ...base, "eslint.config.mjs": "export default [];" })).toMatchObject({ ok: false });
+    expect(
+      last({ ...base, "eslint.config.mjs": 'import g from "./fluid-guardrails/index.mjs";\nexport default [...g];' }),
+    ).toMatchObject({ ok: true, text: expect.stringContaining("eslint.config.mjs") });
   });
 
   it("reads product code only: tests and stories never count", () => {
@@ -384,6 +395,8 @@ describe("the stack script keeps up with the registry", () => {
   it("knows every name the registry installs a file under", () => {
     const known = registryNames();
     const unknown = files
+      // The lint config lands at the project root, not among the components.
+      .filter((f) => !f.target?.startsWith("~/fluid-guardrails/"))
       .map((f) => basename(f.target ?? f.path, extname(f.target ?? f.path)))
       .filter((name) => !["utils", "page"].includes(name) && !known.has(name));
     expect([...new Set(unknown)], "add the catalog row, or the part to FF_PARTS in stack.mjs").toEqual([]);

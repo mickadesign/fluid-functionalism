@@ -18,6 +18,7 @@ import {
   TableCell,
 } from "@/registry/default/table";
 import { fontWeights } from "@/registry/default/lib/font-weight";
+import { spring } from "@/registry/default/lib/springs";
 
 // ── Data ──────────────────────────────────────────────────
 
@@ -335,11 +336,11 @@ function RowCheckbox({
                 initial={{ pathLength: 0 }}
                 animate={{
                   pathLength: 1,
-                  transition: { duration: 0.08, ease: "easeOut" },
+                  transition: { duration: spring.fast.duration, ease: "easeOut" },
                 }}
                 exit={{
                   pathLength: 0,
-                  transition: { duration: 0.04, ease: "easeIn" },
+                  transition: { ...spring.fast.exit, ease: "easeIn" },
                 }}
               />
             </motion.svg>

@@ -27,6 +27,10 @@ const itemNames = new Set(registry.items.map((item) => item.name));
 // `skeleton` is shadcn's own Skeleton, which the reveal item builds on.
 const SHADCN_DEFAULT_DEPS = new Set(["utils", "skeleton"]);
 
+// The guardrails name classes and variables in their messages and patterns;
+// nothing in the file draws with them.
+const LINT_TEXT = new Set(["registry/default/guardrails/checks.mjs"]);
+
 describe("dual-flavour slugs", () => {
   it.each(DUAL_FLAVOR_SLUGS)("%s has a Radix and a Base UI source file", (slug) => {
     expect(existsSync(join(ROOT, "registry/radix", `${slug}.tsx`))).toBe(true);
@@ -107,7 +111,7 @@ describe("docs pages", () => {
     }
   });
 
-  it("every public docs page is listed; the skill and guardrails pages are navigation only", async () => {
+  it("every public docs page is listed; the skill page is navigation only", async () => {
     const { componentList, componentEntries, UNLISTED_SLUGS, systemList, systemNavList } = await import(
       "../lib/docs/components.ts"
     );
@@ -120,10 +124,10 @@ describe("docs pages", () => {
     const pages = readdirSync(join(ROOT, "app/docs"), { withFileTypes: true })
       .filter((e) => e.isDirectory() && existsSync(join(ROOT, "app/docs", e.name, "page.tsx")))
       .map((e) => e.name);
-    // The skill and guardrails pages sit in the sidebar's System group but
-    // are not registry items, so they stay out of systemList (which feeds
-    // the README install table and the install prompts).
-    const NAV_ONLY = ["skill", "guardrails"];
+    // The skill page sits in the sidebar's System group but is not a
+    // registry item, so it stays out of systemList (which feeds the README
+    // install table and the install prompts).
+    const NAV_ONLY = ["skill"];
     for (const slug of NAV_ONLY) {
       expect(pages).toContain(slug);
       expect(listed.has(slug)).toBe(false);
@@ -300,6 +304,7 @@ describe("shipped CSS variables reach installers", () => {
 
     const payload = payloads.get(rel);
     for (const file of payload.files ?? []) {
+      if (LINT_TEXT.has(file.path)) continue;
       for (const m of (file.content ?? "").matchAll(/var\(\s*(--[\w-]+)/g)) {
         const name = m[1];
         const ok =
@@ -492,7 +497,7 @@ describe("shipped theme utilities reach installers", () => {
 
     const missing = [];
     for (const file of payloads.get(rel).files ?? []) {
-      if (NOT_PAINTED.has(file.path)) continue;
+      if (NOT_PAINTED.has(file.path) || LINT_TEXT.has(file.path)) continue;
       for (const { key, pattern } of checked) {
         if (defined.has(key)) continue;
         const used = (file.content ?? "").match(pattern)?.[0];

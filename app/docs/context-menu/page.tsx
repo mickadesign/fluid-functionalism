@@ -1,5 +1,6 @@
 "use client";
 
+import { spring } from "@/registry/default/lib/springs";
 import { cloneElement, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowRight, RotateCw, Copy, Link, Mail, Share, Pencil, Trash2 } from "lucide-react";
@@ -137,7 +138,7 @@ function BasicDemo() {
               inert
               className="pointer-events-none absolute left-1/2 top-24 z-10 w-56"
               initial={false}
-              exit={{ opacity: 0, transition: { duration: 0.1, ease: "easeOut" } }}
+              exit={{ opacity: 0, transition: spring.fast.exit }}
             >
               <Dropdown>
                 <MenuItem index={0} icon={ArrowLeft} label="Back" />
@@ -182,6 +183,7 @@ function FilterDemo() {
               data-file={name}
               data-menu-open={open && file === name ? "" : undefined}
               tabIndex={0}
+              // eslint-disable-next-line no-restricted-syntax -- the lit row is also the one whose menu is open, held by data-menu-open
               className="select-none rounded-md px-2 py-1.5 text-site-body outline-none hover:bg-hover focus-visible:bg-hover data-[menu-open]:bg-hover"
             >
               {name}

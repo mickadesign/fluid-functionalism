@@ -60,6 +60,7 @@ export interface RuleView {
   why: string;
   url: string;
   shipped?: boolean;
+  installs?: boolean;
   example?: { file: string; fix: string; html: string };
 }
 
@@ -75,7 +76,9 @@ export function RuleCards({ rules }: { rules: RuleView[] }) {
             <CardTitle>{rule.name}</CardTitle>
             <CardDescription>{rule.why}</CardDescription>
             <span className="flex flex-wrap items-baseline gap-x-2 pt-1 font-mono text-site-caption text-muted-foreground">
-              {rule.shipped && <span className="font-sans">Shipped</span>}
+              {(rule.installs || rule.shipped) && (
+                <span className="font-sans">{rule.installs ? "In your project" : "Shipped"}</span>
+              )}
               <a
                 href={rule.url}
                 target="_blank"

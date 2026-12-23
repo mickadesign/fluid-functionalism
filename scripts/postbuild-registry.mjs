@@ -88,6 +88,8 @@ export const CUSTOM_ITEMS = new Set([
   "type-scale",
   "typography",
   "reveal",
+  // the lint config (files at the project root, nothing imports it)
+  "guardrails",
   // primitive-touching components (have both Radix and Base flavours)
   ...DUAL_FLAVOR_SLUGS,
   // blocks (single-source compositions over flavoured components)

@@ -22,6 +22,7 @@ Systems first — their craft applies across every component below.
 - [Scrollbars (scroll-area)](#scrollbars)
 - [Reveal (reveal)](#reveal)
 - [Icons (icons-fluid)](#icons)
+- [Guardrails (guardrails)](#guardrails)
 - [Accordion](#accordion)
 - [AskUserQuestions](#ask-user-questions)
 - [Autocomplete](#autocomplete)
@@ -181,6 +182,16 @@ Systems first — their craft applies across every component below.
 - One 24 grid with 2 units of padding and four keyshapes (circle 20, square 18, landscape 20x16, portrait 16x20), at a 1.5 stroke: the stroke every component draws its icons at, so icons and text sit at one weight.
 - A part drawn over another knocks out clear space around itself, 5 strokes wide, so separate parts never merge at 16px. The cut scales with `strokeWidth`.
 - The set fills every IconName slot: pass `fluidIcons` to FluidProvider's `icons` prop (or IconProvider) and every component draws Fluid at once. No npm dependency, only icon-context and shape-context.
+
+<a id="guardrails"></a>
+## Guardrails (guardrails)
+
+- `@fluid/guardrails` is an ESLint flat config in `fluid-guardrails/` at the project root: spread it last in `eslint.config.mjs`, so its rules win. It works on ESLint 9.30 and later, needs a config that already parses TSX (every Next.js and Vite template does), and adds one dev dependency, `outtrue`.
+- It checks the code written around the components and skips the components themselves: `components/ui`, the fluid hover highlight, and the shared files that hold the exact values a rule points to. Blocks meant to be edited (the sidebar-app shell, the settings dialog) are checked.
+- Every rule has its own id: `ff/<rule>` for the system's, `outtrue/<rule>` for accessibility, forms, layout and motion. When a rule is wrong for one line, disable that line with a reason after two dashes; when it is wrong for the project, turn that id off in a later block. Never edit the installed files: the next update would undo it.
+- Fix what a message says rather than hiding it: a hand-written duration becomes a `spring` tier, a `hover:bg-*` on mapped rows becomes one `useFluidHover` highlight, a raw `shadow-lg` becomes `Elevated`, a `<kbd>` becomes `KeyCap`, `whileInView` becomes a `reveal-*` class.
+- `ff/one-flavor` reads the `style` in `components.json` (`base-*` or `radix-*`) and flags imports from the other primitive library. An older style name doesn't say which it is, so the rule stays off there.
+- The shadcn palette passes (`primary`, `secondary`, `popover`): the project's theme defines those colors. So does a duration on a loop (`repeat`) or `duration: 0`, which is how motion snaps.
 
 # Components
 

@@ -334,6 +334,7 @@ function ModalFrame({
             />
             {/* modal card */}
             <motion.div
+              // eslint-disable-next-line no-restricted-syntax -- a drawing of a dialog, not one that floats
               className="relative z-10 flex w-4/5 flex-col gap-2.5 rounded-xl border border-border bg-card p-4 shadow-xl"
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}

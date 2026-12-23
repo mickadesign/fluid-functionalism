@@ -19,6 +19,7 @@ export interface SystemEntry {
 
 export const systemList: SystemEntry[] = [
   { slug: "fluid-hover", name: "Fluid Hover", description: "Hover that glides from item to item under your cursor instead of blinking between them.", installSlug: "use-fluid-hover", installNote: "The useFluidHover hook and its highlight, already in every list and menu." },
+  { slug: "guardrails", name: "Guardrails", description: "The dos and don’ts of the system, as lint rules that check every change before it ships.", installNote: "An ESLint config for the code you write around the components. New apps from the starter already have it." },
   { slug: "icons", name: "Icons", description: "68 icons for every slot the components look up, on one 24 grid. Their corners follow the Radius setting.", installSlug: "icons-fluid", installNote: "Installs the 68 Fluid icons. Pass fluidIcons to FluidProvider's icons prop and every component draws them." },
   { slug: "motion", name: "Motion", description: "Spring tokens, faster exits, fluid hover, and reflow-free weight animation — the motion rules shared by every component.", installSlug: "springs", installNote: "Installs the springs lib — the fast / moderate / slow spring presets every component animates with." },
   { slug: "reveal", name: "Reveal", description: "1 class reveals a whole page, on load and on scroll.", installNote: "Installs the 4 preset classes, reveal-landing, reveal-product, and their -subtle steps, plus shadcn's Skeleton for slow data." },
@@ -93,19 +94,10 @@ export const skillEntry: SystemEntry = {
   description: "Gives your coding agent the components and the craft behind them, then puts both to work on your project.",
 };
 
-/** The guardrails page: every lint rule the repo runs, from
- *  lib/docs/guardrails.ts. Not a registry item, so it stays out of
- *  `systemList` like the skill page. */
-export const guardrailsEntry: SystemEntry = {
-  slug: "guardrails",
-  name: "Guardrails",
-  description: "The dos and don’ts of the system, as lint rules that check every change before it ships.",
-};
-
 /** The sidebar's System group, in its order: the listed systems plus the
  *  skill page, alphabetical like the rest of the list. An unlisted system
  *  stays in `systemList`, which its own page and install prompt read. */
-export const systemNavList: SystemEntry[] = [...systemList, skillEntry, guardrailsEntry]
+export const systemNavList: SystemEntry[] = [...systemList, skillEntry]
   .filter((s) => !UNLISTED_SLUGS.has(s.slug))
   .sort((a, b) => a.name.localeCompare(b.name));
 

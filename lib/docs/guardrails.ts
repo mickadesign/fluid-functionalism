@@ -6,6 +6,7 @@
 // page can't promise a rule that isn't on, or hide one that is.
 
 import { FF_CHECKS } from "@/lib/lint/ff-checks.mjs";
+import { checks as INSTALLED_CHECKS, oneFlavor, outtrueRules } from "@/registry/default/guardrails/checks.mjs";
 import type { IconName } from "@/lib/icon-context";
 
 export type GuardrailSource = "Fluid Functionalism" | "outtrue" | "React" | "Next.js" | "TypeScript";
@@ -19,6 +20,8 @@ export interface Guardrail {
   source: GuardrailSource;
   /** Runs on the registry only: the code that ships into your project. */
   shipped?: boolean;
+  /** Comes with @fluid/guardrails: it checks your code in your project. */
+  installs?: boolean;
 }
 
 export interface GuardrailGroup {
@@ -43,13 +46,20 @@ export interface GuardrailPart {
 export const GUARDRAILS_WHY =
   "Design systems used to keep their dos and don’ts on documentation pages, which only work when someone reads and remembers them. A lint rule reads the code instead: it checks every change, by a person or an agent, and points at the line to fix.";
 
+/** Every rule id that @fluid/guardrails installs. */
+const INSTALLS = new Set([
+  ...INSTALLED_CHECKS.map((c) => c.id),
+  oneFlavor.id,
+  ...outtrueRules.map((id) => `outtrue/${id}`),
+]);
+
 const REPO = "https://github.com/mickadesign/fluid-functionalism";
 
 export function guardrailUrl(rule: Pick<Guardrail, "id" | "source">): string {
   const name = rule.id.split("/").pop()!;
   switch (rule.source) {
     case "Fluid Functionalism":
-      return `${REPO}/blob/main/lib/lint/ff-checks.mjs`;
+      return `${REPO}/blob/main/${INSTALLS.has(rule.id) ? "registry/default/guardrails/checks.mjs" : "lib/lint/ff-checks.mjs"}`;
     case "outtrue":
       return "https://github.com/jakubkrehel/outtrue#rules";
     case "React":
@@ -64,9 +74,15 @@ export function guardrailUrl(rule: Pick<Guardrail, "id" | "source">): string {
 const ff = (id: string): Guardrail => {
   const check = FF_CHECKS.find((c) => c.id === id);
   if (!check) throw new Error(`guardrails: no FF check "${id}" in lib/lint/ff-checks.mjs`);
-  return { id, name: check.name, why: check.why, source: "Fluid Functionalism", shipped: check.scope === "registry" };
+  return { id, name: check.name, why: check.why, source: "Fluid Functionalism", shipped: check.scope === "registry", installs: INSTALLS.has(id) };
 };
-const o = (id: string, name: string, why: string): Guardrail => ({ id: `outtrue/${id}`, name, why, source: "outtrue" });
+const o = (id: string, name: string, why: string): Guardrail => ({
+  id: `outtrue/${id}`,
+  name,
+  why,
+  source: "outtrue",
+  installs: INSTALLS.has(`outtrue/${id}`),
+});
 const react = (id: string, name: string, why: string): Guardrail => ({ id: `react-hooks/${id}`, name, why, source: "React", shipped: true });
 const next = (id: string, name: string, why: string): Guardrail => ({ id: `@next/next/${id}`, name, why, source: "Next.js" });
 const ts = (id: string, name: string, why: string): Guardrail => ({ id: `@typescript-eslint/${id}`, name, why, source: "TypeScript" });
@@ -76,6 +92,8 @@ const CODE_PARTS: GuardrailPart[] = [
     title: "Components",
     intro: "Components that take exactly the props they document.",
     rules: [
+      // Runs in your project only: this repo builds both flavors.
+      { ...oneFlavor, source: "Fluid Functionalism", installs: true },
       o("closed-variants", "Variants are a closed list", "variant and size are typed as their options, not any string."),
       o("classname-passthrough", "Components apply the className they accept", "Taking a prop and dropping it hides the bug."),
       o("primitive-naming", "Components are named for what they are", "Button, not PricingCardPro."),
@@ -185,6 +203,7 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
       ff("ff/two-text-colors"),
       ff("ff/focus-ring-token"),
       ff("ff/accent-token"),
+      ff("ff/state-fills"),
       ff("ff/no-shadcn-only-colors"),
       { ...o("semantic-tokens-only", "Roles, not palette steps", "border-neutral-400 says nothing about when to use it. A token for the role does, and follows the theme."), shipped: true },
       o("known-tokens", "Colors exist in the theme", "A typo like border-zin-500 renders nothing and fails quietly."),
@@ -221,6 +240,7 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
     icon: "link",
     intro: "Links that go somewhere, and forms that help you finish them.",
     rules: [
+      ff("ff/touch-fields"),
       o("link-for-navigation", "Navigation is a link", "So the address can be copied, opened in a new tab, or read before you click."),
       o("no-link-in-button-part", "Close buttons stay buttons", "A dialog’s close part rendered as a link breaks its keyboard behavior."),
       o("no-disabled-submit", "Submit stays enabled", "Pressing it explains what’s missing; a dead button explains nothing."),
@@ -234,6 +254,8 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
     icon: "scaling",
     intro: "Rows that hold their shape when the content doesn’t cooperate.",
     rules: [
+      ff("ff/elevated-panels"),
+      ff("ff/key-cap"),
       o("no-squashed-icons", "Icons never shrink", "An icon beside long text keeps its size."),
       o("minmax-fr-tracks", "Grid columns can shrink", "minmax(0,1fr), so one long word can’t push a column wider."),
       o("overlay-fits-viewport", "Panels fit the screen", "A centered panel has a height limit and scrolls past it."),
@@ -249,6 +271,9 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
     icon: "play",
     intro: "Transitions that run, cover what changes, and stand still when asked to.",
     rules: [
+      ff("ff/spring-tokens"),
+      ff("ff/one-hover"),
+      ff("ff/page-reveals"),
       o("valid-transition-list", "Transition lists name real properties", "transition-[shadow] names a Tailwind class, so the browser ignores it."),
       o("transition-covers-change", "The transition covers what changes", "A scale change under transition-colors jumps."),
       o("no-transition-all", "Transitions name what they animate", "transition-all also animates a layout property that changes by accident."),
@@ -334,3 +359,4 @@ export const GUARDRAILS_OFF: GuardrailsOff[] = [
 
 export const GUARDRAIL_RULES: Guardrail[] = GUARDRAIL_GROUPS.flatMap((g) => g.rules);
 export const GUARDRAIL_COUNT = GUARDRAIL_RULES.length;
+export const INSTALLS_COUNT = GUARDRAIL_RULES.filter((r) => r.installs).length;

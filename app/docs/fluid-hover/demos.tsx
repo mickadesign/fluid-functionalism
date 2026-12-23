@@ -239,6 +239,7 @@ function PlainHoverList({
           type="button"
           className={cn(
             rowClass,
+            // eslint-disable-next-line no-restricted-syntax -- this is the blinking hover the demo compares against
             "hover:bg-hover",
             fakeIndex === i && "bg-hover",
             shape.item

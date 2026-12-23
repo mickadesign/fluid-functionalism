@@ -16,7 +16,7 @@ export const GUARDRAIL_EXAMPLES: Record<string, GuardrailExample> = {
   // Type
   "ff/type-styles": tsx("settings.tsx", `
 - <p className="text-sm text-muted-foreground">Saved</p>
-+ <p className="text-site-body text-muted-foreground">Saved</p>`),
++ <p className={cn(typeClass("body"), "text-muted-foreground")}>Saved</p>`),
   "ff/three-weights": tsx("plan-card.tsx", `
 - <span className="font-medium">Pro</span>
 + <span style={{ fontVariationSettings: fontWeights.semibold }}>Pro</span>`),
@@ -33,8 +33,8 @@ export const GUARDRAIL_EXAMPLES: Record<string, GuardrailExample> = {
 - <p>You haven't added anything yet...</p>
 + <p>You haven’t added anything yet…</p>`),
   "outtrue/text-wrap": tsx("hero.tsx", `
-- <h1 className="text-site-display">Components that move like one system</h1>
-+ <h1 className="text-site-display text-balance">Components that move like one system</h1>`),
+- <h1 className={typeClass("display")}>Components that move like one system</h1>
++ <h1 className={cn(typeClass("display"), "text-balance")}>Components that move like one system</h1>`),
   "outtrue/tabular-numbers": tsx("usage-table.tsx", `
 - <td>{seconds.toFixed(1)}s</td>
 + <td className="tabular-nums">{seconds.toFixed(1)}s</td>`),
@@ -57,6 +57,9 @@ export const GUARDRAIL_EXAMPLES: Record<string, GuardrailExample> = {
   "ff/accent-token": tsx("switch.tsx", `
 - checked && "bg-[#6B97FF]"
 + checked && "bg-[var(--fluid-accent,#6B97FF)]"`),
+  "ff/state-fills": tsx("file-row.tsx", `
+- <button className="hover:bg-muted">Rename</button>
++ <button className="hover:bg-hover active:bg-active">Rename</button>`),
   "ff/no-shadcn-only-colors": tsx("card.tsx", `
 - <div className="bg-primary text-primary-foreground">
 + <div className="bg-foreground text-background">`),
@@ -150,6 +153,9 @@ export const GUARDRAIL_EXAMPLES: Record<string, GuardrailExample> = {
   "outtrue/no-number-input-for-codes": tsx("verify.tsx", `
 - <input type="number" name="code" />
 + <input inputMode="numeric" autoComplete="one-time-code" name="code" />`),
+  "ff/touch-fields": tsx("rename-field.tsx", `
+- <input className="h-9 text-[13px]" />
++ <input className={cn("h-9", useSize().field)} />`),
   "outtrue/no-paste-block": tsx("password.tsx", `
 - <input type="password" onPaste={(e) => e.preventDefault()} />
 + <input type="password" autoComplete="new-password" />`),
@@ -161,6 +167,9 @@ export const GUARDRAIL_EXAMPLES: Record<string, GuardrailExample> = {
 -   return <span>{children}</span>;
 + function Tag({ className, children }: TagProps) {
 +   return <span className={cn("inline-flex", className)}>{children}</span>;`),
+  "ff/one-flavor": tsx("user-menu.tsx", `
+- import { Menu } from "@base-ui/react/menu";
++ import { Dropdown } from "@/components/ui/dropdown";`),
   "outtrue/primitive-naming": tsx("components/ui/button-new.tsx", `
 - export function ButtonNew() {}
 + export function Button() {}`),
@@ -187,6 +196,12 @@ export const GUARDRAIL_EXAMPLES: Record<string, GuardrailExample> = {
   "outtrue/no-sticky-hover": tsx("tile.tsx", `
 - "hover:bg-hover"
 + "[@media(hover:hover)]:hover:bg-hover"`),
+  "ff/elevated-panels": tsx("filter-panel.tsx", `
+- <div className="absolute top-full bg-card shadow-lg">
++ <Elevated offset={2} className="absolute top-full">`),
+  "ff/key-cap": tsx("search-hint.tsx", `
+- <kbd className="border px-1">⌘K</kbd>
++ <KeyCap>⌘K</KeyCap>`),
   "outtrue/sized-next-image": tsx("gallery.tsx", `
 - <Image src={src} alt={alt} fill />
 + <Image src={src} alt={alt} fill sizes="(min-width: 768px) 33vw, 100vw" />`),
@@ -216,6 +231,21 @@ export const GUARDRAIL_EXAMPLES: Record<string, GuardrailExample> = {
   "outtrue/reduced-motion-guard": tsx("reveal.tsx", `
 - <motion.div initial={{ y: 12 }} animate={{ y: 0 }} />
 + <motion.div initial={{ y: reduceMotion ? 0 : 12 }} animate={{ y: 0 }} />`),
+  "ff/spring-tokens": tsx("side-panel.tsx", `
+- <motion.aside animate={{ x: 0 }} transition={{ duration: 0.3 }} />
++ <motion.aside animate={{ x: 0 }} transition={spring.slow} />`),
+  "ff/one-hover": tsx("file-list.tsx", `
+- <ul>
+-   {files.map((f) => <li key={f.id} className="hover:bg-hover">{f.name}</li>)}
++ <ul ref={ref} {...hover.handlers} className="relative">
++   <FluidHoverHighlight hover={hover} />
++   {files.map((f, i) => <Row key={f.id} index={i} registerItem={hover.registerItem} {...f} />)}
+  </ul>`),
+  "ff/page-reveals": tsx("app/page.tsx", `
+- <main>
+-   <motion.section initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}>
++ <main className="reveal-landing">
++   <section>`),
   "outtrue/touch-action-on-drag": tsx("slider.tsx", `
 - <motion.div drag="x" />
 + <motion.div drag="x" className="touch-pan-y" />`),

@@ -345,6 +345,7 @@ function SidebarTile() {
       {/* On a phone or any touch screen the sidebar's list doesn't scroll: a
           swipe over the tile scrolls the page, not the cropped window. */}
       <div
+        // eslint-disable-next-line no-restricted-syntax -- a drawing of an app window, not a popup
         className="absolute left-[8%] top-[6%] -bottom-10 -right-24 overflow-hidden border border-black/10 bg-background shadow-2xl max-md:[&_[data-sidebar=content]]:!overflow-hidden pointer-coarse:[&_[data-sidebar=content]]:!overflow-hidden"
         style={radius.window}
       >
@@ -554,7 +555,7 @@ function CornersTile() {
               initial={{ ...hoverRect, borderRadius: hoverRadius, opacity: 0 }}
               animate={{ ...hoverRect, borderRadius: hoverRadius, opacity: 1 }}
               exit={{ opacity: 0, transition: spring.fast.exit }}
-              transition={{ ...spring.fast, opacity: { duration: 0.08 } }}
+              transition={{ ...spring.fast, opacity: spring.fast }}
             />
           )}
         </AnimatePresence>
@@ -985,7 +986,11 @@ function ToolbarTile() {
       {/* Real toolbar buttons: hover, press and a tooltip on each. Kept in
           the dark theme so it reads the same on the accent in either mode. */}
       <TooltipGroup>
-      <div className="dark relative flex w-max items-center bg-background p-1.5 text-foreground shadow-xl" style={radius.panel}>
+      <div
+        // eslint-disable-next-line no-restricted-syntax -- a drawing of a panel on the artwork, not a popup
+        className="dark relative flex w-max items-center bg-background p-1.5 text-foreground shadow-xl"
+        style={radius.panel}
+      >
         {FORMAT.map((slot, i) => {
           if (!slot) return <span key={i} className="mx-1 h-5 w-px bg-border" />;
           const Icon = icons[slot];
@@ -1028,7 +1033,11 @@ function SettingsTile() {
   const radius = useTileRadius();
   return (
     <Backdrop art={art} className="flex items-center justify-center p-6">
-      <div className="w-full max-w-[300px] bg-background p-2 text-[13px] shadow-xl" style={radius.panel}>
+      <div
+        // eslint-disable-next-line no-restricted-syntax -- a drawing of a panel on the artwork, not a popup
+        className="w-full max-w-[300px] bg-background p-2 text-[13px] shadow-xl"
+        style={radius.panel}
+      >
         {TOGGLES.map(([slot, label]) => {
           const Icon = icons[slot];
           return (
@@ -1351,7 +1360,7 @@ function FilmSteps({ video }: { video: React.RefObject<HTMLVideoElement | null> 
             initial={{ ...hoverRect, borderRadius, opacity: 0 }}
             animate={{ ...hoverRect, borderRadius, opacity: 1 }}
             exit={{ opacity: 0, transition: spring.fast.exit }}
-            transition={{ ...spring.fast, opacity: { duration: 0.08 } }}
+            transition={{ ...spring.fast, opacity: spring.fast }}
           />
         )}
       </AnimatePresence>

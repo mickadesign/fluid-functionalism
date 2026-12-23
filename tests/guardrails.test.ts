@@ -11,6 +11,7 @@ import { ESLint } from "eslint";
 import outtrue from "outtrue";
 import { FF_CHECKS } from "@/lib/lint/ff-checks.mjs";
 import { OUTTRUE_ON, OUTTRUE_SHIPPED } from "@/lib/lint/outtrue-on.mjs";
+import { checks, oneFlavor, outtrueRules } from "@/registry/default/guardrails/checks.mjs";
 import { GUARDRAIL_RULES, GUARDRAILS_NEXT, GUARDRAILS_OFF } from "@/lib/docs/guardrails";
 import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
 
@@ -49,13 +50,20 @@ describe("guardrails page", () => {
   });
 
   it("lists every FF check once, with the scope it runs in", () => {
-    const listed = GUARDRAIL_RULES.filter((r) => r.source === "Fluid Functionalism");
+    // one-flavor runs in an installed project only: this repo builds both.
+    const listed = GUARDRAIL_RULES.filter((r) => r.source === "Fluid Functionalism" && r.id !== oneFlavor.id);
     expect(listed.map((r) => r.id).sort()).toEqual(FF_CHECKS.map((c) => c.id).sort());
     for (const rule of listed) {
       const check = FF_CHECKS.find((c) => c.id === rule.id)!;
       expect(Boolean(rule.shipped), rule.id).toBe(check.scope === "registry");
       expect(check.selectors.length, rule.id).toBeGreaterThan(0);
     }
+  });
+
+  it("marks exactly the rules @fluid/guardrails installs", () => {
+    const marked = GUARDRAIL_RULES.filter((r) => r.installs).map((r) => r.id);
+    const installed = [...checks.map((c) => c.id), oneFlavor.id, ...outtrueRules.map((id) => `outtrue/${id}`)];
+    expect(marked.sort()).toEqual(installed.sort());
   });
 
   it("accounts for every outtrue rule once: on, next, or off with a reason", () => {

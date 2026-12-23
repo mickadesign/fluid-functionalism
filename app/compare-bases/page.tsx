@@ -151,7 +151,7 @@ function PrimitiveToggle() {
               <motion.span
                 layoutId="primitive-toggle-pill"
                 className="absolute inset-0 bg-foreground rounded-full"
-                transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                transition={spring.moderate}
               />
             )}
             <span className="relative">{o.label}</span>
