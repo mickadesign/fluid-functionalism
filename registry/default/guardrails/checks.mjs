@@ -463,7 +463,7 @@ export const checks = [
   },
 ];
 
-// The next three depend on the project they run in, so index.mjs builds them.
+// The next five depend on the project they run in, so plugin.mjs builds them.
 
 /** Radix or Base UI, whichever components.json installs. */
 export const oneFlavor = {
@@ -488,7 +488,23 @@ export const useInstalled = {
   why: "A hand-made button misses the focus ring, the sizes and the motion of yours, and won’t follow when yours changes.",
 };
 
-export const projectRules = [oneFlavor, oneIconSet, useInstalled];
+/** outtrue's text-wrap, split in 2. It reads the stylesheets, so setting the
+ *  wrap once for the whole project passes. */
+export const balancedHeadings = {
+  id: "ff/balanced-headings",
+  name: "Always balance the lines of a heading",
+  why: "Its lines come out about the same length. Left alone, a heading can fill 1 line and drop its last word on the next.",
+  message:
+    "Add `text-balance` to this heading, or set it once in your stylesheet: `@layer base { h1, h2, h3 { text-wrap: balance } }`.",
+};
+export const prettyDescriptions = {
+  id: "ff/pretty-descriptions",
+  name: "Always end a description on 2 words or more",
+  why: "A lone word on the last line looks like a mistake. Pretty wrapping brings another word down with it.",
+  message: "Add `text-pretty` to this paragraph, or set it once in your stylesheet: `@layer base { p { text-wrap: pretty } }`.",
+};
+
+export const projectRules = [oneFlavor, oneIconSet, useInstalled, balancedHeadings, prettyDescriptions];
 
 /** The outtrue rules that hold in any app: accessibility, links and forms,
  *  layout, motion, color, and components used as they come

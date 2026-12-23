@@ -1022,6 +1022,34 @@ const iconImports: Drawing = {
   Do: () => <Download names={["home", "search", "bell"]} total="Uses 3, loads 3" />,
 };
 
+// ── Line breaks ──────────────────────────────────────────
+
+/** Text with its line breaks set by hand: the drawing has to break in the same
+ *  place at every size and in every font. */
+function BrokenLines({ lines, heading }: { lines: string[]; heading?: boolean }) {
+  return (
+    <Panel className="w-full max-w-[240px] px-4 py-5">
+      <div className={cn("flex flex-col whitespace-nowrap", heading ? "text-site-title text-foreground" : "text-site-body text-muted-foreground")}>
+        {lines.map((line) => <span key={line}>{line}</span>)}
+      </div>
+    </Panel>
+  );
+}
+
+const balancedHeading: Drawing = {
+  dont: "a heading with 1 long line and a lone word under it",
+  do: "the same heading on 2 lines of about the same length",
+  Dont: () => <BrokenLines heading lines={["Pick a plan for your", "team"]} />,
+  Do: () => <BrokenLines heading lines={["Pick a plan", "for your team"]} />,
+};
+
+const prettyDescription: Drawing = {
+  dont: "a description whose last line is a single word",
+  do: "the same description ending on 2 words",
+  Dont: () => <BrokenLines lines={["We’ll email you a receipt on", "the first day of every month", "until you cancel your free", "trial."]} />,
+  Do: () => <BrokenLines lines={["We’ll email you a receipt on", "the first day of every month", "until you cancel your", "free trial."]} />,
+};
+
 // ── Fades, blends, swaps and lines ───────────────────────
 
 const EVENTS = ["Ada invited Sam", "Sam joined", "Lin sent invoice 204", "Ada changed the plan"];
@@ -1163,4 +1191,6 @@ export const GUARDRAIL_VISUALS: Record<GuardrailVisualId, ComponentType> = {
   "ff/isolate-blends": drawn(isolateBlends),
   "ff/swap-together": drawn(swapTogether),
   "ff/icon-stroke": drawn(iconStroke),
+  "ff/balanced-headings": drawn(balancedHeading),
+  "ff/pretty-descriptions": drawn(prettyDescription),
 };

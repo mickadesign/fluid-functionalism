@@ -5,7 +5,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import outtrue from "outtrue";
-import { checks, oneFlavor, oneIconSet } from "./checks.mjs";
+import { balancedHeadings, checks, oneFlavor, oneIconSet, prettyDescriptions } from "./checks.mjs";
 
 const read = (file) => {
   try {
@@ -101,6 +101,21 @@ if (hasUi) rules["use-installed"] = {
     return rebuilt.create(Object.create(context, { report: { value: report } }));
   },
 };
+
+// outtrue's text-wrap reports headings and paragraphs alike. Each of ours
+// keeps its half, so one can be turned off without the other.
+const wrap = outtrue.rules["text-wrap"];
+const wrapRule = ({ name, message }, tags) => ({
+  meta: { ...wrap.meta, docs: { description: name } },
+  create: (context) =>
+    wrap.create(
+      Object.create(context, {
+        report: { value: ({ node }) => tags.test(node.name?.name) && context.report({ node, message }) },
+      }),
+    ),
+});
+rules["balanced-headings"] = wrapRule(balancedHeadings, /^h[1-6]$/);
+rules["pretty-descriptions"] = wrapRule(prettyDescriptions, /^p$/);
 
 /** What outtrue needs to know about the project. */
 export const settings = { outtrue: { alias: { "@/": src }, ...(hasUi && { primitives: ui }) } };

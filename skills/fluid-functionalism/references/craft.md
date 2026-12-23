@@ -195,6 +195,7 @@ Systems first — their craft applies across every component below.
 - `ff/one-flavor` reads the `style` in `components.json` (`base-*` or `radix-*`) and flags imports from the other primitive library. An older style name doesn't say which it is, so the rule stays off there.
 - `ff/one-icon-set` follows the `lib/icons-*` file you installed, then `iconLibrary` in `components.json`. With the Fluid set, Lucide is allowed too: 68 icons cover the components, not a whole app.
 - `ff/use-installed` only names components that exist in `components/ui`, and leaves the rows of a custom `useFluidHover` list alone, since those are plain buttons that register a ref.
+- `ff/balanced-headings` and `ff/pretty-descriptions` read your stylesheets too. Set the wrap once in `@layer base` (`h1, h2, h3 { text-wrap: balance }` and `p { text-wrap: pretty }`) and every page passes, with no class to repeat. Text of 3 words or fewer and paragraphs of 50 or more are left alone.
 - `outtrue/layout-only-classname` lets a className place a component (margin, size, position) and not restyle it. Side padding passes anywhere, to make room for an icon laid over the edge, and any padding passes on containers like `Card` and `DialogContent`.
 - The shadcn palette passes (`primary`, `secondary`, `popover`): the project's theme defines those colors. So does a duration on a loop (`repeat`) or `duration: 0`, which is how motion snaps.
 

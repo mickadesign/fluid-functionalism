@@ -331,7 +331,7 @@ describe("the installed guardrails", () => {
       mkdirSync(join(dir, "app"));
       snippets.forEach((code, i) => writeFileSync(join(dir, `app/case-${i}.tsx`), code));
       const found = oxlint(dir);
-      const own = (list: string[]) => list.filter((id) => !/^ff\/(one-icon-set|one-flavor|use-installed)$/.test(id)).sort();
+      const own = (list: string[]) => list.filter((id) => !/^ff\/(one-icon-set|one-flavor|use-installed|balanced-headings|pretty-descriptions)$/.test(id)).sort();
       for (const [i, code] of snippets.entries()) {
         expect(own(found[`app/case-${i}.tsx`] ?? []), code).toEqual(own(await ids(code)));
       }
@@ -447,6 +447,22 @@ describe("the rules that read your project", () => {
     const loose = row.replace(" ref={ref}", "");
     expect(lint(button, [raw, row, loose])).toEqual([["ff/use-installed"], [], ["ff/use-installed"]]);
     expect(lint({}, [raw])).toEqual([[]]);
+  });
+
+  it("the wrapping rules read classes and stylesheets, a rule each", () => {
+    const code = [
+      "<h1>Pick the plan that fits your team</h1>",
+      "<p>We email you a receipt every month</p>",
+      '<h1 className="text-balance">Pick the plan that fits your team</h1>',
+      '<p className="text-pretty">We email you a receipt every month</p>',
+      "<h2>Your team</h2>",
+    ].map((jsx) => `export default () => ${jsx};`);
+    const heading = ["ff/balanced-headings"];
+    const paragraph = ["ff/pretty-descriptions"];
+    expect(lint({}, code)).toEqual([heading, paragraph, [], [], []]);
+    const css = (rules: string) => ({ "package.json": "{}", "app/globals.css": `@import "tailwindcss";\n@layer base { ${rules} }` });
+    expect(lint(css("h1, h2, h3 { text-wrap: balance; }"), code)).toEqual([[], paragraph, [], [], []]);
+    expect(lint(css("h1, h2, h3 { text-wrap: balance; } p { text-wrap: pretty; }"), code)).toEqual([[], [], [], [], []]);
   });
 
   it("layout-only-classname lets a component be placed, not restyled", () => {

@@ -54,6 +54,12 @@ export const GUARDRAIL_EXAMPLES: Record<string, GuardrailExample> = {
 +   <Button size="icon" aria-label="Archive"><Archive /></Button>
 + </Tooltip>`),
 
+  "ff/balanced-headings": tsx("pricing.tsx", `
+- <h1>Pick the plan that fits your team</h1>
++ <h1 className="text-balance">Pick the plan that fits your team</h1>`),
+  "ff/pretty-descriptions": tsx("billing.tsx", `
+- <p>We’ll email you a receipt on the first day of every month.</p>
++ <p className="text-pretty">We’ll email you a receipt on the first day of every month.</p>`),
   "ff/fade-with-mask": tsx("activity.tsx", `
 - <div className="absolute bottom-0 h-12 w-full bg-linear-to-t from-white to-transparent" />
 + <div className="scroll-fade overflow-y-auto">{events}</div>`),

@@ -7,7 +7,7 @@
 // page can't promise a rule that isn't on, or hide one that is.
 
 import { FF_CHECKS } from "@/lib/lint/ff-checks.mjs";
-import { checks as INSTALLED_CHECKS, oneFlavor, oneIconSet, outtrueRules, projectRules, useInstalled } from "@/registry/default/guardrails/checks.mjs";
+import { balancedHeadings, checks as INSTALLED_CHECKS, oneFlavor, oneIconSet, outtrueRules, prettyDescriptions, projectRules, useInstalled } from "@/registry/default/guardrails/checks.mjs";
 import type { GuardrailIcon } from "@/lib/docs/guardrail-icons";
 
 export type GuardrailSource = "Fluid Functionalism" | "outtrue" | "React" | "Next.js" | "TypeScript";
@@ -112,7 +112,8 @@ const o = (id: string, name: string, why: string): Guardrail => ({
   installs: INSTALLS.has(`outtrue/${id}`),
 });
 /** Rules our own repo doesn't run: it builds both flavors and every icon set,
- *  and its docs rebuild and restyle components to show how they work. */
+ *  and its docs rebuild and restyle components to show how they work. The 2
+ *  wrapping rules are the exception: here outtrue/text-wrap covers both. */
 const project = (rule: Guardrail): Guardrail => ({ ...rule, projectOnly: true, installs: true });
 const built = (rule: { id: string; name: string; why: string }) => project({ ...rule, source: "Fluid Functionalism" });
 
@@ -226,6 +227,8 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
       ff("ff/no-case-or-tracking"),
       ff("ff/component-type-size"),
       ff("ff/registry-type-scale"),
+      built(balancedHeadings),
+      built(prettyDescriptions),
       o("smart-punctuation", "Use curly quotes and a real ellipsis", "’ and … are drawn for reading. Straight quotes and three dots are typewriter leftovers."),
       o("text-wrap", "No word left alone on the last line", "Headings break into lines of similar length, and descriptions never end on a single word."),
       o("tabular-numbers", "Changing numbers don’t wobble", "Every digit takes the same width, so timers and table columns hold still as values update."),

@@ -57,6 +57,8 @@
         "ff/one-flavor": "error",
         "ff/one-icon-set": "error",
         "ff/use-installed": "error",
+        "ff/balanced-headings": "error",
+        "ff/pretty-descriptions": "error",
         "outtrue/layout-only-classname": [
           "error",
           {

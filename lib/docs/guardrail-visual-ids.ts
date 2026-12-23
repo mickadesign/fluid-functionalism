@@ -36,6 +36,8 @@ export const GUARDRAIL_VISUAL_IDS = [
   "ff/isolate-blends",
   "ff/swap-together",
   "ff/icon-stroke",
+  "ff/balanced-headings",
+  "ff/pretty-descriptions",
 ] as const;
 
 export type GuardrailVisualId = (typeof GUARDRAIL_VISUAL_IDS)[number];
