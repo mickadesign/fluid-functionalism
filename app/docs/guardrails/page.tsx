@@ -43,6 +43,7 @@ export default async function GuardrailsDoc() {
       title="Guardrails"
       slug="guardrails"
       description="The dos and don’ts of the system, as lint rules that check every change before it ships."
+      introTitle="Why lint rules"
       intro={GUARDRAILS_WHY.map((text, i) => (
         <span key={i} className={i ? "mt-3 block" : "block"}>
           {text}

@@ -18,6 +18,8 @@ interface DocPageProps {
   description: ReactNode;
   /** A short paragraph under the description, read before the install. */
   intro?: ReactNode;
+  /** A section title over the intro, for one long enough to need it. */
+  introTitle?: string;
   /** Slug used for prev/next navigation (must match a `componentList` entry). */
   slug?: string;
   /** Registry slug used for the auto-injected Installation snippet. Defaults to
@@ -43,6 +45,7 @@ export function DocPage({
   title,
   description,
   intro,
+  introTitle,
   slug,
   installSlug: installSlugProp,
   showInstall = true,
@@ -124,8 +127,14 @@ export function DocPage({
           )}
         </div>
         <p className="mt-2 text-site-body text-muted-foreground">{description}</p>
-        {intro && <p className="mt-4 text-site-body text-muted-foreground">{intro}</p>}
+        {intro && !introTitle && <p className="mt-4 text-site-body text-muted-foreground">{intro}</p>}
       </div>
+      {intro && introTitle && (
+        <div className="flex flex-col gap-2">
+          <DocSectionTitle>{introTitle}</DocSectionTitle>
+          <p className="text-site-body text-muted-foreground">{intro}</p>
+        </div>
+      )}
       {slug && showInstall && (
         // Two columns: title with its note on the left, the copy button
         // vertically centered on the right. The note wraps plainly (no
