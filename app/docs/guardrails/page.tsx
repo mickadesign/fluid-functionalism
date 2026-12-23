@@ -6,6 +6,7 @@ import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
 import { hasVisual } from "@/lib/docs/guardrail-visual-ids";
 import { highlightDiff } from "@/lib/docs/highlight";
 import { GuidesDiagram } from "./guides-diagram";
+import { RequestSteps } from "./request-steps";
 import { GroupIcon, GuardrailsOverview, OpenSourceList, RuleList, type OverviewRow, type RuleView } from "./rule-list";
 
 // A server component: every example is colored here, at build time, so the
@@ -57,6 +58,7 @@ export default async function GuardrailsDoc() {
           <p className="text-site-body text-muted-foreground">{GUIDES_INTRO}</p>
         </div>
         <GuidesDiagram />
+        <RequestSteps />
       </DocSection>
 
       <DocSection>

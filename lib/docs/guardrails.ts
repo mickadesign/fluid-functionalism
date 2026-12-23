@@ -475,3 +475,18 @@ const NUMBERS = new Map(OUR_RULES.map((r, i) => [r.id, i + 1]));
  *  open source ones. It is a place on the page, not an id: a rule added above
  *  moves the ones under it. */
 export const guardrailNumber = (id: string): number | undefined => NUMBERS.get(id);
+
+/** The same steps on one request, under the diagram. `slip` is the mistake the
+ *  guardrails catch. A function, since it quotes a rule by its number. */
+export const REQUEST_TITLE = "One request, start to finish";
+export function requestSteps(): { who: string; quote?: string; text?: string; slip?: string; accent?: boolean }[] {
+  const rule = OUR_RULES.find((r) => r.id === "ff/type-styles")!;
+  return [
+    { who: "You", quote: "“Add a billing page.”" },
+    { who: GUIDES.agents.title, text: "Pages live in the app folder, and prices come from Stripe." },
+    { who: GUIDES.skill.title, text: "A page should have 1 main button. Here, that’s “Change plan”." },
+    { who: "Your agent", text: "Writes the page, with the price at", slip: "13.5px" },
+    { who: GUIDES.guardrails.title, quote: `#${guardrailNumber(rule.id)} ${rule.name}.`, text: "Your agent switches the price to body, 13px.", accent: true },
+    { who: "You", text: "Get a page that follows the rules, and judge how it feels." },
+  ];
+}
