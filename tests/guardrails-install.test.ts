@@ -374,6 +374,16 @@ describe("what the registry installs passes", () => {
     if (f.target.endsWith(".tsx")) files.set(`${f.target}#starter`, f.content);
   }
 
+  // A disable comment for a plugin the project doesn't have is an error of its
+  // own: @next/next on Vite.
+  it("no shipped file names a Next.js rule", () => {
+    for (const dir of ["", "base"]) {
+      for (const name of readdirSync(join(out, dir)).filter((f) => f.endsWith(".json"))) {
+        expect(readFileSync(join(out, dir, name), "utf8"), name).not.toMatch(/disable[^\n]*@next\/next/);
+      }
+    }
+  });
+
   it.each([...files.keys()])("%s", async (key) => {
     expect(await ids(files.get(key)!, key.split("#")[0])).toEqual([]);
   });

@@ -44,10 +44,14 @@ export interface GuardrailPart {
   rules: Guardrail[];
 }
 
-/** Why lint rules, next to the pages of dos and don'ts design systems used to
- *  ship. The page and its Markdown both open with it. */
-export const GUARDRAILS_WHY =
-  "Design systems used to keep their dos and don’ts on documentation pages, which only work when someone reads and remembers them. A lint rule reads the code instead: it checks every change, by a person or an agent, and points at the line to fix.";
+/** What lint rules are and why, next to the pages of dos and don'ts design
+ *  systems used to ship. A paragraph each; the page and its Markdown both
+ *  open with them. */
+export const GUARDRAILS_WHY = [
+  "Design systems used to keep their dos and don’ts on documentation pages, which only work when someone reads and remembers them. Here, each one is a lint rule.",
+  "A linter is like a spell checker for code. It reads what’s written, points at the line that breaks a rule, and says how to fix it. It runs in the editor as you type or as a check before changes ship, and an AI agent can run it to correct its own work.",
+  "It only sees the code, so it catches a font size that’s off the scale, not a layout that looks wrong. That call stays yours.",
+];
 
 /** Every rule id that @fluid/guardrails installs. */
 const INSTALLS = new Set([
@@ -136,7 +140,7 @@ const CODE_PARTS: GuardrailPart[] = [
     title: "Next.js",
     intro: "They keep fonts, images, scripts and pages loading fast.",
     rules: [
-      next("no-img-element", "Use Next.js images", "They load smaller files and hold their place, so the page doesn’t jump. Our components may skip this with a reason."),
+      next("no-img-element", "Use Next.js images", "They load smaller files and hold their place, so the page doesn’t jump. Our components use a plain image, so they work outside Next.js too."),
       next("google-font-display", "Decide how text shows while fonts load", "Without it, text can stay invisible until the font arrives."),
       next("google-font-preconnect", "Connect to Google Fonts early", "Fonts start downloading sooner, so your typeface shows sooner."),
       next("no-page-custom-font", "Load fonts for the whole app", "Loaded on 1 page, a font is missing from the others."),

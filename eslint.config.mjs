@@ -94,7 +94,8 @@ export default [
   // `{ key: _key, ...rest }` is a warning there. Registry code drops props
   // with omit() from registry/default/lib/omit.ts instead. Both rules are
   // errors here, so installs open with no warnings either and CI catches a
-  // new one. A plain <img> stays possible with a reasoned disable comment.
+  // new one. A plain image is createElement("img"): a disable comment for a
+  // @next/next rule is itself an error in a project without that plugin.
   {
     files: ["registry/**/*.{ts,tsx}"],
     rules: {

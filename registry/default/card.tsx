@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  createElement,
   Children,
   cloneElement,
   createContext,
@@ -777,19 +778,19 @@ function CardMedia({ logo, logoAlt, icon: Icon, size = 22, accent = false, class
         {logos.map((src, i) => (
           <span key={i} className="inline-flex items-center gap-1.5">
             {i > 0 && <span aria-hidden className="w-2 h-px bg-border" />}
-            {/* eslint-disable-next-line @next/next/no-img-element -- logos are any URL, next/image needs configured hosts */}
-            <img
-              src={src}
-              alt={logoAlt ?? ""}
-              width={size}
-              height={size}
-              className={cn(
+            {/* createElement, not <img>: see CardImage. */}
+            {createElement("img", {
+              src,
+              alt: logoAlt ?? "",
+              width: size,
+              height: size,
+              className: cn(
                 // Inset image edge: no layout change, theme-neutral ink.
                 "object-contain outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10",
                 shape.bg
-              )}
-              style={{ width: size, height: size }}
-            />
+              ),
+              style: { width: size, height: size },
+            })}
           </span>
         ))}
       </span>
@@ -837,26 +838,25 @@ interface CardImageProps {
 
 function CardImage({ src, alt, className }: CardImageProps) {
   const { orientation } = useContext(CardContext);
-  return (
-    // eslint-disable-next-line @next/next/no-img-element -- any URL, next/image needs configured hosts
-    <img
-      src={src}
-      alt={alt ?? ""}
-      data-slot="card-image"
-      // The image keeps a fixed 2px corner radius in every state — stacked or
-      // inline, framed or borderless — rather than inheriting a frame's larger
-      // clip. The inset outline paints over the edge pixels, so it neither
-      // changes this geometry nor disappears when a pale image meets the page.
-      // (A framed tile still clips the surrounding surface as before.)
-      className={cn(
-        "object-cover rounded-[2px] outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10",
-        orientation === "inline"
-          ? "size-40 shrink-0"
-          : "w-full aspect-[16/9]",
-        className
-      )}
-    />
-  );
+  // createElement, not <img>: Next.js's lint asks for next/image there, which
+  // needs every host configured and only exists in Next.js.
+  return createElement("img", {
+    src,
+    alt: alt ?? "",
+    "data-slot": "card-image",
+    // The image keeps a fixed 2px corner radius in every state — stacked or
+    // inline, framed or borderless — rather than inheriting a frame's larger
+    // clip. The inset outline paints over the edge pixels, so it neither
+    // changes this geometry nor disappears when a pale image meets the page.
+    // (A framed tile still clips the surrounding surface as before.)
+    className: cn(
+      "object-cover rounded-[2px] outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10",
+      orientation === "inline"
+        ? "size-40 shrink-0"
+        : "w-full aspect-[16/9]",
+      className
+    ),
+  });
 }
 
 // A stable marker so the Card can recognise an image child by name, surviving

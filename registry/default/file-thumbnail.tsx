@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { createElement, useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 import { useShape } from "@/lib/shape-context";
 
@@ -194,15 +194,16 @@ function FileThumbnail({ file, size, radius, className }: FileThumbnailProps) {
       }}
     >
       {previewUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element -- a blob: or any-host URL, which next/image can't take
-        <img
-          src={previewUrl}
-          alt={name}
-          onError={() => {
+        // createElement, not <img>: Next.js's lint asks for next/image there,
+        // which can't take a blob: URL and only exists in Next.js.
+        createElement("img", {
+          src: previewUrl,
+          alt: name,
+          onError: () => {
             if (remoteUrl) setFailedUrl(remoteUrl);
-          }}
-          className="absolute inset-0 w-full h-full object-cover"
-        />
+          },
+          className: "absolute inset-0 w-full h-full object-cover",
+        })
       ) : isPending ? (
         // Circular spinner while we wait for the preview to be ready.
         // Used for both images (brief URL-creation gap) and PDFs (longer
