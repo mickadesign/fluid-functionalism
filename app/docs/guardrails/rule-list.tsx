@@ -69,15 +69,12 @@ export interface RuleView {
   number: number;
   name: string;
   why: string;
-  url: string;
-  shipped?: boolean;
-  installs?: boolean;
   example?: { file: string; fix: string; html: string };
 }
 
 /** One group's rules: a card each, the do or don't over its why, and the
  *  before/after under it. Not clickable, so no hover fill competes with the
- *  code; the rule id is the link. The number has a 44px column to itself, and
+ *  code. The rule ids are in the Markdown version. The number has a 44px column to itself, and
  *  everything else lines up after it. */
 export function RuleCards({ rules }: { rules: RuleView[] }) {
   const { type } = useSize();
@@ -89,19 +86,6 @@ export function RuleCards({ rules }: { rules: RuleView[] }) {
             <span className={cn(type.subtitle, "tabular-nums text-muted-foreground")}>#{rule.number}</span>
             <CardTitle>{rule.name}</CardTitle>
             <CardDescription className="col-start-2">{rule.why}</CardDescription>
-            <span className="col-start-2 flex flex-wrap items-baseline gap-x-2 pt-1 font-mono text-site-caption text-muted-foreground">
-              {(rule.installs || rule.shipped) && (
-                <span className="font-sans">{rule.installs ? "In your project" : "Shipped"}</span>
-              )}
-              <a
-                href={rule.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-sm underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
-              >
-                {rule.id}
-              </a>
-            </span>
           </CardHeader>
           {rule.example && (
             <CardContent>

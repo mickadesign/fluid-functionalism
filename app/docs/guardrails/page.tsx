@@ -10,7 +10,6 @@ import {
   INSTALLS_COUNT,
   PROJECT_ONLY_COUNT,
   guardrailNumber,
-  guardrailUrl,
   type Guardrail,
   type GuardrailSource,
 } from "@/lib/docs/guardrails";
@@ -63,9 +62,6 @@ async function views(rules: Guardrail[]): Promise<RuleView[]> {
         number: guardrailNumber(rule.id),
         name: rule.name,
         why: rule.why,
-        url: guardrailUrl(rule),
-        shipped: rule.shipped,
-        installs: rule.installs,
         example: example && {
           file: example.file,
           fix: fixOf(example.diff),
@@ -124,7 +120,7 @@ export default async function GuardrailsDoc() {
           <a href="https://interfaces.dev" target="_blank" rel="noopener noreferrer" className={LINK}>
             Jakub Krehel
           </a>
-          {`, ${OTHER_SOURCES}. ${INSTALLS_COUNT} of them install into your project and are marked “In your project”. ${PROJECT_ONLY_COUNT} of those run only there, since our docs take components apart to show how they work.`}
+          {`, ${OTHER_SOURCES}. ${INSTALLS_COUNT} of them install into your project. ${PROJECT_ONLY_COUNT} of those run only there, since our docs take components apart to show how they work.`}
         </p>
         <GuardrailsOverview rows={OVERVIEW} />
       </DocSection>
