@@ -104,7 +104,7 @@ export function RuleList({ rules }: { rules: RuleView[] }) {
   return (
     <ul className={LIST}>
       {rules.map((rule) => (
-        <li key={rule.id} className="grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-x-3 py-6 text-site-subtitle">
+        <li key={rule.id} className="grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-x-3 py-10 text-site-subtitle">
           <span className="text-center text-site-body tabular-nums text-muted-foreground">#{rule.number}</span>
           <h3 className="text-foreground">{rule.name}</h3>
           <div className="col-start-2 mt-1 flex min-w-0 flex-col gap-4">
