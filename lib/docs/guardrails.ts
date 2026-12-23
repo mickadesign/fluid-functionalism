@@ -196,7 +196,7 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
   {
     title: "Type",
     icon: "type",
-    intro: "5 styles, 3 weights, 2 colors. Size and weight show what matters most, never caps or spacing.",
+    intro: "Make it clear what to read first, the same way on every page.",
     rules: [
       ff("ff/type-styles"),
       ff("ff/three-weights"),
@@ -213,7 +213,7 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
   {
     title: "Color",
     icon: "palette",
-    intro: "Every color has a job, a name and a dark version. Change it once and it changes everywhere.",
+    intro: "Keep colors consistent and easy to read, in light and dark mode.",
     rules: [
       ff("ff/two-text-colors"),
       ff("ff/focus-ring-token"),
@@ -255,7 +255,7 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
   {
     title: "Links and forms",
     icon: "link",
-    intro: "Links that keep your page open, and forms that work on a phone.",
+    intro: "Let people follow links and fill in forms without surprises, on any device.",
     rules: [
       ff("ff/touch-fields"),
       ff("ff/no-browser-popups"),
@@ -271,7 +271,7 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
   {
     title: "Layout and surfaces",
     icon: "layers",
-    intro: "Panels, corners, shortcuts and icon buttons follow 1 recipe each.",
+    intro: "Make every panel, corner and button look like part of the same product.",
     rules: [
       ff("ff/elevated-panels"),
       ff("ff/shape-radius"),
@@ -290,7 +290,7 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
   {
     title: "Motion",
     icon: "play",
-    intro: "3 speeds, 1 highlight per list, and pages that arrive as 1 gesture.",
+    intro: "Make movement feel quick and natural, and never keep people waiting.",
     rules: [
       ff("ff/spring-tokens"),
       ff("ff/one-hover"),
@@ -315,7 +315,7 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
   {
     title: "Code",
     icon: "code",
-    intro: "1 component for each job, from 1 library, with 1 set of icons.",
+    intro: "Build every page from the same parts, so 1 change reaches them all.",
     rules: CODE_PARTS.flatMap((p) => p.rules),
     parts: CODE_PARTS,
   },
