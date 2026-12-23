@@ -100,6 +100,25 @@ const CASES: Record<string, { bad: string[]; good: string[] }> = {
       "<Button>Edit</Button>",
     ],
   },
+  "ff/external-new-tab": {
+    bad: [
+      '<a href="https://github.com">GitHub</a>',
+      '<Link href="http://example.com">Site</Link>',
+      '<a href={"//example.com"}>Site</a>',
+      "<a href={`https://x.com/${name}`}>X</a>",
+      '<a href="https://github.com" target="_self">GitHub</a>',
+      '<Card href="https://github.com" />',
+    ],
+    good: [
+      '<a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>',
+      '<Link href="/pricing">Pricing</Link>',
+      '<Card href="https://github.com" external />',
+      '<a href="#top">Top</a>',
+      '<a href="mailto:hi@example.com">Email</a>',
+      '<a href="https://github.com" target={external ? "_blank" : undefined}>GitHub</a>',
+      '<link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />',
+    ],
+  },
   "ff/no-browser-popups": {
     bad: [
       '<Button onClick={() => confirm("Sure?")} />',

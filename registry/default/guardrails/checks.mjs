@@ -30,6 +30,7 @@ const ROWS = MAPPED.flatMap((row) => [
 ]);
 
 const FIELD = 'JSXOpeningElement[name.name=/^(input|textarea|select)$/] > JSXAttribute[name.name="className"]';
+const WEB_HREF = `:has(${value("^(https?:)?\\x2F\\x2F").map((v) => `JSXAttribute[name.name="href"] ${v}`).join(", ")})`;
 const NO_FIELD_CLASS = ':not(:has(Identifier[name="fieldTouchClass"]))';
 
 /**
@@ -184,6 +185,19 @@ export const checks = [
       'CallExpression[callee.object.name=/^(window|globalThis)$/][callee.property.name=/^(alert|confirm|prompt)$/]',
       // An iframe's title is its accessible name; abbr's is its meaning.
       'JSXOpeningElement[name.name=/^(?!(iframe|abbr|object|embed|link|style)$)([a-z]|Button$)/] > JSXAttribute[name.name="title"]',
+    ],
+  },
+  {
+    id: "ff/external-new-tab",
+    name: "Open other websites in a new tab",
+    why: "People follow the link and your page is still there when they come back. Links inside your site stay in the same tab.",
+    message: 'A link to another website opens in a new tab: add target="_blank" and rel="noopener noreferrer", or the external prop on a Card or BannerAction.',
+    // Only an address written in the link can be told apart from your own
+    // pages. A target or a spread decided in code passes.
+    selectors: [
+      `JSXOpeningElement[name.name=/^(a|Link)$/]${WEB_HREF}:not(:has(JSXAttribute[name.name="target"] Literal[value="_blank"])):not(:has(JSXAttribute[name.name="target"] > JSXExpressionContainer)):not(:has(JSXSpreadAttribute))`,
+      // These two have a prop for it.
+      `JSXOpeningElement[name.name=/^(Card|BannerAction)$/]${WEB_HREF}:not(:has(JSXAttribute[name.name="external"]))`,
     ],
   },
   {

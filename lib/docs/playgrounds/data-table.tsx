@@ -528,7 +528,7 @@ export function buildDataTablePlaygroundCode(o: PlayState): string {
     `  {`,
     `    accessorKey: "website",`,
     `    header: "Website",`,
-    `    cell: ({ row }) => <a href={row.original.href}>{row.original.website}</a>,`,
+    `    cell: ({ row }) => <a href={row.original.href} target="_blank" rel="noopener noreferrer">{row.original.website}</a>,`,
     `    meta: { className: "min-w-60", lines: ${o.lines === "wrap" ? `"wrap"` : 1}${o.headerIcons ? ", icon: Link" : ""}${o.editable ? `, editor: { type: "text", link: true }` : ""} },`,
     `  },`,
     `  {`,

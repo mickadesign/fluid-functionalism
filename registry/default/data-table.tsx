@@ -6205,6 +6205,8 @@ function LinkField({
       ) : (
         <a
           href={href}
+          // A web address leaves the app, so the table stays open behind it.
+          {...(/^(https?:)?\/\//i.test(href) && { target: "_blank", rel: "noopener noreferrer" })}
           onKeyDown={(e) => {
             if (e.key === "F2") {
               e.preventDefault();

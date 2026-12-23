@@ -160,6 +160,9 @@ export const GUARDRAIL_EXAMPLES: Record<string, GuardrailExample> = {
   "outtrue/no-number-input-for-codes": tsx("verify.tsx", `
 - <input type="number" name="code" />
 + <input inputMode="numeric" autoComplete="one-time-code" name="code" />`),
+  "ff/external-new-tab": tsx("footer.tsx", `
+- <a href="https://github.com/acme">GitHub</a>
++ <a href="https://github.com/acme" target="_blank" rel="noopener noreferrer">GitHub</a>`),
   "ff/no-browser-popups": tsx("delete-project.tsx", `
 - <Button onClick={() => confirm("Delete it?") && remove()}>Delete</Button>
 + <Button onClick={() => setAsking(true)}>Delete</Button>

@@ -301,6 +301,9 @@ system:
   variant, never `bg-…`, `dark:…` or `[&_svg]:…` at the call site.
 - **No browser popups.** `Dialog` or `Confirmation`, not `alert()` or
   `confirm()`; `Tooltip`, not `title=`.
+- **Other websites open in a new tab.** `target="_blank"` with
+  `rel="noopener noreferrer"`, or `external` on a `Card` or `BannerAction`.
+  Your own pages stay in the same tab.
 - **One icon library**, the one the project is set to.
 - **Corners follow the Radius setting.** `useShape()` from
   `@/lib/shape-context` gives `container` for a card or panel, `bg` for a row,

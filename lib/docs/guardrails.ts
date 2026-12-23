@@ -255,6 +255,7 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
     rules: [
       ff("ff/touch-fields"),
       ff("ff/no-browser-popups"),
+      ff("ff/external-new-tab"),
       o("link-for-navigation", "Use a link to go somewhere", "People can open a link in a new tab, copy it, or see where it leads. A button does none of that."),
       o("no-link-in-button-part", "Close buttons are real buttons", "A close button built as a link stops answering the keyboard the way people expect."),
       o("no-disabled-submit", "Keep the submit button clickable", "Pressing it can show what’s missing. A grayed-out button leaves people guessing."),
