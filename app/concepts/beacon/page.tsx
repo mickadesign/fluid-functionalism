@@ -1,5 +1,6 @@
 "use client";
 
+import { useShape } from "@/registry/default/lib/shape-context";
 import { useState, useMemo, useRef, useEffect, useCallback } from "react";
 import { useIcon } from "@/lib/icon-context";
 import { fontWeights } from "@/registry/default/lib/font-weight";
@@ -159,6 +160,7 @@ function IssueTable({ rows }: { rows: Issue[] }) {
 }
 
 function Board({ rows }: { rows: Issue[] }) {
+  const shape = useShape();
   const cols: { key: StatusKey; label: string }[] = [
     { key: "todo", label: "Todo" },
     { key: "progress", label: "In Progress" },
@@ -181,7 +183,7 @@ function Board({ rows }: { rows: Issue[] }) {
             {items.map((issue) => (
               <div
                 key={issue.key}
-                className={cn("flex flex-col gap-2 rounded-xl p-3", surfaceClasses(2, 2))}
+                className={cn("flex flex-col gap-2 p-3", shape.container, surfaceClasses(2, 2))}
               >
                 <span className="text-site-body text-foreground">{issue.title}</span>
                 <div className="flex items-center justify-between">
@@ -277,13 +279,14 @@ function TriagePanel({
   onAdvance: (next: TriageState) => void;
   onClose: () => void;
 }) {
+  const shape = useShape();
   const Sparkle = useIcon("brain");
   const Check = useIcon("check");
 
   if (state === "idle") return null;
 
   return (
-    <div className={cn("flex flex-col gap-3 rounded-2xl p-4", surfaceClasses(2, 2))}>
+    <div className={cn("flex flex-col gap-3 p-4", shape.container, surfaceClasses(2, 2))}>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Sparkle size={16} className="text-foreground" />

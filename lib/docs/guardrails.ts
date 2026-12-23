@@ -255,6 +255,7 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
     intro: "Rows that hold their shape when the content doesn’t cooperate.",
     rules: [
       ff("ff/elevated-panels"),
+      ff("ff/shape-radius"),
       ff("ff/key-cap"),
       o("no-squashed-icons", "Icons never shrink", "An icon beside long text keeps its size."),
       o("minmax-fr-tracks", "Grid columns can shrink", "minmax(0,1fr), so one long word can’t push a column wider."),
@@ -274,6 +275,9 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
       ff("ff/spring-tokens"),
       ff("ff/one-hover"),
       ff("ff/page-reveals"),
+      ff("ff/no-auto-size"),
+      ff("ff/one-motion"),
+      ff("ff/no-slow-selectors"),
       o("valid-transition-list", "Transition lists name real properties", "transition-[shadow] names a Tailwind class, so the browser ignores it."),
       o("transition-covers-change", "The transition covers what changes", "A scale change under transition-colors jumps."),
       o("no-transition-all", "Transitions name what they animate", "transition-all also animates a layout property that changes by accident."),

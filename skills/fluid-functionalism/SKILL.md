@@ -295,6 +295,17 @@ system:
   hover uses `useFluidHover` + `<FluidHoverHighlight />` (install
   `@fluid/use-fluid-hover`) — never a per-row `:hover` background next to
   components whose highlight glides.
+- **Corners follow the Radius setting.** `useShape()` from
+  `@/lib/shape-context` gives `container` for a card or panel, `bg` for a row,
+  `button` and `input`. A server component uses
+  `rounded-[var(--shape-input-radius,8px)]`. Never a fixed `rounded-lg`, which
+  stays rounded when the app is set to Sharp or Pill.
+- **A height never animates to `"auto"`.** Measure an inner element and animate
+  the outer one to that number. Motion comes from `motion/react` only, never
+  `framer-motion`.
+- **No selector that watches the whole page.** No `has-[…]` on an open or hover
+  state, no `group-has-*`, no `[&>*+*]`: each restyles every element when a
+  popup mounts. Put the state on the element as a data attribute.
 - **Weight without reflow.** Text that gets heavier on state
   (selected/active/open) uses the ghost-span pattern with `fontWeights`
   tokens, so the layout never shifts.

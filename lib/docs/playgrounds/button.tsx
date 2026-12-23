@@ -80,7 +80,7 @@ function PlayText({
       onChange={(e) => onChange(e.target.value)}
       aria-label="Button label"
       className={cn(
-        "h-7 w-[124px] rounded-md bg-transparent px-2 text-right text-site-body text-foreground transition-colors duration-80 hover:bg-hover focus:bg-hover outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]",
+        "h-7 w-[124px] rounded-[min(6px,var(--shape-input-radius,6px))] bg-transparent px-2 text-right text-site-body text-foreground transition-colors duration-80 hover:bg-hover focus:bg-hover outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]",
         fieldTouchClass
       )}
     />

@@ -826,7 +826,7 @@ function IconRailVsPeekPreview({ paused }: { paused: boolean }) {
                   return (
                     <span
                       key={item.label}
-                      className={`flex size-8 items-center justify-center rounded-lg transition-colors duration-80 ${
+                      className={`flex size-8 items-center justify-center rounded-[var(--shape-input-radius,8px)] transition-colors duration-80 ${
                         hoverIndex === index
                           ? "bg-hover text-foreground"
                           : "text-muted-foreground"
@@ -844,7 +844,7 @@ function IconRailVsPeekPreview({ paused }: { paused: boolean }) {
             {hoverIndex !== null && (
               <motion.span
                 key={hoverIndex}
-                className="absolute z-20 rounded-md bg-foreground px-2 py-1 text-[11px] leading-none text-background"
+                className="absolute z-20 rounded-[min(6px,var(--shape-input-radius,6px))] bg-foreground px-2 py-1 text-[11px] leading-none text-background"
                 style={{ left: 52, top: railIconCenterY(hoverIndex) - 10 }}
                 initial={{ opacity: 0, x: -4 }}
                 animate={{
@@ -881,7 +881,7 @@ function IconRailVsPeekPreview({ paused }: { paused: boolean }) {
               behind. */}
           <div className="flex items-start pl-3.5 pt-3.5">
             <span
-              className={`flex size-7 items-center justify-center rounded-md transition-colors duration-80 ${
+              className={`flex size-7 items-center justify-center rounded-[min(6px,var(--shape-input-radius,6px))] transition-colors duration-80 ${
                 effective === "hover-0" ? "bg-hover text-foreground" : "text-muted-foreground"
               }`}
             >
@@ -928,7 +928,7 @@ function IconRailVsPeekPreview({ paused }: { paused: boolean }) {
                       return (
                         <div
                           key={item.label}
-                          className={`flex h-7 shrink-0 items-center gap-2 rounded-lg px-2 ${
+                          className={`flex h-7 shrink-0 items-center gap-2 rounded-[var(--shape-input-radius,8px)] px-2 ${
                             isActive ? "bg-active" : ""
                           }`}
                         >
@@ -1132,7 +1132,7 @@ function AlignmentPreview() {
                           <span
                             aria-hidden
                             data-guide-img
-                            className="-ml-0.5 -mr-0.5 flex size-5 shrink-0 items-center justify-center rounded-md bg-foreground text-[10px] text-background"
+                            className="-ml-0.5 -mr-0.5 flex size-5 shrink-0 items-center justify-center rounded-[min(6px,var(--shape-input-radius,6px))] bg-foreground text-[10px] text-background"
                             style={{ fontVariationSettings: fontWeights.semibold }}
                           >
                             A

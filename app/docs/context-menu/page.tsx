@@ -113,7 +113,7 @@ function BasicDemo() {
         <ContextMenu>
           <ContextMenuTrigger
             onFocus={() => setStill(false)}
-            className="grid h-40 select-none place-items-center rounded-lg border border-dashed border-border text-site-body text-muted-foreground"
+            className="grid h-40 select-none place-items-center rounded-[var(--shape-input-radius,8px)] border border-dashed border-border text-site-body text-muted-foreground"
           >
             Right-click here
           </ContextMenuTrigger>
@@ -166,7 +166,7 @@ function FilterDemo() {
     <div className="flex w-full max-w-xs flex-col gap-2">
       <ContextMenu onOpenChange={setOpen}>
         <ContextMenuTrigger
-          className="flex flex-col gap-1 rounded-lg border border-border p-1"
+          className="flex flex-col gap-1 rounded-[var(--shape-input-radius,8px)] border border-border p-1"
           filter={(target) => !!target.closest("[data-file]")}
           onContextMenu={(e) => {
             const row = (e.target as Element).closest<HTMLElement>("[data-file]");

@@ -1,5 +1,6 @@
 "use client";
 
+import { useShape } from "@/registry/default/lib/shape-context";
 import { useState } from "react";
 import {
   Card,
@@ -103,10 +104,11 @@ const separatedCode = `// Separated inline tiles with a full-height image; the a
   </CardGroup>
 </div>`;
 
-const promoCode = `// The composition is tuned to a narrow 300px column.
+const promoCode = `// const shape = useShape(); from "@/lib/shape-context"
+// The composition is tuned to a narrow 300px column.
 <div className="w-full max-w-[300px]">
   <Card dismissible onDismiss={() => {}}
-    className="border border-border/60 overflow-hidden rounded-xl">
+    className={cn("border border-border/60 overflow-hidden", shape.container)}>
     <CardImage src={banner} />
     <CardHeader>
       <CardTitle>Meet the new Card component</CardTitle>
@@ -266,6 +268,7 @@ function SeparatedDemo() {
 }
 
 function PromoDemo() {
+  const shape = useShape();
   const art = useCardArt();
   const Paintbrush = useIcon("paintbrush");
   const SquareLibrary = useIcon("square-library");
@@ -286,7 +289,7 @@ function PromoDemo() {
       <Card
         dismissible
         onDismiss={() => setDismissed(true)}
-        className="border border-border/60 overflow-hidden rounded-xl"
+        className={`border border-border/60 overflow-hidden ${shape.container}`}
       >
         <CardImage src={art.banner} />
         <CardHeader>

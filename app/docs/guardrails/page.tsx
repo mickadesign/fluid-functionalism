@@ -21,14 +21,15 @@ import { GuardrailsOverview, LeftOffCards, RuleCards, type OverviewRow, type Rul
 
 const count = (source: GuardrailSource) => GUARDRAIL_RULES.filter((r) => r.source === source).length;
 
-/** "9 of our own, 56 from outtrue, …": where the rules come from, count first. */
-const SOURCES = [
-  `${count("Fluid Functionalism")} of our own`,
-  `${count("outtrue")} from outtrue`,
+/** Where the rules come from, count first, after ours and outtrue's. */
+const OTHER_SOURCES = [
   `${count("React")} from React`,
   `${count("Next.js")} from Next.js`,
   `${count("TypeScript")} from TypeScript`,
 ].join(", ");
+
+const LINK =
+  "text-foreground underline decoration-border underline-offset-4 outline-none transition-[text-decoration-color] duration-80 hover:decoration-foreground focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]";
 
 const slug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
@@ -110,7 +111,15 @@ export default async function GuardrailsDoc() {
     >
       <DocSection>
         <p className="text-site-body text-muted-foreground">
-          {`${GUARDRAIL_COUNT} rules: ${SOURCES}. ${INSTALLS_COUNT} of them install into your project and are marked “In your project”.`}
+          {`${GUARDRAIL_COUNT} rules: ${count("Fluid Functionalism")} of our own, ${count("outtrue")} from `}
+          <a href="https://github.com/jakubkrehel/outtrue" target="_blank" rel="noopener noreferrer" className={LINK}>
+            outtrue
+          </a>
+          {" by "}
+          <a href="https://interfaces.dev" target="_blank" rel="noopener noreferrer" className={LINK}>
+            Jakub Krehel
+          </a>
+          {`, ${OTHER_SOURCES}. ${INSTALLS_COUNT} of them install into your project and are marked “In your project”.`}
         </p>
         <GuardrailsOverview rows={OVERVIEW} />
       </DocSection>

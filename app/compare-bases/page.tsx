@@ -1,5 +1,6 @@
 "use client";
 
+import { useShape } from "@/registry/default/lib/shape-context";
 import { useState } from "react";
 import { fontWeights } from "@/registry/default/lib/font-weight";
 import type { ReactNode } from "react";
@@ -194,6 +195,7 @@ function SingleRow({ label, children }: { label: string; children: ReactNode }) 
 }
 
 export default function CompareBasesPage() {
+  const shape = useShape();
   const [heroHovered, setHeroHovered] = useState(false);
   const [switchA, setSwitchA] = useState(true);
   const [switchB, setSwitchB] = useState(true);
@@ -306,12 +308,12 @@ export default function CompareBasesPage() {
 
       <Row label="Tooltip">
         <RadixTooltip content="A helpful tooltip" side="top">
-          <button className="px-4 py-2 bg-foreground text-background text-site-body rounded-lg">
+          <button className="px-4 py-2 bg-foreground text-background text-site-body rounded-[var(--shape-input-radius,8px)]">
             Hover me
           </button>
         </RadixTooltip>
         <BaseTooltip content="A helpful tooltip" side="top">
-          <button className="px-4 py-2 bg-foreground text-background text-site-body rounded-lg">
+          <button className="px-4 py-2 bg-foreground text-background text-site-body rounded-[var(--shape-input-radius,8px)]">
             Hover me
           </button>
         </BaseTooltip>
@@ -405,10 +407,10 @@ export default function CompareBasesPage() {
       </Row>
 
       <Row label="Scroll Area">
-        <RadixScrollArea className="h-48 w-full max-w-[260px] border border-border rounded-xl">
+        <RadixScrollArea className={`h-48 w-full max-w-[260px] border border-border ${shape.container}`}>
           <ScrollAreaRows />
         </RadixScrollArea>
-        <BaseScrollArea className="h-48 w-full max-w-[260px] border border-border rounded-xl">
+        <BaseScrollArea className={`h-48 w-full max-w-[260px] border border-border ${shape.container}`}>
           <ScrollAreaRows />
         </BaseScrollArea>
       </Row>

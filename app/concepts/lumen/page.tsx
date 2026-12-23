@@ -1,5 +1,6 @@
 "use client";
 
+import { useShape } from "@/registry/default/lib/shape-context";
 import { useState, useCallback } from "react";
 import { useIcon } from "@/lib/icon-context";
 import { fontWeights } from "@/registry/default/lib/font-weight";
@@ -113,6 +114,7 @@ function Answer() {
 // ── Sources panel ───────────────────────────────────────────────────────────
 
 function SourcesPanel() {
+  const shape = useShape();
   return (
     <div className="flex flex-col gap-2">
       {SOURCES.map((s) => (
@@ -120,7 +122,8 @@ function SourcesPanel() {
           key={s.n}
           href="#answer"
           className={cn(
-            "flex items-center gap-3 rounded-xl px-3.5 py-3 transition-shadow duration-100 hover:shadow-surface-4",
+            "flex items-center gap-3 px-3.5 py-3 transition-shadow duration-100 hover:shadow-surface-4",
+            shape.container,
             surfaceClasses(2, 2)
           )}
         >

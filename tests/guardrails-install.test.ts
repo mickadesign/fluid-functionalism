@@ -91,6 +91,40 @@ const CASES: Record<string, { bad: string[]; good: string[] }> = {
   "ff/elevated-panels": { bad: ['<div className="shadow-lg" />'], good: ['<div className="shadow-none" />', '<Elevated offset={2} />'] },
   "ff/key-cap": { bad: ["<kbd>K</kbd>"], good: ["<KeyCap>K</KeyCap>"] },
   "ff/page-reveals": { bad: ["<motion.div whileInView={{ opacity: 1 }} />"], good: ['<main className="reveal-landing" />'] },
+  "ff/no-auto-size": {
+    bad: ['<motion.div animate={{ height: "auto" }} />', '<motion.div animate={{ height: open ? "auto" : 0 }} />'],
+    good: ["<motion.div animate={{ height: h }} />", '<motion.div initial={{ height: open ? "auto" : 0 }} animate={{ height: h }} />', '<div style={{ height: "auto" }} />'],
+  },
+  "ff/one-motion": { bad: [], good: ["<i />"] },
+  "ff/no-slow-selectors": {
+    bad: [
+      '<div className="has-[[data-state=open]]:bg-hover" />',
+      '<div className="has-[:hover]:bg-hover" />',
+      '<div className="has-data-popup-open:bg-hover" />',
+      '<div className="group-has-[a]:p-2" />',
+      '<div className="[&>*+*]:mt-2" />',
+      '<div className="[&_h2+*]:mt-2" />',
+    ],
+    good: [
+      '<div className="data-open:bg-hover" />',
+      '<div className="[&>*:not(:first-child)]:mt-2" />',
+      '<label className="has-[:checked]:bg-active" />',
+      '<div className="group-data-open:p-2" />',
+    ],
+  },
+  "ff/shape-radius": {
+    bad: [
+      '<div className="rounded-lg" />',
+      '<div className={cn("rounded-t-xl", x)} />',
+      '<div className="focus:rounded-md" />',
+    ],
+    good: [
+      "<div className={shape.container} />",
+      '<div className="rounded-full rounded-[3px]" />',
+      '<div className={cn(sharp ? "rounded-[1px]" : "rounded-xl")} />',
+      '<div className={cn({ pill: "rounded-full", rounded: "rounded-md", sharp: "rounded-[1px]" }[shape.variant])} />',
+    ],
+  },
   "ff/touch-fields": {
     bad: ['<input className="text-[13px]" />', '<textarea className={cn("p-2", typeClass("body"))} />'],
     good: [
@@ -110,6 +144,12 @@ describe("the installed guardrails", () => {
   it.each(Object.entries(CASES))("%s catches the drift and passes the fix", async (id, { bad, good }) => {
     for (const jsx of bad) expect(await ids(`export default () => ${jsx};`), jsx).toContain(id);
     for (const jsx of good) expect(await ids(`export default () => ${jsx};`), jsx).not.toContain(id);
+  });
+
+  it("ff/one-motion reads imports, not JSX", async () => {
+    expect(await ids('import { motion } from "framer-motion";')).toContain("ff/one-motion");
+    expect(await ids('import * as m from "framer-motion/client";')).toContain("ff/one-motion");
+    expect(await ids('import { motion } from "motion/react";')).toEqual([]);
   });
 
   it("runs every rule it names, with no typo in an outtrue id", () => {

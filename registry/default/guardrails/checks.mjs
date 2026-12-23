@@ -145,6 +145,19 @@ export const checks = [
     selectors: inClasses("(^|[\\s:!])shadow-(md|lg|xl|2xl)($|[\\s!\\x2F])"),
   },
   {
+    id: "ff/shape-radius",
+    name: "Corners follow the Radius setting",
+    why: "A fixed rounded-lg stays rounded when the app is set to Sharp or Pill.",
+    message:
+      "Corners follow the Radius setting: useShape() from @/lib/shape-context (shape.container for a card or panel, shape.bg for a row, shape.button, shape.input), nestedRadius() for an inset, or rounded-[var(--shape-input-radius,8px)] in a server component, not a fixed rounded-lg.",
+    // A radius picked per shape passes: { pill, rounded, sharp } maps and
+    // sharp ? … : ….
+    selectors: inClasses("(^|[\\s:!])rounded(-[trblse]{1,2})?-(md|lg|xl|[234]xl)($|[\\s!])").map(
+      (s) =>
+        `${s}:not(Property[key.name=/^(pill|rounded|sharp)$/] > *):not(ConditionalExpression[test.name=/^(sharp|isSharp)$/] > *)`,
+    ),
+  },
+  {
     id: "ff/key-cap",
     name: "Every shortcut is the same cap",
     why: "KeyCap draws one filled cap everywhere, tooltips and menus included.",
@@ -158,6 +171,34 @@ export const checks = [
     message:
       "Reveal the page with 1 class on its container, reveal-landing or reveal-product (@fluid/reveal), not whileInView on each element.",
     selectors: ['JSXAttribute[name.name="whileInView"]'],
+  },
+  {
+    id: "ff/no-auto-size",
+    name: "Heights animate to a number",
+    why: "Motion measures “auto” on screen, so inside a scaled parent the box overshoots and snaps back. Measure the content and animate to that.",
+    message:
+      'Animate to a measured size, not "auto": read offsetHeight (or offsetWidth) from an inner element with a ResizeObserver and animate the outer one to that number.',
+    // initial: "auto" passes: the first paint, before there is a size to read.
+    selectors: [
+      'JSXAttribute[name.name=/^(animate|exit)$/] Property[key.name=/^(height|width)$/] Literal[value="auto"]',
+    ],
+  },
+  {
+    id: "ff/one-motion",
+    name: "Motion comes from motion/react",
+    why: "framer-motion is the same library under its old name. With both installed, the reduced motion setting only reaches one of them.",
+    message: "Import from motion/react, the package the components use, not framer-motion.",
+    selectors: ["ImportDeclaration[source.value=/^framer-motion($|\\x2F)/]"],
+  },
+  {
+    id: "ff/no-slow-selectors",
+    name: "Opening a menu doesn’t restyle the page",
+    why: "has-[…] on an open or hover state, and [&>*+*], make the browser recheck every element each time a popup mounts.",
+    message:
+      "This selector restyles the whole page each time a popup opens or closes. Put the state on the element itself as a data attribute, and name what follows (or use :not(:first-child)) instead of a sibling *.",
+    selectors: inClasses(
+      `(^|[\\s:!])((group|peer)-has-|has-(hover|open|aria-expanded|data-(open|popup-open|highlighted|active)|\\[[^\\s]*(:hover|:active|open|aria-expanded|data-highlighted))|\\[[^\\s]*[+~]_?\\*\\]:)`,
+    ),
   },
   {
     id: "ff/touch-fields",

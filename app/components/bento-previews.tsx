@@ -280,13 +280,14 @@ const CAROUSEL_SLIDES = ["Inbox", "Drafts", "Sent", "Archive"];
  *  then the next slide comes in from the right. A dot picked by hand slides
  *  the label from its side. Hover the slide to pause. */
 function CarouselDotsPreview() {
+  const shape = useShape();
   const { slide, direction, onValueChange, markByHand } = useSlideDirection();
   const [hovering, setHovering] = useState(false);
   const playback = usePreviewPlayback();
   return (
     <div className="flex flex-col items-center gap-3">
       <div
-        className="grid h-16 w-48 place-items-center overflow-hidden rounded-xl border border-border/60 bg-background"
+        className={`grid h-16 w-48 place-items-center overflow-hidden border border-border/60 bg-background ${shape.container}`}
         onMouseEnter={() => setHovering(true)}
         onMouseLeave={() => setHovering(false)}
       >
@@ -1055,7 +1056,7 @@ function SidebarPreview() {
               <SidebarMenuItem>
                 <SidebarMenuButton>
                   <span
-                    className="flex size-5 shrink-0 items-center justify-center rounded-md bg-foreground text-[10px] text-background"
+                    className="flex size-5 shrink-0 items-center justify-center rounded-[min(6px,var(--shape-input-radius,6px))] bg-foreground text-[10px] text-background"
                     style={{ fontVariationSettings: fontWeights.semibold }}
                   >
                     A

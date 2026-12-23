@@ -199,6 +199,9 @@ export const GUARDRAIL_EXAMPLES: Record<string, GuardrailExample> = {
   "ff/elevated-panels": tsx("filter-panel.tsx", `
 - <div className="absolute top-full bg-card shadow-lg">
 + <Elevated offset={2} className="absolute top-full">`),
+  "ff/shape-radius": tsx("plan-card.tsx", `
+- <div className="rounded-xl bg-card p-4">
++ <div className={cn("bg-card p-4", useShape().container)}>`),
   "ff/key-cap": tsx("search-hint.tsx", `
 - <kbd className="border px-1">⌘K</kbd>
 + <KeyCap>⌘K</KeyCap>`),
@@ -246,6 +249,17 @@ export const GUARDRAIL_EXAMPLES: Record<string, GuardrailExample> = {
 -   <motion.section initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}>
 + <main className="reveal-landing">
 +   <section>`),
+  "ff/no-auto-size": tsx("details.tsx", `
+- <motion.div animate={{ height: open ? "auto" : 0 }}>
+-   {children}
++ <motion.div animate={{ height: open ? contentHeight : 0 }}>
++   <div ref={contentRef}>{children}</div>`),
+  "ff/one-motion": tsx("toast.tsx", `
+- import { motion } from "framer-motion";
++ import { motion } from "motion/react";`),
+  "ff/no-slow-selectors": tsx("toolbar.tsx", `
+- <div className="has-[[data-state=open]]:bg-hover">
++ <div data-open={open || undefined} className="data-open:bg-hover">`),
   "outtrue/touch-action-on-drag": tsx("slider.tsx", `
 - <motion.div drag="x" />
 + <motion.div drag="x" className="touch-pan-y" />`),

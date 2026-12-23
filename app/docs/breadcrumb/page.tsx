@@ -431,7 +431,7 @@ function OverflowDemo() {
           back steps as its width changes. */}
       <div
         style={{ width }}
-        className="relative max-w-full rounded-lg border border-dashed border-border px-2 py-1"
+        className="relative max-w-full rounded-[var(--shape-input-radius,8px)] border border-dashed border-border px-2 py-1"
       >
           <Breadcrumb>
             <BreadcrumbList ref={listRef}>

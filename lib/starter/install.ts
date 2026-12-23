@@ -292,7 +292,7 @@ function useMounted() {
 
 export default function Page() {
   const { theme, setTheme } = useTheme();
-  const { shape, setShape } = useShapeContext();
+  const { shape, setShape, classes } = useShapeContext();
   const { size, setSize } = useSizeContext();
   const mounted = useMounted();
   const icons = useIcons();
@@ -336,7 +336,7 @@ export default function Page() {
               </h2>
               {/* bg-muted is surface 2: popups opened in here lift above it */}
               <SurfaceProvider value={2}>
-                <div className="flex flex-col gap-1 rounded-xl bg-muted p-3">
+                <div className={cn("flex flex-col gap-1 bg-muted p-3", classes.container)}>
                   <SettingRow label="Theme" hint="Press D to flip light and dark">
                     <Select value={mounted ? (theme ?? "system") : "system"} onValueChange={setTheme}>
                       <SelectTrigger variant="borderless" className="w-auto min-w-0" />

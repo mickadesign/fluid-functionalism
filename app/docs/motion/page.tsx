@@ -316,10 +316,11 @@ function ModalFrame({
   open: boolean;
   exitTransition: Transition;
 }) {
+  const shape = useShape();
   return (
     <div
       aria-hidden="true"
-      className="relative flex h-[200px] w-full items-center justify-center overflow-hidden rounded-xl border border-border bg-background"
+      className={`relative flex h-[200px] w-full items-center justify-center overflow-hidden border border-border bg-background ${shape.container}`}
     >
       <AnimatePresence>
         {open && (
@@ -335,7 +336,7 @@ function ModalFrame({
             {/* modal card */}
             <motion.div
               // eslint-disable-next-line no-restricted-syntax -- a drawing of a dialog, not one that floats
-              className="relative z-10 flex w-4/5 flex-col gap-2.5 rounded-xl border border-border bg-card p-4 shadow-xl"
+              className={`relative z-10 flex w-4/5 flex-col gap-2.5 border border-border bg-card p-4 shadow-xl ${shape.container}`}
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95, transition: exitTransition }}
@@ -351,8 +352,8 @@ function ModalFrame({
               <div className="h-2 w-2/5 rounded-full bg-foreground/6" />
               {/* footer actions */}
               <div className="mt-3 flex justify-end gap-2">
-                <div className="h-6 w-16 rounded-md bg-foreground/10" />
-                <div className="h-6 w-16 rounded-md bg-foreground/10" />
+                <div className="h-6 w-16 rounded-[min(6px,var(--shape-input-radius,6px))] bg-foreground/10" />
+                <div className="h-6 w-16 rounded-[min(6px,var(--shape-input-radius,6px))] bg-foreground/10" />
               </div>
             </motion.div>
           </>

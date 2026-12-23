@@ -69,14 +69,14 @@ describe("FluidHoverHighlight", () => {
 
   it("mounts at the rect, invisible, and merges the consumer's classes", () => {
     const { container } = render(
-      <FluidHoverHighlight rect={rowA} session={1} className="rounded-lg z-0" />
+      <FluidHoverHighlight rect={rowA} session={1} className="rounded-full z-0" />
     );
     const el = highlight(container)!;
     expect(el).not.toBeNull();
     expect(el.className).toContain("absolute");
     expect(el.className).toContain("bg-hover");
     expect(el.className).toContain("pointer-events-none");
-    expect(el.className).toContain("rounded-lg");
+    expect(el.className).toContain("rounded-full");
     expect(el.className).toContain("z-0");
     // framer writes `initial` as inline styles on first render: position as
     // a transform (compositor), size as layout.
@@ -154,7 +154,7 @@ describe("FluidHoverHighlight, driven by the hook", () => {
   });
 
   it("renders from the hook the same as from a rect", () => {
-    const { container } = render(<FluidHoverHighlight hover={hook()} className="rounded-lg" />);
+    const { container } = render(<FluidHoverHighlight hover={hook()} className="rounded-full" />);
     const el = highlight(container)!;
     expect(el.style.transform).toContain("translateY(48px)");
     expect(el.style.height).toBe("36px");
