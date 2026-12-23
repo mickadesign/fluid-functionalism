@@ -12,7 +12,7 @@ import outtrue from "outtrue";
 import { FF_CHECKS } from "@/lib/lint/ff-checks.mjs";
 import { OUTTRUE_ON, OUTTRUE_SHIPPED } from "@/lib/lint/outtrue-on.mjs";
 import { checks, projectRules, outtrueRules } from "@/registry/default/guardrails/checks.mjs";
-import { GUARDRAIL_RULES, GUARDRAILS_NEXT, GUARDRAILS_OFF } from "@/lib/docs/guardrails";
+import { GUARDRAIL_GROUPS, GUARDRAIL_RULES, GUARDRAILS_NEXT, GUARDRAILS_OFF } from "@/lib/docs/guardrails";
 import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
 
 const root = new URL("..", import.meta.url).pathname;
@@ -79,6 +79,13 @@ describe("guardrails page", () => {
     const all = [...on, ...ids(true), "no-rebuilt-primitives", ...next, ...off];
     expect(new Set(all).size).toBe(all.length);
     expect(all.sort()).toEqual(Object.keys(outtrue.rules).sort());
+  });
+
+  it("puts our own rules first in every section", () => {
+    for (const { title, rules } of GUARDRAIL_GROUPS.flatMap((g) => g.parts ?? [g])) {
+      const ours = rules.map((r) => r.source === "Fluid Functionalism");
+      expect(ours, title).toEqual([...ours].sort((a, b) => Number(b) - Number(a)));
+    }
   });
 
   it("shows a before and after for every rule on the page", () => {

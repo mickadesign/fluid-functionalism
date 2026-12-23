@@ -32,6 +32,7 @@ export interface GuardrailGroup {
    *  setting. */
   icon: GuardrailIcon;
   intro: string;
+  /** Our own first, then outtrue's (tested). */
   rules: Guardrail[];
   /** The same rules under subheads, for a group long enough to need them. */
   parts?: GuardrailPart[];
@@ -100,10 +101,10 @@ const CODE_PARTS: GuardrailPart[] = [
     intro: "Use, place and name components the same way on every page.",
     rules: [
       built(useInstalled),
-      project(o("layout-only-classname", "Place components, don’t restyle them", "A page decides where a button goes, not how it looks. Need a new look? Add it to the component, and every page gets it.")),
-      project(o("no-reach-in-selectors", "Don’t restyle what’s inside a component", "It’s like detaching an instance: the next update to the component can break it.")),
       built(oneFlavor),
       built(oneIconSet),
+      project(o("layout-only-classname", "Place components, don’t restyle them", "A page decides where a button goes, not how it looks. Need a new look? Add it to the component, and every page gets it.")),
+      project(o("no-reach-in-selectors", "Don’t restyle what’s inside a component", "It’s like detaching an instance: the next update to the component can break it.")),
       o("closed-variants", "Variants come from a fixed list", "Like variants in Figma: you pick from the options that exist, and a made-up one is an error."),
       o("classname-passthrough", "Components accept placement", "When a component says you can position it, it has to listen. Otherwise your spacing silently does nothing."),
       o("primitive-naming", "Name components for what they are", "“Button” can be reused anywhere. “PricingCardPro” sounds like it belongs to 1 page."),
