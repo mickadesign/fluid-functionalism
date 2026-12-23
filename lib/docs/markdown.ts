@@ -34,7 +34,7 @@ import {
   plainDescription,
 } from "@/lib/docs/install-brief";
 import { DEFAULT_SLUG } from "@/lib/starter/settings";
-import { GUARDRAIL_COUNT, GUARDRAIL_GROUPS, GUARDRAILS_NEXT, GUARDRAILS_OFF, GUARDRAILS_WHY, PROJECT_ONLY_COUNT, guardrailUrl, type Guardrail } from "@/lib/docs/guardrails";
+import { GUARDRAIL_COUNT, GUARDRAIL_GROUPS, GUARDRAILS_NEXT, GUARDRAILS_OFF, GUARDRAILS_WHY, PROJECT_ONLY_COUNT, guardrailNumber, guardrailUrl, type Guardrail } from "@/lib/docs/guardrails";
 import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
 
 const REPO = "https://github.com/mickadesign/fluid-functionalism";
@@ -189,7 +189,7 @@ function pageMarkdown(entry: DocEntry): string {
 function guardrailBlock(rule: Guardrail): string[] {
   const example = GUARDRAIL_EXAMPLES[rule.id];
   return [
-    `### ${rule.name}`,
+    `### #${guardrailNumber(rule.id)} ${rule.name}`,
     "",
     `${rule.why} \`${rule.id}\`${rule.shipped ? " (shipped)" : ""}${rule.installs ? " (installs)" : ""} ${guardrailUrl(rule)}`,
     "",

@@ -375,3 +375,9 @@ export const GUARDRAIL_RULES: Guardrail[] = GUARDRAIL_GROUPS.flatMap((g) => g.ru
 export const GUARDRAIL_COUNT = GUARDRAIL_RULES.length;
 export const PROJECT_ONLY_COUNT = GUARDRAIL_RULES.filter((r) => r.projectOnly).length;
 export const INSTALLS_COUNT = GUARDRAIL_RULES.filter((r) => r.installs).length;
+
+const NUMBERS = new Map([...GUARDRAIL_RULES, ...GUARDRAILS_NEXT].map((r, i) => [r.id, i + 1]));
+
+/** A rule's number, counted down the page from 1. It is a place on the page,
+ *  not an id: a rule added above moves the ones under it. */
+export const guardrailNumber = (id: string): number => NUMBERS.get(id)!;

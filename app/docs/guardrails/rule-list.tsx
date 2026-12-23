@@ -12,6 +12,8 @@ import {
 } from "@/registry/default/card";
 import { CodeBlock } from "@/registry/default/code-block";
 import { useIcon } from "@/lib/icon-context";
+import { useSize } from "@/lib/size-context";
+import { cn } from "@/lib/utils";
 import { useGuardrailIcons, type GuardrailIcon } from "@/lib/docs/guardrail-icons";
 
 export interface OverviewRow {
@@ -64,6 +66,7 @@ export function GuardrailsOverview({ rows }: { rows: OverviewRow[] }) {
 
 export interface RuleView {
   id: string;
+  number: number;
   name: string;
   why: string;
   url: string;
@@ -74,16 +77,19 @@ export interface RuleView {
 
 /** One group's rules: a card each, the do or don't over its why, and the
  *  before/after under it. Not clickable, so no hover fill competes with the
- *  code; the rule id is the link. */
+ *  code; the rule id is the link. The number has a 44px column to itself, and
+ *  everything else lines up after it. */
 export function RuleCards({ rules }: { rules: RuleView[] }) {
+  const { type } = useSize();
   return (
     <CardGroup border="outlined" fluidHover={false}>
       {rules.map((rule) => (
         <Card key={rule.id} className="pb-4">
-          <CardHeader>
+          <CardHeader className="grid-cols-[2.75rem_minmax(0,1fr)] gap-x-0">
+            <span className={cn(type.subtitle, "tabular-nums text-muted-foreground")}>#{rule.number}</span>
             <CardTitle>{rule.name}</CardTitle>
-            <CardDescription>{rule.why}</CardDescription>
-            <span className="flex flex-wrap items-baseline gap-x-2 pt-1 font-mono text-site-caption text-muted-foreground">
+            <CardDescription className="col-start-2">{rule.why}</CardDescription>
+            <span className="col-start-2 flex flex-wrap items-baseline gap-x-2 pt-1 font-mono text-site-caption text-muted-foreground">
               {(rule.installs || rule.shipped) && (
                 <span className="font-sans">{rule.installs ? "In your project" : "Shipped"}</span>
               )}
@@ -99,9 +105,11 @@ export function RuleCards({ rules }: { rules: RuleView[] }) {
           </CardHeader>
           {rule.example && (
             <CardContent>
-              <CodeBlock title={rule.example.file} code={rule.example.fix}>
-                <div className="rule-diff -mx-[1em]" dangerouslySetInnerHTML={{ __html: rule.example.html }} />
-              </CodeBlock>
+              <div className="pl-11">
+                <CodeBlock title={rule.example.file} code={rule.example.fix}>
+                  <div className="rule-diff -mx-[1em]" dangerouslySetInnerHTML={{ __html: rule.example.html }} />
+                </CodeBlock>
+              </div>
             </CardContent>
           )}
         </Card>

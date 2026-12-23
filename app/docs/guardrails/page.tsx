@@ -9,6 +9,7 @@ import {
   GUARDRAILS_WHY,
   INSTALLS_COUNT,
   PROJECT_ONLY_COUNT,
+  guardrailNumber,
   guardrailUrl,
   type Guardrail,
   type GuardrailSource,
@@ -59,6 +60,7 @@ async function views(rules: Guardrail[]): Promise<RuleView[]> {
       const example = GUARDRAIL_EXAMPLES[rule.id];
       return {
         id: rule.id,
+        number: guardrailNumber(rule.id),
         name: rule.name,
         why: rule.why,
         url: guardrailUrl(rule),
