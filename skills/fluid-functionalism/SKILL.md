@@ -212,7 +212,9 @@ The stack read tells you which of these are already done. Skip those.
    slightly when they get heavier.
 
 5. **Offer the guardrails**, the rules below as lint. The starter already has
-   them. In any other project, ask first, since it changes the lint setup:
+   them. In any other project, ask first, since it changes the lint setup. It
+   needs ESLint: Vite's React template may be on Oxlint instead, and adding
+   ESLint next to it is the user's call:
 
    ```bash
    npx shadcn@latest add @fluid/guardrails --overwrite

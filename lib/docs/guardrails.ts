@@ -1,5 +1,6 @@
 // /docs/guardrails: every lint rule the repo runs, grouped by what it
-// protects, with why. FF's own checks come from lib/lint/ff-checks.mjs (the
+// protects, with why. The page shows our own (OUR_GROUPS) and only mentions
+// the open source ones; the Markdown version lists them all. FF's own checks come from lib/lint/ff-checks.mjs (the
 // same objects eslint.config.mjs builds its selectors from); outtrue's from
 // lib/lint/outtrue-on.mjs. tests/guardrails.test.ts asks ESLint which rules
 // it actually runs and fails when this list and the config disagree, so the
@@ -32,7 +33,6 @@ export interface GuardrailGroup {
    *  setting. */
   icon: GuardrailIcon;
   intro: string;
-  /** Our own first, then outtrue's (tested). */
   rules: Guardrail[];
   /** The same rules under subheads, for a group long enough to need them. */
   parts?: GuardrailPart[];
@@ -64,7 +64,7 @@ export function guardrailUrl(rule: Pick<Guardrail, "id" | "source">): string {
     case "Fluid Functionalism":
       return `${REPO}/blob/main/${INSTALLS.has(rule.id) ? "registry/default/guardrails/checks.mjs" : "lib/lint/ff-checks.mjs"}`;
     case "outtrue":
-      return "https://github.com/jakubkrehel/outtrue#rules";
+      return `${OUTTRUE_URL}#rules`;
     case "React":
       return `https://react.dev/reference/eslint-plugin-react-hooks/lints/${name}`;
     case "Next.js":
@@ -228,7 +228,6 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
     icon: "user",
     intro: "What a mouse can reach, a keyboard and a screen reader can reach too.",
     rules: [
-      ff("ff/icon-tooltip"),
       o("visible-focus", "Always show where the focus is", "Without a visible focus, someone using a keyboard can’t tell which control they’re on."),
       o("reveal-on-focus", "Show hover actions to keyboard users too", "If a copy button appears on hover, it also appears when you tab to it."),
       o("no-hidden-focusable", "Don’t let the keyboard land on hidden controls", "The focus disappears, and a screen reader has nothing to say."),
@@ -252,7 +251,7 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
   {
     title: "Links and forms",
     icon: "link",
-    intro: "Links that go somewhere, and forms that help people finish.",
+    intro: "Links that keep your page open, and forms that work on a phone.",
     rules: [
       ff("ff/touch-fields"),
       ff("ff/no-browser-popups"),
@@ -268,11 +267,12 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
   {
     title: "Layout and surfaces",
     icon: "layers",
-    intro: "Layouts that hold when the text gets long and the screen gets small.",
+    intro: "Panels, corners, shortcuts and icon buttons follow 1 recipe each.",
     rules: [
       ff("ff/elevated-panels"),
       ff("ff/shape-radius"),
       ff("ff/key-cap"),
+      ff("ff/icon-tooltip"),
       o("no-squashed-icons", "Icons keep their size", "Next to a long label, an icon can get squeezed. The text gives way instead."),
       o("minmax-fr-tracks", "Long words don’t break the grid", "One long name or link can push a column wider than its share. This holds the columns in place."),
       o("overlay-fits-viewport", "Panels always fit the screen", "On a small screen, a tall dialog scrolls inside instead of running off the edge."),
@@ -286,7 +286,7 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
   {
     title: "Motion",
     icon: "play",
-    intro: "Animations that run, stay in step, and stop when people ask.",
+    intro: "3 speeds, 1 highlight per list, and pages that arrive as 1 gesture.",
     rules: [
       ff("ff/spring-tokens"),
       ff("ff/one-hover"),
@@ -311,7 +311,7 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
   {
     title: "Code",
     icon: "code",
-    intro: "What’s under the design: the rules your developer or your agent follows.",
+    intro: "1 component for each job, from 1 library, with 1 set of icons.",
     rules: CODE_PARTS.flatMap((p) => p.rules),
     parts: CODE_PARTS,
   },
@@ -375,10 +375,48 @@ export const GUARDRAILS_OFF: GuardrailsOff[] = [
 export const GUARDRAIL_RULES: Guardrail[] = GUARDRAIL_GROUPS.flatMap((g) => g.rules);
 export const GUARDRAIL_COUNT = GUARDRAIL_RULES.length;
 export const PROJECT_ONLY_COUNT = GUARDRAIL_RULES.filter((r) => r.projectOnly).length;
-export const INSTALLS_COUNT = GUARDRAIL_RULES.filter((r) => r.installs).length;
 
-const NUMBERS = new Map([...GUARDRAIL_RULES, ...GUARDRAILS_NEXT].map((r, i) => [r.id, i + 1]));
+const isOurs = (rule: Guardrail) => rule.source === "Fluid Functionalism";
 
-/** A rule's number, counted down the page from 1. It is a place on the page,
- *  not an id: a rule added above moves the ones under it. */
-export const guardrailNumber = (id: string): number => NUMBERS.get(id)!;
+/** The page's sections: our own rules, and no group left without one. */
+export const OUR_GROUPS: Omit<GuardrailGroup, "parts">[] = GUARDRAIL_GROUPS.map(({ title, icon, intro, rules }) => ({
+  title,
+  icon,
+  intro,
+  rules: rules.filter(isOurs),
+})).filter((g) => g.rules.length > 0);
+
+export const OUR_RULES: Guardrail[] = OUR_GROUPS.flatMap((g) => g.rules);
+
+/** Everyone else's rules, by the same groups, for the Markdown version. */
+export const OPEN_SOURCE_GROUPS: GuardrailPart[] = GUARDRAIL_GROUPS.flatMap(
+  (g) => g.parts ?? [{ title: g.title, intro: "", rules: g.rules }],
+)
+  .map((p) => ({ ...p, rules: p.rules.filter((r) => !isOurs(r)) }))
+  .filter((p) => p.rules.length > 0);
+
+export const OUTTRUE_URL = "https://github.com/jakubkrehel/outtrue";
+
+/** The open source rules a project also gets, for the end of the page. */
+export const OPEN_SOURCE: { title: string; why: string; links: { label: string; href: string }[] }[] = [
+  {
+    title: "outtrue, by Jakub Krehel",
+    why: `${GUARDRAIL_RULES.filter((r) => r.source === "outtrue" && r.installs).length} rules that come with ours. They cover what any good interface needs: targets you can tap, a focus you can see, forms browsers can fill in, and motion that stops when people ask.`,
+    links: [{ label: "See Jakub’s rules", href: `${OUTTRUE_URL}#rules` }],
+  },
+  {
+    title: "React and TypeScript",
+    why: "The rules published for each, which catch bugs before you see them. Our components pass them. They don’t come with ours, since most starters, like Vite and Next.js, set some of them up for you.",
+    links: [
+      { label: "See React’s rules", href: "https://react.dev/reference/eslint-plugin-react-hooks" },
+      { label: "See TypeScript’s rules", href: "https://typescript-eslint.io/rules" },
+    ],
+  },
+];
+
+const NUMBERS = new Map(OUR_RULES.map((r, i) => [r.id, i + 1]));
+
+/** One of our rules' number, counted down the page from 1; undefined for the
+ *  open source ones. It is a place on the page, not an id: a rule added above
+ *  moves the ones under it. */
+export const guardrailNumber = (id: string): number | undefined => NUMBERS.get(id);

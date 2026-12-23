@@ -9,6 +9,7 @@ import {
   CardMedia,
   CardTitle,
 } from "@/registry/default/card";
+import type { OPEN_SOURCE } from "@/lib/docs/guardrails";
 import { hasVisual } from "@/lib/docs/guardrail-visual-ids";
 import { useShape } from "@/lib/shape-context";
 import { useIcon } from "@/lib/icon-context";
@@ -75,8 +76,7 @@ export interface RuleView {
 
 /** The 2 or 3 lines that change, straight on the page: only the red and green
  *  lines have a fill. Not a CodeBlock: the examples are made up, so there is
- *  nothing to copy. A native scroller, not a ScrollArea: 100 of those measuring
- *  at once run into React's limit on nested updates. */
+ *  nothing to copy. */
 function Diff({ html }: { html: string }) {
   const shape = useShape();
   return (
@@ -112,7 +112,7 @@ export function RuleList({ rules }: { rules: RuleView[] }) {
           <span className="tabular-nums text-muted-foreground">#{rule.number}</span>
           <div className="flex min-w-0 flex-col gap-4">
             <div className="flex flex-col gap-1">
-              <h4 className="text-foreground">{rule.name}</h4>
+              <h3 className="text-foreground">{rule.name}</h3>
               <p className="text-site-body text-muted-foreground">{rule.why}</p>
             </div>
             <RuleExample rule={rule} />
@@ -123,16 +123,24 @@ export function RuleList({ rules }: { rules: RuleView[] }) {
   );
 }
 
-/** The rules left off, a row per reason with the rules it covers. */
-export function LeftOffList({ groups }: { groups: { reason: string; why: string; ids: string[] }[] }) {
+const LINK =
+  "text-foreground underline decoration-border underline-offset-4 outline-none transition-[text-decoration-color] duration-80 hover:decoration-foreground focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]";
+
+/** Other people's rules: who wrote them, what they cover, and their own page
+ *  for the details. */
+export function OpenSourceList({ items }: { items: typeof OPEN_SOURCE }) {
   return (
     <ul className={LIST}>
-      {groups.map((group) => (
-        <li key={group.reason} className="flex flex-col gap-1 py-6 text-site-subtitle">
-          <h4 className="text-foreground">{group.reason}</h4>
-          <p className="text-site-body text-muted-foreground">{group.why}</p>
-          <p className="mt-3 font-mono text-site-caption text-muted-foreground wrap-anywhere">
-            {group.ids.map((id) => `outtrue/${id}`).join(", ")}
+      {items.map((item) => (
+        <li key={item.title} className="flex flex-col gap-1 py-6 text-site-subtitle">
+          <h3 className="text-foreground">{item.title}</h3>
+          <p className="text-site-body text-muted-foreground">{item.why}</p>
+          <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-site-body">
+            {item.links.map((link) => (
+              <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className={LINK}>
+                {link.label}
+              </a>
+            ))}
           </p>
         </li>
       ))}

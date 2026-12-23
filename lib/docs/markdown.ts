@@ -34,7 +34,7 @@ import {
   plainDescription,
 } from "@/lib/docs/install-brief";
 import { DEFAULT_SLUG } from "@/lib/starter/settings";
-import { GUARDRAIL_COUNT, GUARDRAIL_GROUPS, GUARDRAILS_NEXT, GUARDRAILS_OFF, GUARDRAILS_WHY, PROJECT_ONLY_COUNT, guardrailNumber, guardrailUrl, type Guardrail } from "@/lib/docs/guardrails";
+import { GUARDRAIL_COUNT, GUARDRAILS_NEXT, GUARDRAILS_OFF, GUARDRAILS_WHY, OPEN_SOURCE_GROUPS, OUR_GROUPS, OUR_RULES, OUTTRUE_URL, PROJECT_ONLY_COUNT, guardrailNumber, guardrailUrl, type Guardrail } from "@/lib/docs/guardrails";
 import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
 
 const REPO = "https://github.com/mickadesign/fluid-functionalism";
@@ -188,8 +188,9 @@ function pageMarkdown(entry: DocEntry): string {
 /** One rule: its do or don't, why, id and link, then the before/after. */
 function guardrailBlock(rule: Guardrail): string[] {
   const example = GUARDRAIL_EXAMPLES[rule.id];
+  const number = guardrailNumber(rule.id);
   return [
-    `### #${guardrailNumber(rule.id)} ${rule.name}`,
+    `### ${number ? `#${number} ` : ""}${rule.name}`,
     "",
     `${rule.why} \`${rule.id}\`${rule.shipped ? " (shipped)" : ""}${rule.installs ? " (installs)" : ""} ${guardrailUrl(rule)}`,
     "",
@@ -205,7 +206,7 @@ function guardrailsMarkdown(entry: DocEntry): string {
     "",
     GUARDRAILS_WHY,
     "",
-    `${GUARDRAIL_COUNT} ESLint rules, ${PROJECT_ONLY_COUNT} of them for your project only. Each one below is a do or a don't, the rule that enforces it, and why. The outtrue rules are by Jakub Krehel: https://github.com/jakubkrehel/outtrue. Rules marked (shipped) check the components themselves; rules marked (installs) come with @fluid/guardrails and check your code. Live page: ${SITE}/docs/guardrails`,
+    `${GUARDRAIL_COUNT} ESLint rules, ${PROJECT_ONLY_COUNT} of them for your project only: ${OUR_RULES.length} of our own first, then the open source ones. Each is a do or a don't, the rule that enforces it, and why. The outtrue rules are by Jakub Krehel: ${OUTTRUE_URL}. Rules marked (shipped) check the components themselves; rules marked (installs) come with @fluid/guardrails and check your code. Live page: ${SITE}/docs/guardrails`,
     "",
   ];
   lines.push(
@@ -224,12 +225,14 @@ function guardrailsMarkdown(entry: DocEntry): string {
     PROMPT_ENTRIES.guardrails.needs!,
     "",
   );
-  for (const group of GUARDRAIL_GROUPS) {
+  for (const group of OUR_GROUPS) {
     lines.push(`## ${group.title}`, "", group.intro, "");
-    for (const part of group.parts ?? [{ title: "", intro: "", rules: group.rules }]) {
-      if (part.title) lines.push(`**${part.title}.** ${part.intro}`, "");
-      for (const rule of part.rules) lines.push(...guardrailBlock(rule));
-    }
+    for (const rule of group.rules) lines.push(...guardrailBlock(rule));
+  }
+  lines.push("## Open source rules", "", "From outtrue, React, Next.js and TypeScript.", "");
+  for (const part of OPEN_SOURCE_GROUPS) {
+    lines.push(`**${part.title}.**${part.intro ? ` ${part.intro}` : ""}`, "");
+    for (const rule of part.rules) lines.push(...guardrailBlock(rule));
   }
   lines.push("## Other", "", "**Coming next.** Rules the code doesn't pass yet. Each goes on once it does.", "");
   for (const rule of GUARDRAILS_NEXT) lines.push(...guardrailBlock(rule));

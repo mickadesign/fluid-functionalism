@@ -12,7 +12,8 @@ import outtrue from "outtrue";
 import { FF_CHECKS } from "@/lib/lint/ff-checks.mjs";
 import { OUTTRUE_ON, OUTTRUE_SHIPPED } from "@/lib/lint/outtrue-on.mjs";
 import { checks, projectRules, outtrueRules } from "@/registry/default/guardrails/checks.mjs";
-import { GUARDRAIL_GROUPS, GUARDRAIL_RULES, GUARDRAILS_NEXT, GUARDRAILS_OFF } from "@/lib/docs/guardrails";
+import { GUARDRAIL_RULES, GUARDRAILS_NEXT, GUARDRAILS_OFF, OPEN_SOURCE_GROUPS, OUR_RULES, guardrailNumber } from "@/lib/docs/guardrails";
+import { GUARDRAIL_VISUAL_IDS } from "@/lib/docs/guardrail-visual-ids";
 import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
 
 const root = new URL("..", import.meta.url).pathname;
@@ -81,11 +82,14 @@ describe("guardrails page", () => {
     expect(all.sort()).toEqual(Object.keys(outtrue.rules).sort());
   });
 
-  it("puts our own rules first in every section", () => {
-    for (const { title, rules } of GUARDRAIL_GROUPS.flatMap((g) => g.parts ?? [g])) {
-      const ours = rules.map((r) => r.source === "Fluid Functionalism");
-      expect(ours, title).toEqual([...ours].sort((a, b) => Number(b) - Number(a)));
-    }
+  it("shows every one of our own rules, and only those, numbered from 1", () => {
+    const ours = GUARDRAIL_RULES.filter((r) => r.source === "Fluid Functionalism").map((r) => r.id);
+    expect(OUR_RULES.map((r) => r.id).sort()).toEqual([...ours].sort());
+    expect(OUR_RULES.map((r) => guardrailNumber(r.id))).toEqual(OUR_RULES.map((_, i) => i + 1));
+    expect(GUARDRAIL_VISUAL_IDS.filter((id) => !ours.includes(id))).toEqual([]);
+    // The rest reach agents through the Markdown version.
+    const others = OPEN_SOURCE_GROUPS.flatMap((g) => g.rules);
+    expect(ours.length + others.length).toBe(GUARDRAIL_RULES.length);
   });
 
   it("shows a before and after for every rule on the page", () => {

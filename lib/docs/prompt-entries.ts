@@ -160,7 +160,7 @@ import { spring } from "@/lib/springs";
   },
   guardrails: {
     craft: [
-      "`@fluid/guardrails` is an ESLint flat config in `fluid-guardrails/` at the project root: spread it last in `eslint.config.mjs`, so its rules win. It works on ESLint 9.30 and later, needs a config that already parses TSX (every Next.js and Vite template does), and adds one dev dependency, `outtrue`.",
+      "`@fluid/guardrails` is an ESLint flat config in `fluid-guardrails/` at the project root: spread it last in `eslint.config.mjs`, so its rules win. It works on ESLint 9.30 and later, needs a config that already parses TSX, and adds one dev dependency, `outtrue`. Next.js sets ESLint up; Vite's React template lints with Oxlint unless you pick ESLint when it asks (`--eslint`), so in an Oxlint project add ESLint next to it first.",
       "It checks the code written around the components and skips the components themselves: `components/ui`, the fluid hover highlight, and the shared files that hold the exact values a rule points to. Blocks meant to be edited (the sidebar-app shell, the settings dialog) are checked.",
       "Every rule has its own id: `ff/<rule>` for the system's, `outtrue/<rule>` for accessibility, forms, layout and motion. When a rule is wrong for one line, disable that line with a reason after two dashes; when it is wrong for the project, turn that id off in a later block. Never edit the installed files: the next update would undo it.",
       "Fix what a message says rather than hiding it: a hand-written duration becomes a `spring` tier, a `hover:bg-*` on mapped rows becomes one `useFluidHover` highlight, a raw `shadow-lg` becomes `Elevated`, a `<kbd>` becomes `KeyCap`, `whileInView` becomes a `reveal-*` class, a fixed `rounded-lg` becomes a `useShape()` class.",
@@ -184,7 +184,7 @@ export default [
 // { files: ["**/*.tsx"], rules: { "ff/one-hover": "off" } }`,
     props: [],
     needs:
-      "Needs ESLint 9.30 or later with a flat config that parses TSX, which every Next.js and Vite template has. The files land in fluid-guardrails/ at the project root, with outtrue as a dev dependency. Leave them as installed, so an update can replace them.",
+      "Needs ESLint 9.30 or later with a flat config that parses TSX. Next.js has one; on Vite, pick ESLint when it asks for a linter. The files land in fluid-guardrails/ at the project root, with outtrue as a dev dependency. Leave them as installed, so an update can replace them.",
   },
   reveal: {
     craft: [
