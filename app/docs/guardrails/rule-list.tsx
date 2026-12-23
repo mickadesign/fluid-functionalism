@@ -30,7 +30,7 @@ const ACCENT_TILE =
 /** A group's icon beside its section title: the tile of its overview card, so
  *  the jump lands on the picture you clicked. */
 export function GroupIcon({ icon }: { icon: GuardrailIcon }) {
-  return <CardMedia icon={useGuardrailIcons()[icon]} className={`${ACCENT_TILE} mb-0`} />;
+  return <CardMedia icon={useGuardrailIcons()[icon]} className={`${ACCENT_TILE} row-span-2 mb-0`} />;
 }
 
 /** The page's first view: a card per group, two a row and one on a
