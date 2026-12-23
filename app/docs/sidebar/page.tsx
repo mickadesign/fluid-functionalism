@@ -3,7 +3,8 @@
 import { Fragment, createElement, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
-import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useInView } from "motion/react";
+import { useHydratedReducedMotion } from "@/lib/docs/use-reduced-motion";
 import { spring } from "@/lib/springs";
 import {
   SidebarProvider,
@@ -763,7 +764,7 @@ function IconRailVsPeekPreview({ paused }: { paused: boolean }) {
   const floatingLevel = Math.min(substrate + 1, 8);
   const containerRef = useRef<HTMLDivElement>(null);
   const inView = useInView(containerRef, { amount: 0.35 });
-  const reduced = useReducedMotion();
+  const reduced = useHydratedReducedMotion();
   const [phase, setPhase] = useState<RailPhase>("rest");
   // Pausing clears the timer and freezes the current phase in place; resuming
   // picks the loop back up from that phase.

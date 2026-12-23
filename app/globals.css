@@ -1242,6 +1242,10 @@ html.transitioning *::after {
     opacity: 0;
   }
 }
+/* A page's controls swapping in with the page: no fade. */
+.inview-fade-block[data-instant] {
+  transition: none;
+}
 @media (prefers-reduced-motion: reduce) {
   .inview-fade-block {
     transition: none;

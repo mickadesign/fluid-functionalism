@@ -12,6 +12,7 @@ import {
 } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useHydratedReducedMotion } from "@/lib/docs/use-reduced-motion";
 import { spring } from "@/registry/default/lib/springs";
 import { surfaceClasses } from "@/registry/default/lib/surface-classes";
 import { SurfaceProvider } from "@/lib/surface-context";
@@ -113,7 +114,7 @@ function Swap({
   style?: CSSProperties;
   children: ReactNode;
 }) {
-  const reduceMotion = useReducedMotion() ?? false;
+  const reduceMotion = useHydratedReducedMotion();
   return (
     <motion.span
       aria-hidden={away || undefined}

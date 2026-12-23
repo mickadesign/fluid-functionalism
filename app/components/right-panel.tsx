@@ -20,7 +20,9 @@ import { cn } from "@/lib/utils";
 import { showShortcutToast } from "@/lib/docs/settings-toast";
 import { Tooltip } from "@/registry/radix/tooltip";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { GitHubIcon } from "@/app/components/github-icon";
 import { SettingsSentence } from "@/app/components/settings-sentence";
+import { StarCallout, useStarCallout } from "@/app/components/star-callout";
 
 const REPO = "mickadesign/fluid-functionalism";
 
@@ -30,22 +32,6 @@ function formatStars(n: number): string {
     return k % 1 === 0 ? `${k}k` : `${k.toFixed(1)}k`;
   }
   return String(n);
-}
-
-/** GitHub mark, shaped as an IconComponent so it can ride Button's leadingIcon slot. */
-function GitHubIcon({ size = 16, className }: { size?: number; className?: string }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 16 16"
-      fill="currentColor"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z" />
-    </svg>
-  );
 }
 
 /** Standalone GitHub star-count button — rendered next to the "Make them yours" heading. */
@@ -86,8 +72,7 @@ function fetchStars(): Promise<number | null> {
   return starsPromise;
 }
 
-export function GitHubStarButton() {
-  const shapeCtx = useShape();
+function useGitHubStars(): number | null {
   const serverStars = useContext(GitHubStarsContext);
   const [fetchedStars, setFetchedStars] = useState<number | null>(cachedStars);
   const stars = serverStars ?? fetchedStars;
@@ -102,6 +87,13 @@ export function GitHubStarButton() {
       cancelled = true;
     };
   }, [serverStars]);
+
+  return stars;
+}
+
+export function GitHubStarButton() {
+  const shapeCtx = useShape();
+  const stars = useGitHubStars();
 
   return (
     <Button
@@ -265,6 +257,8 @@ export function RightPanel() {
   const isClient = useIsClient();
   const shown = open && isXl;
   const PanelRightIcon = useIcon("panel-right");
+  const { shown: starShown } = useStarCallout();
+  const stars = useGitHubStars();
 
   return (
     <>
@@ -354,8 +348,14 @@ export function RightPanel() {
           panel's true edge — any breathing room lives INSIDE the scroller,
           under the mask, never outside pushing the gradient down. */}
       {/* max-h leaves room for the credit pinned under the panel: its 32px
-          row and 16px over it, on top of the 16px insets above and below. */}
-      <ScrollArea viewportClassName="scroll-fade max-h-[calc(100svh-2rem-48px)]">
+          row and 16px over it, on top of the 16px insets above and below.
+          The star callout takes its 156px and 8px gap more while it shows. */}
+      <ScrollArea
+        viewportClassName={cn(
+          "scroll-fade",
+          starShown ? "max-h-[calc(100svh-2rem-212px)]" : "max-h-[calc(100svh-2rem-48px)]"
+        )}
+      >
       {/* Groups stack like the left sidebar's: each later one brings its own
           16px (pt-4) above its label. */}
       <div className="flex flex-col px-1">
@@ -382,8 +382,19 @@ export function RightPanel() {
       </ScrollArea>
       {/* The credit, pinned to the page's bottom-right corner in the panel's
           column: 16px off the bottom like the panel's 16px off the top, and
-          fading with it. */}
-      <Credit className="fixed bottom-4 right-4 h-8 w-64" />
+          fading with it. The star callout rests on it until it's answered. */}
+      <motion.div
+        className="fixed bottom-4 right-4 flex w-64 flex-col gap-2"
+        initial={false}
+        // Pinned to the window, it wouldn't follow the column as it closes:
+        // it covers the same 276px (264 wide, 12 of right margin) on the
+        // same spring, so it leaves and returns with the settings above.
+        animate={{ x: shown || reduceMotion ? 0 : 276 }}
+        transition={shown ? spring.slow : spring.slow.exit}
+      >
+        <StarCallout stars={stars} />
+        <Credit className="h-8" />
+      </motion.div>
       </motion.div>
     </motion.div>
     </>

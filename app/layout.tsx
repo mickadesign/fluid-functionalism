@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
+import { preload } from "react-dom";
 import localFont from "next/font/local";
 import { MotionConfig } from "motion/react";
 import "./globals.css";
@@ -15,7 +16,7 @@ import { SizeShortcut } from "@/lib/docs/size-shortcut";
 import { SizeAttribute } from "@/lib/docs/size-attribute";
 import { SettingsToast } from "@/lib/docs/settings-toast";
 import { SettingsPersistence } from "@/lib/docs/settings-persistence";
-import { readCustomAccent, readHeadingFont, readFiltersHidden, readHoverMode, readMacPlatform, readSettings } from "@/lib/docs/site-settings";
+import { readCustomAccent, readHeadingFont, readFiltersHidden, readHoverMode, readMacPlatform, readSettings, readStarCalloutDone } from "@/lib/docs/site-settings";
 import { AccentProvider, AccentShortcut } from "@/lib/docs/accent";
 import { accentCss } from "@/lib/accent";
 import { CommandMenuPlatform } from "@/registry/default/command-menu";
@@ -28,6 +29,7 @@ import { BaseProvider } from "@/lib/base-context";
 import { SidebarLayout } from "@/app/components/sidebar-layout";
 import { GitHubStarsProvider } from "@/app/components/right-panel";
 import { getGitHubStars } from "@/lib/github-stars";
+import { StarCalloutProvider } from "@/app/components/star-callout";
 import { latestMarks, recentNew } from "@/lib/changelog/load";
 
 // The optional serif for headings (right panel > Heading font, or F):
@@ -78,6 +80,10 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Inter is on every page, but the browser would only find it once the
+  // stylesheet has loaded: asked for up front, its swap from the fallback
+  // (which rewraps text, the settings sentence included) comes sooner.
+  preload("/fonts/InterVariable.ttf", { as: "font", type: "font/ttf", crossOrigin: "anonymous" });
   // Server-side read of the sidebar's persisted open state so the rail
   // renders in its last position with no post-hydration flicker. A missing
   // cookie means open — the component's own default.
@@ -107,6 +113,8 @@ export default async function RootLayout({
   const hoverMode = readHoverMode((name) => cookieStore.get(name)?.value);
   // The tables' filter chips, shown or hidden as the reader left them.
   const filtersHidden = readFiltersHidden((name) => cookieStore.get(name)?.value);
+  // The star callout, already dismissed or followed: never painted again.
+  const starCalloutDone = readStarCalloutDone((name) => cookieStore.get(name)?.value);
   // A saved weight the family doesn't have reads as Auto.
   const customWeight =
     customFont && saved.customWeight !== null && googleFontWeights(customFont).includes(saved.customWeight)
@@ -155,9 +163,11 @@ export default async function RootLayout({
                         <GitHubStarsProvider stars={stars}>
                           <CommandMenuPlatform mac={mac}>
                             <FiltersPreferenceProvider defaultHidden={filtersHidden}>
+                            <StarCalloutProvider defaultDone={starCalloutDone}>
                             <SidebarLayout defaultOpen={sidebarDefaultOpen} marks={{ ...latestMarks(), recent: recentNew() }}>
                               {children}
                             </SidebarLayout>
+                            </StarCalloutProvider>
                             </FiltersPreferenceProvider>
                           </CommandMenuPlatform>
                         </GitHubStarsProvider>
