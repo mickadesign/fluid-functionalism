@@ -74,8 +74,11 @@ describe("Base UI version", () => {
     registry.items.filter((item) =>
       (item.dependencies ?? []).some((dep) => dep.startsWith("@base-ui/react"))
     ).map((item) => item.name)
-  )("%s requires @base-ui/react@^1.9.0", (name) => {
+  )("%s requires @base-ui/react@^1.9.0 or later", (name) => {
     const item = registry.items.find((i) => i.name === name);
-    expect(item.dependencies).toContain("@base-ui/react@^1.9.0");
+    const dep = item.dependencies.find((d) => d.startsWith("@base-ui/react"));
+    const [major, minor] = (dep.match(/@\^(\d+)\.(\d+)\.\d+$/) ?? []).slice(1).map(Number);
+    expect(major).toBe(1);
+    expect(minor).toBeGreaterThanOrEqual(9);
   });
 });

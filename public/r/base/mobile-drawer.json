@@ -4,8 +4,8 @@
   "title": "Mobile Drawer",
   "description": "Slide-in navigation drawer with scrim, focus trap, and scroll lock. Base UI flavor.",
   "dependencies": [
-    "@base-ui/react@^1.9.0",
-    "motion"
+    "@base-ui/react@^1.10.0",
+    "motion@^14.14.0"
   ],
   "registryDependencies": [
     "https://www.fluidfunctionalism.com/r/springs.json",

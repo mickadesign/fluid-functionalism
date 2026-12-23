@@ -4,8 +4,8 @@
   "title": "Input Group",
   "description": "Grouped input fields with fluid hover highlighting, animated label transitions, optional icons, and error states.",
   "dependencies": [
-    "lucide-react",
-    "@base-ui/react@^1.9.0"
+    "lucide-react@^0.577.0",
+    "@base-ui/react@^1.10.0"
   ],
   "registryDependencies": [
     "utils",

@@ -4,9 +4,9 @@
   "title": "Autocomplete",
   "description": "Free-text field that suggests as you type: the rest of the best match shows inline after the caret with a Tab cap, rows draw the match heavier, a keyboard path marked by ↓ and ↵, fluid hover, spring-animated popover, limit with an N more line, and async loading. Radix flavor (Popover + hand-rolled listbox).",
   "dependencies": [
-    "@radix-ui/react-popover",
-    "motion",
-    "lucide-react"
+    "@radix-ui/react-popover@^1.4.1",
+    "motion@^14.14.0",
+    "lucide-react@^0.577.0"
   ],
   "registryDependencies": [
     "utils",

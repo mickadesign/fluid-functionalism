@@ -4,8 +4,8 @@
   "title": "Checkbox (Base UI)",
   "description": "A single checkbox: a hairline square that darkens on hover and a check that draws itself. Pairs with Field. Base UI flavor.",
   "dependencies": [
-    "motion",
-    "@base-ui/react@^1.9.0"
+    "motion@^14.14.0",
+    "@base-ui/react@^1.10.0"
   ],
   "registryDependencies": [
     "utils",
