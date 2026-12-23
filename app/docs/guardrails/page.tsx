@@ -14,8 +14,9 @@ import {
   type GuardrailSource,
 } from "@/lib/docs/guardrails";
 import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
+import { hasVisual } from "@/lib/docs/guardrail-visual-ids";
 import { highlightDiff } from "@/lib/docs/highlight";
-import { GroupIcon, GuardrailsOverview, LeftOffCards, RuleCards, type OverviewRow, type RuleView } from "./rule-list";
+import { GroupIcon, GuardrailsOverview, LeftOffList, RuleList, type OverviewRow, type RuleView } from "./rule-list";
 
 // A server component: every example is colored here, at build time, so the
 // page ships HTML and no highlighter.
@@ -45,28 +46,17 @@ const OVERVIEW: OverviewRow[] = [
   { id: "other", title: "Other", intro: OTHER_INTRO, count: GUARDRAILS_NEXT.length + OFF_COUNT, icon: OTHER_ICON },
 ];
 
-/** The fix alone, for the copy button: the `+` lines without their marker. */
-const fixOf = (diff: string) =>
-  diff
-    .split("\n")
-    .filter((line) => !line.startsWith("-"))
-    .map((line) => line.replace(/^[+ ] ?/, ""))
-    .join("\n");
-
 async function views(rules: Guardrail[]): Promise<RuleView[]> {
   return Promise.all(
     rules.map(async (rule) => {
-      const example = GUARDRAIL_EXAMPLES[rule.id];
+      // A rule with a drawing shows it in place of the code.
+      const example = hasVisual(rule.id) ? undefined : GUARDRAIL_EXAMPLES[rule.id];
       return {
         id: rule.id,
         number: guardrailNumber(rule.id),
         name: rule.name,
         why: rule.why,
-        example: example && {
-          file: example.file,
-          fix: fixOf(example.diff),
-          html: await highlightDiff(example.diff, example.file.endsWith(".css") ? "css" : "tsx"),
-        },
+        html: example && (await highlightDiff(example.diff, example.file.endsWith(".css") ? "css" : "tsx")),
       };
     }),
   );
@@ -131,7 +121,7 @@ export default async function GuardrailsDoc() {
           {group.parts.map((part) => (
             <Fragment key={part.title}>
               {part.title && <PartHeader title={part.title} intro={part.intro} />}
-              <RuleCards rules={part.views} />
+              <RuleList rules={part.views} />
             </Fragment>
           ))}
         </DocSection>
@@ -143,9 +133,9 @@ export default async function GuardrailsDoc() {
           title="Coming next"
           intro={`${GUARDRAILS_NEXT.length} ${GUARDRAILS_NEXT.length === 1 ? "rule" : "rules"} our own code doesn’t pass yet. On once it does.`}
         />
-        <RuleCards rules={next} />
+        <RuleList rules={next} />
         <PartHeader title="Turned off" intro={`${OFF_COUNT} rules we tried and don’t use.`} />
-        <LeftOffCards groups={GUARDRAILS_OFF} />
+        <LeftOffList groups={GUARDRAILS_OFF} />
       </DocSection>
     </DocPage>
   );

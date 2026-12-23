@@ -1675,6 +1675,10 @@ html.transitioning *::after {
   margin: 0;
   padding: 8px 0;
 }
+/* No box around it on /docs/guardrails, so nothing to pad. */
+.rule-diff pre {
+  padding: 0;
+}
 :is(.changelog-diff, .rule-diff) pre code {
   display: grid;
 }
@@ -1700,10 +1704,6 @@ html.transitioning *::after {
 :is(.changelog-diff, .rule-diff) .shiki .line.diff.remove::before {
   content: "-";
   color: var(--destructive);
-}
-/* In a CodeBlock the header already pads the top. */
-.rule-diff pre {
-  padding-top: 0;
 }
 
 /* An expandable playground's layer while it moves (lib/docs/playground.tsx):

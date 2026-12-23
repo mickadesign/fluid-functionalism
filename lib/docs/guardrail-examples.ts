@@ -166,7 +166,7 @@ export const GUARDRAIL_EXAMPLES: Record<string, GuardrailExample> = {
   "ff/no-browser-popups": tsx("delete-project.tsx", `
 - <Button onClick={() => confirm("Delete it?") && remove()}>Delete</Button>
 + <Button onClick={() => setAsking(true)}>Delete</Button>
-+ {asking && <Confirmation title="Delete it?" onConfirm={remove} />}`),
++ {asking && <Confirmation title="Delete it?" onApprove={remove} />}`),
   "ff/touch-fields": tsx("rename-field.tsx", `
 - <input className="h-9 text-[13px]" />
 + <input className={cn("h-9", useSize().field)} />`),

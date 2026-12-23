@@ -2,7 +2,6 @@
 
 import {
   Card,
-  CardContent,
   CardDescription,
   CardFooter,
   CardGroup,
@@ -10,10 +9,11 @@ import {
   CardMedia,
   CardTitle,
 } from "@/registry/default/card";
-import { CodeBlock } from "@/registry/default/code-block";
+import { hasVisual } from "@/lib/docs/guardrail-visual-ids";
+import { useShape } from "@/lib/shape-context";
 import { useIcon } from "@/lib/icon-context";
-import { useSize } from "@/lib/size-context";
 import { cn } from "@/lib/utils";
+import { GUARDRAIL_VISUALS } from "./visuals";
 import { useGuardrailIcons, type GuardrailIcon } from "@/lib/docs/guardrail-icons";
 
 export interface OverviewRow {
@@ -69,54 +69,73 @@ export interface RuleView {
   number: number;
   name: string;
   why: string;
-  example?: { file: string; fix: string; html: string };
+  /** The before/after, highlighted. A rule with a drawing has none. */
+  html?: string;
 }
 
-/** One group's rules: a card each, the do or don't over its why, and the
- *  before/after under it. Not clickable, so no hover fill competes with the
- *  code. The rule ids are in the Markdown version. The number has a 44px column to itself, and
- *  everything else lines up after it. */
-export function RuleCards({ rules }: { rules: RuleView[] }) {
-  const { type } = useSize();
+/** The 2 or 3 lines that change, straight on the page: only the red and green
+ *  lines have a fill. Not a CodeBlock: the examples are made up, so there is
+ *  nothing to copy. A native scroller, not a ScrollArea: 100 of those measuring
+ *  at once run into React's limit on nested updates. */
+function Diff({ html }: { html: string }) {
+  const shape = useShape();
   return (
-    <CardGroup border="outlined" fluidHover={false}>
-      {rules.map((rule) => (
-        <Card key={rule.id} className="pb-4">
-          <CardHeader className="grid-cols-[2.75rem_minmax(0,1fr)] gap-x-0">
-            <span className={cn(type.subtitle, "tabular-nums text-muted-foreground")}>#{rule.number}</span>
-            <CardTitle>{rule.name}</CardTitle>
-            <CardDescription className="col-start-2">{rule.why}</CardDescription>
-          </CardHeader>
-          {rule.example && (
-            <CardContent>
-              <div className="pl-11">
-                <CodeBlock title={rule.example.file} code={rule.example.fix}>
-                  <div className="rule-diff -mx-[1em]" dangerouslySetInnerHTML={{ __html: rule.example.html }} />
-                </CodeBlock>
-              </div>
-            </CardContent>
-          )}
-        </Card>
-      ))}
-    </CardGroup>
+    <div
+      className={cn(
+        "rule-diff scroll-fade-x overflow-x-auto overscroll-x-contain font-mono text-site-caption text-foreground",
+        "[&_pre]:w-max [&_pre]:min-w-full [&_pre]:bg-transparent! [&_pre]:[font:inherit]",
+        shape.bg
+      )}
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
   );
 }
 
-/** The rules left off, a card per reason with the rules it covers. */
-export function LeftOffCards({ groups }: { groups: { reason: string; why: string; ids: string[] }[] }) {
+function RuleExample({ rule }: { rule: RuleView }) {
+  if (hasVisual(rule.id)) {
+    const Visual = GUARDRAIL_VISUALS[rule.id];
+    return <Visual />;
+  }
+  return rule.html ? <Diff html={rule.html} /> : null;
+}
+
+const LIST = "divide-y divide-border/60 border-y border-border/60";
+
+/** One group's rules, a line between each: the do or don't over its why, and
+ *  under it a drawing or the lines that change. The number has a 44px column
+ *  to itself, and everything else lines up after it. */
+export function RuleList({ rules }: { rules: RuleView[] }) {
   return (
-    <CardGroup border="outlined" fluidHover={false}>
-      {groups.map((group) => (
-        <Card key={group.reason} className="pb-4">
-          <CardHeader>
-            <CardTitle>{group.reason}</CardTitle>
-            <CardDescription>{group.why}</CardDescription>
-          </CardHeader>
-          <CardContent className="font-mono text-site-caption text-muted-foreground">
-            {group.ids.map((id) => `outtrue/${id}`).join(", ")}
-          </CardContent>
-        </Card>
+    <ul className={LIST}>
+      {rules.map((rule) => (
+        <li key={rule.id} className="grid grid-cols-[2.75rem_minmax(0,1fr)] py-6 text-site-subtitle">
+          <span className="tabular-nums text-muted-foreground">#{rule.number}</span>
+          <div className="flex min-w-0 flex-col gap-4">
+            <div className="flex flex-col gap-1">
+              <h4 className="text-foreground">{rule.name}</h4>
+              <p className="text-site-body text-muted-foreground">{rule.why}</p>
+            </div>
+            <RuleExample rule={rule} />
+          </div>
+        </li>
       ))}
-    </CardGroup>
+    </ul>
+  );
+}
+
+/** The rules left off, a row per reason with the rules it covers. */
+export function LeftOffList({ groups }: { groups: { reason: string; why: string; ids: string[] }[] }) {
+  return (
+    <ul className={LIST}>
+      {groups.map((group) => (
+        <li key={group.reason} className="flex flex-col gap-1 py-6 text-site-subtitle">
+          <h4 className="text-foreground">{group.reason}</h4>
+          <p className="text-site-body text-muted-foreground">{group.why}</p>
+          <p className="mt-3 font-mono text-site-caption text-muted-foreground wrap-anywhere">
+            {group.ids.map((id) => `outtrue/${id}`).join(", ")}
+          </p>
+        </li>
+      ))}
+    </ul>
   );
 }
