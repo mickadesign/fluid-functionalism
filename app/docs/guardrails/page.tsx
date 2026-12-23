@@ -78,7 +78,7 @@ export default async function GuardrailsDoc() {
         <div className="flex flex-col gap-2">
           <DocSectionTitle>Open source best practices</DocSectionTitle>
           <p className="text-site-body text-muted-foreground">
-            The rules above are our opinions. These are good practice in any project, and yours can run them too.
+            The rules above are my opinions on design. These hold in any project, whatever its style.
           </p>
         </div>
         <OpenSourceList items={OPEN_SOURCE} />

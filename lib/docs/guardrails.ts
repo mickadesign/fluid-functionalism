@@ -463,12 +463,12 @@ export const OUTTRUE_URL = "https://github.com/jakubkrehel/outtrue";
 export const OPEN_SOURCE: { title: string; why: string; links: { label: string; href: string }[] }[] = [
   {
     title: "outtrue, by Jakub Krehel",
-    why: `${GUARDRAIL_RULES.filter((r) => r.source === "outtrue" && r.installs).length} rules that come with ours. They cover what any good interface needs: targets you can tap, a focus you can see, forms browsers can fill in, and motion that stops when people ask.`,
+    why: `${GUARDRAIL_RULES.filter((r) => r.source === "outtrue" && r.installs).length} rules that install with mine. They cover what any good interface needs: targets you can tap, a focus you can see, forms browsers can fill in, and motion that stops when people ask.`,
     links: [{ label: "See Jakub’s rules", href: `${OUTTRUE_URL}#rules` }],
   },
   {
     title: "React and TypeScript",
-    why: "The rules published for each, which catch bugs before you see them. Our components pass them. They don’t come with ours, since most starters, like Vite and Next.js, set some of them up for you.",
+    why: "The rules published for each, which catch bugs before you see them. The components pass them. They don’t install with mine, since most starters, like Vite and Next.js, set some of them up for you.",
     links: [
       { label: "See React’s rules", href: "https://react.dev/reference/eslint-plugin-react-hooks" },
       { label: "See TypeScript’s rules", href: "https://typescript-eslint.io/rules" },
