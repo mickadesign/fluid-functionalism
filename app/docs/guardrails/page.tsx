@@ -6,6 +6,7 @@ import {
   GUARDRAIL_RULES,
   GUARDRAILS_NEXT,
   GUARDRAILS_OFF,
+  GUARDRAILS_WHY,
   guardrailUrl,
   type Guardrail,
   type GuardrailSource,
@@ -104,9 +105,12 @@ export default async function GuardrailsDoc() {
       slug="guardrails"
       showInstall={false}
       description="The dos and don’ts of the system, as lint rules that check every change before it ships."
-      intro={`${GUARDRAIL_COUNT} rules check every change: ${SOURCES}. Every component you install was built against them, and the list grows as the system does.`}
+      intro={GUARDRAILS_WHY}
     >
       <DocSection>
+        <p className="text-site-body text-muted-foreground">
+          {`${GUARDRAIL_COUNT} rules: ${SOURCES}. Every component you install was built against them, and the list grows as the system does.`}
+        </p>
         <GuardrailsOverview rows={OVERVIEW} />
       </DocSection>
 

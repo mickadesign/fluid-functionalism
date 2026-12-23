@@ -35,7 +35,7 @@ import {
   plainDescription,
 } from "@/lib/docs/install-brief";
 import { DEFAULT_SLUG } from "@/lib/starter/settings";
-import { GUARDRAIL_COUNT, GUARDRAIL_GROUPS, GUARDRAILS_NEXT, GUARDRAILS_OFF, guardrailUrl, type Guardrail } from "@/lib/docs/guardrails";
+import { GUARDRAIL_COUNT, GUARDRAIL_GROUPS, GUARDRAILS_NEXT, GUARDRAILS_OFF, GUARDRAILS_WHY, guardrailUrl, type Guardrail } from "@/lib/docs/guardrails";
 import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
 
 const REPO = "https://github.com/mickadesign/fluid-functionalism";
@@ -203,6 +203,8 @@ function guardrailsMarkdown(entry: DocEntry): string {
     "# Guardrails",
     "",
     `> ${plainDescription(entry.description)}`,
+    "",
+    GUARDRAILS_WHY,
     "",
     `${GUARDRAIL_COUNT} ESLint rules check every change to Fluid Functionalism. Each one below is a do or a don't, the rule that enforces it, and why. Rules marked (shipped) run on the components that install into your project. Live page: ${SITE}/docs/guardrails`,
     "",

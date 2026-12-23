@@ -38,6 +38,11 @@ export interface GuardrailPart {
   rules: Guardrail[];
 }
 
+/** Why lint rules, next to the pages of dos and don'ts design systems used to
+ *  ship. The page and its Markdown both open with it. */
+export const GUARDRAILS_WHY =
+  "Design systems used to keep their dos and don’ts on documentation pages, which only work when someone reads and remembers them. A lint rule reads the code instead: it checks every change, by a person or an agent, and points at the line to fix.";
+
 const REPO = "https://github.com/mickadesign/fluid-functionalism";
 
 export function guardrailUrl(rule: Pick<Guardrail, "id" | "source">): string {
