@@ -1022,6 +1022,104 @@ const iconImports: Drawing = {
   Do: () => <Download names={["home", "search", "bell"]} total="Uses 3, loads 3" />,
 };
 
+// ── Fades, blends, swaps and lines ───────────────────────
+
+const EVENTS = ["Ada invited Sam", "Sam joined", "Lin sent invoice 204", "Ada changed the plan"];
+
+/** A list running off the bottom of a tinted panel. */
+function FadedList({ strip }: { strip?: boolean }) {
+  const shape = useShape();
+  return (
+    <div
+      className={cn("relative flex h-[120px] w-full max-w-[220px] flex-col gap-2.5 overflow-hidden px-4 pt-4 text-site-body text-foreground", shape.container)}
+      style={{ background: `color-mix(in oklab, ${ACCENT} 16%, var(--background))` }}
+    >
+      <span className="flex flex-col gap-2.5" style={strip ? undefined : { maskImage: "linear-gradient(to bottom, #000 30%, transparent 95%)" }}>
+        {EVENTS.map((event) => <span key={event} className="whitespace-nowrap">{event}</span>)}
+      </span>
+      {strip && <span className="absolute inset-x-0 bottom-0 h-16" style={{ background: "linear-gradient(to top, var(--background), transparent)" }} />}
+    </div>
+  );
+}
+
+const fadeWithMask: Drawing = {
+  dont: "a list on a tinted panel, faded with a strip in the wrong color",
+  do: "the same list fading into its own panel",
+  Dont: () => <FadedList strip />,
+  Do: () => <FadedList />,
+};
+
+/** The same badge on 2 pages. Multiplied with the page, it changes color. */
+function Blended({ open }: { open?: boolean }) {
+  const shape = useShape();
+  return (
+    <div className="flex w-full max-w-[240px] gap-3">
+      {["#FFFFFF", "#FACC15"].map((page) => (
+        <span key={page} className={cn("flex h-24 flex-1 items-center justify-center border border-border/60", shape.container)} style={{ background: page, isolation: "isolate" }}>
+          <span style={open ? undefined : { isolation: "isolate" }}>
+            <span className="flex size-12 rounded-full" style={{ background: "#38BDF8", mixBlendMode: "multiply" }} />
+          </span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+const isolateBlends: Drawing = {
+  dont: "a blue dot that turns green on a yellow page",
+  do: "the same dot, blue on both pages",
+  Dont: () => <Blended open />,
+  Do: () => <Blended />,
+};
+
+/** 3 moments of a copy icon turning into a check. */
+function SwapFrames({ blank }: { blank?: boolean }) {
+  const shape = useShape();
+  const { copy: Copy, check: Check } = useIcons();
+  const faded = { opacity: 0.4, transform: "scale(0.8)" };
+  const frames: { label: string; copy?: CSSProperties; check?: CSSProperties }[] = [
+    { label: "Before", copy: {} },
+    { label: "Halfway", ...(blank ? {} : { copy: faded, check: faded }) },
+    { label: "After", check: {} },
+  ];
+  return (
+    <div className="flex gap-4">
+      {frames.map(({ label, copy, check }) => (
+        <span key={label} className="flex flex-col items-center gap-2 text-site-caption text-muted-foreground">
+          <span className={cn("grid size-11 place-items-center bg-hover text-foreground *:col-start-1 *:row-start-1", shape.button)}>
+            {copy && <span style={copy}><Copy size={18} strokeWidth={1.5} /></span>}
+            {check && <span style={check}><Check size={18} strokeWidth={1.5} /></span>}
+          </span>
+          {label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+const swapTogether: Drawing = {
+  dont: "a button that is empty halfway between its copy icon and its check",
+  do: "the same button with both icons fading halfway",
+  Dont: () => <SwapFrames blank />,
+  Do: () => <SwapFrames />,
+};
+
+function StrokeRow({ strokes }: { strokes: [number, number, number, number] }) {
+  const { home: Home, search: Search, bell: Bell, settings: Settings } = useIcons();
+  return (
+    <div className="flex items-center gap-5 text-foreground">
+      {[Home, Search, Bell, Settings].map((Icon, i) => <Icon key={i} size={24} strokeWidth={strokes[i]} />)}
+    </div>
+  );
+}
+
+const iconStroke: Drawing = {
+  dont: "4 icons from 1 set with thin and thick lines",
+  do: "the same 4 icons with 1 line",
+  Dont: () => <StrokeRow strokes={[1, 3, 1.5, 2.5]} />,
+  Do: () => <StrokeRow strokes={[1.5, 1.5, 1.5, 1.5]} />,
+};
+
 const drawn = ({ Dont, Do, ...labels }: Drawing) =>
   function RuleDrawing() {
     return (
@@ -1061,4 +1159,8 @@ export const GUARDRAIL_VISUALS: Record<GuardrailVisualId, ComponentType> = {
   "ff/button-loading": drawn(buttonLoading),
   "ff/image-size": drawn(imageSize),
   "ff/icon-imports": drawn(iconImports),
+  "ff/fade-with-mask": drawn(fadeWithMask),
+  "ff/isolate-blends": drawn(isolateBlends),
+  "ff/swap-together": drawn(swapTogether),
+  "ff/icon-stroke": drawn(iconStroke),
 };

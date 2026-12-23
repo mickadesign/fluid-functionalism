@@ -50,6 +50,9 @@ const SCALE = {
 // so ff/no-negative-margins reads those.
 const OFF_SCALE = `(^|[\\s:!])(p[xytb]?|m[xytrblse]?|gap(-[xy])?)-((?!${SCALE.steps}($|[\\s!]))(1?[0-9]|2[0-4])(\\.[0-9]+)?|\\[(?!${SCALE.px}px\\])[0-9]{0,2}(\\.[0-9]+)?px\\]|\\[[0-9.]+rem\\])($|[\\s!])`;
 
+// Anything around it that already closes the blend off.
+const NO_ISOLATE = `:not(JSXElement:has(${value("(^|[\\s:])isolate($|\\s)").join(", ")}) *)`;
+
 const FIELD = 'JSXOpeningElement[name.name=/^(input|textarea|select)$/] > JSXAttribute[name.name="className"]';
 const WEB_HREF = `:has(${value("^(https?:)?\\x2F\\x2F").map((v) => `JSXAttribute[name.name="href"] ${v}`).join(", ")})`;
 const NO_FIELD_CLASS = ':not(:has(Identifier[name="fieldTouchClass"]))';
@@ -418,6 +421,44 @@ export const checks = [
     selectors: [
       `ImportDeclaration[source.value=/^(lucide-react|@tabler\\x2F|@phosphor-icons\\x2F|@hugeicons\\x2F|@untitledui\\x2Ficons|@radix-ui\\x2Freact-icons|@remixicon\\x2F|@heroicons\\x2F|react-icons)/] > ImportNamespaceSpecifier`,
       'ImportDeclaration[source.value="lucide-react"] > ImportSpecifier[imported.name="icons"]',
+    ],
+  },
+  {
+    id: "ff/fade-with-mask",
+    name: "Always fade edges with a mask",
+    why: "A mask fades the content itself, so it works on any background. A strip of color painted on top shows as soon as the background changes.",
+    message:
+      "Fade the content, not a strip over it: `scroll-fade` or `scroll-fade-x` on what scrolls (comes with @fluid/scroll-area), or a mask-image gradient.",
+    // Only page and panel colors: a dark scrim under text on a photo is fine.
+    selectors: inClasses(
+      "^(?=[^]*(^|[\\s:!])bg-(gradient|linear)-to-)(?=[^]*(^|[\\s:!])(from|to)-transparent)[^]*(^|[\\s:!])(from|to)-(background|card|popover|sidebar|white|surface-[0-9])($|[\\s!\\x2F])",
+    ),
+  },
+  {
+    id: "ff/isolate-blends",
+    name: "Always keep blend effects inside their component",
+    why: "A blend mixes with everything behind it, the page included. Closed off, it looks the same wherever you place it.",
+    message: "Add `isolate` to the component's outer element, so the blend stops there.",
+    selectors: [
+      ...value("(^|[\\s:!])mix-blend-(?!normal)").map((v) => `JSXAttribute[name.name="className"] ${v}${NO_ISOLATE}`),
+      `JSXAttribute[name.name="style"] Property[key.name="mixBlendMode"]${NO_ISOLATE}`,
+    ],
+  },
+  {
+    id: "ff/swap-together",
+    name: "Always swap things at the same time",
+    why: "The new one arrives while the old one leaves. One after the other takes twice as long, with a blank moment in between.",
+    message:
+      'Drop mode="wait" from AnimatePresence and put both in the same place: a grid cell (`grid *:col-start-1 *:row-start-1`), or mode="popLayout".',
+    selectors: value("^wait$").map((v) => `JSXOpeningElement[name.name="AnimatePresence"] > JSXAttribute[name.name="mode"] ${v}`),
+  },
+  {
+    id: "ff/icon-stroke",
+    name: "Always draw icons with the same line",
+    why: "Thin next to thick looks like 2 sets. There are 2 lines: 1.5 at rest, 2 when it’s selected or very small.",
+    message: "Icons take strokeWidth 1.5, or 2 when selected, hovered or under 14px. No other value.",
+    selectors: [
+      'JSXOpeningElement[name.name=/^[A-Z]/] > JSXAttribute[name.name="strokeWidth"] Literal[raw=/^.?[0-9.]+.?$/]:not([value=1.5]):not([value=2]):not([value="1.5"]):not([value="2"])',
     ],
   },
 ];

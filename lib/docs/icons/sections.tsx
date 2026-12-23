@@ -203,7 +203,7 @@ const NEUTRAL_ART = [
 
 export function Backdrop({ art, children, className }: { art: string; children: ReactNode; className?: string }) {
   return (
-    <div className={cn("relative aspect-[3/4] overflow-hidden", className)} style={{ background: art, ...useTileRadius().tile }}>
+    <div className={cn("relative isolate aspect-[3/4] overflow-hidden", className)} style={{ background: art, ...useTileRadius().tile }}>
       <div className="pointer-events-none absolute inset-0 opacity-60 mix-blend-overlay" style={{ backgroundImage: GRAIN }} />
       {children}
     </div>
@@ -584,12 +584,11 @@ function CornersTile() {
               <span className="relative aspect-square w-full max-w-[240px]">
                 <KeylineGrid guide={GUIDE_RADIUS[style]} frame={cornerOf(style)} className="absolute inset-0 size-full" />
                 <ShapeProvider defaultShape={style}>
-                  {/* InputCopy's icon swap, the old icon out before the new one
-                      in, on the moderate spring. At this size the scale stays
-                      slight and a blur carries the change. The columns go left
-                      to right, 20ms apart: the delay is on the exit alone,
-                      since each enter already waits for its own exit. */}
-                  <AnimatePresence mode="wait" initial={false}>
+                  {/* InputCopy's icon swap, both icons crossfading in place, on
+                      the moderate spring. At this size the scale stays slight
+                      and a blur carries the change. The columns go left to
+                      right, 20ms apart. */}
+                  <AnimatePresence initial={false}>
                     <motion.span
                       key={slot}
                       className="absolute inset-0"
@@ -597,7 +596,7 @@ function CornersTile() {
                       initial={{ opacity: 0, scale: 0.96, filter: "blur(4px)" }}
                       animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
                       exit={{ opacity: 0, scale: 0.96, filter: "blur(4px)", transition: { ...spring.moderate, delay: at * 0.02 } }}
-                      transition={spring.moderate}
+                      transition={{ ...spring.moderate, delay: at * 0.02 }}
                     >
                       {Icon && <Icon size={240} strokeWidth={1.5} className="size-full" />}
                     </motion.span>
@@ -778,7 +777,8 @@ function KeylineTile({
   // so the outline is read once the new one has mounted.
   const [shownSlot, setShownSlot] = useState(slot);
   useLayoutEffect(() => {
-    const svg = canvasRef.current?.querySelector("svg");
+    // The last one: during the swap the icon leaving is still there, first.
+    const svg = [...(canvasRef.current?.querySelectorAll("svg") ?? [])].at(-1);
     setOutline(overIcon && svg ? readOutline(svg) : null);
   }, [overIcon, shownSlot, drawnSize, guide]);
   const inspecting = !!outline?.segments.length;
@@ -827,13 +827,13 @@ function KeylineTile({
       )}
       <span
         ref={canvasRef}
-        className={cn(canvas, "transition-opacity duration-150")}
+        className={cn(canvas, "grid *:col-start-1 *:row-start-1 transition-opacity duration-150")}
         style={{ color: "#fff", opacity: inspecting ? 0.14 : 1 }}
       >
-        {/* The corner styles tile's swap: the old icon out before the new one
-            in, a slight scale and a blur, on the fast spring: the tile
-            cycles on its own, so the change stays brief. */}
-        <AnimatePresence mode="wait" initial={false}>
+        {/* The corner styles tile's swap: both icons crossfading in 1 cell with
+            a slight scale and a blur, on the fast spring: the tile cycles
+            on its own, so the change stays brief. */}
+        <AnimatePresence initial={false}>
           <motion.span
             key={slot}
             ref={(el) => {

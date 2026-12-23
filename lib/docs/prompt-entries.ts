@@ -1251,7 +1251,7 @@ const [view, setView] = useState(0);
   },
   "input-copy": {
     craft: [
-      "Icon swap is a wait-mode crossfade: the copy icon exits at scale 0.8, the check (or error \u00d7) enters at scale 0.6\u21921 on spring.fast, and the check/\u00d7 glyph then draws itself with a pathLength 0\u21921 stroke animation in 0.08s easeOut.",
+      "Icon swap is a crossfade in 1 grid cell: the copy icon exits at scale 0.8 while the check (or error \u00d7) enters at scale 0.6\u21921 on spring.fast, and the check/\u00d7 glyph then draws itself with a pathLength 0\u21921 stroke animation in 0.08s easeOut.",
       "Success and error glyphs are keyed by a copy counter (`check-${copyCount}`), so clicking Copy again while already in the \"copied\" state replays the draw animation instead of doing nothing.",
       "Status resets to idle after exactly 2000ms; \"copied\" and \"error\" deliberately occupy the same animation slot on the button.",
       "Tooltip choreography (icon variant): tooltip visibility is captured on pointerdown \u2014 before Radix closes it on press \u2014 and after copying the tooltip is force-opened as \"Copied\" only if it was already showing; otherwise it's suppressed. Leaving the row suppresses it, re-entering re-arms normal 500ms-delay behavior.",

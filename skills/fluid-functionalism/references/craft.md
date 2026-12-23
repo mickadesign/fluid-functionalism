@@ -675,7 +675,7 @@ Systems first — their craft applies across every component below.
 <a id="input-copy"></a>
 ## InputCopy
 
-- Icon swap is a wait-mode crossfade: the copy icon exits at scale 0.8, the check (or error ×) enters at scale 0.6→1 on spring.fast, and the check/× glyph then draws itself with a pathLength 0→1 stroke animation in 0.08s easeOut.
+- Icon swap is a crossfade in 1 grid cell: the copy icon exits at scale 0.8 while the check (or error ×) enters at scale 0.6→1 on spring.fast, and the check/× glyph then draws itself with a pathLength 0→1 stroke animation in 0.08s easeOut.
 - Success and error glyphs are keyed by a copy counter (`check-${copyCount}`), so clicking Copy again while already in the "copied" state replays the draw animation instead of doing nothing.
 - Status resets to idle after exactly 2000ms; "copied" and "error" deliberately occupy the same animation slot on the button.
 - Tooltip choreography (icon variant): tooltip visibility is captured on pointerdown — before Radix closes it on press — and after copying the tooltip is force-opened as "Copied" only if it was already showing; otherwise it's suppressed. Leaving the row suppresses it, re-entering re-arms normal 500ms-delay behavior.

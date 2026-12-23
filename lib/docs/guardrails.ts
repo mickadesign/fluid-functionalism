@@ -60,6 +60,8 @@ export const SHOULDS = [
   "Related things should sit closer together than unrelated ones.",
   "A menu should stay short: past 7 links or so, group them.",
   "A wait too short to notice should show nothing at all.",
+  "A like or a save should show right away, and undo itself if it fails.",
+  "Every state should be designed: waiting, loading, done and failed.",
 ];
 export const SHOULDS_INTRO =
   "Guardrails are for what’s always true. The rest depends on the page, so your agent weighs it case by case. The Fluid Functionalism skill teaches it how:";
@@ -119,6 +121,7 @@ const CODE_PARTS: GuardrailPart[] = [
       ff("ff/native-pickers"),
       built(oneFlavor),
       built(oneIconSet),
+      ff("ff/icon-stroke"),
       project(o("layout-only-classname", "Place components, don’t restyle them", "A page decides where a button goes, not how it looks. Need a new look? Add it to the component, and every page gets it.")),
       project(o("no-reach-in-selectors", "Don’t restyle what’s inside a component", "It’s like detaching an instance: the next update to the component can break it.")),
       o("closed-variants", "Variants come from a fixed list", "Like variants in Figma: you pick from the options that exist, and a made-up one is an error."),
@@ -305,6 +308,8 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
     rules: [
       ff("ff/elevated-panels"),
       ff("ff/shape-radius"),
+      ff("ff/fade-with-mask"),
+      ff("ff/isolate-blends"),
       ff("ff/key-cap"),
       ff("ff/icon-tooltip"),
       o("no-squashed-icons", "Icons keep their size", "Next to a long label, an icon can get squeezed. The text gives way instead."),
@@ -323,6 +328,7 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
     rules: [
       ff("ff/spring-tokens"),
       ff("ff/one-hover"),
+      ff("ff/swap-together"),
       ff("ff/page-reveals"),
       ff("ff/no-auto-size"),
       ff("ff/one-motion"),

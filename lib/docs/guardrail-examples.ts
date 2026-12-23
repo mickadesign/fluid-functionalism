@@ -54,6 +54,20 @@ export const GUARDRAIL_EXAMPLES: Record<string, GuardrailExample> = {
 +   <Button size="icon" aria-label="Archive"><Archive /></Button>
 + </Tooltip>`),
 
+  "ff/fade-with-mask": tsx("activity.tsx", `
+- <div className="absolute bottom-0 h-12 w-full bg-linear-to-t from-white to-transparent" />
++ <div className="scroll-fade overflow-y-auto">{events}</div>`),
+  "ff/isolate-blends": tsx("cover.tsx", `
+- <div className="relative">
++ <div className="relative isolate">
+    <h2 className="mix-blend-overlay">Lisbon</h2>`),
+  "ff/swap-together": tsx("copy-button.tsx", `
+- <AnimatePresence mode="wait">
++ <AnimatePresence mode="popLayout">`),
+  "ff/icon-stroke": tsx("toolbar.tsx", `
+- <Bell size={16} strokeWidth={2.75} />
++ <Bell size={16} strokeWidth={1.5} />`),
+
   // Spacing
   "ff/spacing-scale": tsx("plan-card.tsx", `
 - <div className="flex gap-[13px] p-[18px]">

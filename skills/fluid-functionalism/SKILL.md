@@ -350,7 +350,13 @@ system:
   zoom the page into it on focus. Rendered markdown goes in
   `.typeset` (install `@fluid/typography`), not hand-styled elements.
 - **Icon swaps crossfade in one cell.** Two glyphs mounted in the same grid
-  cell, fading with a touch of blur and scale — the slot never resizes.
+  cell, fading with a touch of blur and scale — the slot never resizes. Never
+  `AnimatePresence mode="wait"`: the new one arrives while the old one leaves.
+- **Icons have 2 line widths.** `strokeWidth` 1.5 at rest, 2 when selected,
+  hovered or under 14px.
+- **Edges fade with a mask.** `scroll-fade` on what scrolls, or a `mask-image`
+  gradient; never a `from-background to-transparent` strip laid on top. A
+  `mix-blend-*` sits inside an `isolate`, so it never mixes with the page.
 - **Nested corners are concentric.** When a rounded surface sits close inside
   another, derive `inner radius = max(0, outer radius - inset - border)`; the
   inset is the interior spacing, usually parent padding, and the border is the
@@ -421,6 +427,21 @@ another way.
 - **No flicker on short waits.** A wait under about 160ms should show nothing
   (`reveal-swap` already holds its skeleton back that long). A wait of several
   seconds should say what is happening.
+- **Results before the server answers.** A like, a toggle or a save should show
+  at once, then undo itself with a message if it fails. What someone saw last
+  time should show from a cache while the fresh data loads.
+- **Every state drawn.** Before building a control or a view that waits, list
+  its states (idle, loading, done, failed, empty) and design each one.
+- **Aligned by eye.** An icon beside a label usually needs less padding on its
+  side, and a card less on top. When numbers and eyes disagree, eyes win.
+- **Comfortable lines.** Text people read should run 45 to 75 characters a line
+  (`max-w-[66ch]`). Short descriptions can be narrower.
+- **Animations people can interrupt.** A second tap should reverse a menu that
+  is still opening, not wait for it to finish.
+- **Overlaps fade as a group.** Overlapping avatars or cards should fade through
+  1 wrapper's opacity. Faded one by one, they show through each other.
+- **File names cut in the middle.** `Final_quarterly…reviewed.pdf` keeps the
+  extension, so shorten the middle and not the end.
 - **A way back from every page.** A page 2 levels deep or more should have a
   `Breadcrumb`, or a link to the page above it.
 

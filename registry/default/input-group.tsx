@@ -266,7 +266,7 @@ const InputField = forwardRef<HTMLDivElement, InputFieldProps>(
             )}
             style={{ fontVariationSettings: fontWeights.normal }}
           >
-            <AlertIcon size={compact ? 12 : 14} strokeWidth={1.75} className="shrink-0" aria-hidden />
+            <AlertIcon size={compact ? 12 : 14} strokeWidth={2} className="shrink-0" aria-hidden />
             {error}
           </Field.Error>
         )}

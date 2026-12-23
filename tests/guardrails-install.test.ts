@@ -285,6 +285,22 @@ const CASES: Record<string, { bad: string[]; good: string[] }> = {
       '<Image src={photo} alt="" />',
     ],
   },
+  "ff/fade-with-mask": {
+    bad: ['<div className="h-8 w-full bg-gradient-to-t from-background to-transparent" />', '<div className={cn("bg-linear-to-r from-transparent to-white dark:to-black", x)} />'],
+    good: ['<div className="scroll-fade overflow-y-auto" />', '<div className="bg-linear-to-t from-black/60 to-transparent" />', '<div className="bg-gradient-to-t from-muted-foreground/70 to-transparent" />'],
+  },
+  "ff/isolate-blends": {
+    bad: ['<div className="relative"><i className="mix-blend-overlay" /></div>', '<div><i style={{ mixBlendMode: "multiply" }} /></div>'],
+    good: ['<div className="relative isolate"><i className="mix-blend-overlay" /></div>', '<div className={cn("isolate", x)}><p><i style={{ mixBlendMode: "multiply" }} /></p></div>'],
+  },
+  "ff/swap-together": {
+    bad: ['<AnimatePresence mode="wait"><i /></AnimatePresence>', '<AnimatePresence initial={false} mode={"wait"} />'],
+    good: ['<AnimatePresence mode="popLayout"><i /></AnimatePresence>', "<AnimatePresence initial={false} />", '<Loader mode="wait" />'],
+  },
+  "ff/icon-stroke": {
+    bad: ["<Bell strokeWidth={2.75} />", "<Bell strokeWidth={on ? 3 : 1.5} />", '<Bell strokeWidth="1" />'],
+    good: ["<Bell strokeWidth={1.5} />", "<Bell strokeWidth={on ? 2 : 1.5} />", "<Bell strokeWidth={stroke} />", "<path strokeWidth={1.25} />"],
+  },
   // Reads imports: its own test is below.
   "ff/icon-imports": { bad: [], good: ["<i />"] },
 };

@@ -3431,6 +3431,7 @@ function DataTable<TData>({
               // hairline in the frozen edge's color, as the header's shows
               // once rows have passed under it. Over the frozen columns too.
               <div className="absolute inset-x-0 bottom-0 h-(--ff-fade,48px) opacity-0 transition-opacity duration-80 group-data-more-below/scroll:opacity-100">
+                {/* eslint-disable-next-line no-restricted-syntax -- a mask would fade the selected rows' fills too, and those stay whole (below) */}
                 <div className="absolute inset-0 bg-linear-to-t from-background to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 h-px bg-foreground/[0.08]" />
               </div>
@@ -4821,7 +4822,7 @@ function ExpandToggle({
         animate={{ transform: expanded ? "rotate(90deg)" : "rotate(0deg)" }}
         transition={{ type: "tween", ease: [0.22, 1, 0.36, 1], duration: spring.moderate.duration }}
       >
-        <Chevron size={14} strokeWidth={1.75} />
+        <Chevron size={14} strokeWidth={1.5} />
       </motion.span>
     </button>
     </Tooltip>

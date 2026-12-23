@@ -281,7 +281,7 @@ function FilePreviewTile({ file, onRemove, size, isTouch }: FilePreviewTileProps
               : "pointer-events-none opacity-0 group-hover/tile:pointer-events-auto group-hover/tile:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100"
           )}
         >
-          <XIcon size={12} strokeWidth={2.5} />
+          <XIcon size={12} strokeWidth={2} />
         </button>
       </Tooltip>
     </motion.div>
@@ -398,7 +398,7 @@ function QueuedRow({
             "focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
           )}
         >
-          <XIcon size={13} strokeWidth={2.5} />
+          <XIcon size={13} strokeWidth={2} />
         </button>
       </Tooltip>
     </Reorder.Item>
@@ -1318,41 +1318,43 @@ const InputMessage = forwardRef<HTMLDivElement, InputMessageProps>(
                 disabled={buttonMode === "stop" ? disabled : !canSend}
                 aria-label={buttonLabel}
               >
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.span
-                    key={buttonMode === "stop" ? "stop" : "arrow"}
-                    initial={
-                      reduceMotion
-                        ? { opacity: 0 }
-                        : { opacity: 0, scale: 0.6 }
-                    }
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={
-                      reduceMotion
-                        ? { opacity: 0 }
-                        : { opacity: 0, scale: 0.6, transition: spring.fast.exit }
-                    }
-                    transition={spring.fast}
-                    className="flex items-center justify-center leading-none"
-                  >
-                    {buttonMode === "stop" ? (
-                      <span className="h-3 w-3 rounded-[3px] bg-current" />
-                    ) : (
-                      // Override icon-sm's small 14px svg — the send glyph reads
-                      // better a touch larger. `size` matches the attribute to
-                      // the CSS so the svg box stays centered.
-                      <ArrowUpIcon
-                        size={compactStep ? 15 : 19}
-                        className={cn(
-                          "block",
-                          compactStep
-                            ? "!h-[15px] !w-[15px]"
-                            : "!h-[19px] !w-[19px]"
-                        )}
-                      />
-                    )}
-                  </motion.span>
-                </AnimatePresence>
+                <span className="grid place-items-center *:col-start-1 *:row-start-1">
+                  <AnimatePresence initial={false}>
+                    <motion.span
+                      key={buttonMode === "stop" ? "stop" : "arrow"}
+                      initial={
+                        reduceMotion
+                          ? { opacity: 0 }
+                          : { opacity: 0, scale: 0.6 }
+                      }
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={
+                        reduceMotion
+                          ? { opacity: 0 }
+                          : { opacity: 0, scale: 0.6, transition: spring.fast.exit }
+                      }
+                      transition={spring.fast}
+                      className="flex items-center justify-center leading-none"
+                    >
+                      {buttonMode === "stop" ? (
+                        <span className="h-3 w-3 rounded-[3px] bg-current" />
+                      ) : (
+                        // Override icon-sm's small 14px svg — the send glyph reads
+                        // better a touch larger. `size` matches the attribute to
+                        // the CSS so the svg box stays centered.
+                        <ArrowUpIcon
+                          size={compactStep ? 15 : 19}
+                          className={cn(
+                            "block",
+                            compactStep
+                              ? "!h-[15px] !w-[15px]"
+                              : "!h-[19px] !w-[19px]"
+                          )}
+                        />
+                      )}
+                    </motion.span>
+                  </AnimatePresence>
+                </span>
               </Button>
             </div>
           </div>
