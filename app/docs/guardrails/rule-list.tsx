@@ -101,21 +101,13 @@ const LIST = "divide-y divide-border/60 border-y border-border/60";
  *  under it a drawing or the lines that change. The number sits in an outlined
  *  tile the size of the group's icon tile, and everything lines up after it. */
 export function RuleList({ rules }: { rules: RuleView[] }) {
-  const shape = useShape();
   return (
     <ul className={LIST}>
       {rules.map((rule) => (
         <li key={rule.id} className="grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-x-3 py-6 text-site-subtitle">
-          <span
-            className={cn(
-              "flex size-8 items-center justify-center border border-border text-site-caption tabular-nums text-muted-foreground",
-              shape.bg
-            )}
-          >
-            #{rule.number}
-          </span>
+          <span className="text-center text-site-body tabular-nums text-muted-foreground">#{rule.number}</span>
           <h3 className="text-foreground">{rule.name}</h3>
-          <div className="col-start-2 flex min-w-0 flex-col gap-4">
+          <div className="col-start-2 mt-1 flex min-w-0 flex-col gap-4">
             <p className="text-site-body text-muted-foreground">{rule.why}</p>
             <RuleExample rule={rule} />
           </div>
