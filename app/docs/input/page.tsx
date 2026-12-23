@@ -42,7 +42,7 @@ export default function InputDoc() {
     <DocPage
       title="Input"
       slug="input"
-      description="A single-line text field in the Select trigger's hairline, with a neutral focus border."
+      description="A single-line text field in the Select trigger’s hairline, with a neutral focus border."
     >
       <DocSection title="Basic">
         <ComponentPreview code={basicCode}>

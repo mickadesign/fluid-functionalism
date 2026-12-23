@@ -95,7 +95,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             // text sits: (36 - 2 - 20) / 2 = 7px, (28 - 2 - 18) / 2 = 4px
             // compact. On the left it makes room for the icon: px + icon +
             // gap (12 + 16 + 8, 10 + 14 + 4 compact).
-            compact ? "py-1 pl-7" : "py-[7px] pl-9",
+            compact ? "py-1 pl-7" : "py-[calc(0.5rem-1px)] pl-9",
             !hasFile && "text-muted-foreground",
           ],
           isNumber && [

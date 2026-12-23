@@ -152,7 +152,7 @@ function Stage({ side, levels, fill = false }: PlayState & { fill?: boolean }) {
       <div
         className={cn(
           "h-full overflow-y-auto",
-          fill ? "px-14 py-16" : "px-16 py-10 sm:px-24"
+          fill ? "px-12 py-16" : "px-16 py-10 sm:px-24"
         )}
       >
         <div

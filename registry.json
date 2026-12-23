@@ -2000,6 +2000,7 @@
         "shape-context",
         "size-context",
         "icon-context",
+        "button",
         "tooltip",
         "file-thumbnail",
         "input-message",
@@ -2812,6 +2813,51 @@
       "docs": "Docs & live playground: https://www.fluidfunctionalism.com/docs/thinking-indicator. Craft notes, the color, layout and motion decisions to keep when you change it: https://github.com/mickadesign/fluid-functionalism/blob/main/skills/fluid-functionalism/references/craft.md#thinking-indicator.",
       "categories": [
         "components"
+      ]
+    },
+    {
+      "name": "guardrails",
+      "type": "registry:item",
+      "title": "Guardrails",
+      "description": "The system's dos and don'ts as a config for ESLint or Oxlint: its own checks (3 springs, 1 hover per list, 5 type styles, 2 text colors, token fills and focus rings), plus outtrue's rules for accessibility, forms, layout and motion. Installed components are skipped; the code you write around them is checked.",
+      "devDependencies": [
+        "outtrue@^1.1.0"
+      ],
+      "files": [
+        {
+          "path": "registry/default/guardrails/index.mjs",
+          "type": "registry:file",
+          "target": "~/fluid-guardrails/index.mjs"
+        },
+        {
+          "path": "registry/default/guardrails/checks.mjs",
+          "type": "registry:file",
+          "target": "~/fluid-guardrails/checks.mjs"
+        },
+        {
+          "path": "registry/default/guardrails/plugin.mjs",
+          "type": "registry:file",
+          "target": "~/fluid-guardrails/plugin.mjs"
+        },
+        {
+          "path": "registry/default/guardrails/oxlint.json",
+          "type": "registry:file",
+          "target": "~/fluid-guardrails/oxlint.json"
+        },
+        {
+          "path": "registry/default/guardrails/oxlint-ff.mjs",
+          "type": "registry:file",
+          "target": "~/fluid-guardrails/oxlint-ff.mjs"
+        },
+        {
+          "path": "registry/default/guardrails/oxlint-outtrue.mjs",
+          "type": "registry:file",
+          "target": "~/fluid-guardrails/oxlint-outtrue.mjs"
+        }
+      ],
+      "docs": "ESLint: spread it at the end of eslint.config.mjs: import fluidGuardrails from \"./fluid-guardrails/index.mjs\", then ...fluidGuardrails. Oxlint: add \"extends\": [\"./fluid-guardrails/oxlint.json\"] to .oxlintrc.json. Every rule, with a before and after: https://www.fluidfunctionalism.com/docs/guardrails.",
+      "categories": [
+        "lib"
       ]
     },
     {

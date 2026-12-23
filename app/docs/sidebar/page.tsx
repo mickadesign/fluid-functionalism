@@ -118,7 +118,7 @@ const nestingCode = `const [open, setOpen] = useState<string | null>("Agents");
     {agents.map((agent) => (
       <SidebarMenuSubItem key={agent.label}>
         <SidebarMenuSubButton
-          href="#"
+          href="/"
           icon={agent.icon}
           isActive={agent.label === current}
         >
@@ -436,7 +436,7 @@ function DemoMenu({ nested = true }: { nested?: boolean }) {
                 {item.children.map((child) => (
                   <SidebarMenuSubItem key={child.label}>
                     <SidebarMenuSubButton
-                      href="#"
+                      href="/"
                       isActive={child.label === current}
                       onClick={(event) => {
                         event.preventDefault();
@@ -827,7 +827,7 @@ function IconRailVsPeekPreview({ paused }: { paused: boolean }) {
                   return (
                     <span
                       key={item.label}
-                      className={`flex size-8 items-center justify-center rounded-lg transition-colors duration-80 ${
+                      className={`flex size-8 items-center justify-center rounded-[var(--shape-input-radius,8px)] transition-colors duration-80 ${
                         hoverIndex === index
                           ? "bg-hover text-foreground"
                           : "text-muted-foreground"
@@ -845,7 +845,7 @@ function IconRailVsPeekPreview({ paused }: { paused: boolean }) {
             {hoverIndex !== null && (
               <motion.span
                 key={hoverIndex}
-                className="absolute z-20 rounded-md bg-foreground px-2 py-1 text-[11px] leading-none text-background"
+                className="absolute z-20 rounded-[min(6px,var(--shape-input-radius,6px))] bg-foreground px-2 py-1 text-[11px] leading-none text-background"
                 style={{ left: 52, top: railIconCenterY(hoverIndex) - 10 }}
                 initial={{ opacity: 0, x: -4 }}
                 animate={{
@@ -882,7 +882,7 @@ function IconRailVsPeekPreview({ paused }: { paused: boolean }) {
               behind. */}
           <div className="flex items-start pl-3.5 pt-3.5">
             <span
-              className={`flex size-7 items-center justify-center rounded-md transition-colors duration-80 ${
+              className={`flex size-7 items-center justify-center rounded-[min(6px,var(--shape-input-radius,6px))] transition-colors duration-80 ${
                 effective === "hover-0" ? "bg-hover text-foreground" : "text-muted-foreground"
               }`}
             >
@@ -929,7 +929,7 @@ function IconRailVsPeekPreview({ paused }: { paused: boolean }) {
                       return (
                         <div
                           key={item.label}
-                          className={`flex h-7 shrink-0 items-center gap-2 rounded-lg px-2 ${
+                          className={`flex h-7 shrink-0 items-center gap-2 rounded-[var(--shape-input-radius,8px)] px-2 ${
                             isActive ? "bg-active" : ""
                           }`}
                         >
@@ -1133,7 +1133,7 @@ function AlignmentPreview() {
                           <span
                             aria-hidden
                             data-guide-img
-                            className="-ml-0.5 -mr-0.5 flex size-5 shrink-0 items-center justify-center rounded-md bg-foreground text-[10px] text-background"
+                            className="-ml-0.5 -mr-0.5 flex size-5 shrink-0 items-center justify-center rounded-[min(6px,var(--shape-input-radius,6px))] bg-foreground text-[10px] text-background"
                             style={{ fontVariationSettings: fontWeights.semibold }}
                           >
                             A
@@ -1171,17 +1171,20 @@ function AlignmentPreview() {
               </SidebarMenu>
             </div>
             <div data-guide className="flex items-center gap-1">
-              {ALIGN_HEADER_ICONS.map((entry) => (
-                <Button
-                  key={entry.label}
-                  variant="ghost"
-                  size="icon-compact"
-                  aria-label={entry.label}
-                  className="size-6 shrink-0"
-                >
-                  {createElement(icons[entry.icon])}
-                </Button>
-              ))}
+              <TooltipGroup>
+                {ALIGN_HEADER_ICONS.map((entry) => (
+                  <Tooltip key={entry.label} content={entry.label} side="top">
+                    <Button
+                      variant="ghost"
+                      size="icon-compact"
+                      aria-label={entry.label}
+                      className="size-6 shrink-0"
+                    >
+                      {createElement(icons[entry.icon])}
+                    </Button>
+                  </Tooltip>
+                ))}
+              </TooltipGroup>
             </div>
           </div>
         </SidebarHeader>
@@ -1255,17 +1258,20 @@ function AlignmentPreview() {
               <DemoFooterUser />
             </div>
             <div data-guide className="flex items-center gap-1">
-              {ALIGN_FOOTER_ICONS.map((entry) => (
-                <Button
-                  key={entry.label}
-                  variant="ghost"
-                  size="icon-compact"
-                  aria-label={entry.label}
-                  className="size-6 shrink-0"
-                >
-                  {createElement(icons[entry.icon])}
-                </Button>
-              ))}
+              <TooltipGroup>
+                {ALIGN_FOOTER_ICONS.map((entry) => (
+                  <Tooltip key={entry.label} content={entry.label} side="top">
+                    <Button
+                      variant="ghost"
+                      size="icon-compact"
+                      aria-label={entry.label}
+                      className="size-6 shrink-0"
+                    >
+                      {createElement(icons[entry.icon])}
+                    </Button>
+                  </Tooltip>
+                ))}
+              </TooltipGroup>
             </div>
           </div>
         </SidebarFooter>
@@ -1348,7 +1354,7 @@ function NestingPreview() {
           {branch.children.map((child) => (
             <SidebarMenuSubItem key={child.label}>
               <SidebarMenuSubButton
-                href="#"
+                href="/"
                 icon={icons[child.icon]}
                 isActive={child.label === current}
                 onClick={(event) => {
@@ -1687,9 +1693,11 @@ function HeaderFooterPreview({ stack }: { stack: "vertical" | "horizontal" }) {
             <div className="min-w-0 flex-1">
               <DemoFooterUser />
             </div>
-            <Button variant="ghost" size="icon-compact" aria-label="Settings" className="size-6 shrink-0">
-              {createElement(icons.settings, {})}
-            </Button>
+            <Tooltip content="Settings" side="top">
+              <Button variant="ghost" size="icon-compact" aria-label="Settings" className="size-6 shrink-0">
+                {createElement(icons.settings, {})}
+              </Button>
+            </Tooltip>
           </div>
         )}
       </SidebarFooter>
@@ -1729,25 +1737,27 @@ const [open, setOpen] = useState(false);
 // Inside the block — the same Sidebar, in a bounded frame:
 <DialogContent size="xl" className="flex h-[min(640px,calc(100dvh-4rem))] overflow-hidden p-0">
   <SidebarProvider persist={false} shortcut={null} width="13rem" className="h-full min-h-0">
-    <Sidebar collapsible="none" className="hidden h-full sm:flex bg-[rgb(var(--overlay)/0.03)]">
-      <SidebarHeader className="px-4 pt-5 pb-2">
-        <DialogTitle>Settings</DialogTitle>
-      </SidebarHeader>
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Workspace</SidebarGroupLabel>
-          <SidebarMenu focusRing={false}>
-            {sections.map((s) => (
-              <SidebarMenuItem key={s.id}>
-                <SidebarMenuButton icon={s.icon} isActive={s.id === section} onClick={() => setSection(s.id)}>
-                  {s.label}
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
-        </SidebarGroup>
-      </SidebarContent>
-    </Sidebar>
+    <div className="hidden h-full bg-[rgb(var(--overlay)/0.03)] sm:flex">
+      <Sidebar collapsible="none" className="h-full">
+        <SidebarHeader className="px-4 pt-5 pb-2">
+          <DialogTitle>Settings</DialogTitle>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>Workspace</SidebarGroupLabel>
+            <SidebarMenu focusRing={false}>
+              {sections.map((s) => (
+                <SidebarMenuItem key={s.id}>
+                  <SidebarMenuButton icon={s.icon} isActive={s.id === section} onClick={() => setSection(s.id)}>
+                    {s.label}
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+    </div>
     <div className="flex min-w-0 flex-1 flex-col">{/* header + ScrollArea panel */}</div>
   </SidebarProvider>
 </DialogContent>`;

@@ -239,6 +239,7 @@ function PlainHoverList({
           type="button"
           className={cn(
             rowClass,
+            // eslint-disable-next-line no-restricted-syntax -- this is the blinking hover the demo compares against
             "hover:bg-hover",
             fakeIndex === i && "bg-hover",
             shape.item
@@ -886,8 +887,8 @@ const LISTS_CODE = `<SidebarGroup>
         <Chevron open={open} />           {/* turns 90° while open */}
       </SidebarMenuButton>
       <SidebarMenuSub open={open}>  {/* children stay in list 1 */}
-        <SidebarMenuSubItem><SidebarMenuSubButton href="#">Today</SidebarMenuSubButton></SidebarMenuSubItem>
-        <SidebarMenuSubItem><SidebarMenuSubButton href="#">Yesterday</SidebarMenuSubButton></SidebarMenuSubItem>
+        <SidebarMenuSubItem><SidebarMenuSubButton href="/">Today</SidebarMenuSubButton></SidebarMenuSubItem>
+        <SidebarMenuSubItem><SidebarMenuSubButton href="/">Yesterday</SidebarMenuSubButton></SidebarMenuSubItem>
       </SidebarMenuSub>
     </SidebarMenuItem>
     <SidebarMenuItem><SidebarMenuButton icon={Brain}>Agents</SidebarMenuButton></SidebarMenuItem>
@@ -956,7 +957,7 @@ function ListsSidebar() {
                   {["Today", "Yesterday"].map((label) => (
                     <SidebarMenuSubItem key={label}>
                       <SidebarMenuSubButton
-                        href="#"
+                        href="/"
                         isActive={current === label}
                         onClick={(e) => {
                           e.preventDefault();

@@ -1447,11 +1447,11 @@ const SidebarMenuSub = forwardRef<HTMLUListElement, SidebarMenuSubProps>(
           data-state={open ? "open" : "closed"}
           aria-hidden={open ? undefined : true}
           className={cn(
-            // ml-[15px] (a margin, not a translate, so the rows' measured
+            // ml-[calc(1rem-1px)] (a margin, not a translate, so the rows' measured
             // rects include it) + 1px border + pl-2 lands the sub-row label
             // (+ the row's own pl-2 = 32px) exactly on the parent label's x
             // (px-2 + 16px icon + gap-2 = 32px).
-            "relative ml-[15px] flex min-w-0 flex-col gap-0.5 border-l border-border pl-2 select-none",
+            "relative ml-[calc(1rem-1px)] flex min-w-0 flex-col gap-0.5 border-l border-border pl-2 select-none",
             className
           )}
           {...props}

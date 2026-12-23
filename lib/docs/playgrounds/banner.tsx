@@ -1,5 +1,6 @@
 "use client";
 
+import { useShape } from "@/registry/default/lib/shape-context";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   Banner,
@@ -129,15 +130,16 @@ export function MockPage({
   children: ReactNode;
   className?: string;
 }) {
+  const shape = useShape();
   return (
     <div
-      className={`flex w-full flex-col overflow-hidden rounded-xl border border-border/60 bg-background ${className}`}
+      className={`flex w-full flex-col overflow-hidden border border-border/60 bg-background ${shape.container} ${className}`}
     >
       <div
         className="flex h-11 shrink-0 items-center gap-4 border-b border-border/60 px-4"
         aria-hidden="true"
       >
-        <div className="size-5 rounded-md bg-muted" />
+        <div className="size-5 rounded-[min(6px,var(--shape-input-radius,6px))] bg-muted" />
         <div className="flex items-center gap-3">
           <div className="h-2.5 w-10 rounded-full bg-muted" />
           <div className="h-2.5 w-12 rounded-full bg-muted" />

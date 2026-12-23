@@ -34,6 +34,8 @@ import {
   plainDescription,
 } from "@/lib/docs/install-brief";
 import { DEFAULT_SLUG } from "@/lib/starter/settings";
+import { GUARDRAIL_COUNT, GUARDRAILS_NEXT, GUARDRAILS_OFF, GUARDRAILS_WHY, GUIDES, GUIDES_INTRO, OPEN_SOURCE_GROUPS, OUR_GROUPS, OUR_RULES, OUTTRUE_URL, SKILL_NEXT_INTRO, SKILL_NEXT_TITLE, PROJECT_ONLY_COUNT, REQUEST_TITLE, RULES_TITLE, requestSteps, guardrailNumber, guardrailUrl, type Guardrail } from "@/lib/docs/guardrails";
+import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
 
 const REPO = "https://github.com/mickadesign/fluid-functionalism";
 const CRAFT = `${REPO}/blob/main/skills/fluid-functionalism/references/craft.md`;
@@ -44,13 +46,16 @@ const SUMMARY =
 const FONT_LINE =
   'Load Inter with its `opsz` axis as well as `wght` (with next/font: `Inter({ subsets: ["latin"], axes: ["opsz"] })`), so labels change weight without changing width.';
 
-type DocEntry = (SystemEntry | ComponentEntry) & { kind: "system" | "component" | "skill" };
+type DocEntry = (SystemEntry | ComponentEntry) & { kind: "system" | "component" | "skill" | "guardrails" };
 
 /** Every doc page that has a Markdown version, in sidebar order. */
 export const MARKDOWN_PAGES: DocEntry[] = [
   ...[...systemList, skillEntry]
     .sort((a, b) => a.name.localeCompare(b.name))
-    .map((e) => ({ ...e, kind: e === skillEntry ? ("skill" as const) : ("system" as const) })),
+    .map((e) => ({
+      ...e,
+      kind: e === skillEntry ? ("skill" as const) : e.slug === "guardrails" ? ("guardrails" as const) : ("system" as const),
+    })),
   ...componentEntries.map((e) => ({ ...e, kind: "component" as const })),
 ];
 
@@ -66,7 +71,9 @@ export function markdownUrl(slug: string): string {
 export function docMarkdown(slug: string): string | null {
   const entry = MARKDOWN_PAGES.find((e) => e.slug === slug);
   if (!entry) return null;
-  return entry.kind === "skill" ? skillMarkdown(entry) : pageMarkdown(entry);
+  if (entry.kind === "skill") return skillMarkdown(entry);
+  if (entry.kind === "guardrails") return guardrailsMarkdown(entry);
+  return pageMarkdown(entry);
 }
 
 /** /llms.txt, and /docs.md: what the library is, how to install it, and
@@ -176,6 +183,76 @@ function pageMarkdown(entry: DocEntry): string {
     `The exact behaviors and values behind ${name} ship in the Fluid Functionalism skill: \`npx skills add mickadesign/fluid-functionalism\`. Read them without installing: ${CRAFT}#${slug}`,
   );
   return lines.join("\n") + "\n";
+}
+
+/** One rule: its do or don't, why, id and link, then the before/after. */
+function guardrailBlock(rule: Guardrail, heading = "###"): string[] {
+  const example = GUARDRAIL_EXAMPLES[rule.id];
+  const number = guardrailNumber(rule.id);
+  return [
+    `${heading} ${number ? `#${number} ` : ""}${rule.name}`,
+    "",
+    `${rule.why} \`${rule.id}\`${rule.shipped ? " (shipped)" : ""}${rule.installs ? " (installs)" : ""} ${guardrailUrl(rule)}`,
+    "",
+    ...(example ? ["```diff", example.diff, "```", ""] : []),
+  ];
+}
+
+function guardrailsMarkdown(entry: DocEntry): string {
+  const lines = [
+    "# Guardrails",
+    "",
+    `> ${plainDescription(entry.description)}`,
+    "",
+    `${GUARDRAIL_COUNT} lint rules, ${PROJECT_ONLY_COUNT} of them for your project only: ${OUR_RULES.length} of our own first, then the open source ones. "Always" marks our own: a linter checks each one. Each comes with the rule that enforces it, and why. The outtrue rules are by Jakub Krehel: ${OUTTRUE_URL}. Rules marked (shipped) check the components themselves; rules marked (installs) come with @fluid/guardrails and check your code. Live page: ${SITE}/docs/guardrails`,
+    "",
+  ];
+  lines.push(
+    "## Install",
+    "",
+    plainDescription((entry as SystemEntry).installNote ?? ""),
+    "",
+    "```bash",
+    `npx shadcn@latest add ${installUrl("guardrails", "radix")} --overwrite`,
+    "```",
+    "",
+    "```js",
+    PROMPT_ENTRIES.guardrails.usage.trim(),
+    "```",
+    "",
+    PROMPT_ENTRIES.guardrails.needs!,
+    "",
+    "## Why guardrails",
+    "",
+    GUARDRAILS_WHY.join("\n\n"),
+    "",
+  );
+  lines.push(
+    `## ${REQUEST_TITLE}`,
+    "",
+    ...requestSteps().map((step, i) => `${i + 1}. **${step.who}.** ${[step.quote, step.slip ? `${step.text} ${step.slip}.` : step.text].filter(Boolean).join(" ")}`),
+    "",
+  );
+  lines.push("## How it fits together", "", GUIDES_INTRO, "", ...Object.values(GUIDES).map((g) => `- **${"href" in g ? `[${g.title}](${SITE}${g.href})` : g.title}.** ${g.what} ${g.when}.`), "");
+  lines.push(`## ${RULES_TITLE}`, "");
+  for (const group of OUR_GROUPS) {
+    lines.push(`### ${group.title}`, "", group.intro, "");
+    for (const rule of group.rules) lines.push(...guardrailBlock(rule, "####"));
+  }
+  lines.push("## Open source rules", "", "From outtrue, React, Next.js and TypeScript.", "");
+  for (const part of OPEN_SOURCE_GROUPS) {
+    lines.push(`**${part.title}.**${part.intro ? ` ${part.intro}` : ""}`, "");
+    for (const rule of part.rules) lines.push(...guardrailBlock(rule));
+  }
+  lines.push(`## ${SKILL_NEXT_TITLE}`, "", SKILL_NEXT_INTRO, "", `The skill: ${SITE}/docs/skill`, "");
+  lines.push("## Other", "", "**Coming next.** Rules the code doesn't pass yet. Each goes on once it does.", "");
+  for (const rule of GUARDRAILS_NEXT) lines.push(...guardrailBlock(rule));
+  lines.push("", "**Turned off.** Rules we tried and don't use.", "");
+  for (const group of GUARDRAILS_OFF) {
+    lines.push(`- ${group.reason}: ${group.why} ${group.ids.map((id) => `\`outtrue/${id}\``).join(", ")}`);
+  }
+  lines.push("");
+  return lines.join("\n");
 }
 
 function skillMarkdown(entry: DocEntry): string {

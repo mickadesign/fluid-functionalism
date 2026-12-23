@@ -43,7 +43,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           // The first line sits where an Input's text does: (36 - 2 - 20) / 2
           // = 7px of padding, (28 - 2 - 18) / 2 = 4px compact. The minimum is
           // three body lines plus that padding and the border.
-          compact ? "min-h-[64px] py-1" : "min-h-[76px] py-[7px]",
+          compact ? "min-h-[64px] py-1" : "min-h-[76px] py-[calc(0.5rem-1px)]",
           // It stops growing at ten lines and scrolls from there, so a long
           // paste can't push the form off screen; a className max-h overrides.
           compact ? "max-h-[190px]" : "max-h-[216px]",

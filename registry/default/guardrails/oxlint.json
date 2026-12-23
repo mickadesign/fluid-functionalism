@@ -1,0 +1,175 @@
+{
+  "overrides": [
+    {
+      "files": [
+        "**/*.{jsx,tsx}"
+      ],
+      "excludeFiles": [
+        "**/components/ui/**",
+        "**/components/{fluid-hover-highlight,queued-stack}.tsx",
+        "**/hooks/use-merge-split.tsx",
+        "**/lib/{key-cap,icon-context,icons-*}.tsx"
+      ],
+      "jsPlugins": [
+        "./oxlint-ff.mjs",
+        "./oxlint-outtrue.mjs"
+      ],
+      "rules": {
+        "ff/type-styles": "error",
+        "ff/three-weights": "error",
+        "ff/no-case-or-tracking": "error",
+        "ff/two-text-colors": "error",
+        "ff/focus-ring-token": "error",
+        "ff/component-type-size": "error",
+        "ff/accent-token": "error",
+        "ff/spring-tokens": "error",
+        "ff/one-hover": "error",
+        "ff/state-fills": "error",
+        "ff/elevated-panels": "error",
+        "ff/shape-radius": "error",
+        "ff/key-cap": "error",
+        "ff/page-reveals": "error",
+        "ff/no-browser-popups": "error",
+        "ff/native-pickers": "error",
+        "ff/external-new-tab": "error",
+        "ff/icon-tooltip": "error",
+        "ff/no-auto-size": "error",
+        "ff/one-motion": "error",
+        "ff/no-slow-selectors": "error",
+        "ff/touch-fields": "error",
+        "ff/spacing-scale": "error",
+        "ff/gap-not-margins": "error",
+        "ff/no-negative-margins": "error",
+        "ff/no-spacers": "error",
+        "ff/current-page": "error",
+        "ff/real-links": "error",
+        "ff/no-page-reload": "error",
+        "ff/real-back": "error",
+        "ff/named-menus": "error",
+        "ff/skeletons": "error",
+        "ff/button-loading": "error",
+        "ff/image-size": "error",
+        "ff/icon-imports": "error",
+        "ff/fade-with-mask": "error",
+        "ff/isolate-blends": "error",
+        "ff/swap-together": "error",
+        "ff/icon-stroke": "error",
+        "ff/one-flavor": "error",
+        "ff/one-icon-set": "error",
+        "ff/use-installed": "error",
+        "ff/balanced-headings": "error",
+        "ff/pretty-descriptions": "error",
+        "outtrue/layout-only-classname": [
+          "error",
+          {
+            "allow": [
+              "^p[lrse]-"
+            ],
+            "allowFor": {
+              "Card": [
+                "^p[xytb]?-",
+                "^gap-"
+              ],
+              "CardHeader": [
+                "^p[xytb]?-",
+                "^gap-"
+              ],
+              "CardContent": [
+                "^p[xytb]?-",
+                "^gap-"
+              ],
+              "CardFooter": [
+                "^p[xytb]?-",
+                "^gap-"
+              ],
+              "Dialog": [
+                "^p[xytb]?-",
+                "^gap-"
+              ],
+              "DialogHeader": [
+                "^p[xytb]?-",
+                "^gap-"
+              ],
+              "DialogContent": [
+                "^p[xytb]?-",
+                "^gap-"
+              ],
+              "DialogFooter": [
+                "^p[xytb]?-",
+                "^gap-"
+              ],
+              "Sidebar": [
+                "^p[xytb]?-",
+                "^gap-"
+              ],
+              "SidebarHeader": [
+                "^p[xytb]?-",
+                "^gap-"
+              ],
+              "SidebarContent": [
+                "^p[xytb]?-",
+                "^gap-"
+              ],
+              "SidebarFooter": [
+                "^p[xytb]?-",
+                "^gap-"
+              ],
+              "DropdownContent": [
+                "^p[xytb]?-",
+                "^gap-"
+              ]
+            }
+          }
+        ],
+        "outtrue/no-reach-in-selectors": "error",
+        "outtrue/no-theme-overrides": "error",
+        "outtrue/known-tokens": "error",
+        "outtrue/text-contrast": "error",
+        "outtrue/visible-focus": "error",
+        "outtrue/reveal-on-focus": "error",
+        "outtrue/no-hidden-focusable": "error",
+        "outtrue/min-hit-area": "error",
+        "outtrue/icon-button-label": "error",
+        "outtrue/aria-label-needs-role": "error",
+        "outtrue/label-in-name": "error",
+        "outtrue/no-redundant-aria-label": "error",
+        "outtrue/descriptive-link-text": "error",
+        "outtrue/dialog-needs-name": "error",
+        "outtrue/image-needs-name": "error",
+        "outtrue/no-dangling-label": "error",
+        "outtrue/no-double-disabled": "error",
+        "outtrue/stable-live-region": "error",
+        "outtrue/no-hidden-live-region": "error",
+        "outtrue/muted-autoplay": "error",
+        "outtrue/pausable-video": "error",
+        "outtrue/reduced-motion-scroll": "error",
+        "outtrue/link-for-navigation": "error",
+        "outtrue/no-link-in-button-part": "error",
+        "outtrue/no-disabled-submit": "error",
+        "outtrue/input-autocomplete": "error",
+        "outtrue/no-number-input-for-codes": "error",
+        "outtrue/no-paste-block": "error",
+        "outtrue/no-squashed-icons": "error",
+        "outtrue/minmax-fr-tracks": "error",
+        "outtrue/overlay-fits-viewport": "error",
+        "outtrue/contain-overlay-scroll": "error",
+        "outtrue/concentric-border-radius": "error",
+        "outtrue/no-dead-variants": "error",
+        "outtrue/no-sticky-hover": "error",
+        "outtrue/sized-next-image": "error",
+        "outtrue/valid-transition-list": "error",
+        "outtrue/transition-covers-change": "error",
+        "outtrue/no-transition-all": "error",
+        "outtrue/inert-when-invisible": "error",
+        "outtrue/no-press-when-disabled": "error",
+        "outtrue/unique-layout-id": "error",
+        "outtrue/origin-from-trigger": "error",
+        "outtrue/reduced-motion-guard": "error",
+        "outtrue/touch-action-on-drag": "error",
+        "outtrue/lazy-motion-features": "error",
+        "outtrue/no-measure-on-animated": "error",
+        "outtrue/no-theme-switch-transition": "error"
+      }
+    }
+  ]
+}

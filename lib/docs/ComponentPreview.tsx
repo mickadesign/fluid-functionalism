@@ -210,7 +210,7 @@ export function ComponentPreview({
                 label="Inspect"
                 checked={inspect}
                 onToggle={() => setInspect((v) => !v)}
-                className="h-8 px-2 rounded-md"
+                className="h-8 px-2 rounded-[min(6px,var(--shape-input-radius,6px))]"
               />
             </span>
           )}

@@ -211,6 +211,20 @@ The stack read tells you which of these are already done. Skip those.
    Without the `opsz` axis everything still works — labels just widen
    slightly when they get heavier.
 
+5. **Offer the guardrails**, the rules below as lint. The starter already has
+   them. In any other project, ask first, since it changes the lint setup:
+
+   ```bash
+   npx shadcn@latest add @fluid/guardrails --overwrite
+   ```
+
+   Wire it into the linter the project has. Oxlint (Vite's default): add
+   `"extends": ["./fluid-guardrails/oxlint.json"]` to `.oxlintrc.json`.
+   ESLint: spread it last in `eslint.config.*`:
+   `import fluidGuardrails from "./fluid-guardrails/index.mjs"`, then
+   `...fluidGuardrails`. Every rule, with a before and after:
+   <https://www.fluidfunctionalism.com/docs/guardrails.md>.
+
 ## Installing components
 
 ```bash
@@ -253,6 +267,12 @@ install it directly as a composed block:
 
 ## Composing with the system
 
+**With the guardrails installed** (the stack read's WIRING says so), run
+`npx eslint <the files you wrote>` (`npx oxlint` on Oxlint) after writing any UI and fix what it
+reports before you finish. Disable a rule only on the line where it is wrong,
+with the reason after two dashes, and tell the user. The rules catch what a
+class name or a prop can show; the rest of this section still applies.
+
 Installed components already follow every rule. The rules matter when you
 write UI *around* them — a custom list, a bespoke card grid, an animated icon
 of your own. The recipes and code snippets live in
@@ -277,6 +297,42 @@ system:
   hover uses `useFluidHover` + `<FluidHoverHighlight />` (install
   `@fluid/use-fluid-hover`) — never a per-row `:hover` background next to
   components whose highlight glides.
+- **Use the installed component as it is.** `Button`, not a raw `<button>`
+  (the rows of a custom fluid hover list are the exception). A `className` on
+  a component places it: margin, size, position. A new look is a prop or a
+  variant, never `bg-…`, `dark:…` or `[&_svg]:…` at the call site.
+- **No browser popups.** `Dialog` or `Confirmation`, not `alert()` or
+  `confirm()`; `Tooltip`, not `title=`.
+- **No browser pickers.** `Select`, not `<select>`; `DatePicker`, not
+  `type="date"`. Where the phone's own picker is the better choice, keep it
+  and say why.
+- **Spacing comes from 1 scale:** 2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 32, 40,
+  48, 64, 80, 96px. The container sets it with `gap`: no `space-y-*`, no margin
+  on each item, no empty box or `<br /><br />` as a spacer. A negative margin
+  only lines up an edge (12px at most) or undoes its own padding (`-mx-4 px-4`).
+- **Menus say where you are.** The link to the current page has
+  `aria-current="page"` (`isActive` on `SidebarMenuButton`; `NavItem` sets it),
+  and every `<nav>` has an `aria-label`. Links have a real address, never `#`;
+  your own pages go through the router's `Link`, never `window.location`; Back
+  links to the page above, never `history.back()`.
+- **Loading keeps the page still.** `Skeleton` in the shape of the content, not
+  a spinner or "Loading…"; `loading` on `Button`, not a spinner inside it; a
+  size on every `<img>`; icons imported by name, never `import * as`.
+- **Other websites open in a new tab.** `target="_blank"` with
+  `rel="noopener noreferrer"`, or `external` on a `Card` or `BannerAction`.
+  Your own pages stay in the same tab.
+- **One icon library**, the one the project is set to.
+- **Corners follow the Radius setting.** `useShape()` from
+  `@/lib/shape-context` gives `container` for a card or panel, `bg` for a row,
+  `button` and `input`. A server component uses
+  `rounded-[var(--shape-input-radius,8px)]`. Never a fixed `rounded-lg`, which
+  stays rounded when the app is set to Sharp or Pill.
+- **A height never animates to `"auto"`.** Measure an inner element and animate
+  the outer one to that number. Motion comes from `motion/react` only, never
+  `framer-motion`.
+- **No selector that watches the whole page.** No `has-[…]` on an open or hover
+  state, no `group-has-*`, no `[&>*+*]`: each restyles every element when a
+  popup mounts. Put the state on the element as a data attribute.
 - **Weight without reflow.** Text that gets heavier on state
   (selected/active/open) uses the ghost-span pattern with `fontWeights`
   tokens, so the layout never shifts.
@@ -293,8 +349,19 @@ system:
   `useSize().field`, which adds 16px on touch screens so iOS Safari doesn't
   zoom the page into it on focus. Rendered markdown goes in
   `.typeset` (install `@fluid/typography`), not hand-styled elements.
+- **Lines break on purpose.** Headings take `text-balance`, so their lines come
+  out even, and descriptions take `text-pretty`, so none ends on a lone word.
+  Set both once in the stylesheet's `@layer base` (`h1, h2, h3 { text-wrap:
+  balance }`, `p { text-wrap: pretty }`); the starter already does. Text that streams in takes neither:
+  its lines would jump as words arrive.
 - **Icon swaps crossfade in one cell.** Two glyphs mounted in the same grid
-  cell, fading with a touch of blur and scale — the slot never resizes.
+  cell, fading with a touch of blur and scale — the slot never resizes. Never
+  `AnimatePresence mode="wait"`: the new one arrives while the old one leaves.
+- **Icons have 2 line widths.** `strokeWidth` 1.5 at rest, 2 when selected,
+  hovered or under 14px.
+- **Edges fade with a mask.** `scroll-fade` on what scrolls, or a `mask-image`
+  gradient; never a `from-background to-transparent` strip laid on top. A
+  `mix-blend-*` sits inside an `isolate`, so it never mixes with the page.
 - **Nested corners are concentric.** When a rounded surface sits close inside
   another, derive `inner radius = max(0, outer radius - inset - border)`; the
   inset is the interior spacing, usually parent padding, and the border is the
@@ -348,6 +415,40 @@ system:
   radii, fonts) apply as they are; don't invent parallel tokens. Icons are
   Lucide by default; swap libraries app-wide via `IconProvider` from
   `@/lib/icon-context`, not by editing installed components.
+
+## What a page should do
+
+The rules above always hold, and the guardrails check most of them. These
+depend on the page, so no linter can: weigh each one, and say why when you go
+another way.
+
+- **1 main button.** A view should have 1 `primary` button, the thing most
+  people came to do. The rest are `secondary`, `tertiary` or `ghost`.
+- **Closeness shows what belongs together.** The space around a group should be
+  at least twice the space inside it: 8px between a label and its field, 24px
+  to the next field.
+- **Short menus.** Past 7 links or so, a menu should be grouped under headings,
+  or its rarest pages moved to settings.
+- **No flicker on short waits.** A wait under about 160ms should show nothing
+  (`reveal-swap` already holds its skeleton back that long). A wait of several
+  seconds should say what is happening.
+- **Results before the server answers.** A like, a toggle or a save should show
+  at once, then undo itself with a message if it fails. What someone saw last
+  time should show from a cache while the fresh data loads.
+- **Every state drawn.** Before building a control or a view that waits, list
+  its states (idle, loading, done, failed, empty) and design each one.
+- **Aligned by eye.** An icon beside a label usually needs less padding on its
+  side, and a card less on top. When numbers and eyes disagree, eyes win.
+- **Comfortable lines.** Text people read should run 45 to 75 characters a line
+  (`max-w-[66ch]`). Short descriptions can be narrower.
+- **Animations people can interrupt.** A second tap should reverse a menu that
+  is still opening, not wait for it to finish.
+- **Overlaps fade as a group.** Overlapping avatars or cards should fade through
+  1 wrapper's opacity. Faded one by one, they show through each other.
+- **File names cut in the middle.** `Final_quarterly…reviewed.pdf` keeps the
+  extension, so shorten the middle and not the end.
+- **A way back from every page.** A page 2 levels deep or more should have a
+  `Breadcrumb`, or a link to the page above it.
 
 ## The last 1%: where the deep craft lives
 

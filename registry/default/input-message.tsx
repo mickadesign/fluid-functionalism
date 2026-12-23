@@ -263,12 +263,13 @@ function FilePreviewTile({ file, onRemove, size, isTouch }: FilePreviewTileProps
             onRemove();
           }}
           aria-label={`Remove ${file.name}`}
-          // Force the light-mode palette (dark circle + white X) regardless
-          // of theme — the close badge needs to read as a "delete affordance"
-          // over arbitrary image/PDF content, so it sits at a fixed contrast
-          // instead of flipping with the surrounding surface.
+          // A dark circle and white X whatever the theme: the close badge
+          // reads as a "delete affordance" over arbitrary image/PDF content,
+          // so it keeps one contrast instead of flipping with the surface.
+          // Black and white, not theme tokens, because the media under it
+          // has no theme.
           className={cn(
-            "absolute top-1 right-1 w-5 h-5 rounded-full bg-neutral-900 text-white transition-opacity duration-80 flex items-center justify-center cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]",
+            "absolute top-1 right-1 w-5 h-5 rounded-full bg-black/90 text-white transition-opacity duration-80 flex items-center justify-center cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]",
             // The 20px badge takes taps across a 32px square (a pseudo-element
             // that stays inside the tile's corner).
             "before:absolute before:-inset-1.5",
@@ -280,7 +281,7 @@ function FilePreviewTile({ file, onRemove, size, isTouch }: FilePreviewTileProps
               : "pointer-events-none opacity-0 group-hover/tile:pointer-events-auto group-hover/tile:opacity-100 focus-visible:pointer-events-auto focus-visible:opacity-100"
           )}
         >
-          <XIcon size={12} strokeWidth={2.5} />
+          <XIcon size={12} strokeWidth={2} />
         </button>
       </Tooltip>
     </motion.div>
@@ -397,7 +398,7 @@ function QueuedRow({
             "focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
           )}
         >
-          <XIcon size={13} strokeWidth={2.5} />
+          <XIcon size={13} strokeWidth={2} />
         </button>
       </Tooltip>
     </Reorder.Item>
@@ -1317,41 +1318,43 @@ const InputMessage = forwardRef<HTMLDivElement, InputMessageProps>(
                 disabled={buttonMode === "stop" ? disabled : !canSend}
                 aria-label={buttonLabel}
               >
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.span
-                    key={buttonMode === "stop" ? "stop" : "arrow"}
-                    initial={
-                      reduceMotion
-                        ? { opacity: 0 }
-                        : { opacity: 0, scale: 0.6 }
-                    }
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={
-                      reduceMotion
-                        ? { opacity: 0 }
-                        : { opacity: 0, scale: 0.6, transition: spring.fast.exit }
-                    }
-                    transition={spring.fast}
-                    className="flex items-center justify-center leading-none"
-                  >
-                    {buttonMode === "stop" ? (
-                      <span className="h-3 w-3 rounded-[3px] bg-current" />
-                    ) : (
-                      // Override icon-sm's small 14px svg — the send glyph reads
-                      // better a touch larger. `size` matches the attribute to
-                      // the CSS so the svg box stays centered.
-                      <ArrowUpIcon
-                        size={compactStep ? 15 : 19}
-                        className={cn(
-                          "block",
-                          compactStep
-                            ? "!h-[15px] !w-[15px]"
-                            : "!h-[19px] !w-[19px]"
-                        )}
-                      />
-                    )}
-                  </motion.span>
-                </AnimatePresence>
+                <span className="grid place-items-center *:col-start-1 *:row-start-1">
+                  <AnimatePresence initial={false}>
+                    <motion.span
+                      key={buttonMode === "stop" ? "stop" : "arrow"}
+                      initial={
+                        reduceMotion
+                          ? { opacity: 0 }
+                          : { opacity: 0, scale: 0.6 }
+                      }
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={
+                        reduceMotion
+                          ? { opacity: 0 }
+                          : { opacity: 0, scale: 0.6, transition: spring.fast.exit }
+                      }
+                      transition={spring.fast}
+                      className="flex items-center justify-center leading-none"
+                    >
+                      {buttonMode === "stop" ? (
+                        <span className="h-3 w-3 rounded-[3px] bg-current" />
+                      ) : (
+                        // Override icon-sm's small 14px svg — the send glyph reads
+                        // better a touch larger. `size` matches the attribute to
+                        // the CSS so the svg box stays centered.
+                        <ArrowUpIcon
+                          size={compactStep ? 15 : 19}
+                          className={cn(
+                            "block",
+                            compactStep
+                              ? "!h-[15px] !w-[15px]"
+                              : "!h-[19px] !w-[19px]"
+                          )}
+                        />
+                      )}
+                    </motion.span>
+                  </AnimatePresence>
+                </span>
               </Button>
             </div>
           </div>

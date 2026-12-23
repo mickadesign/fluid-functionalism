@@ -1,5 +1,6 @@
 "use client";
 
+import { Tooltip, TooltipGroup } from "@/registry/radix/tooltip";
 import {
   useState,
   useRef,
@@ -180,14 +181,16 @@ export default function AtlasPage() {
                 minRows={1}
                 maxRows={6}
                 leftSlot={({ openFilePicker }) => (
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={() => openFilePicker()}
-                    aria-label="Attach file"
-                  >
-                    <Paperclip />
-                  </Button>
+                  <Tooltip content="Attach file" side="top">
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={() => openFilePicker()}
+                      aria-label="Attach file"
+                    >
+                      <Paperclip />
+                    </Button>
+                  </Tooltip>
                 )}
               />
               <p className="mt-2 text-center text-[11px] leading-3.5 text-muted-foreground">
@@ -208,13 +211,17 @@ function AssistantActions({
   regen: ReturnType<typeof useIcon>;
 }): ReactNode {
   return (
-    <>
-      <Button variant="ghost" size="icon-sm" aria-label="Copy">
-        <Copy />
-      </Button>
-      <Button variant="ghost" size="icon-sm" aria-label="Regenerate">
-        <Regen />
-      </Button>
-    </>
+    <TooltipGroup>
+      <Tooltip content="Copy" side="top">
+        <Button variant="ghost" size="icon-sm" aria-label="Copy">
+          <Copy />
+        </Button>
+      </Tooltip>
+      <Tooltip content="Regenerate" side="top">
+        <Button variant="ghost" size="icon-sm" aria-label="Regenerate">
+          <Regen />
+        </Button>
+      </Tooltip>
+    </TooltipGroup>
   );
 }

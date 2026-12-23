@@ -230,7 +230,7 @@ const shown = steps.filter((_, i) => i === 0 || i > hidden);
     {shown.map((label, i) => (
       <Fragment key={label}>
         <BreadcrumbItem>
-          <BreadcrumbLink href="#">{label}</BreadcrumbLink>
+          <BreadcrumbLink href="/">{label}</BreadcrumbLink>
         </BreadcrumbItem>
         {i === 0 && hidden > 0 && (
           <BreadcrumbItem>
@@ -261,7 +261,7 @@ const shown = expanded ? trail : [trail[0], trail[trail.length - 1]];
           </BreadcrumbItem>
         )}
         <BreadcrumbItem>
-          <BreadcrumbLink href="#" onClick={stay}>{label}</BreadcrumbLink>
+          <BreadcrumbLink href="/" onClick={stay}>{label}</BreadcrumbLink>
         </BreadcrumbItem>
       </Fragment>
     ))}
@@ -296,7 +296,7 @@ const linkCode = `import Link from "next/link";
 
 
 // The demos are links, but a click must not navigate or jump the page to
-// the top (href="#"), so every live crumb swallows it.
+// the top (href="/"), so every live crumb swallows it.
 const stay = (e: MouseEvent<HTMLAnchorElement>) => e.preventDefault();
 
 const SECTIONS = ["Components", "Systems", "Blocks"];
@@ -308,10 +308,10 @@ function SimpleTrail() {
     <Breadcrumb>
       <BreadcrumbList>
         <BreadcrumbItem>
-          <BreadcrumbLink href="#" onClick={stay}>Home</BreadcrumbLink>
+          <BreadcrumbLink href="/" onClick={stay}>Home</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbItem>
-          <BreadcrumbLink href="#" onClick={stay}>Docs</BreadcrumbLink>
+          <BreadcrumbLink href="/" onClick={stay}>Docs</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbItem>
           <BreadcrumbPage>Breadcrumb</BreadcrumbPage>
@@ -327,7 +327,7 @@ function DropdownDemo() {
     <Breadcrumb>
       <BreadcrumbList>
         <BreadcrumbItem>
-          <BreadcrumbLink href="#" onClick={stay}>Home</BreadcrumbLink>
+          <BreadcrumbLink href="/" onClick={stay}>Home</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbItem>
           <DropdownMenu>
@@ -368,7 +368,7 @@ function ClickDemo() {
     <Breadcrumb>
       <BreadcrumbList>
         <BreadcrumbItem>
-          <BreadcrumbLink href="#" onClick={stay}>Home</BreadcrumbLink>
+          <BreadcrumbLink href="/" onClick={stay}>Home</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbItem>
           <EllipsisMenu hidden={HIDDEN} openOnHover={false} />
@@ -402,13 +402,13 @@ function CollapsedDemo({ openOnHover = true }: { openOnHover?: boolean }) {
     <Breadcrumb>
       <BreadcrumbList>
         <BreadcrumbItem>
-          <BreadcrumbLink href="#" onClick={stay}>Home</BreadcrumbLink>
+          <BreadcrumbLink href="/" onClick={stay}>Home</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbItem>
           <EllipsisMenu hidden={HIDDEN} openOnHover={openOnHover} />
         </BreadcrumbItem>
         <BreadcrumbItem>
-          <BreadcrumbLink href="#" onClick={stay}>Components</BreadcrumbLink>
+          <BreadcrumbLink href="/" onClick={stay}>Components</BreadcrumbLink>
         </BreadcrumbItem>
         <BreadcrumbItem>
           <BreadcrumbPage>Breadcrumb</BreadcrumbPage>
@@ -431,14 +431,14 @@ function OverflowDemo() {
           back steps as its width changes. */}
       <div
         style={{ width }}
-        className="relative max-w-full rounded-lg border border-dashed border-border px-2 py-1"
+        className="relative max-w-full rounded-[var(--shape-input-radius,8px)] border border-dashed border-border px-2 py-1"
       >
           <Breadcrumb>
             <BreadcrumbList ref={listRef}>
               {shown.map((label, i) => (
                 <Fragment key={label}>
                   <BreadcrumbItem>
-                    <BreadcrumbLink href="#" onClick={stay}>{label}</BreadcrumbLink>
+                    <BreadcrumbLink href="/" onClick={stay}>{label}</BreadcrumbLink>
                   </BreadcrumbItem>
                   {i === 0 && hidden > 0 && (
                     <BreadcrumbItem>
@@ -503,7 +503,7 @@ function ExpandDemo() {
                 </BreadcrumbItem>
               )}
               <BreadcrumbItem>
-                <BreadcrumbLink href="#" onClick={stay}>{label}</BreadcrumbLink>
+                <BreadcrumbLink href="/" onClick={stay}>{label}</BreadcrumbLink>
               </BreadcrumbItem>
             </Fragment>
           ))}
@@ -558,24 +558,24 @@ export default function BreadcrumbDoc() {
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink href="#" onClick={stay} aria-label="Home">
+                <BreadcrumbLink href="/" onClick={stay} aria-label="Home">
                   <Home />
                 </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbItem>
-                <BreadcrumbLink href="#" onClick={stay}>
+                <BreadcrumbLink href="/" onClick={stay}>
                   <Folder />
                   Projects
                 </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbItem>
-                <BreadcrumbLink href="#" onClick={stay}>
+                <BreadcrumbLink href="/" onClick={stay}>
                   <Globe />
                   Website
                 </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbItem>
-                <BreadcrumbLink href="#" onClick={stay}>
+                <BreadcrumbLink href="/" onClick={stay}>
                   <Palette />
                   Design
                 </BreadcrumbLink>
@@ -596,10 +596,10 @@ export default function BreadcrumbDoc() {
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink href="#" onClick={stay}>Home</BreadcrumbLink>
+                <BreadcrumbLink href="/" onClick={stay}>Home</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbItem>
-                <BreadcrumbLink href="#" onClick={stay}>
+                <BreadcrumbLink href="/" onClick={stay}>
                   Quarterly revenue by region and product line, 2026
                 </BreadcrumbLink>
               </BreadcrumbItem>
@@ -646,10 +646,10 @@ export default function BreadcrumbDoc() {
           <Breadcrumb separator="/">
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink href="#" onClick={stay}>Home</BreadcrumbLink>
+                <BreadcrumbLink href="/" onClick={stay}>Home</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbItem>
-                <BreadcrumbLink href="#" onClick={stay}>Docs</BreadcrumbLink>
+                <BreadcrumbLink href="/" onClick={stay}>Docs</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbItem>
                 <BreadcrumbPage>Breadcrumb</BreadcrumbPage>

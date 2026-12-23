@@ -110,7 +110,7 @@ export function AppSidebar(props: Omit<SidebarProps, "children">) {
         <SidebarUserFooter
           name="Jane Doe"
           avatar={
-            <span className="flex size-5 items-center justify-center rounded-full bg-muted-foreground text-[length:var(--fs-micro-compact,10px)] leading-[var(--lh-micro-compact,12px)] text-background">
+            <span className="flex size-5 items-center justify-center rounded-full bg-foreground text-[length:var(--fs-micro-compact,10px)] leading-[var(--lh-micro-compact,12px)] text-background">
               J
             </span>
           }

@@ -133,7 +133,7 @@ export default function ColorPickerDoc() {
             <button
               type="button"
               onClick={() => setRemovableColor("#6B97FF")}
-              className="text-site-body text-muted-foreground hover:text-foreground border border-dashed border-border px-3 h-9 rounded-lg cursor-pointer"
+              className="text-site-body text-muted-foreground hover:text-foreground border border-dashed border-border px-3 h-9 rounded-[var(--shape-input-radius,8px)] cursor-pointer"
             >
               + Add fill
             </button>

@@ -402,14 +402,14 @@ const RadioItem = forwardRef<HTMLDivElement, RadioItemProps>(
           {/* Border */}
           {/* Selected: the border turns transparent and the dot alone marks
               the state. Unselected: hover or focus darkens it from border to
-              neutral-400 (neutral-500 dark) over 80ms. */}
+              the foreground at 40% (neutral-400 light, neutral-500 dark) over 80ms. */}
           <div
             className={cn(
               "absolute inset-0 rounded-full border-solid transition-[border-color] duration-80",
               isSelected
                 ? "border-[1.5px] border-transparent"
                 : isActive
-                ? "border-[1.5px] border-neutral-400 dark:border-neutral-500"
+                ? "border-[1.5px] border-[color-mix(in_oklab,var(--foreground)_40%,transparent)]"
                 : "border-[1.5px] border-border"
             )}
           />

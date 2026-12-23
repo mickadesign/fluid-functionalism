@@ -1,5 +1,6 @@
 "use client";
 
+import { useShape } from "@/registry/default/lib/shape-context";
 import { useState } from "react";
 import { fontWeights } from "@/registry/default/lib/font-weight";
 import type { ReactNode } from "react";
@@ -151,7 +152,7 @@ function PrimitiveToggle() {
               <motion.span
                 layoutId="primitive-toggle-pill"
                 className="absolute inset-0 bg-foreground rounded-full"
-                transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                transition={spring.moderate}
               />
             )}
             <span className="relative">{o.label}</span>
@@ -194,6 +195,7 @@ function SingleRow({ label, children }: { label: string; children: ReactNode }) 
 }
 
 export default function CompareBasesPage() {
+  const shape = useShape();
   const [heroHovered, setHeroHovered] = useState(false);
   const [switchA, setSwitchA] = useState(true);
   const [switchB, setSwitchB] = useState(true);
@@ -232,7 +234,7 @@ export default function CompareBasesPage() {
         <h1
           // The 60px hero is a marketing stage outside the 5 styles on
           // purpose; this internal page stays off the sitemap.
-          // eslint-disable-next-line no-restricted-syntax
+          // eslint-disable-next-line no-restricted-syntax -- internal marketing hero, off the sitemap
           className="text-6xl leading-[1.1] text-foreground"
           style={{ fontVariationSettings: fontWeights.bold }}
         >
@@ -241,7 +243,7 @@ export default function CompareBasesPage() {
         <p
           // The 60px hero is a marketing stage outside the 5 styles on
           // purpose; this internal page stays off the sitemap.
-          // eslint-disable-next-line no-restricted-syntax
+          // eslint-disable-next-line no-restricted-syntax -- internal marketing hero, off the sitemap
           className="text-6xl leading-[1.1] text-muted-foreground"
           style={{ fontVariationSettings: fontWeights.bold }}
         >
@@ -250,7 +252,7 @@ export default function CompareBasesPage() {
         <motion.p
           // The 60px hero is a marketing stage outside the 5 styles on
           // purpose; this internal page stays off the sitemap.
-          // eslint-disable-next-line no-restricted-syntax
+          // eslint-disable-next-line no-restricted-syntax -- internal marketing hero, off the sitemap
           className="text-6xl leading-[1.1] text-foreground mb-8"
           style={{ fontVariationSettings: fontWeights.bold }}
           initial={false}
@@ -306,12 +308,12 @@ export default function CompareBasesPage() {
 
       <Row label="Tooltip">
         <RadixTooltip content="A helpful tooltip" side="top">
-          <button className="px-4 py-2 bg-foreground text-background text-site-body rounded-lg">
+          <button className="px-4 py-2 bg-foreground text-background text-site-body rounded-[var(--shape-input-radius,8px)]">
             Hover me
           </button>
         </RadixTooltip>
         <BaseTooltip content="A helpful tooltip" side="top">
-          <button className="px-4 py-2 bg-foreground text-background text-site-body rounded-lg">
+          <button className="px-4 py-2 bg-foreground text-background text-site-body rounded-[var(--shape-input-radius,8px)]">
             Hover me
           </button>
         </BaseTooltip>
@@ -405,10 +407,10 @@ export default function CompareBasesPage() {
       </Row>
 
       <Row label="Scroll Area">
-        <RadixScrollArea className="h-48 w-full max-w-[260px] border border-border rounded-xl">
+        <RadixScrollArea className={`h-48 w-full max-w-[260px] border border-border ${shape.container}`}>
           <ScrollAreaRows />
         </RadixScrollArea>
-        <BaseScrollArea className="h-48 w-full max-w-[260px] border border-border rounded-xl">
+        <BaseScrollArea className={`h-48 w-full max-w-[260px] border border-border ${shape.container}`}>
           <ScrollAreaRows />
         </BaseScrollArea>
       </Row>

@@ -368,7 +368,7 @@ const FieldError = forwardRef<HTMLDivElement, FieldErrorProps>(
       >
         {/* 14px glyph on a 16px line (12 on 14 compact): 1px down centers it
             on the first line, so a wrapped or listed message stays aligned. */}
-        <AlertIcon size={compact ? 12 : 14} strokeWidth={1.75} className="mt-px shrink-0" aria-hidden />
+        <AlertIcon size={compact ? 12 : 14} strokeWidth={2} className="mt-px shrink-0" aria-hidden />
         <div className="min-w-0">{content}</div>
       </div>
     );

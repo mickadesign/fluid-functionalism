@@ -357,7 +357,7 @@ export function FooterCalloutStack({
                       opacity: i <= CALLOUT_MAX_PEEK ? 1 : 0,
                     }
               }
-              exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.12 } }}
+              exit={{ opacity: 0, scale: 0.9, transition: spring.moderate.exit }}
               transition={spring.moderate}
               style={{ transformOrigin: "bottom center", zIndex: 100 - i }}
             >
@@ -777,8 +777,8 @@ export function buildSidebarPlaygroundCode(o: PlayState): string {
       lines.push(`                  <SidebarMenuSubItem key={child.label}>`);
       lines.push(
         o.l2Icon
-          ? `                    <SidebarMenuSubButton icon={child.icon} href="#">`
-          : `                    <SidebarMenuSubButton href="#">`
+          ? `                    <SidebarMenuSubButton icon={child.icon} href="/">`
+          : `                    <SidebarMenuSubButton href="/">`
       );
       lines.push(`                      {child.label}`);
       lines.push(`                    </SidebarMenuSubButton>`);
@@ -967,7 +967,9 @@ export function buildSidebarPlaygroundCode(o: PlayState): string {
     lines.push(`          late, appearing at its settled spot instead of riding the`);
     lines.push(`          inset's slide */}`);
     lines.push(
-      `      <SidebarTrigger className={\`transition-opacity delay-200 duration-160 \${isPeeking ? "opacity-0" : "opacity-100"}\`} />`
+      `      <div className={\`flex transition-opacity delay-200 duration-160 \${isPeeking ? "opacity-0" : "opacity-100"}\`}>`,
+      `        <SidebarTrigger />`,
+      `      </div>`
     );
   } else {
     lines.push(`      <SidebarTrigger />`);
@@ -1198,7 +1200,7 @@ export function SidebarPlayground({ children }: PlaygroundProps) {
         <SidebarMenuSubItem key={row.label}>
           <SidebarMenuSubButton
             icon={state.l2Icon ? icons[row.icon] : undefined}
-            href="#"
+            href="/"
             isActive={selected === `${parentKey}/${row.label}`}
             onClick={(e) => {
               e.preventDefault();

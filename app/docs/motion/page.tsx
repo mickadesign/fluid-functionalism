@@ -14,7 +14,7 @@ import { useShape } from "@/lib/shape-context";
 /** Inline code chip used throughout the prose. */
 function Code({ children }: { children: ReactNode }) {
   return (
-    <code className="mx-1 rounded bg-[light-dark(#EBEBED,#2C2C2C)] px-1 py-0.5 text-site-caption text-foreground">
+    <code className="mx-1 py-0.5 text-site-caption">
       {children}
     </code>
   );
@@ -316,10 +316,11 @@ function ModalFrame({
   open: boolean;
   exitTransition: Transition;
 }) {
+  const shape = useShape();
   return (
     <div
       aria-hidden="true"
-      className="relative flex h-[200px] w-full items-center justify-center overflow-hidden rounded-xl border border-border bg-background"
+      className={`relative flex h-[200px] w-full items-center justify-center overflow-hidden border border-border bg-background ${shape.container}`}
     >
       <AnimatePresence>
         {open && (
@@ -334,7 +335,8 @@ function ModalFrame({
             />
             {/* modal card */}
             <motion.div
-              className="relative z-10 flex w-4/5 flex-col gap-2.5 rounded-xl border border-border bg-card p-4 shadow-xl"
+              // eslint-disable-next-line no-restricted-syntax -- a drawing of a dialog, not one that floats
+              className={`relative z-10 flex w-4/5 flex-col gap-2.5 border border-border bg-card p-4 shadow-xl ${shape.container}`}
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95, transition: exitTransition }}
@@ -350,8 +352,8 @@ function ModalFrame({
               <div className="h-2 w-2/5 rounded-full bg-foreground/6" />
               {/* footer actions */}
               <div className="mt-3 flex justify-end gap-2">
-                <div className="h-6 w-16 rounded-md bg-foreground/10" />
-                <div className="h-6 w-16 rounded-md bg-foreground/10" />
+                <div className="h-6 w-16 rounded-[min(6px,var(--shape-input-radius,6px))] bg-foreground/10" />
+                <div className="h-6 w-16 rounded-[min(6px,var(--shape-input-radius,6px))] bg-foreground/10" />
               </div>
             </motion.div>
           </>
@@ -431,7 +433,7 @@ export default function MotionDoc() {
           <Code>lib/springs</Code>. Hover states and small toggles use{" "}
           <Code>fast</Code>. Dropdowns and tabs use <Code>moderate</Code>.
           Dialogs and drawers use <Code>slow</Code>. No component invents its
-          own timing, so things you've never thought about together will move
+          own timing, so things you’ve never thought about together will move
           at the same pace. <Code>moderate</Code> is critically damped — it
           lands exactly with no overshoot, so it also carries panels and sheets
           that must settle precisely (the mobile drawer, the merged selection
@@ -446,7 +448,7 @@ export default function MotionDoc() {
           the close: the left exits on the same <Code>spring.slow</Code>, the
           right on <Code>spring.slow.exit</Code> — one tier faster. Toggle the
           left one first. That slight drag on the way out is exactly what
-          you're trying to avoid.
+          you’re trying to avoid.
         </p>
         <ModalExitDemo />
       </DocSection>

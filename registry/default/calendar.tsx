@@ -601,7 +601,7 @@ function Months({ className, style, children, ...props }: HTMLAttributes<HTMLDiv
       ghost,
     }),
     // band is rebuilt each render; compare its parts.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- band's parts, not band
     [
       registerItem,
       gridStart,
@@ -1571,7 +1571,7 @@ function DayButton({ day, modifiers, className, style, children, ...props }: Day
   const detail = useMemo(
     () => (!day.outside && dayDetail ? dayDetail(day.date) : null),
     // day.date is a new Date each render; its day number is the identity.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the day number, not the Date
     [dayDetail, n, day.outside]
   );
   const hasDetail = detail !== null && detail !== undefined && detail !== false && detail !== "";

@@ -101,7 +101,7 @@ function AutoplayDemo() {
 
 function Code({ children }: { children: ReactNode }) {
   return (
-    <code className="mx-1 rounded bg-[light-dark(#EBEBED,#2C2C2C)] px-1 py-0.5 text-site-caption text-foreground">
+    <code className="mx-1 py-0.5 text-site-caption">
       {children}
     </code>
   );

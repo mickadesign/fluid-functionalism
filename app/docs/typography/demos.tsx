@@ -30,6 +30,7 @@ import { HEADING_FONTS } from "@/lib/docs/site-settings";
 import { nearestGoogleFontWeight } from "@/lib/docs/google-fonts";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsItem } from "@/components/flavored/tabs";
+import { spring } from "@/registry/default/lib/springs";
 
 /** One side of a before/after: a framed specimen with its verdict under it,
  *  as on the fluid hover page. */
@@ -279,7 +280,7 @@ function WeightItem({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.08 }}
+            transition={spring.fast}
           />
         )}
       </AnimatePresence>
