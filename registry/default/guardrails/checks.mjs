@@ -39,16 +39,16 @@ const NO_FIELD_CLASS = ':not(:has(Identifier[name="fieldTouchClass"]))';
 export const checks = [
   {
     id: "ff/type-styles",
-    name: "Type comes from the 5 styles",
-    why: "Tailwind’s text-xs to text-9xl sit outside the scale, so a size picked from there drifts from every other page.",
+    name: "Pick text sizes from the 5 styles",
+    why: "Display, title, subtitle, body and caption cover every page. An in-between size makes two pages look like two products.",
     message:
       "Type comes from the 5 styles: typeClass(role, size) from @/lib/size-context, not Tailwind's text-xs to text-9xl.",
     selectors: inClasses("(^|[\\s:!])text-(xs|sm|base|lg|xl|[2-9]xl)($|[\\s!\\x2F])"),
   },
   {
     id: "ff/three-weights",
-    name: "Text uses 3 weights",
-    why: "Normal for text, semibold for headings and selected items, bold for display. A fourth weight is a fourth voice.",
+    name: "Stick to 3 font weights",
+    why: "Normal for text, semibold for headings and selected items, bold for display. A fourth weight blurs what matters most.",
     message:
       "Text uses 3 weights: fontWeights.normal for text, fontWeights.semibold for headings and selected items, fontWeights.bold for the display style (via fontVariationSettings).",
     selectors: [
@@ -58,16 +58,16 @@ export const checks = [
   },
   {
     id: "ff/no-case-or-tracking",
-    name: "No uppercase, no letter-spacing",
-    why: "Hierarchy comes from size and weight, so labels read the same in every component.",
+    name: "No all caps, no letter-spacing",
+    why: "Size and weight already show what comes first. Labels in caps or spaced out look like they belong to another product.",
     message: "Hierarchy comes from size and weight: no uppercase, no letter-spacing.",
     // tracking-normal is a reset, so it passes.
     selectors: inClasses("(^|[\\s:!])(uppercase($|[\\s!])|tracking-(?!normal)[a-z0-9\\[])"),
   },
   {
     id: "ff/two-text-colors",
-    name: "Text is foreground or muted",
-    why: "No opacity steps of either, and no hue on words. Color the icon, not the text.",
+    name: "Use 2 text colors",
+    why: "Strong for what people read first, muted for the rest. To add color, color the icon, not the words.",
     message:
       "Text uses 2 colors: text-foreground or text-muted-foreground (text-background on dark fills), not an opacity step or a hue. Color an icon, not the words.",
     selectors: [
@@ -77,8 +77,8 @@ export const checks = [
   },
   {
     id: "ff/focus-ring-token",
-    name: "Focus rings use --focus-ring",
-    why: "Every control shows the same ring, and it follows the theme.",
+    name: "Every control has the same focus ring",
+    why: "People who use a keyboard learn 1 signal for “you are here”, and it follows your theme.",
     message:
       "Focus indicators must use the --focus-ring token, e.g. focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)].",
     selectors: value(
@@ -87,8 +87,8 @@ export const checks = [
   },
   {
     id: "ff/component-type-size",
-    name: "Components keep their type size",
-    why: "A text-[13px] on a component freezes one step of the size ladder, so it stops following the size you set. Pass size instead.",
+    name: "Don’t set a font size on a component",
+    why: "Its text grows and shrinks with its size, compact or default. A fixed size stays behind when the rest changes.",
     message: "Hardcoded font size on a component. Its type follows the size ladder: pass `size` instead.",
     // `>` into the attribute: a component's own className only, not one on an
     // element passed through its render prop.
@@ -96,8 +96,8 @@ export const checks = [
   },
   {
     id: "ff/accent-token",
-    name: "The accent comes from --fluid-accent",
-    why: "So the accent you pick reaches every component. The raw hex only ever appears as the token’s fallback.",
+    name: "Change the accent in 1 place",
+    why: "Every component reads the same accent, so a new brand color reaches all of them. A pasted hex stays behind.",
     message:
       "The accent comes from the token: var(--fluid-accent, #6B97FF) (or var(--focus-ring, #6B97FF) for focus rings), with color-mix() for shades, never the raw hex.",
     // "--fluid-accent": "#6B97FF" in a style object is where the token is set.
@@ -107,8 +107,8 @@ export const checks = [
   },
   {
     id: "ff/spring-tokens",
-    name: "Motion uses the 3 springs",
-    why: "Pick fast, moderate or slow by the size of what moves. A hand-written duration is a fourth speed nobody else uses.",
+    name: "Use the 3 motion speeds",
+    why: "Fast, moderate or slow, by the size of what moves. A custom timing is a fourth speed that matches nothing else.",
     message:
       "Motion uses the 3 springs: spring.fast, spring.moderate or spring.slow from @/lib/springs, and the tier's .exit for a dismissal, not a hand-written duration or spring.",
     // A loop (repeat) runs at its own pace; duration: 0 is how motion snaps.
@@ -119,8 +119,8 @@ export const checks = [
   },
   {
     id: "ff/one-hover",
-    name: "A list shares 1 hover",
-    why: "One highlight glides from row to row. A hover: background on each row blinks off and on between them.",
+    name: "Lists share 1 hover highlight",
+    why: "It glides from row to row as you move. With a hover on each row, it blinks off and on between them.",
     message:
       "Rows share one hover highlight: useFluidHover with <FluidHoverHighlight />, not a hover: background on each row.",
     selectors: ROWS.flatMap((row) =>
@@ -129,8 +129,8 @@ export const checks = [
   },
   {
     id: "ff/state-fills",
-    name: "Hover and pressed fills are tokens",
-    why: "bg-hover and bg-active are overlays, so they read the same on every surface, in light and dark.",
+    name: "Use the shared hover and pressed colors",
+    why: "They’re see-through tints, so they look right on any background, in light and dark. A fixed gray only suits one.",
     message: "Hover and pressed fills use the shared overlays, bg-hover and bg-active, not a gray of their own.",
     selectors: inClasses(
       `(^|[\\s:!])(hover|active):bg-(accent|muted|secondary|card|${GRAYS}|(black|white)\\x2F[0-9]+)($|[\\s!\\x2F])`,
@@ -138,16 +138,16 @@ export const checks = [
   },
   {
     id: "ff/elevated-panels",
-    name: "Floating panels use Elevated",
-    why: "It picks the surface and shadow for the level it sits on, so a popup inside a dialog still stands out.",
+    name: "Raise floating panels with Elevated",
+    why: "It picks the background and shadow for each level, so a menu inside a dialog still stands out.",
     message:
       "Floating panels use <Elevated> from @fluid/elevated, which picks the surface and shadow for their level, not a raw shadow class.",
     selectors: inClasses("(^|[\\s:!])shadow-(md|lg|xl|2xl)($|[\\s!\\x2F])"),
   },
   {
     id: "ff/shape-radius",
-    name: "Corners follow the Radius setting",
-    why: "A fixed rounded-lg stays rounded when the app is set to Sharp or Pill.",
+    name: "Corners follow your Radius setting",
+    why: "Switch to Sharp or Pill and every corner changes. A fixed radius stays as it was.",
     message:
       "Corners follow the Radius setting: useShape() from @/lib/shape-context (shape.container for a card or panel, shape.bg for a row, shape.button, shape.input), nestedRadius() for an inset, or rounded-[var(--shape-input-radius,8px)] in a server component, not a fixed rounded-lg.",
     // A radius picked per shape passes: { pill, rounded, sharp } maps and
@@ -159,23 +159,23 @@ export const checks = [
   },
   {
     id: "ff/key-cap",
-    name: "Every shortcut is the same cap",
-    why: "KeyCap draws one filled cap everywhere, tooltips and menus included.",
+    name: "Draw every shortcut the same way",
+    why: "⌘K looks the same in a tooltip, a menu or a sentence, so people spot a shortcut at a glance.",
     message: "Draw a shortcut with KeyCap or KeyCaps from @/lib/key-cap (or Tooltip's shortcut prop), not a raw <kbd>.",
     selectors: ['JSXOpeningElement[name.name="kbd"]'],
   },
   {
     id: "ff/page-reveals",
-    name: "Page reveals are 1 class",
-    why: "Put reveal-landing or reveal-product on the page, not a fade on every element that scrolls into view.",
+    name: "Reveal the page once, as a whole",
+    why: "The page arrives as 1 gesture. A fade on each section makes people wait again every time they scroll.",
     message:
       "Reveal the page with 1 class on its container, reveal-landing or reveal-product (@fluid/reveal), not whileInView on each element.",
     selectors: ['JSXAttribute[name.name="whileInView"]'],
   },
   {
     id: "ff/no-browser-popups",
-    name: "No browser popups",
-    why: "alert() and confirm() freeze the page in the browser’s own style, and title= never shows on touch or keyboard focus.",
+    name: "Use your own dialogs, not the browser’s",
+    why: "Browser popups freeze the page and ignore your design. Browser tooltips never show on touch.",
     message:
       "Use Dialog or Confirmation instead of alert(), confirm() and prompt(), and Tooltip instead of a title attribute.",
     // Bare confirm() with no argument is a function of your own.
@@ -188,8 +188,8 @@ export const checks = [
   },
   {
     id: "ff/icon-tooltip",
-    name: "Icon buttons have a tooltip",
-    why: "An icon alone is a guess. The tooltip says the same words as its aria-label.",
+    name: "Give icon buttons a tooltip",
+    why: "An icon alone is a guess. The tooltip names the action in the same words a screen reader says.",
     message: "Wrap an icon-only Button in <Tooltip content=\"…\">, with the same words as its aria-label.",
     selectors: [
       'JSXOpeningElement[name.name="Button"] > JSXAttribute[name.name="size"] > Literal[value=/^icon/]:not(JSXElement[openingElement.name.name=/Tooltip/] *)',
@@ -197,8 +197,8 @@ export const checks = [
   },
   {
     id: "ff/no-auto-size",
-    name: "Heights animate to a number",
-    why: "Motion measures “auto” on screen, so inside a scaled parent the box overshoots and snaps back. Measure the content and animate to that.",
+    name: "Panels open to an exact height",
+    why: "Measure the content first, then animate to that height. Otherwise a panel can overshoot and snap back.",
     message:
       'Animate to a measured size, not "auto": read offsetHeight (or offsetWidth) from an inner element with a ResizeObserver and animate the outer one to that number.',
     // initial: "auto" passes: the first paint, before there is a size to read.
@@ -208,15 +208,15 @@ export const checks = [
   },
   {
     id: "ff/one-motion",
-    name: "Motion comes from motion/react",
-    why: "framer-motion is the same library under its old name. With both installed, the reduced motion setting only reaches one of them.",
+    name: "Use 1 animation library",
+    why: "Motion used to be called Framer Motion. With both installed, the reduced motion setting can miss half your animations.",
     message: "Import from motion/react, the package the components use, not framer-motion.",
     selectors: ["ImportDeclaration[source.value=/^framer-motion($|\\x2F)/]"],
   },
   {
     id: "ff/no-slow-selectors",
-    name: "Opening a menu doesn’t restyle the page",
-    why: "has-[…] on an open or hover state, and [&>*+*], make the browser recheck every element each time a popup mounts.",
+    name: "Menus open without a stutter",
+    why: "Some styles make the browser recheck the whole page every time a menu opens. On a long page, you feel it.",
     message:
       "This selector restyles the whole page each time a popup opens or closes. Put the state on the element itself as a data attribute, and name what follows (or use :not(:first-child)) instead of a sibling *.",
     selectors: inClasses(
@@ -225,8 +225,8 @@ export const checks = [
   },
   {
     id: "ff/touch-fields",
-    name: "Fields are 16px on touch",
-    why: "iOS Safari zooms the whole page into a focused field with smaller text.",
+    name: "Make form text 16px on phones",
+    why: "Below 16px, an iPhone zooms the whole page in when you tap a field.",
     message:
       "iOS zooms the page into a focused field under 16px: use useSize().field, or add fieldTouchClass from @/lib/size-context to its classes.",
     selectors: [
@@ -243,24 +243,24 @@ export const checks = [
 /** Radix or Base UI, whichever components.json installs. */
 export const oneFlavor = {
   id: "ff/one-flavor",
-  name: "1 primitive library per project",
-  why: "Radix or Base UI, the one your components were installed on. Mixing them ships two popups, two focus traps, two of everything.",
+  name: "Use Radix or Base UI, not both",
+  why: "They do the same job. Mixing them loads everything twice, and menus and dialogs stop working well together.",
 };
 
 /** The icon set the project picked: the installed lib/icons-<set> files, or
  *  components.json's iconLibrary. */
 export const oneIconSet = {
   id: "ff/one-icon-set",
-  name: "1 icon library per project",
-  why: "Two sets draw the same arrow at two weights. Your components already follow the one you picked.",
+  name: "Use 1 icon set",
+  why: "Two sets draw the same arrow with different strokes. Stay with the one your components use.",
 };
 
 /** outtrue's no-rebuilt-primitives, which knows what components/ui holds,
  *  minus the rows of a custom fluid hover list: those are plain buttons. */
 export const useInstalled = {
   id: "ff/use-installed",
-  name: "Use the component you installed",
-  why: "A hand-made button has none of the focus ring, sizes or motion of the one in components/ui.",
+  name: "Use the component you already have",
+  why: "A hand-made button misses the focus ring, the sizes and the motion of yours, and won’t follow when yours changes.",
 };
 
 export const projectRules = [oneFlavor, oneIconSet, useInstalled];
