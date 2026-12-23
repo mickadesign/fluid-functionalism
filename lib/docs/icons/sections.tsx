@@ -578,7 +578,7 @@ function CornersTile() {
               onKeyDown={(e) => onKeyDown(e, at)}
               // On a wide tile the drawing sits in the middle of its tab: as
               // much room above it as the label takes below (gap, line, padding).
-              className="relative flex cursor-pointer flex-col items-center gap-4 pb-4 outline-none @2xl:pt-[50px] focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
+              className="relative flex cursor-pointer flex-col items-center gap-4 pb-4 outline-none @2xl:pt-12 focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
               style={{ borderRadius: cornerOf(style) }}
             >
               <span className="relative aspect-square w-full max-w-[240px]">

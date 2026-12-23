@@ -777,8 +777,8 @@ export function buildSidebarPlaygroundCode(o: PlayState): string {
       lines.push(`                  <SidebarMenuSubItem key={child.label}>`);
       lines.push(
         o.l2Icon
-          ? `                    <SidebarMenuSubButton icon={child.icon} href="#">`
-          : `                    <SidebarMenuSubButton href="#">`
+          ? `                    <SidebarMenuSubButton icon={child.icon} href="/">`
+          : `                    <SidebarMenuSubButton href="/">`
       );
       lines.push(`                      {child.label}`);
       lines.push(`                    </SidebarMenuSubButton>`);
@@ -1200,7 +1200,7 @@ export function SidebarPlayground({ children }: PlaygroundProps) {
         <SidebarMenuSubItem key={row.label}>
           <SidebarMenuSubButton
             icon={state.l2Icon ? icons[row.icon] : undefined}
-            href="#"
+            href="/"
             isActive={selected === `${parentKey}/${row.label}`}
             onClick={(e) => {
               e.preventDefault();

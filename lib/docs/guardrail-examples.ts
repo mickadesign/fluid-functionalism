@@ -54,6 +54,56 @@ export const GUARDRAIL_EXAMPLES: Record<string, GuardrailExample> = {
 +   <Button size="icon" aria-label="Archive"><Archive /></Button>
 + </Tooltip>`),
 
+  // Spacing
+  "ff/spacing-scale": tsx("plan-card.tsx", `
+- <div className="flex gap-[13px] p-[18px]">
++ <div className="flex gap-3 p-4">`),
+  "ff/gap-not-margins": tsx("members.tsx", `
+- <ul>{people.map((p) => <li key={p.id} className="mb-3">{p.name}</li>)}</ul>
++ <ul className="flex flex-col gap-3">{people.map((p) => <li key={p.id}>{p.name}</li>)}</ul>`),
+  "ff/no-negative-margins": tsx("profile.tsx", `
+- <h2 className="-mt-8">Ada Moreau</h2>
++ <h2>Ada Moreau</h2>`),
+  "ff/no-spacers": tsx("settings.tsx", `
+- <Profile />
+- <div className="h-8" />
+- <Billing />
++ <div className="flex flex-col gap-8">
++   <Profile />
++   <Billing />
++ </div>`),
+
+  // Navigation
+  "ff/current-page": tsx("settings-nav.tsx", `
+- <Link key={p.href} href={p.href}>{p.label}</Link>
++ <Link key={p.href} href={p.href} aria-current={p.href === path ? "page" : undefined}>{p.label}</Link>`),
+  "ff/real-links": tsx("footer.tsx", `
+- <a href="#">Privacy</a>
++ <Link href="/privacy">Privacy</Link>`),
+  "ff/no-page-reload": tsx("header.tsx", `
+- <a href="/pricing">Pricing</a>
++ <Link href="/pricing">Pricing</Link>`),
+  "ff/real-back": tsx("invoice.tsx", `
+- <Button onClick={() => router.back()}>Back</Button>
++ <Button asChild><Link href="/invoices">Invoices</Link></Button>`),
+  "ff/named-menus": tsx("docs-layout.tsx", `
+- <nav>
++ <nav aria-label="On this page">`),
+
+  // Loading and speed
+  "ff/skeletons": tsx("invoices.tsx", `
+- if (!invoices) return <Loader className="animate-spin" />;
++ if (!invoices) return <Skeleton className="h-9 w-full bg-hover" />;`),
+  "ff/button-loading": tsx("save.tsx", `
+- <Button>{saving && <Loader className="animate-spin" />} Save</Button>
++ <Button loading={saving}>Save</Button>`),
+  "ff/image-size": tsx("post.tsx", `
+- <img src={post.cover} alt="" />
++ <img src={post.cover} alt="" className="aspect-video w-full" />`),
+  "ff/icon-imports": tsx("toolbar.tsx", `
+- import * as Icons from "lucide-react";
++ import { Bold, Italic, Link } from "lucide-react";`),
+
   // Color
   "ff/two-text-colors": tsx("row.tsx", `
 - <span className="text-foreground/60">Last edited</span>

@@ -20,23 +20,23 @@ describe.each(flavors)("%s Button", (_name, Button) => {
   it("renders a plain link with asChild", () => {
     const { container } = render(
       <Button asChild>
-        <a href="/docs">Read the docs</a>
+        <a href="#docs">Read the docs</a>
       </Button>
     );
     const link = container.querySelector("a");
-    expect(link?.getAttribute("href")).toBe("/docs");
+    expect(link?.getAttribute("href")).toBe("#docs");
     expect(link?.textContent).toContain("Read the docs");
     expect(container.querySelector("button")).toBeNull();
   });
 
   it("renders the same plain link with render and nativeButton", () => {
     const { container } = render(
-      <Button render={<a href="/docs" />} nativeButton={false}>
+      <Button render={<a href="#docs" />} nativeButton={false}>
         Read the docs
       </Button>
     );
     const link = container.querySelector("a");
-    expect(link?.getAttribute("href")).toBe("/docs");
+    expect(link?.getAttribute("href")).toBe("#docs");
     expect(link?.textContent).toContain("Read the docs");
     expect(container.querySelector("button")).toBeNull();
     // No Base UI button semantics bolted onto the link, and the parity prop
@@ -47,9 +47,9 @@ describe.each(flavors)("%s Button", (_name, Button) => {
   });
 
   it("keeps the render element's own children when Button has none", () => {
-    const { container } = render(<Button render={<a href="/docs">Read the docs</a>} />);
+    const { container } = render(<Button render={<a href="#docs">Read the docs</a>} />);
     const link = container.querySelector("a");
-    expect(link?.getAttribute("href")).toBe("/docs");
+    expect(link?.getAttribute("href")).toBe("#docs");
     expect(link?.textContent).toContain("Read the docs");
   });
 

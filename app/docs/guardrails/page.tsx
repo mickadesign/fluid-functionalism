@@ -1,5 +1,7 @@
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { DocPage, DocSection, DocSectionTitle } from "@/lib/docs/DocPage";
-import { GUARDRAILS_WHY, OPEN_SOURCE, OUR_GROUPS, guardrailNumber, type Guardrail } from "@/lib/docs/guardrails";
+import { GUARDRAILS_WHY, OPEN_SOURCE, OUR_GROUPS, SHOULDS, SHOULDS_INTRO, guardrailNumber, type Guardrail } from "@/lib/docs/guardrails";
 import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
 import { hasVisual } from "@/lib/docs/guardrail-visual-ids";
 import { highlightDiff } from "@/lib/docs/highlight";
@@ -43,7 +45,7 @@ export default async function GuardrailsDoc() {
       description="The dos and don’ts of the system, checked automatically on every change."
       introTitle="Why guardrails"
       intro={GUARDRAILS_WHY.map((text, i) => (
-        <span key={i} className={i ? "mt-3 block" : "block"}>
+        <span key={i} className="block not-first:pt-3">
           {text}
         </span>
       ))}
@@ -71,6 +73,21 @@ export default async function GuardrailsDoc() {
           </p>
         </div>
         <OpenSourceList items={OPEN_SOURCE} />
+      </DocSection>
+
+      <DocSection spacious>
+        <div className="flex flex-col gap-2">
+          <DocSectionTitle>What a page should do</DocSectionTitle>
+          <p className="text-site-body text-muted-foreground">{SHOULDS_INTRO}</p>
+        </div>
+        <ul className="list-disc pl-5 text-site-body text-foreground marker:text-muted-foreground">
+          {SHOULDS.map((line) => (
+            <li key={line} className="py-1">{line}</li>
+          ))}
+        </ul>
+        <Button asChild variant="secondary" className="self-start">
+          <Link href="/docs/skill">See the skill</Link>
+        </Button>
       </DocSection>
     </DocPage>
   );

@@ -36,7 +36,14 @@ const rule = (description, message, selectors) => ({
     ),
 });
 
-export const rules = Object.fromEntries(checks.map((c) => [c.id.slice(3), rule(c.name, c.message, c.selectors)]));
+// Swapping pages takes a router. A project whose package.json names none has
+// only plain links, so the rule that asks for one stays off.
+const pkg = read("package.json");
+const installed = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
+const ROUTERS = /^(next|react-router(-dom)?|@tanstack\/react-router|@remix-run\/react|wouter)$/;
+const routed = !installed.length || installed.some((name) => ROUTERS.test(name));
+
+export const rules = Object.fromEntries(checks.filter((c) => routed || !c.needsRouter).map((c) => [c.id.slice(3), rule(c.name, c.message, c.selectors)]));
 if (flavor) {
   const other = OTHER[flavor];
   rules["one-flavor"] = rule(oneFlavor.name, other.message, [`ImportDeclaration[source.value=/${other.imports}/]`]);
@@ -135,6 +142,6 @@ export const told = (rule) => ({
 });
 
 /** oxlint.json is one fixed list, so a rule this project has no use for (no
- *  flavor in components.json, no components/ui) is there and does nothing. Keeping
+ *  router, no flavor in components.json, no components/ui) is there and does nothing. Keeping
  *  its meta, it still takes its options. */
 export const idle = (rule) => ({ meta: rule?.meta ?? { type: "suggestion", schema: [] }, create: () => ({}) });

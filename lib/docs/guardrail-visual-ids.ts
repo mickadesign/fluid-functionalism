@@ -19,6 +19,19 @@ export const GUARDRAIL_VISUAL_IDS = [
   "ff/key-cap",
   "ff/one-hover",
   "ff/one-icon-set",
+  "ff/spacing-scale",
+  "ff/gap-not-margins",
+  "ff/no-negative-margins",
+  "ff/no-spacers",
+  "ff/current-page",
+  "ff/real-links",
+  "ff/no-page-reload",
+  "ff/real-back",
+  "ff/named-menus",
+  "ff/skeletons",
+  "ff/button-loading",
+  "ff/image-size",
+  "ff/icon-imports",
 ] as const;
 
 export type GuardrailVisualId = (typeof GUARDRAIL_VISUAL_IDS)[number];

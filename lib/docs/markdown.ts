@@ -34,7 +34,7 @@ import {
   plainDescription,
 } from "@/lib/docs/install-brief";
 import { DEFAULT_SLUG } from "@/lib/starter/settings";
-import { GUARDRAIL_COUNT, GUARDRAILS_NEXT, GUARDRAILS_OFF, GUARDRAILS_WHY, OPEN_SOURCE_GROUPS, OUR_GROUPS, OUR_RULES, OUTTRUE_URL, PROJECT_ONLY_COUNT, guardrailNumber, guardrailUrl, type Guardrail } from "@/lib/docs/guardrails";
+import { GUARDRAIL_COUNT, GUARDRAILS_NEXT, GUARDRAILS_OFF, GUARDRAILS_WHY, OPEN_SOURCE_GROUPS, OUR_GROUPS, OUR_RULES, OUTTRUE_URL, SHOULDS, SHOULDS_INTRO, PROJECT_ONLY_COUNT, guardrailNumber, guardrailUrl, type Guardrail } from "@/lib/docs/guardrails";
 import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
 
 const REPO = "https://github.com/mickadesign/fluid-functionalism";
@@ -208,7 +208,7 @@ function guardrailsMarkdown(entry: DocEntry): string {
     "",
     GUARDRAILS_WHY.join("\n\n"),
     "",
-    `${GUARDRAIL_COUNT} lint rules, ${PROJECT_ONLY_COUNT} of them for your project only: ${OUR_RULES.length} of our own first, then the open source ones. Each is a do or a don't, the rule that enforces it, and why. The outtrue rules are by Jakub Krehel: ${OUTTRUE_URL}. Rules marked (shipped) check the components themselves; rules marked (installs) come with @fluid/guardrails and check your code. Live page: ${SITE}/docs/guardrails`,
+    `${GUARDRAIL_COUNT} lint rules, ${PROJECT_ONLY_COUNT} of them for your project only: ${OUR_RULES.length} of our own first, then the open source ones. "Always" marks our own: a linter checks each one. Each comes with the rule that enforces it, and why. The outtrue rules are by Jakub Krehel: ${OUTTRUE_URL}. Rules marked (shipped) check the components themselves; rules marked (installs) come with @fluid/guardrails and check your code. Live page: ${SITE}/docs/guardrails`,
     "",
   ];
   lines.push(
@@ -236,6 +236,7 @@ function guardrailsMarkdown(entry: DocEntry): string {
     lines.push(`**${part.title}.**${part.intro ? ` ${part.intro}` : ""}`, "");
     for (const rule of part.rules) lines.push(...guardrailBlock(rule));
   }
+  lines.push("## What a page should do", "", SHOULDS_INTRO, "", ...SHOULDS.map((line) => `- ${line}`), "", `The skill: ${SITE}/docs/skill`, "");
   lines.push("## Other", "", "**Coming next.** Rules the code doesn't pass yet. Each goes on once it does.", "");
   for (const rule of GUARDRAILS_NEXT) lines.push(...guardrailBlock(rule));
   lines.push("", "**Turned off.** Rules we tried and don't use.", "");

@@ -51,7 +51,7 @@ function Side({ mark, caption, label, children }: { mark: string; caption: strin
 
 function Frame({ children }: { children: ReactNode }) {
   const shape = useShape();
-  return <div className={cn("overflow-hidden border border-border/60 px-5 pt-7 pb-4", shape.container)}>{children}</div>;
+  return <div className={cn("overflow-hidden border border-border/60 px-5 pt-6 pb-4", shape.container)}>{children}</div>;
 }
 
 function Pair({ labels, dont, children }: { labels: Labels; dont: ReactNode; /** The do. */ children: ReactNode }) {
@@ -303,7 +303,7 @@ const stateFills: Drawing = {
   Do: () => <HoveredRows fill={(dark) => (dark ? "rgb(255 255 255 / 0.1)" : "rgb(0 0 0 / 0.06)")} />,
 };
 
-// ── Links and forms ──────────────────────────────────────
+// ── Forms and dialogs ──────────────────────────────────────
 
 /** A phone's screen with a focused field. Zoomed, the form runs off it. */
 function Phone({ zoomed }: { zoomed?: boolean }) {
@@ -626,6 +626,402 @@ const iconSet: Drawing = {
   Do: () => <Toolbar />,
 };
 
+// ── Spacing ──────────────────────────────────────────────
+
+const SHARE_ROWS = [["Ada Moreau", "Owner"], ["Sam Okafor", "Can edit"], ["Lin Chen", "Can view"]] as const;
+
+/** The distance between 2 rows, filled and measured like in Figma. */
+function Measured({ px, off }: { px: number; off?: boolean }) {
+  return (
+    <span className="flex items-center justify-end" style={{ height: px, background: `color-mix(in oklab, ${off ? "#F43F5E" : ACCENT} 16%, transparent)` }}>
+      <span className="pr-1 text-foreground tabular-nums" style={{ fontSize: 10, lineHeight: 1 }}>{px}</span>
+    </span>
+  );
+}
+
+function MeasuredRows({ gaps, off }: { gaps: [number, number, number]; off?: boolean }) {
+  return (
+    <Panel className="flex flex-col">
+      <span className="text-site-subtitle text-foreground" style={semibold}>Members</span>
+      {SHARE_ROWS.map(([name, role], i) => (
+        <span key={name} className="flex flex-col">
+          <Measured px={gaps[i]} off={off} />
+          <span className="flex justify-between text-site-body text-foreground">
+            {name}
+            <span className="text-muted-foreground">{role}</span>
+          </span>
+        </span>
+      ))}
+    </Panel>
+  );
+}
+
+const spacingScale: Drawing = {
+  dont: "a list with gaps of 17, 11 and 13 pixels",
+  do: "the same list with 12 pixels everywhere",
+  Dont: () => <MeasuredRows gaps={[17, 11, 13]} off />,
+  Do: () => <MeasuredRows gaps={[12, 12, 12]} />,
+};
+
+/** 3 rows in a dashed container: a margin under each, or 1 gap between them. */
+function GapRows({ trailing }: { trailing?: boolean }) {
+  const shape = useShape();
+  const band = (key: string, off?: boolean) => <span key={key} style={{ height: 12, background: `color-mix(in oklab, ${off ? "#F43F5E" : ACCENT} 16%, transparent)` }} />;
+  return (
+    <div className={cn("w-full max-w-[220px] border border-dashed border-border p-3", shape.container)}>
+      <div className="flex flex-col">
+        {SHARE_ROWS.map(([name], i) => [
+          <span key={name} className={cn("flex h-8 items-center bg-hover px-3 text-site-body text-foreground", shape.bg)}>{name}</span>,
+          i < 2 ? band(`${name} gap`) : trailing ? band(`${name} gap`, true) : null,
+        ])}
+      </div>
+    </div>
+  );
+}
+
+const containerGap: Drawing = {
+  dont: "a list with a margin under each row, so the last one leaves extra space at the bottom",
+  do: "the same list with gaps between the rows only, and even space all around",
+  Dont: () => <GapRows trailing />,
+  Do: () => <GapRows />,
+};
+
+/** A photo over a long title: pulled up, the 2nd line lands on the photo. */
+function Cover({ pulled }: { pulled?: boolean }) {
+  const shape = useShape();
+  return (
+    <div className="flex h-[156px] w-full max-w-[200px] flex-col">
+      <span className={cn("block h-20 w-full", shape.container)} style={{ background: `linear-gradient(135deg, ${ACCENT}, color-mix(in oklab, ${ACCENT} 40%, white))` }} />
+      <div className="relative flex flex-col px-2" style={{ marginTop: pulled ? -34 : 12 }}>
+        <span className="text-site-subtitle text-foreground" style={semibold}>A weekend walk along the Lisbon coast</span>
+        <span className="text-site-body text-muted-foreground">6 min read</span>
+      </div>
+    </div>
+  );
+}
+
+const pulledUp: Drawing = {
+  dont: "a title pulled up over the photo above it, hard to read",
+  do: "the same title under the photo, with room between them",
+  Dont: () => <Cover pulled />,
+  Do: () => <Cover />,
+};
+
+/** 2 blocks with empty boxes between them, or with 1 gap. */
+function Blocks({ spacers }: { spacers?: boolean }) {
+  const shape = useShape();
+  const block = (label: string) => <span className={cn("flex h-9 items-center bg-hover px-3 text-site-body text-foreground", shape.bg)}>{label}</span>;
+  return (
+    <div className="flex w-full max-w-[200px] flex-col">
+      {block("Profile")}
+      {spacers ? (
+        [0, 1].map((i) => (
+          <span key={i} className="flex h-5 items-center justify-center border border-dashed text-muted-foreground" style={{ borderColor: "#F43F5E", fontSize: 10, lineHeight: 1 }}>empty box</span>
+        ))
+      ) : (
+        <span className="flex h-10 items-center justify-center text-foreground tabular-nums" style={{ background: `color-mix(in oklab, ${ACCENT} 16%, transparent)`, fontSize: 10, lineHeight: 1 }}>gap 40</span>
+      )}
+      {block("Billing")}
+    </div>
+  );
+}
+
+const noSpacers: Drawing = {
+  dont: "2 sections held apart by 2 empty boxes",
+  do: "the same 2 sections with a gap of 40 pixels",
+  Dont: () => <Blocks spacers />,
+  Do: () => <Blocks />,
+};
+
+// ── Navigation ───────────────────────────────────────────
+
+const PAGES = ["Overview", "Members", "Billing", "Security"];
+
+function AppMenu({ current }: { current?: string }) {
+  const shape = useShape();
+  return (
+    <Panel className="flex gap-4 p-2">
+      <div className="flex w-24 shrink-0 flex-col gap-0.5">
+        {PAGES.map((page) => (
+          <span
+            key={page}
+            className={cn("flex h-7 items-center px-2 text-site-body", page === current ? "bg-active text-foreground" : "text-muted-foreground", shape.bg)}
+            style={page === current ? semibold : undefined}
+          >
+            {page}
+          </span>
+        ))}
+      </div>
+      <Lines className="pt-2" />
+    </Panel>
+  );
+}
+
+/** Text too small to read, for the part of a page that isn't the point. */
+function Lines({ className }: { className?: string }) {
+  return (
+    <span className={cn("flex min-w-0 flex-1 flex-col gap-2", className)}>
+      {["75%", "100%", "90%", "60%"].map((width) => (
+        <span key={width} className="block h-1.5 rounded-full bg-hover" style={{ width }} />
+      ))}
+    </span>
+  );
+}
+
+const currentPage: Drawing = {
+  dont: "a menu with 4 pages that all look the same",
+  do: "the same menu with Billing marked as the current page",
+  Dont: () => <AppMenu />,
+  Do: () => <AppMenu current="Billing" />,
+};
+
+/** A window with its address bar, for what happens to the page. */
+function Window({ address, children }: { address: string; children: ReactNode }) {
+  const shape = useShape();
+  return (
+    <div className={cn("flex h-[136px] w-full max-w-[220px] flex-col overflow-hidden border border-border bg-background", shape.container)}>
+      <span className="flex h-8 shrink-0 items-center gap-2 border-b border-border px-3">
+        <span className="flex gap-1">
+          {[0, 1, 2].map((i) => <span key={i} className="size-1.5 rounded-full bg-active" />)}
+        </span>
+        <span className="truncate text-site-caption text-muted-foreground">{address}</span>
+      </span>
+      {children}
+    </div>
+  );
+}
+
+const realLinks: Drawing = {
+  dont: "a Privacy link that leaves you on the same page, with # in the address",
+  do: "the same link opening the privacy page",
+  Dont: () => (
+    <Window address="acme.com/#">
+      <span className="flex flex-1 flex-col justify-between p-3">
+        <Lines className="flex-none" />
+        <span className="flex gap-3 text-site-caption text-muted-foreground">
+          <span className="text-foreground underline underline-offset-4">Privacy</span>
+          <span>Terms</span>
+        </span>
+      </span>
+    </Window>
+  ),
+  Do: () => (
+    <Window address="acme.com/privacy">
+      <span className="flex flex-1 flex-col gap-3 p-3">
+        <span className="text-site-subtitle text-foreground" style={semibold}>Privacy</span>
+        <Lines />
+      </span>
+    </Window>
+  ),
+};
+
+const noReload: Drawing = {
+  dont: "a blank window while the next page loads",
+  do: "the same window with its menu still there and the next page already in",
+  Dont: () => (
+    <Window address="acme.com/pricing">
+      <span className="h-0.5 w-1/3" style={{ background: ACCENT }} />
+      <span className="flex-1" style={{ background: "#FFFFFF" }} />
+    </Window>
+  ),
+  Do: () => (
+    <Window address="acme.com/pricing">
+      <span className="flex flex-1 gap-3 p-3">
+        <span className="flex w-14 shrink-0 flex-col gap-1.5 text-site-caption text-muted-foreground">
+          <span>Home</span>
+          <span className="text-foreground" style={semibold}>Pricing</span>
+          <span>Docs</span>
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-3">
+          <span className="text-site-subtitle text-foreground" style={semibold}>Pricing</span>
+          <Lines />
+        </span>
+      </span>
+    </Window>
+  ),
+};
+
+/** Where Back leads someone who came from a search. */
+function BackTo({ label, to, away }: { label: string; to: string; away?: boolean }) {
+  const shape = useShape();
+  const { "arrow-left": Left, search: Search, file: File } = useIcons();
+  const Place = away ? Search : File;
+  return (
+    <div className="flex w-full max-w-[220px] flex-col gap-2">
+      <Panel className="flex flex-col gap-3">
+        <span className="flex items-center gap-1.5 text-site-body text-muted-foreground">
+          <Left size={14} strokeWidth={1.5} />
+          {label}
+        </span>
+        <span className="text-site-subtitle text-foreground" style={semibold}>Invoice 204</span>
+      </Panel>
+      <span className="self-center text-site-caption text-muted-foreground">goes to</span>
+      <span className={cn("flex h-9 items-center gap-2 bg-hover px-3 text-site-body text-foreground", shape.bg)}>
+        <Place size={16} strokeWidth={1.5} className="shrink-0" />
+        {to}
+      </span>
+    </div>
+  );
+}
+
+const realBack: Drawing = {
+  dont: "a Back link on an invoice that returns to a search engine",
+  do: "a link to Invoices, the page above this one",
+  Dont: () => <BackTo label="Back" to="Search results" away />,
+  Do: () => <BackTo label="Invoices" to="All invoices" />,
+};
+
+/** What a screen reader lists when someone asks for the page's menus. */
+function MenuList({ names }: { names: string[] }) {
+  const shape = useShape();
+  const Menu = useIcons().menu;
+  return (
+    <Panel className="flex flex-col gap-2 p-3">
+      <span className="px-2 text-site-caption text-muted-foreground">Menus on this page</span>
+      <span className="flex flex-col">
+        {names.map((name, i) => (
+          <span key={i} className={cn("flex h-8 items-center gap-2 px-2 text-site-body text-foreground", i === 0 && "bg-hover", shape.bg)}>
+            <Menu size={14} strokeWidth={1.5} className="shrink-0 text-muted-foreground" />
+            {name}
+          </span>
+        ))}
+      </span>
+    </Panel>
+  );
+}
+
+const namedMenus: Drawing = {
+  dont: "a screen reader’s list of 3 menus, all called navigation",
+  do: "the same list with Main, Settings and On this page",
+  Dont: () => <MenuList names={["navigation", "navigation", "navigation"]} />,
+  Do: () => <MenuList names={["Main", "Settings", "On this page"]} />,
+};
+
+// ── Loading and speed ────────────────────────────────────
+
+/** A spinner, stopped: the page's drawings don't move. */
+function Spinning({ size }: { size: number }) {
+  return (
+    <span
+      className="block shrink-0 rounded-full"
+      style={{ width: size, height: size, border: "1.5px solid color-mix(in oklab, currentColor 25%, transparent)", borderTopColor: "currentColor" }}
+    />
+  );
+}
+
+const skeletons: Drawing = {
+  dont: "an empty card with a spinner in the middle",
+  do: "the same card with gray shapes where 3 people will appear",
+  Dont: () => (
+    <Panel className="flex h-[136px] items-center justify-center text-muted-foreground">
+      <Spinning size={20} />
+    </Panel>
+  ),
+  Do: () => (
+    <Panel className="flex h-[136px] flex-col justify-between">
+      {["60%", "45%", "52%"].map((width) => (
+        <span key={width} className="flex items-center gap-3">
+          <span className="size-6 shrink-0 rounded-full bg-hover" />
+          <span className="flex flex-1 flex-col gap-1.5">
+            <span className="block h-2 rounded-full bg-hover" style={{ width }} />
+            <span className="block h-2 rounded-full bg-hover" style={{ width: "80%" }} />
+          </span>
+        </span>
+      ))}
+    </Panel>
+  ),
+};
+
+/** A button before and while it saves. */
+function SaveStates({ children }: { children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-[auto_auto] items-center gap-x-4 gap-y-3 text-site-caption text-muted-foreground">
+      Before
+      <span className="flex"><Button variant="primary">Save changes</Button></span>
+      Saving
+      <span className="flex">{children}</span>
+    </div>
+  );
+}
+
+function PushedLabel() {
+  const shape = useShape();
+  return (
+    <span className={cn("flex h-9 items-center gap-2 bg-foreground px-4 text-site-body text-background", shape.button)}>
+      <Spinning size={14} />
+      Save changes
+    </span>
+  );
+}
+
+const buttonLoading: Drawing = {
+  dont: "a button that gets wider when a spinner is added beside its label",
+  do: "the same button loading at the same width",
+  Dont: () => <SaveStates><PushedLabel /></SaveStates>,
+  Do: () => <SaveStates><Button variant="primary" loading>Save changes</Button></SaveStates>,
+};
+
+/** The same post before and after its photo loads. */
+function Post({ photo, held }: { photo?: boolean; held?: boolean }) {
+  const shape = useShape();
+  const ImageIcon = useIcons().image;
+  return (
+    <div className={cn("flex h-[136px] flex-1 flex-col gap-2 overflow-hidden border border-border bg-background p-2", shape.container)}>
+      {(photo || held) && (
+        <span
+          className={cn("flex h-16 shrink-0 items-center justify-center text-muted-foreground", !photo && "bg-hover", shape.bg)}
+          style={photo ? { background: `linear-gradient(135deg, ${ACCENT}, color-mix(in oklab, ${ACCENT} 40%, white))` } : undefined}
+        >
+          {!photo && <ImageIcon size={16} strokeWidth={1.5} />}
+        </span>
+      )}
+      <span className="text-site-body text-foreground" style={semibold}>Lisbon</span>
+      <Lines className="flex-none" />
+    </div>
+  );
+}
+
+const imageSize: Drawing = {
+  dont: "a post whose title is pushed down when its photo loads",
+  do: "the same post with a place kept for the photo, so the title stays put",
+  Dont: () => <div className="flex w-full max-w-[240px] gap-3"><Post /><Post photo /></div>,
+  Do: () => <div className="flex w-full max-w-[240px] gap-3"><Post held /><Post held photo /></div>,
+};
+
+const ICON_WALL = [
+  "home", "search", "bell", "settings", "star", "heart", "mail", "lock", "users", "calendar", "folder", "file",
+  "image", "link", "tag", "filter", "globe", "clock", "play", "pause", "sun", "moon", "rocket", "shield",
+] as const;
+const ICONS_USED: readonly string[] = ["home", "search", "bell"];
+
+/** What the page downloads, with the 3 icons it shows in full color. */
+function Download({ names, total }: { names: readonly (typeof ICON_WALL)[number][]; total: string }) {
+  const icons = useIcons();
+  return (
+    <div className="flex w-full max-w-[220px] flex-col items-center gap-3">
+      <span className="flex min-h-[88px] flex-wrap content-center justify-center gap-3">
+        {names.map((name) => {
+          const Icon = icons[name];
+          const used = ICONS_USED.includes(name);
+          return (
+            <span key={name} className={used ? "text-foreground" : "text-muted-foreground"} style={used ? undefined : { opacity: 0.4 }}>
+              <Icon size={16} strokeWidth={1.5} />
+            </span>
+          );
+        })}
+      </span>
+      <span className="text-site-caption text-muted-foreground">{total}</span>
+    </div>
+  );
+}
+
+const iconImports: Drawing = {
+  dont: "a wall of icons loaded for a page that shows 3 of them",
+  do: "only the 3 icons the page shows",
+  Dont: () => <Download names={ICON_WALL} total="Uses 3, loads the whole set" />,
+  Do: () => <Download names={["home", "search", "bell"]} total="Uses 3, loads 3" />,
+};
+
 const drawn = ({ Dont, Do, ...labels }: Drawing) =>
   function RuleDrawing() {
     return (
@@ -652,4 +1048,17 @@ export const GUARDRAIL_VISUALS: Record<GuardrailVisualId, ComponentType> = {
   "ff/key-cap": drawn(keyCap),
   "ff/one-hover": HoverExample,
   "ff/one-icon-set": drawn(iconSet),
+  "ff/spacing-scale": drawn(spacingScale),
+  "ff/gap-not-margins": drawn(containerGap),
+  "ff/no-negative-margins": drawn(pulledUp),
+  "ff/no-spacers": drawn(noSpacers),
+  "ff/current-page": drawn(currentPage),
+  "ff/real-links": drawn(realLinks),
+  "ff/no-page-reload": drawn(noReload),
+  "ff/real-back": drawn(realBack),
+  "ff/named-menus": drawn(namedMenus),
+  "ff/skeletons": drawn(skeletons),
+  "ff/button-loading": drawn(buttonLoading),
+  "ff/image-size": drawn(imageSize),
+  "ff/icon-imports": drawn(iconImports),
 };

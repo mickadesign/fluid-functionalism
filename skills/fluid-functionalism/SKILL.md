@@ -306,6 +306,18 @@ system:
 - **No browser pickers.** `Select`, not `<select>`; `DatePicker`, not
   `type="date"`. Where the phone's own picker is the better choice, keep it
   and say why.
+- **Spacing comes from 1 scale:** 2, 4, 6, 8, 10, 12, 14, 16, 20, 24, 32, 40,
+  48, 64, 80, 96px. The container sets it with `gap`: no `space-y-*`, no margin
+  on each item, no empty box or `<br /><br />` as a spacer. A negative margin
+  only lines up an edge (12px at most) or undoes its own padding (`-mx-4 px-4`).
+- **Menus say where you are.** The link to the current page has
+  `aria-current="page"` (`isActive` on `SidebarMenuButton`; `NavItem` sets it),
+  and every `<nav>` has an `aria-label`. Links have a real address, never `#`;
+  your own pages go through the router's `Link`, never `window.location`; Back
+  links to the page above, never `history.back()`.
+- **Loading keeps the page still.** `Skeleton` in the shape of the content, not
+  a spinner or "Loading…"; `loading` on `Button`, not a spinner inside it; a
+  size on every `<img>`; icons imported by name, never `import * as`.
 - **Other websites open in a new tab.** `target="_blank"` with
   `rel="noopener noreferrer"`, or `external` on a `Card` or `BannerAction`.
   Your own pages stay in the same tab.
@@ -392,6 +404,25 @@ system:
   radii, fonts) apply as they are; don't invent parallel tokens. Icons are
   Lucide by default; swap libraries app-wide via `IconProvider` from
   `@/lib/icon-context`, not by editing installed components.
+
+## What a page should do
+
+The rules above always hold, and the guardrails check most of them. These
+depend on the page, so no linter can: weigh each one, and say why when you go
+another way.
+
+- **1 main button.** A view should have 1 `primary` button, the thing most
+  people came to do. The rest are `secondary`, `tertiary` or `ghost`.
+- **Closeness shows what belongs together.** The space around a group should be
+  at least twice the space inside it: 8px between a label and its field, 24px
+  to the next field.
+- **Short menus.** Past 7 links or so, a menu should be grouped under headings,
+  or its rarest pages moved to settings.
+- **No flicker on short waits.** A wait under about 160ms should show nothing
+  (`reveal-swap` already holds its skeleton back that long). A wait of several
+  seconds should say what is happening.
+- **A way back from every page.** A page 2 levels deep or more should have a
+  `Breadcrumb`, or a link to the page above it.
 
 ## The last 1%: where the deep craft lives
 

@@ -496,8 +496,8 @@ function appSidebarFile(p: SidebarPreset): string {
       l.push(`                        <SidebarMenuSubItem key={child.label}>`);
       l.push(
         p.l2Icon
-          ? `                          <SidebarMenuSubButton icon={icons[child.icon]} href="#">`
-          : `                          <SidebarMenuSubButton href="#">`
+          ? `                          <SidebarMenuSubButton icon={icons[child.icon]} href="/">`
+          : `                          <SidebarMenuSubButton href="/">`
       );
       l.push(`                            {child.label}`);
       l.push(`                          </SidebarMenuSubButton>`);
@@ -596,7 +596,7 @@ function calloutLines(p: SidebarPreset): string[] {
   const l: string[] = [];
   const cardClass = (ind: string, stacked = false) => [
     `${ind}  // Where the callout leads: the whole card is the link.`,
-    `${ind}  href="#"`,
+    `${ind}  href="/"`,
     stacked ? `${ind}  label={\`\${c.title}: \${c.desc}\`}` : `${ind}  label="Aurora 2 is here: longer context, faster agents"`,
     // The icon row drops the card's 60px floor and tightens its inset:
     // there is one line of text beside the icon, nothing to give room to.

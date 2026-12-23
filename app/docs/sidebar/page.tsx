@@ -117,7 +117,7 @@ const nestingCode = `const [open, setOpen] = useState<string | null>("Agents");
     {agents.map((agent) => (
       <SidebarMenuSubItem key={agent.label}>
         <SidebarMenuSubButton
-          href="#"
+          href="/"
           icon={agent.icon}
           isActive={agent.label === current}
         >
@@ -435,7 +435,7 @@ function DemoMenu({ nested = true }: { nested?: boolean }) {
                 {item.children.map((child) => (
                   <SidebarMenuSubItem key={child.label}>
                     <SidebarMenuSubButton
-                      href="#"
+                      href="/"
                       isActive={child.label === current}
                       onClick={(event) => {
                         event.preventDefault();
@@ -1353,7 +1353,7 @@ function NestingPreview() {
           {branch.children.map((child) => (
             <SidebarMenuSubItem key={child.label}>
               <SidebarMenuSubButton
-                href="#"
+                href="/"
                 icon={icons[child.icon]}
                 isActive={child.label === current}
                 onClick={(event) => {

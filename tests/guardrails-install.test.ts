@@ -204,6 +204,89 @@ const CASES: Record<string, { bad: string[]; good: string[] }> = {
       '<input className="text-[16px]" />',
     ],
   },
+  "ff/spacing-scale": {
+    bad: ['<div className="gap-7" />', '<div className="p-[13px]" />', '<div className={cn("sm:mt-9", x)} />', '<div className="px-[1.1rem]" />', '<div className="py-1.25" />'],
+    good: [
+      '<div className="gap-2.5 p-3.5 py-5 mt-auto mb-0" />',
+      '<div className="gap-10 py-28 p-[14px] mt-px" />',
+      '<input className="pl-9 pr-[54px] text-[16px]" />',
+      '<div className="py-[calc(0.5rem-1px)] p-(--inset)" />',
+      '<div className="top-[13px] h-7 w-[13px]" />',
+    ],
+  },
+  "ff/gap-not-margins": {
+    bad: ['<div className="space-y-4" />', '<div className="flex -space-x-2 sm:space-x-3" />', '<ul>{xs.map((x) => <li key={x} className="mb-3" />)}</ul>'],
+    good: ['<div className="flex flex-col gap-4" />', '<ul>{xs.map((x) => <li key={x} className="p-2 ml-auto" />)}</ul>', '<p className="mt-2" />'],
+  },
+  "ff/no-negative-margins": {
+    bad: ['<div className="-mt-8" />', '<div className="sm:-ml-[22px]" />', '<div className="-mx-6 px-4" />'],
+    good: ['<div className="-mx-3 -mt-px -ml-[5px]" />', '<div className="-mx-6 flex px-6" />', '<div className="pt-[0.25em] -mt-[0.25em]" />', '<div className="mt-8" />'],
+  },
+  "ff/no-spacers": {
+    bad: ['<div className="h-8" />', '<div className="h-4 w-full"></div>', "<p>One<br /><br />Two</p>", "<p>One<br />\n<br />Two</p>"],
+    good: ['<div className="h-px bg-border" />', '<div className="h-8" ref={ref} />', '<div className="h-8">Text</div>', "<p>One<br />Two</p>"],
+  },
+  "ff/current-page": {
+    bad: [
+      '<nav aria-label="Main">{xs.map((x) => <a key={x} href={x}>{x}</a>)}</nav>',
+      '<nav aria-label="Main"><ul>{xs.map((x) => <li key={x}><Link href={x}>{x}</Link></li>)}</ul></nav>',
+      "<SidebarMenu>{xs.map((x) => <SidebarMenuItem key={x}><SidebarMenuButton href={x}>{x}</SidebarMenuButton></SidebarMenuItem>)}</SidebarMenu>",
+    ],
+    good: [
+      '<nav aria-label="Main">{xs.map((x) => <a key={x} href={x} aria-current={x === path ? "page" : undefined}>{x}</a>)}</nav>',
+      '<nav aria-label="Main">{xs.map((x) => <NavItem key={x} href={x} />)}</nav>',
+      '<footer><nav aria-label="Legal">{xs.map((x) => <a key={x} href={x}>{x}</a>)}</nav></footer>',
+      "<SidebarMenu>{xs.map((x) => <SidebarMenuItem key={x}><SidebarMenuButton href={x} isActive={x === path}>{x}</SidebarMenuButton></SidebarMenuItem>)}</SidebarMenu>",
+    ],
+  },
+  "ff/real-links": {
+    bad: ['<a href="#">Privacy</a>', '<Link href="">Privacy</Link>', '<a href={"#"}>Privacy</a>', '<a href="javascript:void(0)">Privacy</a>'],
+    good: ['<a href="#pricing">Pricing</a>', '<Link href="/privacy">Privacy</Link>', "<a href={`#${id}`}>Privacy</a>"],
+  },
+  "ff/no-page-reload": {
+    bad: [
+      '<a href="/pricing">Pricing</a>',
+      "<a href={`/posts/${id}`}>Post</a>",
+      '<Button onClick={() => { window.location.href = "/login"; }} />',
+      '<Button onClick={() => location.assign("/login")} />',
+    ],
+    good: [
+      '<Link href="/pricing">Pricing</Link>',
+      '<a href="/terms.pdf">Terms</a>',
+      '<a href="/api/export">Export</a>',
+      '<a href="/pricing" target="_blank" rel="noopener">Pricing</a>',
+      "<Button onClick={() => location.reload()} />",
+      '<Button onClick={() => { window.location.href = checkoutUrl; }} />',
+    ],
+  },
+  "ff/real-back": {
+    bad: ["<Button onClick={() => router.back()}>Back</Button>", "<Button onClick={() => window.history.back()}>Back</Button>", "<Button onClick={() => navigate(-1)}>Back</Button>"],
+    good: ['<Link href="/invoices">Invoices</Link>', '<Button onClick={() => navigate("/invoices")} />', "<Button onClick={() => carousel.back()} />"],
+  },
+  "ff/named-menus": {
+    bad: ["<nav />", '<nav className="p-2"><NavItem /></nav>'],
+    good: ['<nav aria-label="Main" />', "<nav aria-labelledby={id} />", "<nav {...props} />"],
+  },
+  "ff/skeletons": {
+    bad: ['<Loader className="animate-spin" />', "<Spinner />", "<p>Loading…</p>", "<div>Loading invoices...</div>"],
+    good: ['<Skeleton className="h-9 bg-hover" />', "<p>Loading dock, door 4</p>", '<span className="sr-only">Loading…</span>', "<Button loading>Loading</Button>"],
+  },
+  "ff/button-loading": {
+    bad: ['<Button><Loader className="animate-spin" /> Save</Button>', "<Button>{saving ? <Spinner /> : null} Save</Button>"],
+    good: ["<Button loading={saving}>Save</Button>", "<Button><Check /> Save</Button>"],
+  },
+  "ff/image-size": {
+    bad: ['<img src="/a.png" alt="" />', '<img src="/a.png" alt="" className="w-full rounded-full" />'],
+    good: [
+      '<img src="/a.png" alt="" width={20} height={20} />',
+      '<img src="/a.png" alt="" className="aspect-video w-full" />',
+      '<img src="/a.png" alt="" className={cn("size-10", x)} />',
+      "<img {...props} />",
+      '<Image src={photo} alt="" />',
+    ],
+  },
+  // Reads imports: its own test is below.
+  "ff/icon-imports": { bad: [], good: ["<i />"] },
 };
 
 describe("the installed guardrails", () => {
@@ -220,6 +303,7 @@ describe("the installed guardrails", () => {
     const snippets = [
       ...Object.values(CASES).flatMap(({ bad, good }) => [...bad, ...good]).map((jsx) => `export default () => ${jsx};`),
       'import { motion } from "framer-motion";\nexport default motion;',
+      'import * as Icons from "lucide-react";\nexport default Icons;',
       // A few of outtrue's, one per way it reads code.
       'export default () => <Button size="icon"><Pencil /></Button>;',
       'export default () => <a className="outline-none" href="/a">Learn more</a>;',
@@ -256,6 +340,13 @@ describe("the installed guardrails", () => {
     expect(await ids('import { motion } from "framer-motion";')).toContain("ff/one-motion");
     expect(await ids('import * as m from "framer-motion/client";')).toContain("ff/one-motion");
     expect(await ids('import { motion } from "motion/react";')).toEqual([]);
+  });
+
+  it("ff/icon-imports reads imports, not JSX", async () => {
+    for (const code of ['import * as Icons from "lucide-react";', 'import { icons } from "lucide-react";', 'import * as T from "@tabler/icons-react";']) {
+      expect(await ids(code), code).toContain("ff/icon-imports");
+    }
+    expect(await ids('import { Check } from "lucide-react";\nimport * as React from "react";')).not.toContain("ff/icon-imports");
   });
 
   it("runs every rule it names, with no typo in an outtrue id", () => {

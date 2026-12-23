@@ -50,8 +50,19 @@ export interface GuardrailPart {
 export const GUARDRAILS_WHY = [
   "Design systems used to keep their dos and don’ts on documentation pages, which only work when someone reads and remembers them. Here, each one is checked for you, by a tool called a linter.",
   "A linter is like a spell checker for code. It reads what’s written, points at the line that breaks a rule, and says how to fix it. It runs in the editor as you type or as a check before changes ship, and an AI agent can run it to correct its own work.",
-  "It only sees the code, so it catches a font size that’s off the scale, not a layout that looks wrong. That call stays yours.",
+  "Each one starts with “Always”, because it’s true on every page and a linter can check it. It only sees the code, so it catches a font size that’s off the scale, not a layout that looks wrong. What a page should do is advice, and it lives in the skill your agent reads.",
 ];
+
+/** Advice a linter can't check, for the end of the page. The skill's SKILL.md
+ *  ("What a page should do") carries the same list with the detail. */
+export const SHOULDS = [
+  "A page should have 1 main button, so people know what to do next.",
+  "Related things should sit closer together than unrelated ones.",
+  "A menu should stay short: past 7 links or so, group them.",
+  "A wait too short to notice should show nothing at all.",
+];
+export const SHOULDS_INTRO =
+  "Guardrails are for what’s always true. The rest depends on the page, so your agent weighs it case by case. The Fluid Functionalism skill teaches it how:";
 
 /** Every rule id that @fluid/guardrails installs. */
 const INSTALLS = new Set([
@@ -254,20 +265,38 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
     ],
   },
   {
-    title: "Links and forms",
-    icon: "link",
-    intro: "Let people follow links and fill in forms without surprises, on any device.",
+    title: "Navigation",
+    icon: "navigation",
+    intro: "Let people always know where they are, and how to get back.",
+    rules: [
+      ff("ff/current-page"),
+      ff("ff/real-links"),
+      ff("ff/no-page-reload"),
+      ff("ff/real-back"),
+      ff("ff/external-new-tab"),
+      ff("ff/named-menus"),
+      o("link-for-navigation", "Use a link to go somewhere", "People can open a link in a new tab, copy it, or see where it leads. A button does none of that."),
+    ],
+  },
+  {
+    title: "Forms and dialogs",
+    icon: "pencil",
+    intro: "Let people fill in forms and answer questions without surprises, on any device.",
     rules: [
       ff("ff/touch-fields"),
       ff("ff/no-browser-popups"),
-      ff("ff/external-new-tab"),
-      o("link-for-navigation", "Use a link to go somewhere", "People can open a link in a new tab, copy it, or see where it leads. A button does none of that."),
       o("no-link-in-button-part", "Close buttons are real buttons", "A close button built as a link stops answering the keyboard the way people expect."),
       o("no-disabled-submit", "Keep the submit button clickable", "Pressing it can show what’s missing. A grayed-out button leaves people guessing."),
       o("input-autocomplete", "Let browsers fill in the form", "When a field says it holds an email, a password or a phone number, saved details fill in with a tap."),
       o("no-number-input-for-codes", "Codes are text, not numbers", "A number field drops the first 0 of a postcode or a one-time code."),
       o("no-paste-block", "Always allow paste", "Blocking it stops password managers, and makes people retype what they already have."),
     ],
+  },
+  {
+    title: "Spacing",
+    icon: "spacing",
+    intro: "Show what belongs together, using the same few distances everywhere.",
+    rules: [ff("ff/spacing-scale"), ff("ff/gap-not-margins"), ff("ff/no-negative-margins"), ff("ff/no-spacers")],
   },
   {
     title: "Layout and surfaces",
@@ -285,7 +314,6 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
       o("concentric-border-radius", "Nested corners share a center", "The inner radius is the outer one minus the gap between them, so the 2 curves run parallel."),
       o("no-dead-variants", "No styles that can’t show", "Some styles have no effect where they’re written, like a disabled look on a link. You’d wait for a change that never comes."),
       o("no-sticky-hover", "No hover left behind after a tap", "On a phone, a hover color can stay on after you tap. It only runs where there’s a mouse."),
-      o("sized-next-image", "Load images at the size they show", "A small thumbnail shouldn’t download a full-width photo. Pages open faster, above all on phones."),
     ],
   },
   {
@@ -298,7 +326,6 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
       ff("ff/page-reveals"),
       ff("ff/no-auto-size"),
       ff("ff/one-motion"),
-      ff("ff/no-slow-selectors"),
       o("valid-transition-list", "Transitions that really run", "Misspell what should animate and the browser ignores it. The change just snaps."),
       o("transition-covers-change", "Animate everything that changes", "If the color fades but the size isn’t included, the size jumps."),
       o("no-transition-all", "Say what should animate", "“Animate everything” also moves things you didn’t plan, like a width that changes when text loads."),
@@ -311,6 +338,19 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
       o("lazy-motion-features", "Load what your animations need", "Dragging and layout animations need the full version of Motion. With the light one, they don’t run."),
       o("no-measure-on-animated", "Don’t measure what’s moving", "A box sized from its own size keeps chasing itself. Measure the content inside and animate the box around it."),
       o("no-theme-switch-transition", "Switch themes instantly", "When every color fades at once, light to dark looks slow instead of smooth."),
+    ],
+  },
+  {
+    title: "Loading and speed",
+    icon: "speed",
+    intro: "Show something right away, and keep the page still while the rest arrives.",
+    rules: [
+      ff("ff/skeletons"),
+      ff("ff/button-loading"),
+      ff("ff/image-size"),
+      ff("ff/icon-imports"),
+      ff("ff/no-slow-selectors"),
+      o("sized-next-image", "Load images at the size they show", "A small thumbnail shouldn’t download a full-width photo. Pages open faster, above all on phones."),
     ],
   },
   {

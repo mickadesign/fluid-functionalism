@@ -408,7 +408,7 @@ function BreadcrumbPreview() {
           {shown.map((label, i) => (
             <Fragment key={label}>
               <BreadcrumbItem>
-                <BreadcrumbLink href="#" onClick={stay}>{label}</BreadcrumbLink>
+                <BreadcrumbLink href="/" onClick={stay}>{label}</BreadcrumbLink>
               </BreadcrumbItem>
               {i === 0 && hidden > 0 && (
                 <BreadcrumbItem>

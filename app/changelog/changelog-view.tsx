@@ -139,6 +139,7 @@ export function ChangelogView({ releases }: { releases: ReleaseView[] }) {
                 <div aria-hidden className="pt-16">
                   {/* -ml-[22px]: back across the 24px gutter to the timeline's
                       line at 2px, so the hairline branches off it. */}
+                  {/* eslint-disable-next-line no-restricted-syntax -- the hairline has to reach the timeline, outside this column */}
                   <div className="-ml-[22px] border-t border-border" />
                 </div>
               )}

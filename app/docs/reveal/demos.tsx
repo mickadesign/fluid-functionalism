@@ -157,7 +157,7 @@ function Line({
 
 function SidebarItems() {
   return (
-    <nav className="reveal-items flex flex-col gap-0.5">
+    <nav aria-label="Workspace" className="reveal-items flex flex-col gap-0.5">
       {NAV.map((item, i) => (
         <span
           key={item.label}
@@ -481,7 +481,7 @@ function LandingPage({ className }: { className: string }) {
           <div
             aria-hidden
             className={cn(
-              "pointer-events-none mt-9 w-[calc(100%+24px)] overflow-hidden border border-border bg-background select-none sm:w-[calc(100%+48px)]",
+              "pointer-events-none mt-8 w-[calc(100%+24px)] overflow-hidden border border-border bg-background select-none sm:w-[calc(100%+48px)]",
               shape.container,
             )}
           >
