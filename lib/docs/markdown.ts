@@ -204,10 +204,6 @@ function guardrailsMarkdown(entry: DocEntry): string {
     "",
     `> ${plainDescription(entry.description)}`,
     "",
-    "## Why guardrails",
-    "",
-    GUARDRAILS_WHY.join("\n\n"),
-    "",
     `${GUARDRAIL_COUNT} lint rules, ${PROJECT_ONLY_COUNT} of them for your project only: ${OUR_RULES.length} of our own first, then the open source ones. "Always" marks our own: a linter checks each one. Each comes with the rule that enforces it, and why. The outtrue rules are by Jakub Krehel: ${OUTTRUE_URL}. Rules marked (shipped) check the components themselves; rules marked (installs) come with @fluid/guardrails and check your code. Live page: ${SITE}/docs/guardrails`,
     "",
   ];
@@ -225,6 +221,10 @@ function guardrailsMarkdown(entry: DocEntry): string {
     "```",
     "",
     PROMPT_ENTRIES.guardrails.needs!,
+    "",
+    "## Why guardrails",
+    "",
+    GUARDRAILS_WHY.join("\n\n"),
     "",
   );
   lines.push("## How it fits together", "", GUIDES_INTRO, "", ...Object.values(GUIDES).map((g) => `- **${"href" in g ? `[${g.title}](${SITE}${g.href})` : g.title}.** ${g.what} ${g.when}.`), "");
