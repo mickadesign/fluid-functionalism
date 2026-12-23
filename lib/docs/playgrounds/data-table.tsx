@@ -2,6 +2,7 @@
 
 import { demoToday } from "@/lib/demo-today";
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { spring } from "@/lib/springs";
 import {
@@ -171,6 +172,7 @@ const START_SORT = { id: "added", desc: true };
 const START_HIDDEN: Record<string, boolean> = { fluidHover: false };
 
 function buildColumns(o: {
+  onOpenDocs: (slug: string) => void;
   /** Drag handles, left of the boxes. */
   rowReorder: boolean;
   selection: boolean;
@@ -340,7 +342,7 @@ function buildColumns(o: {
               <MenuItem
                 index={0}
                 label="Open docs"
-                onSelect={() => window.location.assign(`/docs/${row.original.slug}`)}
+                onSelect={() => o.onOpenDocs(row.original.slug)}
               />
               <MenuItem
                 index={1}
@@ -880,9 +882,11 @@ export function DataTablePlayground({
     [data, state.expandable]
   );
   const icons = useIcons();
+  const router = useRouter();
   const columns = useMemo(
     () =>
       buildColumns({
+        onOpenDocs: (slug) => router.push(`/docs/${slug}`),
         rowReorder: state.rowReorder,
         selection: state.selection,
         rowActions: state.rowActions,
@@ -891,7 +895,7 @@ export function DataTablePlayground({
         editable: state.editable,
         onDelete: (row) => deleteRows([row.slug], `Deleted ${row.name}`),
       }),
-    [state.rowReorder, state.selection, state.rowActions, state.lines, state.headerIcons, state.editable, icons, deleteRows]
+    [router, state.rowReorder, state.selection, state.rowActions, state.lines, state.headerIcons, state.editable, icons, deleteRows]
   );
 
   // The chips row, shown or hidden as the reader last left it.

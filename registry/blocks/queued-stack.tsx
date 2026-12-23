@@ -207,7 +207,9 @@ export function QueuedStack({
           }}
           exit={{ opacity: 0 }}
           transition={{ ...spring.moderate, bounce: 0 }}
-          onMouseEnter={() => setStackHovered(true)}
+          // A tap also sends mouseenter, and nothing sends the leave: on touch
+          // it would hold the stack open past the Collapse button.
+          onMouseEnter={() => setStackHovered(!isTouch)}
           onMouseLeave={() => setStackHovered(false)}
         >
           {/* Recoils as a whole on enqueue (see stackBump) so a message
@@ -224,7 +226,7 @@ export function QueuedStack({
                 <Tooltip content="Collapse" side="left">
                   <Button
                     variant="ghost"
-                    size="icon-compact"
+                    size="icon"
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={(e) => {
                       e.stopPropagation();
@@ -386,7 +388,7 @@ export function QueuedStack({
                         <Tooltip content="Edit" side="top">
                           <Button
                             variant="ghost"
-                            size="icon-compact"
+                            size={isTouch ? "icon" : "icon-compact"}
                             onPointerDown={(e) => e.stopPropagation()}
                             onClick={(e) => {
                               e.stopPropagation();
@@ -400,7 +402,7 @@ export function QueuedStack({
                         <Tooltip content="Remove" side="top">
                           <Button
                             variant="ghost"
-                            size="icon-compact"
+                            size={isTouch ? "icon" : "icon-compact"}
                             onPointerDown={(e) => e.stopPropagation()}
                             onClick={(e) => {
                               e.stopPropagation();

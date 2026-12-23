@@ -15,13 +15,13 @@
 // What each rule asks for, and why: https://www.fluidfunctionalism.com/docs/guardrails
 import outtrue from "outtrue";
 import { outtrueRules } from "./checks.mjs";
-import { NEEDS_UI, files, hasUi, ignores, layoutOnly, rules, settings, ui } from "./plugin.mjs";
+import { NEEDS_UI, files, hasUi, ignores, inUi, layoutOnly, rules, settings } from "./plugin.mjs";
 
 const config = [
   {
     name: "fluid-guardrails",
     files,
-    ignores: [`${ui}/**`, ...ignores],
+    ignores: [inUi, ...ignores],
     plugins: { ff: { meta: { name: "fluid-guardrails" }, rules }, outtrue },
     settings,
     rules: {

@@ -18,6 +18,9 @@ import { COMBOBOX_DEFAULT_CODE } from "@/lib/preset/combobox-options";
 import { INPUT_MESSAGE_DEFAULT_CODE } from "@/lib/preset/input-message-options";
 import { SIDEBAR_DEFAULT_CODE } from "@/lib/preset/components";
 
+// The playgrounds render here without Next.js around them; none navigates.
+vi.mock("next/navigation", async (original) => ({ ...(await original<object>()), useRouter: () => ({ push: () => {} }) }));
+
 beforeAll(() => {
   stubBrowser();
   // One day for both sides, at noon UTC: "today" is the same date in the

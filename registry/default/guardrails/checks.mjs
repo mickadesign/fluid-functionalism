@@ -360,7 +360,13 @@ export const checks = [
     // Off in a project with no router: see plugin.mjs.
     needsRouter: true,
     // A file (/terms.pdf) and an API route are not pages.
-    selectors: value("^\\x2F(?!\\x2F|api\\x2F)(?!.*\\.[a-z0-9]{2,5}$)").flatMap((v) => [
+    // In a template, the first piece says where it goes and the last one holds
+    // the extension: `${CDN}/files` may be another site, `/files/${id}.pdf` is
+    // a file.
+    selectors: [
+      "Literal[value=/^\\x2F(?!\\x2F|api\\x2F)(?!.*\\.[a-z0-9]{2,5}$)/]",
+      "TemplateLiteral:not(:has(> TemplateElement[tail=true][value.raw=/\\.[a-z0-9]{2,5}$/])) > TemplateElement:first-child[value.raw=/^\\x2F(?!\\x2F|api\\x2F)/]",
+    ].flatMap((v) => [
       `JSXOpeningElement[name.name="a"]:not(:has(JSXAttribute[name.name=/^(target|download)$/])) > JSXAttribute[name.name="href"] ${v}`,
       `AssignmentExpression[left.property.name="href"][left.object.name="location"] > ${v}`,
       `AssignmentExpression[left.property.name="href"][left.object.property.name="location"] > ${v}`,
@@ -457,8 +463,9 @@ export const checks = [
     name: "Always draw icons with the same line",
     why: "Thin next to thick looks like 2 sets. There are 2 lines: 1.5 at rest, 2 when it’s selected or very small.",
     message: "Icons take strokeWidth 1.5, or 2 when selected, hovered or under 14px. No other value.",
+    // Charts (Recharts) take the same prop for the lines they plot.
     selectors: [
-      'JSXOpeningElement[name.name=/^[A-Z]/] > JSXAttribute[name.name="strokeWidth"] Literal[raw=/^.?[0-9.]+.?$/]:not([value=1.5]):not([value=2]):not([value="1.5"]):not([value="2"])',
+      'JSXOpeningElement[name.name=/^[A-Z]/]:not([name.name=/^(Line|Area|Bar|Radar|RadialBar|Pie|Scatter|Funnel|Cell|Sector|Curve|Dot|Rectangle|CartesianGrid|PolarGrid|Reference(Line|Area|Dot)|ErrorBar|Brush|[XYZ]Axis|Polar(Angle|Radius)Axis|Treemap|Sankey)$/]):not(:has(> JSXAttribute[name.name="dataKey"])) > JSXAttribute[name.name="strokeWidth"] Literal[raw=/^.?[0-9.]+.?$/]:not([value=1.5]):not([value=2]):not([value="1.5"]):not([value="2"])',
     ],
   },
 ];

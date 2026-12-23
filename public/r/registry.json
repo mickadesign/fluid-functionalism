@@ -2821,7 +2821,7 @@
       "title": "Guardrails",
       "description": "The system's dos and don'ts as a config for ESLint or Oxlint: its own checks (3 springs, 1 hover per list, 5 type styles, 2 text colors, token fills and focus rings), plus outtrue's rules for accessibility, forms, layout and motion. Installed components are skipped; the code you write around them is checked.",
       "devDependencies": [
-        "outtrue"
+        "outtrue@^1.1.0"
       ],
       "files": [
         {

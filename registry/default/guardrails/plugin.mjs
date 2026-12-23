@@ -3,13 +3,23 @@
 // reads components.json and the folders it names, so nothing here needs
 // setting up.
 import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 import outtrue from "outtrue";
 import { balancedHeadings, checks, oneFlavor, oneIconSet, prettyDescriptions } from "./checks.mjs";
 
+// The project is the one these files sit in, not the folder the linter runs
+// from: in a monorepo, an editor or a script often runs from the top.
+const here = dirname(fileURLToPath(import.meta.url));
+const above = (dir) => {
+  if (["package.json", "components.json"].some((file) => existsSync(join(dir, file)))) return dir;
+  return dirname(dir) === dir ? dirname(here) : above(dirname(dir));
+};
+export const root = above(dirname(here));
+
 const read = (file) => {
   try {
-    return JSON.parse(readFileSync(join(process.cwd(), file), "utf8"));
+    return JSON.parse(readFileSync(join(root, file), "utf8"));
   } catch {
     return {};
   }
@@ -49,7 +59,7 @@ if (flavor) {
   rules["one-flavor"] = rule(oneFlavor.name, other.message, [`ImportDeclaration[source.value=/${other.imports}/]`]);
 }
 
-const src = existsSync(join(process.cwd(), "src")) ? "src/" : "";
+const src = existsSync(join(root, "src")) ? "src/" : "";
 const folder = (alias, fallback) => (shadcn.aliases?.[alias] ?? fallback).replace(/^@\//, src);
 export const ui = folder("ui", "@/components/ui");
 const lib = folder("lib", "@/lib");
@@ -67,7 +77,7 @@ const ICON_PACKAGES = {
   "react-icons": "react-icons(\\x2F.*)?",
 };
 const installedSets = ["fluid", "tabler", "phosphor", "hugeicons", "untitledui"].filter((set) =>
-  existsSync(join(process.cwd(), lib, `icons-${set}.tsx`)),
+  existsSync(join(root, lib, `icons-${set}.tsx`)),
 );
 const iconSets = installedSets.length ? installedSets : [shadcn.iconLibrary ?? "lucide"];
 // The Fluid set covers the slots components use; Lucide fills in the rest.
@@ -84,7 +94,7 @@ if (allowedSets.every((set) => set === "fluid" || set in ICON_PACKAGES)) {
 
 // In a monorepo the components can live in another package. The rules that
 // compare your code with them need the files, so they stay off there.
-export const hasUi = existsSync(join(process.cwd(), ui));
+export const hasUi = existsSync(join(root, ui));
 export const NEEDS_UI = ["layout-only-classname", "no-reach-in-selectors"];
 
 const rebuilt = outtrue.rules["no-rebuilt-primitives"];
@@ -122,6 +132,9 @@ export const settings = { outtrue: { alias: { "@/": src }, ...(hasUi && { primit
 
 export const files = ["**/*.{jsx,tsx}"];
 
+/** Whether a file is in the components folder components.json names. */
+export const inUi = (file) => file.startsWith(join(root, ui) + sep);
+
 /** Installed components, and the shared files that draw what a rule points to
  *  (the one <kbd>, the one highlight). Everything else you install, like the
  *  sidebar-app block, is yours to edit, so it's checked. */
@@ -149,7 +162,8 @@ export const layoutOnly = {
 export const told = (rule) => ({
   ...rule,
   create: (context) =>
-    rule.create(
+    // oxlint.json only knows components/ui; components.json may name another.
+    inUi(context.filename) ? {} : rule.create(
       Object.create(context, {
         settings: { value: { ...context.settings, outtrue: { ...settings.outtrue, ...context.settings?.outtrue } } },
       }),

@@ -11,7 +11,7 @@ import tsParser from "@typescript-eslint/parser";
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { checks, outtrueRules, projectRules } from "@/registry/default/guardrails/checks.mjs";
 import { files as LINTED, ignores, layoutOnly } from "@/registry/default/guardrails/plugin.mjs";
 import guardrails from "@/registry/default/guardrails/index.mjs";
@@ -41,16 +41,20 @@ async function ids(code: string, filePath = "app/page.tsx") {
     .map((m) => m.ruleId ?? `parse: ${m.message}`);
 }
 
-/** What Oxlint reports in a project, by file, with the guardrails installed
- *  in it the way the registry installs them. */
-function oxlint(dir: string): Record<string, string[]> {
+/** Puts the guardrails in a project where the registry puts them. */
+function install(dir: string) {
   cpSync(join(root, "registry/default/guardrails"), join(dir, "fluid-guardrails"), { recursive: true });
   symlinkSync(join(root, "node_modules"), join(dir, "node_modules"));
+}
+
+/** What Oxlint reports in a project with the guardrails installed, by file.
+ *  `cwd` is the folder it runs from. */
+function oxlint(dir: string, cwd = dir): Record<string, string[]> {
   // Oxlint follows the link, so node_modules has to be named.
   writeFileSync(join(dir, ".oxlintrc.json"), JSON.stringify({ extends: ["./fluid-guardrails/oxlint.json"], ignorePatterns: ["node_modules"] }));
   let out: string;
   try {
-    out = execFileSync("node", [join(root, "node_modules/oxlint/bin/oxlint"), "-f", "json"], { cwd: dir, encoding: "utf8", maxBuffer: 1 << 26, stdio: "pipe" });
+    out = execFileSync("node", [join(root, "node_modules/oxlint/bin/oxlint"), "-f", "json", "-c", join(dir, ".oxlintrc.json"), dir], { cwd, encoding: "utf8", maxBuffer: 1 << 26, stdio: "pipe" });
   } catch (e) {
     // Exit code 1 is "found something"; the report is still on stdout.
     out = (e as { stdout: string }).stdout;
@@ -61,7 +65,7 @@ function oxlint(dir: string): Record<string, string[]> {
   for (const d of report.diagnostics) {
     // "ff(one-hover)" is ESLint's "ff/one-hover"; a parse error has no code.
     const id = d.code ? d.code.replace(/^(.+)\((.+)\)$/, "$1/$2") : `parse: ${d.message}`;
-    if (/^(ff|outtrue)\/|^parse/.test(id)) (found[d.filename] ??= []).push(id);
+    if (/^(ff|outtrue)\/|^parse/.test(id)) (found[relative(dir, resolve(cwd, d.filename))] ??= []).push(id);
   }
   return found;
 }
@@ -247,6 +251,8 @@ const CASES: Record<string, { bad: string[]; good: string[] }> = {
     bad: [
       '<a href="/pricing">Pricing</a>',
       "<a href={`/posts/${id}`}>Post</a>",
+      "<a href={`/posts/${id}/edit`}>Edit</a>",
+      "<Button onClick={() => { window.location.href = `/posts/${id}`; }} />",
       '<Button onClick={() => { window.location.href = "/login"; }} />',
       '<Button onClick={() => location.assign("/login")} />',
     ],
@@ -254,6 +260,9 @@ const CASES: Record<string, { bad: string[]; good: string[] }> = {
       '<Link href="/pricing">Pricing</Link>',
       '<a href="/terms.pdf">Terms</a>',
       '<a href="/api/export">Export</a>',
+      "<a href={`/api/${id}`}>Export</a>",
+      "<a href={`/files/${name}.pdf`}>Terms</a>",
+      "<a href={`${CDN}/files`}>Files</a>",
       '<a href="/pricing" target="_blank" rel="noopener">Pricing</a>',
       "<Button onClick={() => location.reload()} />",
       '<Button onClick={() => { window.location.href = checkoutUrl; }} />',
@@ -299,7 +308,7 @@ const CASES: Record<string, { bad: string[]; good: string[] }> = {
   },
   "ff/icon-stroke": {
     bad: ["<Bell strokeWidth={2.75} />", "<Bell strokeWidth={on ? 3 : 1.5} />", '<Bell strokeWidth="1" />'],
-    good: ["<Bell strokeWidth={1.5} />", "<Bell strokeWidth={on ? 2 : 1.5} />", "<Bell strokeWidth={stroke} />", "<path strokeWidth={1.25} />"],
+    good: ["<Bell strokeWidth={1.5} />", "<Bell strokeWidth={on ? 2 : 1.5} />", "<Bell strokeWidth={stroke} />", '<Line dataKey="x" strokeWidth={3} />', '<Series dataKey="x" strokeWidth={3} />', "<Bar strokeWidth={0} />", "<CartesianGrid strokeWidth={0.5} />", "<path strokeWidth={1.25} />"],
   },
   // Reads imports: its own test is below.
   "ff/icon-imports": { bad: [], good: ["<i />"] },
@@ -329,6 +338,7 @@ describe("the installed guardrails", () => {
     const dir = realpathSync(mkdtempSync(join(tmpdir(), "ff-guardrails-")));
     try {
       mkdirSync(join(dir, "app"));
+      install(dir);
       snippets.forEach((code, i) => writeFileSync(join(dir, `app/case-${i}.tsx`), code));
       const found = oxlint(dir);
       const own = (list: string[]) => list.filter((id) => !/^ff\/(one-icon-set|one-flavor|use-installed|balanced-headings|pretty-descriptions)$/.test(id)).sort();
@@ -385,11 +395,15 @@ describe("the rules that read your project", () => {
   });
 
   /** What the config reports on each snippet inside a project with these
-   *  files. A process of its own: the config reads the project once, from the
-   *  folder it runs in. */
-  function lint(files: Record<string, string>, snippets: string[]): string[][] {
-    const dir = realpathSync(mkdtempSync(join(tmpdir(), "ff-guardrails-")));
-    created.push(dir);
+   *  files. A process of its own: the config reads the project once, when it
+   *  loads. `above` runs both linters from the folder that holds the project,
+   *  as an editor open on a monorepo does. `at` is where the snippets go. */
+  function lint(files: Record<string, string>, snippets: string[], { above = false, at = "app" } = {}): string[][] {
+    const cwd = realpathSync(mkdtempSync(join(tmpdir(), "ff-guardrails-")));
+    created.push(cwd);
+    const dir = above ? join(cwd, "apps/web") : cwd;
+    mkdirSync(join(dir, at), { recursive: true });
+    install(dir);
     for (const [path, content] of Object.entries(files)) {
       mkdirSync(dirname(join(dir, path)), { recursive: true });
       writeFileSync(join(dir, path), content);
@@ -397,24 +411,48 @@ describe("the rules that read your project", () => {
     const script = `
       import { ESLint } from "eslint";
       import parser from "@typescript-eslint/parser";
-      process.chdir(${JSON.stringify(dir)});
-      const { default: guardrails } = await import(${JSON.stringify(join(root, "registry/default/guardrails/index.mjs"))});
-      const eslint = new ESLint({ cwd: ${JSON.stringify(dir)}, overrideConfigFile: true, overrideConfig: [
+      process.chdir(${JSON.stringify(cwd)});
+      const { default: guardrails } = await import(${JSON.stringify(join(dir, "fluid-guardrails/index.mjs"))});
+      const eslint = new ESLint({ cwd: process.cwd(), overrideConfigFile: true, overrideConfig: [
         { files: ["**/*.tsx"], languageOptions: { parser, parserOptions: { ecmaFeatures: { jsx: true } } } }, ...guardrails ] });
       const out = [];
       for (const code of ${JSON.stringify(snippets)}) {
-        const [r] = await eslint.lintText(code, { filePath: ${JSON.stringify(join(dir, "app/page.tsx"))} });
+        const [r] = await eslint.lintText(code, { filePath: ${JSON.stringify(join(dir, at, "page.tsx"))} });
         out.push(r.messages.map((m) => m.ruleId ?? m.message));
       }
       console.log(JSON.stringify(out));`;
     const eslint: string[][] = JSON.parse(execFileSync("node", ["--input-type=module", "-e", script], { cwd: root, encoding: "utf8" }));
     // Oxlint has to say the same, reading the same project.
-    mkdirSync(join(dir, "app"), { recursive: true });
-    snippets.forEach((code, i) => writeFileSync(join(dir, `app/case-${i}.tsx`), code));
-    const found = oxlint(dir);
-    expect(snippets.map((_, i) => found[`app/case-${i}.tsx`] ?? [])).toEqual(eslint);
+    snippets.forEach((code, i) => writeFileSync(join(dir, at, `case-${i}.tsx`), code));
+    const found = oxlint(dir, cwd);
+    expect(snippets.map((_, i) => found[`${at}/case-${i}.tsx`] ?? [])).toEqual(eslint);
     return eslint;
   }
+
+  // A Vite app with its components in src/ui.
+  const custom = {
+    "package.json": JSON.stringify({ dependencies: { vite: "*" } }),
+    "components.json": JSON.stringify({ style: "base-nova", iconLibrary: "tabler", aliases: { ui: "@/ui" } }),
+    "src/ui/button.tsx": "export function Button({ className }) { return <button className={className} />; }",
+  };
+
+  it.each([false, true])("reads the project it sits in, not the folder the linter runs from (above: %s)", (above) => {
+    const code = [
+      'import "@radix-ui/react-menu"',
+      'import "lucide-react"',
+      'export default () => <button type="button" className="h-9 px-4">Save</button>;',
+      // No router here.
+      'export default () => <a href="/pricing">Pricing</a>;',
+    ];
+    expect(lint(custom, code, { above, at: "src" })).toEqual([["ff/one-flavor"], ["ff/one-icon-set"], ["ff/use-installed"], []]);
+  });
+
+  it.each([false, true])("skips the components folder components.json names (above: %s)", (above) => {
+    const code = ['export default () => <p className="text-sm" />;'];
+    expect(lint(custom, code, { above, at: "src/ui" })).toEqual([[]]);
+    // Not a folder whose name only starts the same.
+    expect(lint(custom, code, { above, at: "src/ui-demos" })).toEqual([["ff/type-styles"]]);
+  });
 
   it("one-flavor flags the primitive library the project isn't on", () => {
     const code = ['import "@base-ui/react/menu"', 'import "@radix-ui/react-menu"', 'import "radix-ui"'];
@@ -535,11 +573,12 @@ describe("what the registry installs passes", () => {
         }
       }
       for (const f of starterFiles({ ...STARTER_DEFAULTS, base: flavor as "radix" | "base", icons: "lucide" })) write(f.target.replace(/^~\//, ""), f.content);
+      install(dir);
       const script = `
         import { ESLint } from "eslint";
         import parser from "@typescript-eslint/parser";
         process.chdir(${JSON.stringify(dir)});
-        const { default: guardrails } = await import(${JSON.stringify(join(root, "registry/default/guardrails/index.mjs"))});
+        const { default: guardrails } = await import(${JSON.stringify(join(dir, "fluid-guardrails/index.mjs"))});
         const eslint = new ESLint({ cwd: process.cwd(), overrideConfigFile: true, overrideConfig: [
           { files: ["**/*.tsx"], languageOptions: { parser, parserOptions: { ecmaFeatures: { jsx: true } } } }, ...guardrails ] });
         const results = await eslint.lintFiles(["**/*.tsx"]);
