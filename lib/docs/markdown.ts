@@ -204,7 +204,7 @@ function guardrailsMarkdown(entry: DocEntry): string {
     "",
     `> ${plainDescription(entry.description)}`,
     "",
-    "## Why lint rules",
+    "## Why guardrails",
     "",
     GUARDRAILS_WHY.join("\n\n"),
     "",

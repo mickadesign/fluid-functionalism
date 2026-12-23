@@ -42,8 +42,8 @@ export default async function GuardrailsDoc() {
     <DocPage
       title="Guardrails"
       slug="guardrails"
-      description="The dos and don’ts of the system, as lint rules that check every change before it ships."
-      introTitle="Why lint rules"
+      description="The dos and don’ts of the system, checked automatically on every change."
+      introTitle="Why guardrails"
       intro={GUARDRAILS_WHY.map((text, i) => (
         <span key={i} className={i ? "mt-3 block" : "block"}>
           {text}

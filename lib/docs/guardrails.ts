@@ -48,7 +48,7 @@ export interface GuardrailPart {
  *  systems used to ship. A paragraph each; the page and its Markdown both
  *  open with them. */
 export const GUARDRAILS_WHY = [
-  "Design systems used to keep their dos and don’ts on documentation pages, which only work when someone reads and remembers them. Here, each one is a lint rule.",
+  "Design systems used to keep their dos and don’ts on documentation pages, which only work when someone reads and remembers them. Here, each one is checked for you, by a tool called a linter.",
   "A linter is like a spell checker for code. It reads what’s written, points at the line that breaks a rule, and says how to fix it. It runs in the editor as you type or as a check before changes ship, and an AI agent can run it to correct its own work.",
   "It only sees the code, so it catches a font size that’s off the scale, not a layout that looks wrong. That call stays yours.",
 ];
