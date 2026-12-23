@@ -72,7 +72,7 @@ export default async function GuardrailsDoc() {
 
       {groups.map((group) => (
         <DocSection key={group.title} spacious>
-          <div id={slug(group.title)} className="grid scroll-mt-6 grid-cols-[2rem_minmax(0,1fr)] items-center gap-x-3">
+          <div id={slug(group.title)} className="grid scroll-mt-6 grid-cols-[2rem_minmax(0,1fr)] items-center gap-x-3 gap-y-1">
             <GroupIcon icon={group.icon} />
             <DocSectionTitle>{group.title}</DocSectionTitle>
             <p className="col-start-2 text-site-body text-muted-foreground">{group.intro}</p>
