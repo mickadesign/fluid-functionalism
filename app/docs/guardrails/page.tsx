@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { DocPage, DocSection, DocSectionTitle } from "@/lib/docs/DocPage";
-import { GUARDRAILS_WHY, GUIDES_INTRO, OPEN_SOURCE, OUR_GROUPS, OUR_RULES, REQUEST_TITLE, SKILL_NEXT_INTRO, SKILL_NEXT_TITLE, guardrailNumber, type Guardrail } from "@/lib/docs/guardrails";
+import { GUARDRAILS_WHY, GUIDES_INTRO, OPEN_SOURCE, OUR_GROUPS, OUR_RULES, REQUEST_TITLE, RULES_TITLE, SKILL_NEXT_INTRO, SKILL_NEXT_TITLE, guardrailNumber, type Guardrail } from "@/lib/docs/guardrails";
 import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
 import { hasVisual } from "@/lib/docs/guardrail-visual-ids";
 import { highlightDiff } from "@/lib/docs/highlight";
@@ -65,9 +65,10 @@ export default async function GuardrailsDoc() {
         <GuidesDiagram />
       </DocSection>
 
-      <DocSection>
+      <div className="mt-12 flex flex-col gap-6 border-t border-border pt-20">
+        <DocSectionTitle>{RULES_TITLE}</DocSectionTitle>
         <GuardrailsOverview rows={OVERVIEW} />
-      </DocSection>
+      </div>
 
       {groups.map((group) => (
         <DocSection key={group.title} spacious>

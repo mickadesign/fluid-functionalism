@@ -478,6 +478,8 @@ export const guardrailNumber = (id: string): number | undefined => NUMBERS.get(i
 
 /** One request from start to finish, above the diagram. `slip` is the mistake the
  *  guardrails catch. A function, since it quotes a rule by its number. */
+/** Opens the second half of the page: the rules, after how they work. */
+export const RULES_TITLE = "Fluid Functionalism lint rules";
 export const REQUEST_TITLE = "Simple prompt example";
 export function requestSteps(): { who: string; quote?: string; text?: string; slip?: string; accent?: boolean }[] {
   const rule = OUR_RULES.find((r) => r.id === "ff/type-styles")!;
