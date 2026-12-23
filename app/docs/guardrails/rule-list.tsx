@@ -21,6 +21,9 @@ export interface OverviewRow {
   icon: IconName;
 }
 
+const ACCENT_TILE =
+  "bg-[color-mix(in_oklab,var(--fluid-accent,#6B97FF)_16%,transparent)] [&_svg]:text-[color:var(--fluid-accent,#6B97FF)]";
+
 /** The page's first view: a card per group, two a row and one on a
  *  phone (CardGroup takes a count, not breakpoints), each a jump to the
  *  group below. */
@@ -32,7 +35,10 @@ export function GuardrailsOverview({ rows }: { rows: OverviewRow[] }) {
       {rows.map((row) => (
         <Card key={row.id} href={`#${row.id}`} label={row.title}>
           <CardHeader>
-            <CardMedia icon={icons[row.icon]} />
+            {/* CardMedia's `accent` steps aside on a card that lights on hover.
+                Here the tile keeps it: the tint is an overlay, so it still
+                reads on top of the highlight. */}
+            <CardMedia icon={icons[row.icon]} className={ACCENT_TILE} />
             <CardTitle>{row.title}</CardTitle>
             <CardDescription>{row.intro}</CardDescription>
           </CardHeader>
