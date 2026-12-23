@@ -208,7 +208,7 @@ function SkillList({
   );
 }
 
-export function MenuExample({ captions }: { captions?: Record<Side, string> }) {
+export function MenuExample() {
   const skillRef = useRef<HTMLDivElement>(null);
   const hover = useFluidHover(skillRef);
   const { rootRef, playing, bind } = usePlayback();
@@ -234,7 +234,6 @@ export function MenuExample({ captions }: { captions?: Record<Side, string> }) {
       rootRef={rootRef}
       bind={bind}
       bare
-      captions={captions}
       active={playing ? active : null}
       cursor={playing ? cursor : null}
       generic={<GenericList selected={generic} onSelect={setGeneric} />}

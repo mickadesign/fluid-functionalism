@@ -1,5 +1,5 @@
 import { DocPage, DocSection, DocSectionTitle } from "@/lib/docs/DocPage";
-import { GUARDRAILS_WHY, OPEN_SOURCE, OUR_GROUPS, OUR_RULES, guardrailNumber, type Guardrail } from "@/lib/docs/guardrails";
+import { GUARDRAILS_WHY, OPEN_SOURCE, OUR_GROUPS, guardrailNumber, type Guardrail } from "@/lib/docs/guardrails";
 import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
 import { hasVisual } from "@/lib/docs/guardrail-visual-ids";
 import { highlightDiff } from "@/lib/docs/highlight";
@@ -17,8 +17,6 @@ const OVERVIEW: OverviewRow[] = OUR_GROUPS.map((g) => ({
   count: g.rules.length,
   icon: g.icon,
 }));
-
-const INSTALLED = OUR_RULES.filter((r) => r.installs).length;
 
 async function views(rules: Guardrail[]): Promise<RuleView[]> {
   return Promise.all(
@@ -51,9 +49,6 @@ export default async function GuardrailsDoc() {
       ))}
     >
       <DocSection>
-        <p className="text-site-body text-muted-foreground">
-          {`${OUR_RULES.length} rules. ${INSTALLED} check the code in your project, and the other ${OUR_RULES.length - INSTALLED} only check ours.`}
-        </p>
         <GuardrailsOverview rows={OVERVIEW} />
       </DocSection>
 
@@ -62,7 +57,6 @@ export default async function GuardrailsDoc() {
           <div id={slug(group.title)} className="flex scroll-mt-6 flex-col gap-2">
             <GroupIcon icon={group.icon} />
             <DocSectionTitle>{group.title}</DocSectionTitle>
-            <p className="text-site-body text-muted-foreground">{group.intro}</p>
           </div>
           <RuleList rules={group.views} />
         </DocSection>

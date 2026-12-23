@@ -240,7 +240,7 @@ export const checks = [
   {
     id: "ff/touch-fields",
     name: "Make form text 16px on phones",
-    why: "Below 16px, an iPhone zooms the whole page in when you tap a field.",
+    why: "Below 16px, a phone can zoom the whole page in when you tap a field.",
     message:
       "iOS zooms the page into a focused field under 16px: use useSize().field, or add fieldTouchClass from @/lib/size-context to its classes.",
     selectors: [

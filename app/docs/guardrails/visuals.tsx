@@ -5,7 +5,7 @@
 // there is one. The don't side breaks its rule in an inline style, so the
 // linter still checks every class in this file.
 
-import type { ComponentType, CSSProperties, ReactNode } from "react";
+import { useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from "react";
 import { House as PhHouse, MagnifyingGlass as PhSearch, Bell as PhBell } from "@phosphor-icons/react";
 import { useMotionValue } from "motion/react";
 import { Button } from "@/components/ui/button";
@@ -16,8 +16,9 @@ import { KeyCap } from "@/lib/key-cap";
 import { useShape } from "@/lib/shape-context";
 import { cn } from "@/lib/utils";
 import type { GuardrailVisualId } from "@/lib/docs/guardrail-visual-ids";
-import { FakeCursor } from "../skill/hero-shared";
-import { MenuExample } from "../skill/menu-example";
+import { FluidHoverHighlight } from "@/components/ui/fluid-hover-highlight";
+import { useFluidHover, useRegisterFluidHoverItem } from "@/registry/default/hooks/use-fluid-hover";
+import { Compare, FakeCursor, glideStep, turns, useLoop, usePlayback, useScriptCursor, type Side } from "../skill/hero-shared";
 
 const CAPTIONS = { generic: "Don’t", skill: "Do" };
 
@@ -128,8 +129,8 @@ const weights: Drawing = {
   do: "a semibold heading over lines of normal text",
   Dont: () => (
     <Panel className="flex flex-col gap-1.5 text-site-subtitle text-foreground">
-      {PLAN.map(([line, wght]) => (
-        <span key={line} style={{ fontVariationSettings: `'wght' ${wght}, 'opsz' 14` }}>{line}</span>
+      {PLAN.map(([line, wght], i) => (
+        <span key={line} className={i ? "text-muted-foreground" : undefined} style={{ fontVariationSettings: `'wght' ${wght}, 'opsz' 14` }}>{line}</span>
       ))}
     </Panel>
   ),
@@ -137,7 +138,7 @@ const weights: Drawing = {
     <Panel className="flex flex-col gap-1.5 text-site-subtitle text-foreground">
       <p className="text-site-title" style={semibold}>{PLAN[0][0]}</p>
       {PLAN.slice(1).map(([line]) => (
-        <p key={line} style={{ fontVariationSettings: fontWeights.normal }}>{line}</p>
+        <p key={line} className="text-muted-foreground" style={{ fontVariationSettings: fontWeights.normal }}>{line}</p>
       ))}
     </Panel>
   ),
@@ -171,25 +172,41 @@ const capsAndTracking: Drawing = {
 
 // ── Color ────────────────────────────────────────────────
 
-function Message({ tones }: { tones?: [CSSProperties, CSSProperties, CSSProperties] }) {
-  const Mail = useIcons().mail;
+const ALERTS = [
+  { icon: "check", color: "#16A34A", title: "Payment received", detail: "Invoice 204, $48" },
+  { icon: "clock", color: "#D97706", title: "Trial ends Friday", detail: "3 seats on the Pro plan" },
+  { icon: "circle-alert", color: "#DC2626", title: "Card declined", detail: "Visa ending in 4242" },
+] as const;
+
+/** Billing alerts, with the status color on the words or on the icon. */
+function Alerts({ colored }: { colored: "text" | "icon" }) {
+  const icons = useIcons();
   return (
-    <div className="flex items-start gap-2.5">
-      <Mail size={16} strokeWidth={1.5} className={cn("mt-0.5 shrink-0", tones ? "text-muted-foreground" : "text-[color:var(--fluid-accent,#6B97FF)]")} />
-      <div className="flex min-w-0 flex-col gap-0.5 text-site-body">
-        <span className="text-foreground" style={tones?.[0]}>Ada invited you</span>
-        <span className="text-muted-foreground" style={tones?.[1]}>To the Atlas project</span>
-        <span className="text-muted-foreground" style={tones?.[2]}>2 minutes ago</span>
-      </div>
+    <div className="flex flex-col gap-3">
+      {ALERTS.map(({ icon, color, title, detail }) => {
+        const Icon = icons[icon];
+        const text = colored === "text" ? { color } : undefined;
+        return (
+          <div key={title} className="flex items-start gap-2.5 text-site-body">
+            <span className="mt-px shrink-0 text-muted-foreground" style={colored === "icon" ? { color } : undefined}>
+              <Icon size={16} strokeWidth={1.5} />
+            </span>
+            <div className="flex min-w-0 flex-col">
+              <span className="text-foreground" style={text}>{title}</span>
+              <span className="text-muted-foreground" style={text}>{detail}</span>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
 
 const textColors: Drawing = {
-  dont: "a message in blue, green and orange text",
-  do: "the same message in strong and muted text, with a colored icon",
-  Dont: () => <Message tones={[{ color: "#2563EB" }, { color: "#16A34A" }, { color: "#EA580C" }]} />,
-  Do: () => <Message />,
+  dont: "3 billing alerts written in green, orange and red",
+  do: "the same alerts in strong and muted text, with the color on their icons",
+  Dont: () => <Alerts colored="text" />,
+  Do: () => <Alerts colored="icon" />,
 };
 
 function FocusRow({ rings }: { rings: CSSProperties[] }) {
@@ -248,11 +265,16 @@ function Accented({ colors }: { colors: [string, string, string] }) {
   );
 }
 
+const ACCENT = "var(--fluid-accent, #6B97FF)";
+/** The hex someone pasted. Turned from the accent, so it stands out whichever
+ *  accent the visitor picked. */
+const PASTED = `oklch(from ${ACCENT} l c calc(h + 150))`;
+
 const accent: Drawing = {
-  dont: "a new green accent that 1 of the 3 controls missed",
-  do: "the green accent on all 3 controls",
-  Dont: () => <Accented colors={["#10B981", "#6B97FF", "#10B981"]} />,
-  Do: () => <Accented colors={["#10B981", "#10B981", "#10B981"]} />,
+  dont: "your accent on 2 of the 3 controls, and another color on the one with a pasted hex",
+  do: "your accent on all 3 controls",
+  Dont: () => <Accented colors={[ACCENT, PASTED, ACCENT]} />,
+  Do: () => <Accented colors={[ACCENT, ACCENT, ACCENT]} />,
 };
 
 /** One hovered row, on a light and a dark surface. */
@@ -347,47 +369,47 @@ function OwnDialog() {
 
 // ── Layout and surfaces ──────────────────────────────────
 
-const MENU = ["Rename", "Duplicate", "Archive"];
+const PEOPLE = [["Ada Moreau", "Can edit"], ["Sam Okafor", "Can view"], ["Lin Chen", "Can view"]];
+const ROLES = ["Can edit", "Can view", "Remove"];
 
-function MenuRows() {
-  return MENU.map((l) => (
-    <span key={l} className="px-2.5 py-1.5 text-site-body text-foreground">{l}</span>
-  ));
-}
-
-function InDialog({ children }: { children: ReactNode }) {
+/** A share dialog with the first person's role menu open over the others. */
+function ShareDialog({ raised }: { raised?: boolean }) {
   const shape = useShape();
+  const { check: Check, "chevron-down": ChevronDown } = useIcons();
+  const menu = cn("absolute top-[70px] right-3 flex w-32 flex-col p-1", shape.container);
+  const rows = ROLES.map((role, i) => (
+    <span key={role} className={cn("flex h-7 items-center justify-between px-2 text-site-body text-foreground", i === 0 && "bg-hover", shape.bg)}>
+      {role}
+      {i === 0 && <Check size={14} strokeWidth={1.5} />}
+    </span>
+  ));
   return (
-    <Elevated offset={4} className={cn("flex h-[172px] w-full max-w-[220px] flex-col gap-2 p-4", shape.container)}>
-      <span className="text-site-subtitle text-foreground" style={semibold}>Settings</span>
-      {children}
+    <Elevated offset={4} className={cn("relative flex h-[184px] w-full max-w-[240px] flex-col gap-3 p-4", shape.container)}>
+      <span className="text-site-subtitle text-foreground" style={semibold}>Share Atlas</span>
+      {PEOPLE.map(([name, role]) => (
+        <span key={name} className="flex h-5 items-center justify-between text-site-body text-foreground">
+          {name}
+          <span className="flex items-center gap-1 text-muted-foreground">
+            {role}
+            <ChevronDown size={14} strokeWidth={1.5} />
+          </span>
+        </span>
+      ))}
+      {raised ? (
+        <Elevated offset={2} className={menu}>{rows}</Elevated>
+      ) : (
+        // The dialog's own background, and no shadow.
+        <div className={menu} style={{ background: "inherit" }}>{rows}</div>
+      )}
     </Elevated>
   );
 }
 
-function RaisedMenu() {
-  const shape = useShape();
-  return (
-    <InDialog>
-      <Elevated offset={2} className={cn("ml-auto flex w-32 flex-col p-1", shape.container)}><MenuRows /></Elevated>
-    </InDialog>
-  );
-}
-
-function FlatMenu() {
-  const shape = useShape();
-  return (
-    <InDialog>
-      <div className={cn("ml-auto flex w-32 flex-col p-1", shape.container)}><MenuRows /></div>
-    </InDialog>
-  );
-}
-
 const elevated: Drawing = {
-  dont: "a menu that blends into the dialog under it",
+  dont: "an open menu that melts into the dialog and the names behind it",
   do: "the same menu, lifted off the dialog",
-  Dont: FlatMenu,
-  Do: RaisedMenu,
+  Dont: () => <ShareDialog />,
+  Do: () => <ShareDialog raised />,
 };
 
 /** An app set to Pill. */
@@ -466,10 +488,67 @@ const iconTooltip: Drawing = {
 
 // ── Motion ───────────────────────────────────────────────
 
+const MAILBOXES = ["Inbox", "Drafts", "Sent", "Archive", "Trash"];
+const mailRow = "relative z-10 flex h-8 w-full items-center px-3 text-site-body text-foreground";
+
+/** A highlight per row: it's gone in the gap, then on again. */
+function RowHovers() {
+  const shape = useShape();
+  return (
+    <div className="flex w-full flex-col gap-0.5">
+      {MAILBOXES.map((label) => (
+        <div key={label} data-row="" className={cn(mailRow, "[&:is(:hover,[data-script-hover])]:bg-active", shape.bg)}>{label}</div>
+      ))}
+    </div>
+  );
+}
+
+function MailRow({ index, label, registerItem }: { index: number; label: string; registerItem: (index: number, element: HTMLElement | null) => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useRegisterFluidHoverItem(registerItem, index, ref);
+  return <div ref={ref} data-row="" className={mailRow}>{label}</div>;
+}
+
+/** The same rows and the same fill, with 1 highlight that travels. */
+function SharedHover() {
+  const shape = useShape();
+  const ref = useRef<HTMLDivElement>(null);
+  const hover = useFluidHover(ref);
+  return (
+    <div ref={ref} className="relative flex w-full flex-col gap-0.5" {...hover.handlers}>
+      <FluidHoverHighlight hover={hover} className={cn("bg-active", shape.bg)} />
+      {MAILBOXES.map((label, i) => (
+        <MailRow key={label} index={i} label={label} registerItem={hover.registerItem} />
+      ))}
+    </div>
+  );
+}
+
+/** Down the list a row at a time, then back up in longer jumps. Nothing is
+ *  selected: the highlight is the whole story. */
+const HOVER_PATH = [0, 1, 2, 3, 4, 2, 0];
+const HOVER_REST_MS = 150;
+
 function HoverExample() {
+  const { rootRef, playing, bind } = usePlayback();
+  const cursor = useScriptCursor(rootRef, playing);
+  const [active, setActive] = useState<Side | null>(null);
+  useLoop(
+    playing,
+    turns(setActive, (side) => HOVER_PATH.map((row) => glideStep(cursor, `[data-side="${side}"] [data-row]`, row, HOVER_REST_MS))),
+  );
   return (
     <Frame>
-      <MenuExample captions={CAPTIONS} />
+      <Compare
+        rootRef={rootRef}
+        bind={bind}
+        bare
+        captions={CAPTIONS}
+        active={playing ? active : null}
+        cursor={playing ? cursor : null}
+        generic={<RowHovers />}
+        skill={<SharedHover />}
+      />
     </Frame>
   );
 }
