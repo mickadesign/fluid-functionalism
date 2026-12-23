@@ -12,7 +12,6 @@ import {
 import type { OPEN_SOURCE } from "@/lib/docs/guardrails";
 import { hasVisual } from "@/lib/docs/guardrail-visual-ids";
 import { useShape } from "@/lib/shape-context";
-import { useIcon } from "@/lib/icon-context";
 import { cn } from "@/lib/utils";
 import { GUARDRAIL_VISUALS } from "./visuals";
 import { useGuardrailIcons, type GuardrailIcon } from "@/lib/docs/guardrail-icons";
@@ -28,11 +27,10 @@ export interface OverviewRow {
 const ACCENT_TILE =
   "bg-[color-mix(in_oklab,var(--fluid-accent,#6B97FF)_16%,transparent)] [&_svg]:text-[color:var(--fluid-accent,#6B97FF)]";
 
-/** A group's icon over its section title: the tile of its overview card, so
- *  the jump lands on the picture you clicked. mb-1 on the header's gap-2 is
- *  the card's own 12px. */
+/** A group's icon beside its section title: the tile of its overview card, so
+ *  the jump lands on the picture you clicked. */
 export function GroupIcon({ icon }: { icon: GuardrailIcon }) {
-  return <CardMedia icon={useGuardrailIcons()[icon]} className={`${ACCENT_TILE} mb-1`} />;
+  return <CardMedia icon={useGuardrailIcons()[icon]} className={`${ACCENT_TILE} mb-0`} />;
 }
 
 /** The page's first view: a card per group, two a row and one on a
@@ -40,7 +38,6 @@ export function GroupIcon({ icon }: { icon: GuardrailIcon }) {
  *  group below. */
 export function GuardrailsOverview({ rows }: { rows: OverviewRow[] }) {
   const icons = useGuardrailIcons();
-  const ChevronRight = useIcon("chevron-right");
   return (
     <CardGroup columns={2} border="outlined" separated className="max-sm:grid-cols-1!">
       {rows.map((row) => (
@@ -53,11 +50,10 @@ export function GuardrailsOverview({ rows }: { rows: OverviewRow[] }) {
             <CardTitle>{row.title}</CardTitle>
             <CardDescription>{row.intro}</CardDescription>
           </CardHeader>
-          <CardFooter className="pointer-events-none mt-auto justify-between text-site-body text-muted-foreground">
+          <CardFooter className="pointer-events-none mt-auto text-site-body text-muted-foreground">
             <span className="whitespace-nowrap tabular-nums">
               {row.count} {row.count === 1 ? "rule" : "rules"}
             </span>
-            <ChevronRight aria-hidden className="size-4 shrink-0" />
           </CardFooter>
         </Card>
       ))}

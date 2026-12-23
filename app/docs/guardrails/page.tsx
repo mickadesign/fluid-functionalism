@@ -54,7 +54,7 @@ export default async function GuardrailsDoc() {
 
       {groups.map((group) => (
         <DocSection key={group.title}>
-          <div id={slug(group.title)} className="flex scroll-mt-6 flex-col gap-2">
+          <div id={slug(group.title)} className="flex scroll-mt-6 items-center gap-3">
             <GroupIcon icon={group.icon} />
             <DocSectionTitle>{group.title}</DocSectionTitle>
           </div>
