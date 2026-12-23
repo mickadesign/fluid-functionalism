@@ -14,6 +14,7 @@ import {
   type AnimationPlaybackControls,
   type MotionValue,
 } from "motion/react";
+import { useHydratedReducedMotion } from "@/lib/docs/use-reduced-motion";
 import { cn } from "@/lib/utils";
 import { FluidHoverHighlight } from "@/components/ui/fluid-hover-highlight";
 import type { ItemRect } from "@/registry/default/hooks/use-fluid-hover";
@@ -554,7 +555,7 @@ export function NumbersDemo() {
   // shows the last count.
   const rootRef = useRef<HTMLDivElement>(null);
   const inView = useInView(rootRef, { amount: 0.5 });
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useHydratedReducedMotion();
   const [held, setHeld] = useState(false);
   const [tick, setTick] = useState(0);
   const playing = inView && !reduceMotion && !held;

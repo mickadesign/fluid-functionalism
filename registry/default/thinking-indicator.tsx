@@ -1,7 +1,7 @@
 "use client";
 
-import { forwardRef, useState, useEffect, type HTMLAttributes } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { forwardRef, useState, useEffect, useSyncExternalStore, type HTMLAttributes } from "react";
+import { motion, AnimatePresence } from "motion/react";
 import { cn } from "@/lib/utils";
 import { fontWeights } from "@/lib/font-weight";
 import { useSize, typeClass, type SizeVariant } from "@/lib/size-context";
@@ -23,6 +23,26 @@ const circleB =
 // The label moves to the next word every 4000ms.
 const words = ["Thinking", "Moonwalking", "Planning", "Refining"];
 
+// Reduced motion changes the markup here, not only the timing. The server
+// can't know the setting, so this reads false until hydration is done:
+// Motion's useReducedMotion answers in the first client render, which then
+// doesn't match the server's HTML.
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+
+function subscribeReducedMotion(onChange: () => void) {
+  const query = window.matchMedia?.(REDUCED_MOTION);
+  query?.addEventListener("change", onChange);
+  return () => query?.removeEventListener("change", onChange);
+}
+
+function useHydratedReducedMotion() {
+  return useSyncExternalStore(
+    subscribeReducedMotion,
+    () => window.matchMedia?.(REDUCED_MOTION).matches ?? false,
+    () => false
+  );
+}
+
 interface ThinkingIndicatorProps extends HTMLAttributes<HTMLDivElement> {
   /** Show the morphing circle⇄infinity glyph before the label. Set to `false`
    *  for a text-only indicator (e.g. inline before a streamed reply). */
@@ -37,7 +57,7 @@ const ThinkingIndicator = forwardRef<HTMLDivElement, ThinkingIndicatorProps>(
   const [index, setIndex] = useState(0);
   // Reduced motion drops the infinite glyph morph and the word cycling — a
   // static glyph and label carry the same meaning without the movement.
-  const reduceMotion = useReducedMotion() ?? false;
+  const reduceMotion = useHydratedReducedMotion();
 
   useEffect(() => {
     if (reduceMotion) return;

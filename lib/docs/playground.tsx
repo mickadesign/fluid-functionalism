@@ -8,6 +8,7 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { createPortal, flushSync } from "react-dom";
@@ -441,17 +442,25 @@ export function PlaygroundPanel({
 
 // True at ≥1280px, where the right rail is visible (below that it's
 // display:none, so controls fall back to rendering inline under the preview).
-function useIsXl() {
-  const [isXl, setIsXl] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1280px)");
-    const sync = () => setIsXl(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
-  return isXl;
+// False on the server and while hydrating; a page reached by a link reads
+// the real width in its first render, so its controls mount with it.
+const XL_QUERY = "(min-width: 1280px)";
+function subscribeXl(onChange: () => void) {
+  const mq = window.matchMedia(XL_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
 }
+function useIsXl() {
+  return useSyncExternalStore(subscribeXl, () => window.matchMedia(XL_QUERY).matches, () => false);
+}
+const subscribeNever = () => () => {};
+/** False on the server and while hydrating, true from then on. */
+function useIsClient() {
+  return useSyncExternalStore(subscribeNever, () => true, () => false);
+}
+
+/** How much of the window's bottom doesn't count as seeing the playground. */
+const OUT_OF_VIEW_BOTTOM = 0.2;
 
 /** Preview in the main column; controls portaled into the desktop right rail
  *  (fading with the preview's visibility) or rendered inline below it on
@@ -481,20 +490,32 @@ export function PlaygroundLayout({
   // the controls inline before the portal target resolves.
   const railNode = useRightRailNode();
   const isXl = useIsXl();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+  const mounted = useIsClient();
   const inRail = isXl && !!railNode;
 
   // Show the rail controls only while the center playground is on screen —
   // once it scrolls out of view, the controls in the rail disappear.
   const playgroundRef = useRef<HTMLDivElement>(null);
   const [playgroundInView, setPlaygroundInView] = useState(true);
+  // On a page reached by a link the controls swap with the page, at once: a
+  // fade from nothing would blink the rail between two playgrounds. Over
+  // once they have painted, so scrolling away and back still cross-fades.
+  const [instant, setInstant] = useState(mounted);
+  // Read before the first paint: a reload that lands past the playground
+  // would flash the controls in, then fade them out.
+  useLayoutEffect(() => {
+    const box = playgroundRef.current?.getBoundingClientRect();
+    if (box) setPlaygroundInView(box.bottom >= 0 && box.top <= window.innerHeight * (1 - OUT_OF_VIEW_BOTTOM));
+  }, []);
   useEffect(() => {
     const el = playgroundRef.current;
     if (!el) return;
     const io = new IntersectionObserver(
-      ([entry]) => setPlaygroundInView(entry.isIntersecting),
-      { rootMargin: "0px 0px -20% 0px" }
+      ([entry]) => {
+        setPlaygroundInView(entry.isIntersecting);
+        setInstant(false);
+      },
+      { rootMargin: `0px 0px -${OUT_OF_VIEW_BOTTOM * 100}% 0px` }
     );
     io.observe(el);
     return () => io.disconnect();
@@ -759,7 +780,7 @@ export function PlaygroundLayout({
         // Kept mounted so it can cross-fade (the same fade the side panels use)
         // as the playground scrolls in and out of view, rather than snapping.
         createPortal(
-          <div className="inview-fade-block" data-shown={playgroundInView}>
+          <div className="inview-fade-block" data-shown={playgroundInView} data-instant={instant || undefined}>
             {controls}
           </div>,
           railNode

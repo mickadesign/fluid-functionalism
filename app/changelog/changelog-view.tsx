@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
+import { useHydratedReducedMotion } from "@/lib/docs/use-reduced-motion";
 import { fontWeights } from "@/registry/default/lib/font-weight";
 import { useShape } from "@/registry/default/lib/shape-context";
 import { spring } from "@/registry/default/lib/springs";
@@ -54,7 +55,7 @@ const PagePlaybackContext = createContext<{ paused: boolean; setPaused: (paused:
 });
 
 export function ChangelogView({ releases }: { releases: ReleaseView[] }) {
-  const reduceMotion = useReducedMotion() ?? false;
+  const reduceMotion = useHydratedReducedMotion();
   const [userPaused, setUserPaused] = useState<boolean | null>(null);
   const paused = userPaused ?? reduceMotion;
   // Memoized: a new month in view re-renders this view, and a fresh object
