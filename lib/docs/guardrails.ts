@@ -7,7 +7,7 @@
 
 import { FF_CHECKS } from "@/lib/lint/ff-checks.mjs";
 import { checks as INSTALLED_CHECKS, oneFlavor, oneIconSet, outtrueRules, projectRules, useInstalled } from "@/registry/default/guardrails/checks.mjs";
-import type { IconName } from "@/lib/icon-context";
+import type { GuardrailIcon } from "@/lib/docs/guardrail-icons";
 
 export type GuardrailSource = "Fluid Functionalism" | "outtrue" | "React" | "Next.js" | "TypeScript";
 
@@ -28,9 +28,9 @@ export interface Guardrail {
 
 export interface GuardrailGroup {
   title: string;
-  /** An icon from the library's set (useIcon), so it follows the site's
-   *  icon setting. */
-  icon: IconName;
+  /** Drawn on the group's card and over its section, in the site's icon
+   *  setting. */
+  icon: GuardrailIcon;
   intro: string;
   rules: Guardrail[];
   /** The same rules under subheads, for a group long enough to need them. */
@@ -190,7 +190,7 @@ const CODE_PARTS: GuardrailPart[] = [
 export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
   {
     title: "Type",
-    icon: "pencil",
+    icon: "type",
     intro: "5 styles, 3 weights, 2 colors. Size and weight show what matters most, never caps or spacing.",
     rules: [
       ff("ff/type-styles"),
@@ -265,7 +265,7 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
   },
   {
     title: "Layout and surfaces",
-    icon: "scaling",
+    icon: "layers",
     intro: "Layouts that hold when the text gets long and the screen gets small.",
     rules: [
       ff("ff/elevated-panels"),
@@ -308,7 +308,7 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
   },
   {
     title: "Code",
-    icon: "file",
+    icon: "code",
     intro: "What’s under the design: the rules your developer or your agent follows.",
     rules: CODE_PARTS.flatMap((p) => p.rules),
     parts: CODE_PARTS,

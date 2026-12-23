@@ -15,7 +15,7 @@ import {
 } from "@/lib/docs/guardrails";
 import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
 import { highlightDiff } from "@/lib/docs/highlight";
-import { GuardrailsOverview, LeftOffCards, RuleCards, type OverviewRow, type RuleView } from "./rule-list";
+import { GroupIcon, GuardrailsOverview, LeftOffCards, RuleCards, type OverviewRow, type RuleView } from "./rule-list";
 
 // A server component: every example is colored here, at build time, so the
 // page ships HTML and no highlighter.
@@ -38,9 +38,11 @@ const OFF_COUNT = GUARDRAILS_OFF.reduce((n, g) => n + g.ids.length, 0);
 
 const OTHER_INTRO = `Rules that aren’t on: ${GUARDRAILS_NEXT.length} coming next, ${OFF_COUNT} turned off for a reason.`;
 
+const OTHER_ICON = "more-horizontal" as const;
+
 const OVERVIEW: OverviewRow[] = [
   ...GUARDRAIL_GROUPS.map((g) => ({ id: slug(g.title), title: g.title, intro: g.intro, count: g.rules.length, icon: g.icon })),
-  { id: "other", title: "Other", intro: OTHER_INTRO, count: GUARDRAILS_NEXT.length + OFF_COUNT, icon: "minus" },
+  { id: "other", title: "Other", intro: OTHER_INTRO, count: GUARDRAILS_NEXT.length + OFF_COUNT, icon: OTHER_ICON },
 ];
 
 /** The fix alone, for the copy button: the `+` lines without their marker. */
@@ -72,10 +74,10 @@ async function views(rules: Guardrail[]): Promise<RuleView[]> {
   );
 }
 
-function GroupHeader({ index, title, intro }: { index: number; title: string; intro: string }) {
+function GroupHeader({ icon, title, intro }: Pick<OverviewRow, "icon" | "title" | "intro">) {
   return (
     <div id={slug(title)} className="flex scroll-mt-6 flex-col gap-2">
-      <span className="font-mono text-site-caption text-muted-foreground">{String(index).padStart(2, "0")}</span>
+      <GroupIcon icon={icon} />
       <DocSectionTitle>{title}</DocSectionTitle>
       <p className="text-site-body text-muted-foreground">{intro}</p>
     </div>
@@ -125,9 +127,9 @@ export default async function GuardrailsDoc() {
         <GuardrailsOverview rows={OVERVIEW} />
       </DocSection>
 
-      {groups.map((group, i) => (
+      {groups.map((group) => (
         <DocSection key={group.title}>
-          <GroupHeader index={i + 1} title={group.title} intro={group.intro} />
+          <GroupHeader icon={group.icon} title={group.title} intro={group.intro} />
           {group.parts.map((part) => (
             <Fragment key={part.title}>
               {part.title && <PartHeader title={part.title} intro={part.intro} />}
@@ -138,7 +140,7 @@ export default async function GuardrailsDoc() {
       ))}
 
       <DocSection>
-        <GroupHeader index={GUARDRAIL_GROUPS.length + 1} title="Other" intro={OTHER_INTRO} />
+        <GroupHeader icon={OTHER_ICON} title="Other" intro={OTHER_INTRO} />
         <PartHeader
           title="Coming next"
           intro={`${GUARDRAILS_NEXT.length} ${GUARDRAILS_NEXT.length === 1 ? "rule" : "rules"} our own code doesn’t pass yet. On once it does.`}

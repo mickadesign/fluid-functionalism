@@ -11,24 +11,32 @@ import {
   CardTitle,
 } from "@/registry/default/card";
 import { CodeBlock } from "@/registry/default/code-block";
-import { useIcon, useIcons, type IconName } from "@/lib/icon-context";
+import { useIcon } from "@/lib/icon-context";
+import { useGuardrailIcons, type GuardrailIcon } from "@/lib/docs/guardrail-icons";
 
 export interface OverviewRow {
   id: string;
   title: string;
   intro: string;
   count: number;
-  icon: IconName;
+  icon: GuardrailIcon;
 }
 
 const ACCENT_TILE =
   "bg-[color-mix(in_oklab,var(--fluid-accent,#6B97FF)_16%,transparent)] [&_svg]:text-[color:var(--fluid-accent,#6B97FF)]";
 
+/** A group's icon over its section title: the tile of its overview card, so
+ *  the jump lands on the picture you clicked. mb-1 on the header's gap-2 is
+ *  the card's own 12px. */
+export function GroupIcon({ icon }: { icon: GuardrailIcon }) {
+  return <CardMedia icon={useGuardrailIcons()[icon]} className={`${ACCENT_TILE} mb-1`} />;
+}
+
 /** The page's first view: a card per group, two a row and one on a
  *  phone (CardGroup takes a count, not breakpoints), each a jump to the
  *  group below. */
 export function GuardrailsOverview({ rows }: { rows: OverviewRow[] }) {
-  const icons = useIcons();
+  const icons = useGuardrailIcons();
   const ChevronRight = useIcon("chevron-right");
   return (
     <CardGroup columns={2} border="outlined" separated className="max-sm:grid-cols-1!">
