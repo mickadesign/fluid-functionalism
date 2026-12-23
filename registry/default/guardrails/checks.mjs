@@ -188,6 +188,17 @@ export const checks = [
     ],
   },
   {
+    id: "ff/native-pickers",
+    name: "Use your own select and date picker",
+    why: "The browser draws its own list and calendar, with its own colors, corners and type. They never match the rest of your page.",
+    message:
+      'Use Select instead of a native <select>, and DatePicker instead of type="date". Where the phone\'s own picker is the better choice, disable this line and say so.',
+    selectors: [
+      'JSXOpeningElement[name.name="select"]',
+      'JSXOpeningElement[name.name=/^(input|Input)$/] > JSXAttribute[name.name="type"] Literal[value="date"]',
+    ],
+  },
+  {
     id: "ff/external-new-tab",
     name: "Open other websites in a new tab",
     why: "People follow the link and your page is still there when they come back. Links inside your site stay in the same tab.",

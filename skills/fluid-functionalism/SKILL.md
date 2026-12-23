@@ -303,6 +303,9 @@ system:
   variant, never `bg-…`, `dark:…` or `[&_svg]:…` at the call site.
 - **No browser popups.** `Dialog` or `Confirmation`, not `alert()` or
   `confirm()`; `Tooltip`, not `title=`.
+- **No browser pickers.** `Select`, not `<select>`; `DatePicker`, not
+  `type="date"`. Where the phone's own picker is the better choice, keep it
+  and say why.
 - **Other websites open in a new tab.** `target="_blank"` with
   `rel="noopener noreferrer"`, or `external` on a `Card` or `BannerAction`.
   Your own pages stay in the same tab.

@@ -53,16 +53,17 @@ export default async function GuardrailsDoc() {
       </DocSection>
 
       {groups.map((group) => (
-        <DocSection key={group.title}>
-          <div id={slug(group.title)} className="flex scroll-mt-6 items-center gap-3">
+        <DocSection key={group.title} spacious>
+          <div id={slug(group.title)} className="grid scroll-mt-6 grid-cols-[2rem_minmax(0,1fr)] items-center gap-x-3">
             <GroupIcon icon={group.icon} />
             <DocSectionTitle>{group.title}</DocSectionTitle>
+            <p className="col-start-2 text-site-body text-muted-foreground">{group.intro}</p>
           </div>
           <RuleList rules={group.views} />
         </DocSection>
       ))}
 
-      <DocSection>
+      <DocSection spacious>
         <div className="flex flex-col gap-2">
           <DocSectionTitle>Open source best practices</DocSectionTitle>
           <p className="text-site-body text-muted-foreground">

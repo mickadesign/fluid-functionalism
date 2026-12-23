@@ -105,6 +105,7 @@ const CODE_PARTS: GuardrailPart[] = [
     intro: "Use, place and name components the same way on every page.",
     rules: [
       built(useInstalled),
+      ff("ff/native-pickers"),
       built(oneFlavor),
       built(oneIconSet),
       project(o("layout-only-classname", "Place components, don’t restyle them", "A page decides where a button goes, not how it looks. Need a new look? Add it to the component, and every page gets it.")),
@@ -313,8 +314,8 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
     ],
   },
   {
-    title: "Code",
-    icon: "code",
+    title: "Components",
+    icon: "components",
     intro: "Build every page from the same parts, so 1 change reaches them all.",
     rules: CODE_PARTS.flatMap((p) => p.rules),
     parts: CODE_PARTS,

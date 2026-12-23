@@ -13,6 +13,7 @@ export const GUARDRAIL_VISUAL_IDS = [
   "ff/icon-tooltip",
   "ff/touch-fields",
   "ff/no-browser-popups",
+  "ff/native-pickers",
   "ff/elevated-panels",
   "ff/shape-radius",
   "ff/key-cap",

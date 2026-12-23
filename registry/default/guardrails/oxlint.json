@@ -30,6 +30,7 @@
         "ff/key-cap": "error",
         "ff/page-reveals": "error",
         "ff/no-browser-popups": "error",
+        "ff/native-pickers": "error",
         "ff/external-new-tab": "error",
         "ff/icon-tooltip": "error",
         "ff/no-auto-size": "error",

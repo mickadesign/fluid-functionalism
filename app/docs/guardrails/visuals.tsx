@@ -553,7 +553,7 @@ function HoverExample() {
   );
 }
 
-// ── Code ─────────────────────────────────────────────────
+// ── Components ─────────────────────────────────────────────────
 
 function Toolbar({ mixed }: { mixed?: boolean }) {
   const icons = useIcons();
@@ -567,6 +567,57 @@ function Toolbar({ mixed }: { mixed?: boolean }) {
     </div>
   );
 }
+
+const STATUSES = ["Active", "Paused", "Archived"];
+
+/** What the browser draws: its own box, font and blue. */
+function NativeSelect() {
+  return (
+    <div className="flex h-[148px] w-full max-w-[200px] flex-col gap-1.5">
+      <span className="text-site-caption text-muted-foreground">Status</span>
+      <div style={{ fontFamily: "system-ui", fontSize: 13, lineHeight: "18px", color: "#1D1D1F" }}>
+        <span className="flex w-fit items-center gap-1.5 px-2 py-0.5" style={{ background: "#EFEFEF", border: "1px solid #767676", borderRadius: 3 }}>
+          Active <span style={{ fontSize: 9 }}>▼</span>
+        </span>
+        <span className="mt-0.5 flex w-[110px] flex-col" style={{ background: "#FFFFFF", border: "1px solid #767676" }}>
+          {STATUSES.map((s, i) => (
+            <span key={s} className="px-2 py-px" style={i ? undefined : { background: "#1967D2", color: "#FFFFFF" }}>{s}</span>
+          ))}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** Select as it looks open. Drawn, so the page has no popup open on load. */
+function OwnSelect() {
+  const shape = useShape();
+  const { check: Check, "chevron-down": ChevronDown } = useIcons();
+  return (
+    <div className="flex h-[148px] w-full max-w-[200px] flex-col gap-1.5">
+      <span className="text-site-caption text-muted-foreground">Status</span>
+      <Field className="justify-between">
+        Active
+        <ChevronDown size={16} strokeWidth={1.5} className="text-muted-foreground" />
+      </Field>
+      <Elevated offset={2} className={cn("flex flex-col p-1", shape.container)}>
+        {STATUSES.map((s, i) => (
+          <span key={s} className={cn("flex h-7 items-center justify-between px-2 text-site-body text-foreground", i === 0 && "bg-hover", shape.bg)}>
+            {s}
+            {i === 0 && <Check size={14} strokeWidth={1.5} />}
+          </span>
+        ))}
+      </Elevated>
+    </div>
+  );
+}
+
+const nativePickers: Drawing = {
+  dont: "a browser’s select, with its own font, gray box and blue list",
+  do: "a select in the app’s own style",
+  Dont: () => <NativeSelect />,
+  Do: () => <OwnSelect />,
+};
 
 const iconSet: Drawing = {
   dont: "4 icons in different styles, some filled, some thin",
@@ -595,6 +646,7 @@ export const GUARDRAIL_VISUALS: Record<GuardrailVisualId, ComponentType> = {
   "ff/icon-tooltip": drawn(iconTooltip),
   "ff/touch-fields": drawn(touchFields),
   "ff/no-browser-popups": drawn(browserPopup),
+  "ff/native-pickers": drawn(nativePickers),
   "ff/elevated-panels": drawn(elevated),
   "ff/shape-radius": drawn(radiusSetting),
   "ff/key-cap": drawn(keyCap),

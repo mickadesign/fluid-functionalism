@@ -154,6 +154,10 @@ const CASES: Record<string, { bad: string[]; good: string[] }> = {
     ],
     good: ['<iframe title="Map" />', '<Confirmation title="Sure?" />', "<Button onClick={() => confirm()} />", "<Button onClick={() => api.confirm(id)} />"],
   },
+  "ff/native-pickers": {
+    bad: ["<select><option>One</option></select>", '<input type="date" />', '<Input type={"date"} />'],
+    good: ["<Select items={items} />", '<input type="text" />', "<DatePicker />", '<input type={type} />'],
+  },
   "ff/no-auto-size": {
     bad: ['<motion.div animate={{ height: "auto" }} />', '<motion.div animate={{ height: open ? "auto" : 0 }} />'],
     good: ["<motion.div animate={{ height: h }} />", '<motion.div initial={{ height: open ? "auto" : 0 }} animate={{ height: h }} />', '<div style={{ height: "auto" }} />'],
