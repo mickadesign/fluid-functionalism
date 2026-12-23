@@ -28,6 +28,14 @@ export interface GuardrailGroup {
   icon: IconName;
   intro: string;
   rules: Guardrail[];
+  /** The same rules under subheads, for a group long enough to need them. */
+  parts?: GuardrailPart[];
+}
+
+export interface GuardrailPart {
+  title: string;
+  intro: string;
+  rules: Guardrail[];
 }
 
 const REPO = "https://github.com/mickadesign/fluid-functionalism";
@@ -57,6 +65,94 @@ const o = (id: string, name: string, why: string): Guardrail => ({ id: `outtrue/
 const react = (id: string, name: string, why: string): Guardrail => ({ id: `react-hooks/${id}`, name, why, source: "React", shipped: true });
 const next = (id: string, name: string, why: string): Guardrail => ({ id: `@next/next/${id}`, name, why, source: "Next.js" });
 const ts = (id: string, name: string, why: string): Guardrail => ({ id: `@typescript-eslint/${id}`, name, why, source: "TypeScript" });
+
+const CODE_PARTS: GuardrailPart[] = [
+  {
+    title: "Components",
+    intro: "Components that take exactly the props they document.",
+    rules: [
+      o("closed-variants", "Variants are a closed list", "variant and size are typed as their options, not any string."),
+      o("classname-passthrough", "Components apply the className they accept", "Taking a prop and dropping it hides the bug."),
+      o("primitive-naming", "Components are named for what they are", "Button, not PricingCardPro."),
+    ],
+  },
+  {
+    title: "React",
+    intro: "The React Compiler’s rules, on every component that ships, so an install never opens with lint errors.",
+    rules: [
+      react("rules-of-hooks", "Hooks run in the same order every render", "No hooks inside conditions, loops or callbacks."),
+      react("exhaustive-deps", "Effects list what they read", "A missing dependency means a stale value."),
+      react("static-components", "Components are defined once", "One recreated every render resets its state."),
+      react("purity", "Rendering is pure", "No random values, clocks or side effects while rendering."),
+      react("immutability", "Props and state are never mutated", "React can’t see the change, so nothing updates."),
+      react("globals", "Rendering doesn’t write globals", "Side effects belong in effects and handlers."),
+      react("refs", "Refs are read outside render", "A ref read during render is a value React can’t track."),
+      react("set-state-in-effect", "State isn’t set synchronously in an effect", "That renders twice for a value you could derive."),
+      react("set-state-in-render", "State isn’t set during render", "That loops."),
+      react("use-memo", "useMemo is used as intended", "A memo that returns nothing or has side effects is a bug."),
+      react("preserve-manual-memoization", "Hand-written memoization survives the compiler", "So the compiler can optimize the component at all."),
+      react("incompatible-library", "Libraries that break memoization are flagged", "So the component isn’t silently left unoptimized."),
+      react("error-boundaries", "Errors are caught by boundaries", "try/catch around children catches nothing."),
+      react("unsupported-syntax", "Syntax the compiler can compile", "Code it can’t read is left unoptimized."),
+      react("config", "Valid compiler configuration", "A typo in the config shouldn’t pass silently."),
+      react("gating", "Valid compiler gating", "Gated components need a working switch."),
+    ],
+  },
+  {
+    title: "Next.js",
+    intro: "Next.js’s own rules for fonts, scripts, images and pages.",
+    rules: [
+      next("no-img-element", "Images go through next/image", "Smaller files, sized slots, faster first paint. Shipped components may use <img> with a reason."),
+      next("google-font-display", "Google Fonts set font-display", "Text shows while the font loads."),
+      next("google-font-preconnect", "Google Fonts preconnect", "The font server is reached before it’s needed."),
+      next("no-page-custom-font", "Fonts load for the whole app", "Not one page at a time."),
+      next("no-css-tags", "No manual stylesheet links", "Next bundles and orders CSS itself."),
+      next("no-sync-scripts", "Scripts don’t block the page", "A synchronous script stops everything below it."),
+      next("inline-script-id", "Inline scripts have an id", "So Next can track them across renders."),
+      next("next-script-for-ga", "Analytics load through next/script", "Out of the way of the page’s first paint."),
+      next("no-before-interactive-script-outside-document", "beforeInteractive scripts live in the document", "Anywhere else they don’t run first."),
+      next("no-script-component-in-head", "Scripts stay out of <Head>", "next/script places itself."),
+      next("no-unwanted-polyfillio", "No duplicate polyfills", "Next already ships the ones it needs."),
+      next("no-html-link-for-pages", "Internal pages link with next/link", "Client-side navigation, no full reload."),
+      next("no-async-client-component", "Client components aren’t async", "Only server components can await."),
+      next("no-head-element", "No raw <head>", "Metadata goes through Next’s API."),
+      next("no-typos", "Data functions are spelled right", "A typo in getStaticProps never runs."),
+      next("no-assign-module-variable", "module isn’t reassigned", "It breaks the bundler."),
+      next("no-document-import-in-page", "next/document stays in _document", "It does nothing in a page."),
+      next("no-duplicate-head", "One <Head> per document", "Two fight over the same tags."),
+      next("no-head-import-in-document", "next/head stays out of _document", "The document has its own Head."),
+      next("no-styled-jsx-in-document", "No styled-jsx in _document", "It doesn’t render there."),
+      next("no-title-in-document-head", "Titles are set per page", "Not once in the document for every page."),
+    ],
+  },
+  {
+    title: "TypeScript",
+    intro: "Types that say what they mean, and exceptions that say why.",
+    rules: [
+      o("disable-needs-reason", "Every exception says why", "A lint disable carries its reason after two dashes, so the next reader knows if it still holds."),
+      ts("no-unused-vars", "No unused code", "Shipped components allow none at all, so installs open without warnings."),
+      ts("no-explicit-any", "No any", "Types document the API; any opts out of both."),
+      ts("ban-ts-comment", "TypeScript errors aren’t silenced", "Or the silencing says why."),
+      ts("no-unused-expressions", "Every expression does something", "One that does nothing is usually a typo."),
+      ts("no-require-imports", "Imports, not require", "One module system."),
+      ts("no-empty-object-type", "No accidental {} types", "{} accepts almost anything."),
+      ts("no-unsafe-function-type", "No bare Function type", "Say what it takes and returns."),
+      ts("no-wrapper-object-types", "Lowercase primitive types", "string, not String."),
+      ts("no-array-constructor", "Arrays from literals", "new Array(3) and new Array(3, 4) mean different things."),
+      ts("no-non-null-asserted-optional-chain", "No ! after ?.", "It asserts what the ?. just said might be missing."),
+      ts("no-extra-non-null-assertion", "One ! at most", "Two says nothing more."),
+      ts("no-duplicate-enum-values", "Enum values are unique", "Two names for one value hide a bug."),
+      ts("no-misused-new", "Constructors are written as constructors", "new in an interface describes something else."),
+      ts("no-namespace", "Modules, not namespaces", "The language’s own module system."),
+      ts("prefer-namespace-keyword", "namespace, not module", "When a namespace is needed at all."),
+      ts("no-this-alias", "No const self = this", "Arrow functions keep this."),
+      ts("no-unnecessary-type-constraint", "No constraint that constrains nothing", "extends unknown is the default."),
+      ts("no-unsafe-declaration-merging", "No class and interface with one name", "The merge hides missing members."),
+      ts("prefer-as-const", "as const for literal types", "Not a repeated literal."),
+      ts("triple-slash-reference", "Imports, not triple-slash references", "One way to pull in types."),
+    ],
+  },
+];
 
 export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
   {
@@ -116,9 +212,9 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
     ],
   },
   {
-    title: "Controls",
-    icon: "sliders-horizontal",
-    intro: "The right element for the job, and components that take exactly the props they document.",
+    title: "Links and forms",
+    icon: "link",
+    intro: "Links that go somewhere, and forms that help you finish them.",
     rules: [
       o("link-for-navigation", "Navigation is a link", "So the address can be copied, opened in a new tab, or read before you click."),
       o("no-link-in-button-part", "Close buttons stay buttons", "A dialog’s close part rendered as a link breaks its keyboard behavior."),
@@ -126,9 +222,6 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
       o("input-autocomplete", "Fields say what they hold", "Email, password and phone fields name their autocomplete, so password managers fill them."),
       o("no-number-input-for-codes", "Codes aren’t numbers", "One-time codes, card numbers and postcodes lose leading zeros in a number field."),
       o("no-paste-block", "Pasting always works", "Blocking paste only stops password managers."),
-      o("closed-variants", "Variants are a closed list", "variant and size are typed as their options, not any string."),
-      o("classname-passthrough", "Components apply the className they accept", "Taking a prop and dropping it hides the bug."),
-      o("primitive-naming", "Components are named for what they are", "Button, not PricingCardPro."),
     ],
   },
   {
@@ -166,83 +259,11 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
     ],
   },
   {
-    title: "React",
-    icon: "brain",
-    intro: "The React Compiler’s rules, on every component that ships, so an install never opens with lint errors.",
-    rules: [
-      react("rules-of-hooks", "Hooks run in the same order every render", "No hooks inside conditions, loops or callbacks."),
-      react("exhaustive-deps", "Effects list what they read", "A missing dependency means a stale value."),
-      react("static-components", "Components are defined once", "One recreated every render resets its state."),
-      react("purity", "Rendering is pure", "No random values, clocks or side effects while rendering."),
-      react("immutability", "Props and state are never mutated", "React can’t see the change, so nothing updates."),
-      react("globals", "Rendering doesn’t write globals", "Side effects belong in effects and handlers."),
-      react("refs", "Refs are read outside render", "A ref read during render is a value React can’t track."),
-      react("set-state-in-effect", "State isn’t set synchronously in an effect", "That renders twice for a value you could derive."),
-      react("set-state-in-render", "State isn’t set during render", "That loops."),
-      react("use-memo", "useMemo is used as intended", "A memo that returns nothing or has side effects is a bug."),
-      react("preserve-manual-memoization", "Hand-written memoization survives the compiler", "So the compiler can optimize the component at all."),
-      react("incompatible-library", "Libraries that break memoization are flagged", "So the component isn’t silently left unoptimized."),
-      react("error-boundaries", "Errors are caught by boundaries", "try/catch around children catches nothing."),
-      react("unsupported-syntax", "Syntax the compiler can compile", "Code it can’t read is left unoptimized."),
-      react("config", "Valid compiler configuration", "A typo in the config shouldn’t pass silently."),
-      react("gating", "Valid compiler gating", "Gated components need a working switch."),
-    ],
-  },
-  {
-    title: "Next.js",
-    icon: "rocket",
-    intro: "Next.js’s own rules for fonts, scripts, images and pages.",
-    rules: [
-      next("no-img-element", "Images go through next/image", "Smaller files, sized slots, faster first paint. Shipped components may use <img> with a reason."),
-      next("google-font-display", "Google Fonts set font-display", "Text shows while the font loads."),
-      next("google-font-preconnect", "Google Fonts preconnect", "The font server is reached before it’s needed."),
-      next("no-page-custom-font", "Fonts load for the whole app", "Not one page at a time."),
-      next("no-css-tags", "No manual stylesheet links", "Next bundles and orders CSS itself."),
-      next("no-sync-scripts", "Scripts don’t block the page", "A synchronous script stops everything below it."),
-      next("inline-script-id", "Inline scripts have an id", "So Next can track them across renders."),
-      next("next-script-for-ga", "Analytics load through next/script", "Out of the way of the page’s first paint."),
-      next("no-before-interactive-script-outside-document", "beforeInteractive scripts live in the document", "Anywhere else they don’t run first."),
-      next("no-script-component-in-head", "Scripts stay out of <Head>", "next/script places itself."),
-      next("no-unwanted-polyfillio", "No duplicate polyfills", "Next already ships the ones it needs."),
-      next("no-html-link-for-pages", "Internal pages link with next/link", "Client-side navigation, no full reload."),
-      next("no-async-client-component", "Client components aren’t async", "Only server components can await."),
-      next("no-head-element", "No raw <head>", "Metadata goes through Next’s API."),
-      next("no-typos", "Data functions are spelled right", "A typo in getStaticProps never runs."),
-      next("no-assign-module-variable", "module isn’t reassigned", "It breaks the bundler."),
-      next("no-document-import-in-page", "next/document stays in _document", "It does nothing in a page."),
-      next("no-duplicate-head", "One <Head> per document", "Two fight over the same tags."),
-      next("no-head-import-in-document", "next/head stays out of _document", "The document has its own Head."),
-      next("no-styled-jsx-in-document", "No styled-jsx in _document", "It doesn’t render there."),
-      next("no-title-in-document-head", "Titles are set per page", "Not once in the document for every page."),
-    ],
-  },
-  {
     title: "Code",
     icon: "file",
-    intro: "TypeScript that says what it means, and exceptions that say why.",
-    rules: [
-      o("disable-needs-reason", "Every exception says why", "A lint disable carries its reason after two dashes, so the next reader knows if it still holds."),
-      ts("no-unused-vars", "No unused code", "Shipped components allow none at all, so installs open without warnings."),
-      ts("no-explicit-any", "No any", "Types document the API; any opts out of both."),
-      ts("ban-ts-comment", "TypeScript errors aren’t silenced", "Or the silencing says why."),
-      ts("no-unused-expressions", "Every expression does something", "One that does nothing is usually a typo."),
-      ts("no-require-imports", "Imports, not require", "One module system."),
-      ts("no-empty-object-type", "No accidental {} types", "{} accepts almost anything."),
-      ts("no-unsafe-function-type", "No bare Function type", "Say what it takes and returns."),
-      ts("no-wrapper-object-types", "Lowercase primitive types", "string, not String."),
-      ts("no-array-constructor", "Arrays from literals", "new Array(3) and new Array(3, 4) mean different things."),
-      ts("no-non-null-asserted-optional-chain", "No ! after ?.", "It asserts what the ?. just said might be missing."),
-      ts("no-extra-non-null-assertion", "One ! at most", "Two says nothing more."),
-      ts("no-duplicate-enum-values", "Enum values are unique", "Two names for one value hide a bug."),
-      ts("no-misused-new", "Constructors are written as constructors", "new in an interface describes something else."),
-      ts("no-namespace", "Modules, not namespaces", "The language’s own module system."),
-      ts("prefer-namespace-keyword", "namespace, not module", "When a namespace is needed at all."),
-      ts("no-this-alias", "No const self = this", "Arrow functions keep this."),
-      ts("no-unnecessary-type-constraint", "No constraint that constrains nothing", "extends unknown is the default."),
-      ts("no-unsafe-declaration-merging", "No class and interface with one name", "The merge hides missing members."),
-      ts("prefer-as-const", "as const for literal types", "Not a repeated literal."),
-      ts("triple-slash-reference", "Imports, not triple-slash references", "One way to pull in types."),
-    ],
+    intro: "Component APIs, React, Next.js and TypeScript: what you read when you open the source.",
+    rules: CODE_PARTS.flatMap((p) => p.rules),
+    parts: CODE_PARTS,
   },
 ];
 

@@ -21,21 +21,22 @@ export interface OverviewRow {
   icon: IconName;
 }
 
-/** The page's first view: every group as a row of one outlined CardGroup,
- *  its count on the right, each row a jump to the group below. */
+/** The page's first view: a card per group, two a row and one on a
+ *  phone (CardGroup takes a count, not breakpoints), each a jump to the
+ *  group below. */
 export function GuardrailsOverview({ rows }: { rows: OverviewRow[] }) {
   const icons = useIcons();
   const ChevronRight = useIcon("chevron-right");
   return (
-    <CardGroup orientation="inline" border="outlined">
+    <CardGroup columns={2} border="outlined" separated className="max-sm:grid-cols-1!">
       {rows.map((row) => (
         <Card key={row.id} href={`#${row.id}`} label={row.title}>
-          <CardMedia icon={icons[row.icon]} />
           <CardHeader>
+            <CardMedia icon={icons[row.icon]} />
             <CardTitle>{row.title}</CardTitle>
             <CardDescription>{row.intro}</CardDescription>
           </CardHeader>
-          <CardFooter className="pointer-events-none gap-2 text-site-body text-muted-foreground">
+          <CardFooter className="pointer-events-none mt-auto justify-between text-site-body text-muted-foreground">
             <span className="whitespace-nowrap tabular-nums">
               {row.count} {row.count === 1 ? "rule" : "rules"}
             </span>

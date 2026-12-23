@@ -209,11 +209,14 @@ function guardrailsMarkdown(entry: DocEntry): string {
   ];
   for (const group of GUARDRAIL_GROUPS) {
     lines.push(`## ${group.title}`, "", group.intro, "");
-    for (const rule of group.rules) lines.push(...guardrailBlock(rule));
+    for (const part of group.parts ?? [{ title: "", intro: "", rules: group.rules }]) {
+      if (part.title) lines.push(`**${part.title}.** ${part.intro}`, "");
+      for (const rule of part.rules) lines.push(...guardrailBlock(rule));
+    }
   }
-  lines.push("## Next", "", "Rules the code doesn't pass yet. Each goes on once it does.", "");
+  lines.push("## Other", "", "**Coming next.** Rules the code doesn't pass yet. Each goes on once it does.", "");
   for (const rule of GUARDRAILS_NEXT) lines.push(...guardrailBlock(rule));
-  lines.push("", "## Left off", "");
+  lines.push("", "**Turned off.** Rules we tried and don't use.", "");
   for (const group of GUARDRAILS_OFF) {
     lines.push(`- ${group.reason}: ${group.why} ${group.ids.map((id) => `\`outtrue/${id}\``).join(", ")}`);
   }

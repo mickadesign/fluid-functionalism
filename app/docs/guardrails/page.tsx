@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { DocPage, DocSection, DocSectionTitle } from "@/lib/docs/DocPage";
 import {
   GUARDRAIL_COUNT,
@@ -31,10 +32,11 @@ const slug = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
 const OFF_COUNT = GUARDRAILS_OFF.reduce((n, g) => n + g.ids.length, 0);
 
+const OTHER_INTRO = `Rules that aren’t on: ${GUARDRAILS_NEXT.length} coming next, ${OFF_COUNT} turned off for a reason.`;
+
 const OVERVIEW: OverviewRow[] = [
   ...GUARDRAIL_GROUPS.map((g) => ({ id: slug(g.title), title: g.title, intro: g.intro, count: g.rules.length, icon: g.icon })),
-  { id: "next", title: "Next", intro: "Rules our own code doesn’t pass yet.", count: GUARDRAILS_NEXT.length, icon: "clock" },
-  { id: "left-off", title: "Left off", intro: "Rules we tried and turned off, and why.", count: OFF_COUNT, icon: "minus" },
+  { id: "other", title: "Other", intro: OTHER_INTRO, count: GUARDRAILS_NEXT.length + OFF_COUNT, icon: "minus" },
 ];
 
 /** The fix alone, for the copy button: the `+` lines without their marker. */
@@ -75,8 +77,26 @@ function GroupHeader({ index, title, intro }: { index: number; title: string; in
   );
 }
 
+/** A subhead inside a long section. */
+function PartHeader({ title, intro }: { title: string; intro: string }) {
+  return (
+    <div className="flex flex-col gap-1 pt-4">
+      <h3 className="text-site-body text-foreground">{title}</h3>
+      <p className="text-site-body text-muted-foreground">{intro}</p>
+    </div>
+  );
+}
+
 export default async function GuardrailsDoc() {
-  const groups = await Promise.all(GUARDRAIL_GROUPS.map(async (g) => ({ ...g, views: await views(g.rules) })));
+  const groups = await Promise.all(
+    GUARDRAIL_GROUPS.map(async (g) => ({
+      ...g,
+      // A group without parts is one part with no subhead.
+      parts: await Promise.all(
+        (g.parts ?? [{ title: "", intro: "", rules: g.rules }]).map(async (p) => ({ ...p, views: await views(p.rules) })),
+      ),
+    })),
+  );
   const next = await views(GUARDRAILS_NEXT);
   return (
     <DocPage
@@ -93,25 +113,23 @@ export default async function GuardrailsDoc() {
       {groups.map((group, i) => (
         <DocSection key={group.title}>
           <GroupHeader index={i + 1} title={group.title} intro={group.intro} />
-          <RuleCards rules={group.views} />
+          {group.parts.map((part) => (
+            <Fragment key={part.title}>
+              {part.title && <PartHeader title={part.title} intro={part.intro} />}
+              <RuleCards rules={part.views} />
+            </Fragment>
+          ))}
         </DocSection>
       ))}
 
       <DocSection>
-        <GroupHeader
-          index={GUARDRAIL_GROUPS.length + 1}
-          title="Next"
+        <GroupHeader index={GUARDRAIL_GROUPS.length + 1} title="Other" intro={OTHER_INTRO} />
+        <PartHeader
+          title="Coming next"
           intro={`${GUARDRAILS_NEXT.length} rules our own code doesn’t pass yet. Each one goes on once it does.`}
         />
         <RuleCards rules={next} />
-      </DocSection>
-
-      <DocSection>
-        <GroupHeader
-          index={GUARDRAIL_GROUPS.length + 2}
-          title="Left off"
-          intro={`${OFF_COUNT} rules we tried and turned off, and why.`}
-        />
+        <PartHeader title="Turned off" intro={`${OFF_COUNT} rules we tried and don’t use.`} />
         <LeftOffCards groups={GUARDRAILS_OFF} />
       </DocSection>
     </DocPage>
