@@ -9,14 +9,15 @@ import Link from "next/link";
 import { GUIDES } from "@/lib/docs/guardrails";
 import { useShape } from "@/lib/shape-context";
 import { cn } from "@/lib/utils";
+import { AgentLogos } from "./agent-logos";
 import { LINK } from "./rule-list";
 
-function Node({ title, href, children, accent, className }: { title: string; href?: string; children?: ReactNode; accent?: boolean; className?: string }) {
+function Node({ title, href, logos, children, accent, className }: { title: string; href?: string; logos?: ReactNode; children?: ReactNode; accent?: boolean; className?: string }) {
   const shape = useShape();
   return (
     <div
       className={cn(
-        "flex flex-col gap-1 border p-4 text-center",
+        "flex flex-col border p-4 text-center",
         accent
           ? "border-[color:var(--fluid-accent,#6B97FF)] bg-[color-mix(in_oklab,var(--fluid-accent,#6B97FF)_8%,transparent)]"
           : "border-border",
@@ -24,6 +25,7 @@ function Node({ title, href, children, accent, className }: { title: string; hre
         className
       )}
     >
+      {logos}
       <span className="text-site-subtitle text-foreground">{href ? <Link href={href} className={LINK}>{title}</Link> : title}</span>
       {children && <span className="text-site-body text-muted-foreground">{children}</span>}
     </div>
@@ -61,7 +63,7 @@ export function GuidesDiagram() {
       <Node title={skill.title} href={skill.href}>{skill.what}</Node>
       <Arrow>{agents.when}</Arrow>
       <Arrow>{skill.when}</Arrow>
-      <Node title="Your agent" className="col-span-2">Writes the page.</Node>
+      <Node title="Your agent" logos={<AgentLogos />} className="col-span-2">Writes the page.</Node>
       <Arrow>{guardrails.when}</Arrow>
       <Arrow up>{guardrails.back}</Arrow>
       <Node title={guardrails.title} accent className="col-span-2">{guardrails.what}</Node>
