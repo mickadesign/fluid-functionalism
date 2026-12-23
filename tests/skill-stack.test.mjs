@@ -210,11 +210,15 @@ describe("readStack on a project", () => {
   it("tells guardrails that run from ones nobody wired in", () => {
     const base = { "package.json": {}, "fluid-guardrails/index.mjs": "export default [];" };
     const last = (files) => readStack(project(files)).wiring.at(-1);
-    expect(last(base)).toMatchObject({ ok: false, text: expect.stringContaining("no eslint.config file") });
+    expect(last(base)).toMatchObject({ ok: false, text: expect.stringContaining("no ESLint or Oxlint config") });
     expect(last({ ...base, "eslint.config.mjs": "export default [];" })).toMatchObject({ ok: false });
     expect(
       last({ ...base, "eslint.config.mjs": 'import g from "./fluid-guardrails/index.mjs";\nexport default [...g];' }),
     ).toMatchObject({ ok: true, text: expect.stringContaining("eslint.config.mjs") });
+    expect(last({ ...base, ".oxlintrc.json": "{}" })).toMatchObject({ ok: false });
+    expect(
+      last({ ...base, ".oxlintrc.json": '{ "extends": ["./fluid-guardrails/oxlint.json"] }' }),
+    ).toMatchObject({ ok: true, text: expect.stringContaining("run oxlint") });
   });
 
   it("reads product code only: tests and stories never count", () => {

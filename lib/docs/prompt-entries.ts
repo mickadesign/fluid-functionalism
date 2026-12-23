@@ -160,9 +160,9 @@ import { spring } from "@/lib/springs";
   },
   guardrails: {
     craft: [
-      "`@fluid/guardrails` is an ESLint flat config in `fluid-guardrails/` at the project root: spread it last in `eslint.config.mjs`, so its rules win. It works on ESLint 9.30 and later, needs a config that already parses TSX, and adds one dev dependency, `outtrue`. Next.js sets ESLint up; Vite's React template lints with Oxlint unless you pick ESLint when it asks (`--eslint`), so in an Oxlint project add ESLint next to it first.",
+      "`@fluid/guardrails` runs on the linter the project already has, from `fluid-guardrails/` at the project root, with one dev dependency, `outtrue`. ESLint 9.30 and later (what Next.js sets up): spread `index.mjs` last in `eslint.config.*`, in a config that already parses TSX. Oxlint (what Vite's React template sets up): extend `oxlint.json` from `.oxlintrc.json`. Both run the same rules. Never add a second linter for it.",
       "It checks the code written around the components and skips the components themselves: `components/ui`, the fluid hover highlight, and the shared files that hold the exact values a rule points to. Blocks meant to be edited (the sidebar-app shell, the settings dialog) are checked.",
-      "Every rule has its own id: `ff/<rule>` for the system's, `outtrue/<rule>` for accessibility, forms, layout and motion. When a rule is wrong for one line, disable that line with a reason after two dashes; when it is wrong for the project, turn that id off in a later block. Never edit the installed files: the next update would undo it.",
+      "Every rule has its own id: `ff/<rule>` for the system's, `outtrue/<rule>` for accessibility, forms, layout and motion. When a rule is wrong for one line, disable that line with a reason after two dashes; when it is wrong for the project, turn that id off in a later block (on Oxlint, in an `overrides` entry, since a top-level `rules` loses to it). Never edit the installed files: the next update would undo it.",
       "Fix what a message says rather than hiding it: a hand-written duration becomes a `spring` tier, a `hover:bg-*` on mapped rows becomes one `useFluidHover` highlight, a raw `shadow-lg` becomes `Elevated`, a `<kbd>` becomes `KeyCap`, `whileInView` becomes a `reveal-*` class, a fixed `rounded-lg` becomes a `useShape()` class.",
       "`ff/one-flavor` reads the `style` in `components.json` (`base-*` or `radix-*`) and flags imports from the other primitive library. An older style name doesn't say which it is, so the rule stays off there.",
       "`ff/one-icon-set` follows the `lib/icons-*` file you installed, then `iconLibrary` in `components.json`. With the Fluid set, Lucide is allowed too: 68 icons cover the components, not a whole app.",
@@ -170,7 +170,7 @@ import { spring } from "@/lib/springs";
       "`outtrue/layout-only-classname` lets a className place a component (margin, size, position) and not restyle it. Side padding passes anywhere, to make room for an icon laid over the edge, and any padding passes on containers like `Card` and `DialogContent`.",
       "The shadcn palette passes (`primary`, `secondary`, `popover`): the project's theme defines those colors. So does a duration on a loop (`repeat`) or `duration: 0`, which is how motion snaps.",
     ],
-    usage: `// eslint.config.mjs: keep what is there, spread the guardrails last
+    usage: `// ESLint. eslint.config.*: keep what is there, spread the guardrails last
 import fluidGuardrails from "./fluid-guardrails/index.mjs";
 
 export default [
@@ -178,13 +178,17 @@ export default [
   ...fluidGuardrails,
 ];
 
-// Then run npx eslint . and fix what it reports. In an app that already
+// Oxlint. .oxlintrc.json: keep what is there, add
+// "extends": ["./fluid-guardrails/oxlint.json"]
+
+// Then run npx eslint . or npx oxlint and fix what it reports. In an app that already
 // has UI, list the findings by rule first and ask before a large change.
 // A rule that doesn't fit goes off by id, in a block after it:
-// { files: ["**/*.tsx"], rules: { "ff/one-hover": "off" } }`,
+// { files: ["**/*.tsx"], rules: { "ff/one-hover": "off" } }
+// (on Oxlint, the same block in "overrides")`,
     props: [],
     needs:
-      "Needs ESLint 9.30 or later with a flat config that parses TSX. Next.js has one; on Vite, pick ESLint when it asks for a linter. The files land in fluid-guardrails/ at the project root, with outtrue as a dev dependency. Leave them as installed, so an update can replace them.",
+      "Needs the ESLint 9.30 or later that Next.js sets up, or the Oxlint that Vite sets up: use the one the project has. The files land in fluid-guardrails/ at the project root, with outtrue as a dev dependency. Leave them as installed, so an update can replace them.",
   },
   reveal: {
     craft: [

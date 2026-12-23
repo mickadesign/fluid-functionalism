@@ -206,7 +206,7 @@ function guardrailsMarkdown(entry: DocEntry): string {
     "",
     GUARDRAILS_WHY,
     "",
-    `${GUARDRAIL_COUNT} ESLint rules, ${PROJECT_ONLY_COUNT} of them for your project only: ${OUR_RULES.length} of our own first, then the open source ones. Each is a do or a don't, the rule that enforces it, and why. The outtrue rules are by Jakub Krehel: ${OUTTRUE_URL}. Rules marked (shipped) check the components themselves; rules marked (installs) come with @fluid/guardrails and check your code. Live page: ${SITE}/docs/guardrails`,
+    `${GUARDRAIL_COUNT} lint rules, ${PROJECT_ONLY_COUNT} of them for your project only: ${OUR_RULES.length} of our own first, then the open source ones. Each is a do or a don't, the rule that enforces it, and why. The outtrue rules are by Jakub Krehel: ${OUTTRUE_URL}. Rules marked (shipped) check the components themselves; rules marked (installs) come with @fluid/guardrails and check your code. Live page: ${SITE}/docs/guardrails`,
     "",
   ];
   lines.push(

@@ -9,10 +9,11 @@ import { afterAll, describe, expect, it } from "vitest";
 import { ESLint, Linter } from "eslint";
 import tsParser from "@typescript-eslint/parser";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { checks, outtrueRules } from "@/registry/default/guardrails/checks.mjs";
+import { checks, outtrueRules, projectRules } from "@/registry/default/guardrails/checks.mjs";
+import { files as LINTED, ignores, layoutOnly } from "@/registry/default/guardrails/plugin.mjs";
 import guardrails from "@/registry/default/guardrails/index.mjs";
 import { STARTER_DEFAULTS } from "@/lib/starter/settings";
 import { setupFiles, starterFiles } from "@/lib/starter/install";
@@ -38,6 +39,31 @@ async function ids(code: string, filePath = "app/page.tsx") {
   return (result?.messages ?? [])
     .filter((m) => m.fatal || /^(ff|outtrue)\//.test(m.ruleId ?? ""))
     .map((m) => m.ruleId ?? `parse: ${m.message}`);
+}
+
+/** What Oxlint reports in a project, by file, with the guardrails installed
+ *  in it the way the registry installs them. */
+function oxlint(dir: string): Record<string, string[]> {
+  cpSync(join(root, "registry/default/guardrails"), join(dir, "fluid-guardrails"), { recursive: true });
+  symlinkSync(join(root, "node_modules"), join(dir, "node_modules"));
+  // Oxlint follows the link, so node_modules has to be named.
+  writeFileSync(join(dir, ".oxlintrc.json"), JSON.stringify({ extends: ["./fluid-guardrails/oxlint.json"], ignorePatterns: ["node_modules"] }));
+  let out: string;
+  try {
+    out = execFileSync("node", [join(root, "node_modules/oxlint/bin/oxlint"), "-f", "json"], { cwd: dir, encoding: "utf8", maxBuffer: 1 << 26, stdio: "pipe" });
+  } catch (e) {
+    // Exit code 1 is "found something"; the report is still on stdout.
+    out = (e as { stdout: string }).stdout;
+  }
+  const report = JSON.parse(out) as { diagnostics: { code?: string; message: string; filename: string }[]; number_of_files: number };
+  expect(report.number_of_files).toBeGreaterThan(0);
+  const found: Record<string, string[]> = {};
+  for (const d of report.diagnostics) {
+    // "ff(one-hover)" is ESLint's "ff/one-hover"; a parse error has no code.
+    const id = d.code ? d.code.replace(/^(.+)\((.+)\)$/, "$1/$2") : `parse: ${d.message}`;
+    if (/^(ff|outtrue)\/|^parse/.test(id)) (found[d.filename] ??= []).push(id);
+  }
+  return found;
 }
 
 /** Per rule: what it reports, and what it lets through. */
@@ -186,6 +212,42 @@ describe("the installed guardrails", () => {
     for (const jsx of good) expect(await ids(`export default () => ${jsx};`), jsx).not.toContain(id);
   });
 
+  it("reports the same on Oxlint", async () => {
+    const snippets = [
+      ...Object.values(CASES).flatMap(({ bad, good }) => [...bad, ...good]).map((jsx) => `export default () => ${jsx};`),
+      'import { motion } from "framer-motion";\nexport default motion;',
+      // A few of outtrue's, one per way it reads code.
+      'export default () => <Button size="icon"><Pencil /></Button>;',
+      'export default () => <a className="outline-none" href="/a">Learn more</a>;',
+      'export default () => <div className="transition-all grid-cols-[1fr_auto]" />;',
+      'export default () => <input type="email" name="email" />;',
+    ];
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), "ff-guardrails-")));
+    try {
+      mkdirSync(join(dir, "app"));
+      snippets.forEach((code, i) => writeFileSync(join(dir, `app/case-${i}.tsx`), code));
+      const found = oxlint(dir);
+      const own = (list: string[]) => list.filter((id) => !/^ff\/(one-icon-set|one-flavor|use-installed)$/.test(id)).sort();
+      for (const [i, code] of snippets.entries()) {
+        expect(own(found[`app/case-${i}.tsx`] ?? []), code).toEqual(own(await ids(code)));
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("oxlint.json turns on what index.mjs does", () => {
+    const json = JSON.parse(readFileSync(join(root, "registry/default/guardrails/oxlint.json"), "utf8"));
+    const rules = Object.fromEntries(
+      [...checks, ...projectRules].map((r) => [r.id, "error"] as [string, unknown]).concat(
+        outtrueRules.map((id) => [`outtrue/${id}`, id === "layout-only-classname" ? ["error", layoutOnly] : "error"]),
+      ),
+    );
+    expect(json).toEqual({
+      overrides: [{ files: LINTED, excludeFiles: ignores, jsPlugins: ["./oxlint-ff.mjs", "./oxlint-outtrue.mjs"], rules }],
+    });
+  });
+
   it("ff/one-motion reads imports, not JSX", async () => {
     expect(await ids('import { motion } from "framer-motion";')).toContain("ff/one-motion");
     expect(await ids('import * as m from "framer-motion/client";')).toContain("ff/one-motion");
@@ -234,7 +296,13 @@ describe("the rules that read your project", () => {
         out.push(r.messages.map((m) => m.ruleId ?? m.message));
       }
       console.log(JSON.stringify(out));`;
-    return JSON.parse(execFileSync("node", ["--input-type=module", "-e", script], { cwd: root, encoding: "utf8" }));
+    const eslint: string[][] = JSON.parse(execFileSync("node", ["--input-type=module", "-e", script], { cwd: root, encoding: "utf8" }));
+    // Oxlint has to say the same, reading the same project.
+    mkdirSync(join(dir, "app"), { recursive: true });
+    snippets.forEach((code, i) => writeFileSync(join(dir, `app/case-${i}.tsx`), code));
+    const found = oxlint(dir);
+    expect(snippets.map((_, i) => found[`app/case-${i}.tsx`] ?? [])).toEqual(eslint);
+    return eslint;
   }
 
   it("one-flavor flags the primitive library the project isn't on", () => {
@@ -346,6 +414,7 @@ describe("what the registry installs passes", () => {
       );
       expect(found).toEqual([]);
       expect(count).toBeGreaterThan(10);
+      expect(oxlint(dir)).toEqual({});
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

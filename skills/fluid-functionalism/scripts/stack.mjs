@@ -640,17 +640,19 @@ export function readStack(input = ".") {
       /--hover\s*:/.test(css) ? "interaction tokens (--hover, --active) present" : "interaction tokens not installed yet; arrive with the first component"),
   ];
 
-  // The guardrails (@fluid/guardrails) only run once the ESLint config
-  // spreads them, so an install nobody wired in reads as a miss.
+  // The guardrails (@fluid/guardrails) only run once the lint config
+  // loads them, so an install nobody wired in reads as a miss.
   const eslintConfig = ["mjs", "js", "ts", "mts", "cjs"].map((e) => join(root, `eslint.config.${e}`)).find((f) => existsSync(f));
   const guardrails = existsSync(join(root, "fluid-guardrails", "index.mjs"));
-  const guardrailsWired = guardrails && eslintConfig && /fluid-guardrails/.test(readText(eslintConfig) ?? "");
+  const oxlintConfig = [".oxlintrc.json", ".oxlintrc.jsonc", "oxlint.config.ts"].map((f) => join(root, f)).find((f) => existsSync(f));
+  const lintConfigs = [eslintConfig, oxlintConfig].filter(Boolean);
+  const guardrailsWired = guardrails && lintConfigs.find((f) => /fluid-guardrails/.test(readText(f) ?? ""));
   wiring.push(
     guardrailsWired
-      ? check(true, `guardrails in ${rel(eslintConfig)}: run eslint on the UI you write`)
+      ? check(true, `guardrails in ${rel(guardrailsWired)}: run ${guardrailsWired === oxlintConfig ? "oxlint" : "eslint"} on the UI you write`)
       : guardrails
-        ? check(false, `fluid-guardrails/ is installed but ${eslintConfig ? `${rel(eslintConfig)} doesn't spread it` : "there is no eslint.config file to spread it in"}`)
-        : check(null, "guardrails not installed (@fluid/guardrails, the system's rules as ESLint)"),
+        ? check(false, `fluid-guardrails/ is installed but ${lintConfigs.length ? `${lintConfigs.map(rel).join(" and ")} doesn't load it` : "there is no ESLint or Oxlint config to load it"}`)
+        : check(null, "guardrails not installed (@fluid/guardrails, the system's rules as lint)"),
   );
 
   // Decisions are the one thing code cannot show; the skill keeps them, with
