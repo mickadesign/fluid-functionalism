@@ -34,7 +34,7 @@ import {
   plainDescription,
 } from "@/lib/docs/install-brief";
 import { DEFAULT_SLUG } from "@/lib/starter/settings";
-import { GUARDRAIL_COUNT, GUARDRAILS_NEXT, GUARDRAILS_OFF, GUARDRAILS_WHY, OPEN_SOURCE_GROUPS, OUR_GROUPS, OUR_RULES, OUTTRUE_URL, SHOULDS, SHOULDS_INTRO, PROJECT_ONLY_COUNT, guardrailNumber, guardrailUrl, type Guardrail } from "@/lib/docs/guardrails";
+import { GUARDRAIL_COUNT, GUARDRAILS_NEXT, GUARDRAILS_OFF, GUARDRAILS_WHY, GUIDES, GUIDES_INTRO, OPEN_SOURCE_GROUPS, OUR_GROUPS, OUR_RULES, OUTTRUE_URL, SHOULDS, SHOULDS_INTRO, PROJECT_ONLY_COUNT, guardrailNumber, guardrailUrl, type Guardrail } from "@/lib/docs/guardrails";
 import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
 
 const REPO = "https://github.com/mickadesign/fluid-functionalism";
@@ -236,6 +236,7 @@ function guardrailsMarkdown(entry: DocEntry): string {
     lines.push(`**${part.title}.**${part.intro ? ` ${part.intro}` : ""}`, "");
     for (const rule of part.rules) lines.push(...guardrailBlock(rule));
   }
+  lines.push("## How it fits together", "", GUIDES_INTRO, "", ...Object.values(GUIDES).map((g) => `- **${g.title}.** ${g.what} ${g.when}.`), "");
   lines.push("## What a page should do", "", SHOULDS_INTRO, "", ...SHOULDS.map((line) => `- ${line}`), "", `The skill: ${SITE}/docs/skill`, "");
   lines.push("## Other", "", "**Coming next.** Rules the code doesn't pass yet. Each goes on once it does.", "");
   for (const rule of GUARDRAILS_NEXT) lines.push(...guardrailBlock(rule));

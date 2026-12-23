@@ -1076,7 +1076,7 @@ const isolateBlends: Drawing = {
 function SwapFrames({ blank }: { blank?: boolean }) {
   const shape = useShape();
   const { copy: Copy, check: Check } = useIcons();
-  const faded = { opacity: 0.4, transform: "scale(0.8)" };
+  const faded = { opacity: 0.5, transform: "scale(0.8)", filter: "blur(1px)" };
   const frames: { label: string; copy?: CSSProperties; check?: CSSProperties }[] = [
     { label: "Before", copy: {} },
     { label: "Halfway", ...(blank ? {} : { copy: faded, check: faded }) },
@@ -1099,7 +1099,7 @@ function SwapFrames({ blank }: { blank?: boolean }) {
 
 const swapTogether: Drawing = {
   dont: "a button that is empty halfway between its copy icon and its check",
-  do: "the same button with both icons fading halfway",
+  do: "the same button with both icons shrinking, blurring and fading halfway",
   Dont: () => <SwapFrames blank />,
   Do: () => <SwapFrames />,
 };

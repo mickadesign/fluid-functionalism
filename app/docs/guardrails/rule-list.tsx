@@ -98,19 +98,25 @@ function RuleExample({ rule }: { rule: RuleView }) {
 const LIST = "divide-y divide-border/60 border-y border-border/60";
 
 /** One group's rules, a line between each: the do or don't over its why, and
- *  under it a drawing or the lines that change. The number has a 44px column
- *  to itself, and everything else lines up after it. */
+ *  under it a drawing or the lines that change. The number sits in an outlined
+ *  tile the size of the group's icon tile, and everything lines up after it. */
 export function RuleList({ rules }: { rules: RuleView[] }) {
+  const shape = useShape();
   return (
     <ul className={LIST}>
       {rules.map((rule) => (
-        <li key={rule.id} className="grid grid-cols-[2.75rem_minmax(0,1fr)] py-6 text-site-subtitle">
-          <span className="tabular-nums text-muted-foreground">#{rule.number}</span>
-          <div className="flex min-w-0 flex-col gap-4">
-            <div className="flex flex-col gap-1">
-              <h3 className="text-foreground">{rule.name}</h3>
-              <p className="text-site-body text-muted-foreground">{rule.why}</p>
-            </div>
+        <li key={rule.id} className="grid grid-cols-[2rem_minmax(0,1fr)] items-center gap-x-3 py-6 text-site-subtitle">
+          <span
+            className={cn(
+              "flex size-8 items-center justify-center border border-border text-site-caption tabular-nums text-muted-foreground",
+              shape.bg
+            )}
+          >
+            #{rule.number}
+          </span>
+          <h3 className="text-foreground">{rule.name}</h3>
+          <div className="col-start-2 flex min-w-0 flex-col gap-4">
+            <p className="text-site-body text-muted-foreground">{rule.why}</p>
             <RuleExample rule={rule} />
           </div>
         </li>

@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { DocPage, DocSection, DocSectionTitle } from "@/lib/docs/DocPage";
-import { GUARDRAILS_WHY, OPEN_SOURCE, OUR_GROUPS, SHOULDS, SHOULDS_INTRO, guardrailNumber, type Guardrail } from "@/lib/docs/guardrails";
+import { GUARDRAILS_WHY, GUIDES_INTRO, OPEN_SOURCE, OUR_GROUPS, SHOULDS, SHOULDS_INTRO, guardrailNumber, type Guardrail } from "@/lib/docs/guardrails";
 import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
 import { hasVisual } from "@/lib/docs/guardrail-visual-ids";
 import { highlightDiff } from "@/lib/docs/highlight";
+import { GuidesDiagram } from "./guides-diagram";
 import { GroupIcon, GuardrailsOverview, OpenSourceList, RuleList, type OverviewRow, type RuleView } from "./rule-list";
 
 // A server component: every example is colored here, at build time, so the
@@ -77,6 +78,14 @@ export default async function GuardrailsDoc() {
 
       <DocSection spacious>
         <div className="flex flex-col gap-2">
+          <DocSectionTitle>How it fits together</DocSectionTitle>
+          <p className="text-site-body text-muted-foreground">{GUIDES_INTRO}</p>
+        </div>
+        <GuidesDiagram />
+      </DocSection>
+
+      <DocSection spacious>
+        <div className="flex flex-col gap-2">
           <DocSectionTitle>What a page should do</DocSectionTitle>
           <p className="text-site-body text-muted-foreground">{SHOULDS_INTRO}</p>
         </div>
@@ -85,7 +94,7 @@ export default async function GuardrailsDoc() {
             <li key={line} className="py-1">{line}</li>
           ))}
         </ul>
-        <Button asChild variant="secondary" className="self-start">
+        <Button asChild variant="primary" className="self-start">
           <Link href="/docs/skill">See the skill</Link>
         </Button>
       </DocSection>
