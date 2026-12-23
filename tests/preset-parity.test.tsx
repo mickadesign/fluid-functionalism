@@ -34,7 +34,7 @@ afterEach(cleanup);
 function placeholderIdentity(signature: string): string {
   return signature
     .split("\n")
-    .filter((line) => !/<img class="-outline-offset-1|<span class="bg-muted-foreground flex items-center justify-center rounded-full size-5|^\s*"J"$/.test(line))
+    .filter((line) => !/<img class="-outline-offset-1|<span class="bg-foreground flex items-center justify-center rounded-full size-5|^\s*"J"$/.test(line))
     .join("\n")
     .replaceAll("Micka Touillaud", "PERSON")
     .replaceAll("Jane Doe", "PERSON")

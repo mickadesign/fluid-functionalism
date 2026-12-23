@@ -47,6 +47,13 @@ export const GUARDRAIL_EXAMPLES: Record<string, GuardrailExample> = {
 - <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" />
 + <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />`),
 
+  // Accessibility
+  "ff/icon-tooltip": tsx("row-actions.tsx", `
+- <Button size="icon" aria-label="Archive"><Archive /></Button>
++ <Tooltip content="Archive">
++   <Button size="icon" aria-label="Archive"><Archive /></Button>
++ </Tooltip>`),
+
   // Color
   "ff/two-text-colors": tsx("row.tsx", `
 - <span className="text-foreground/60">Last edited</span>
@@ -153,6 +160,10 @@ export const GUARDRAIL_EXAMPLES: Record<string, GuardrailExample> = {
   "outtrue/no-number-input-for-codes": tsx("verify.tsx", `
 - <input type="number" name="code" />
 + <input inputMode="numeric" autoComplete="one-time-code" name="code" />`),
+  "ff/no-browser-popups": tsx("delete-project.tsx", `
+- <Button onClick={() => confirm("Delete it?") && remove()}>Delete</Button>
++ <Button onClick={() => setAsking(true)}>Delete</Button>
++ {asking && <Confirmation title="Delete it?" onConfirm={remove} />}`),
   "ff/touch-fields": tsx("rename-field.tsx", `
 - <input className="h-9 text-[13px]" />
 + <input className={cn("h-9", useSize().field)} />`),
@@ -167,6 +178,12 @@ export const GUARDRAIL_EXAMPLES: Record<string, GuardrailExample> = {
 -   return <span>{children}</span>;
 + function Tag({ className, children }: TagProps) {
 +   return <span className={cn("inline-flex", className)}>{children}</span>;`),
+  "ff/use-installed": tsx("save-bar.tsx", `
+- <button className="h-9 bg-foreground px-4 text-background">Save</button>
++ <Button variant="primary">Save</Button>`),
+  "ff/one-icon-set": tsx("nav.tsx", `
+- import { House } from "@phosphor-icons/react";
++ import { House } from "lucide-react";`),
   "ff/one-flavor": tsx("user-menu.tsx", `
 - import { Menu } from "@base-ui/react/menu";
 + import { Dropdown } from "@/components/ui/dropdown";`),
@@ -461,9 +478,6 @@ export const GUARDRAIL_EXAMPLES: Record<string, GuardrailExample> = {
   "outtrue/layout-only-classname": tsx("pricing.tsx", `
 - <Button className="bg-foreground text-background h-10">Upgrade</Button>
 + <Button variant="primary" className="mt-4">Upgrade</Button>`),
-  "outtrue/no-rebuilt-primitives": tsx("settings.tsx", `
-- <input className="h-9 rounded-lg border px-3" />
-+ <Input />`),
   "outtrue/no-reach-in-selectors": tsx("toolbar.tsx", `
 - <Button className="[&_svg]:size-3">Share</Button>
 + <Button size="compact">Share</Button>`),

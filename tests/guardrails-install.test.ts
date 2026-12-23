@@ -8,9 +8,10 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { ESLint, Linter } from "eslint";
 import tsParser from "@typescript-eslint/parser";
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { checks, outtrueRules } from "@/registry/default/guardrails/checks.mjs";
 import guardrails from "@/registry/default/guardrails/index.mjs";
 import { STARTER_DEFAULTS } from "@/lib/starter/settings";
@@ -91,6 +92,23 @@ const CASES: Record<string, { bad: string[]; good: string[] }> = {
   "ff/elevated-panels": { bad: ['<div className="shadow-lg" />'], good: ['<div className="shadow-none" />', '<Elevated offset={2} />'] },
   "ff/key-cap": { bad: ["<kbd>K</kbd>"], good: ["<KeyCap>K</KeyCap>"] },
   "ff/page-reveals": { bad: ["<motion.div whileInView={{ opacity: 1 }} />"], good: ['<main className="reveal-landing" />'] },
+  "ff/icon-tooltip": {
+    bad: ['<Button size="icon" aria-label="Edit"><Pencil /></Button>', '<div><Button size="icon-compact" aria-label="Edit" /></div>'],
+    good: [
+      '<Tooltip content="Edit"><Button size="icon" aria-label="Edit"><Pencil /></Button></Tooltip>',
+      '<Tooltip content="More"><DropdownTrigger render={<Button size="icon" aria-label="More" />} /></Tooltip>',
+      "<Button>Edit</Button>",
+    ],
+  },
+  "ff/no-browser-popups": {
+    bad: [
+      '<Button onClick={() => confirm("Sure?")} />',
+      "<Button onClick={() => window.alert(message)} />",
+      '<button title="Edit" />',
+      '<Button title="Edit" />',
+    ],
+    good: ['<iframe title="Map" />', '<Confirmation title="Sure?" />', "<Button onClick={() => confirm()} />", "<Button onClick={() => api.confirm(id)} />"],
+  },
   "ff/no-auto-size": {
     bad: ['<motion.div animate={{ height: "auto" }} />', '<motion.div animate={{ height: open ? "auto" : 0 }} />'],
     good: ["<motion.div animate={{ height: h }} />", '<motion.div initial={{ height: open ? "auto" : 0 }} animate={{ height: h }} />', '<div style={{ height: "auto" }} />'],
@@ -126,7 +144,10 @@ const CASES: Record<string, { bad: string[]; good: string[] }> = {
     ],
   },
   "ff/touch-fields": {
-    bad: ['<input className="text-[13px]" />', '<textarea className={cn("p-2", typeClass("body"))} />'],
+    bad: ['<input className="text-[13px]" />',
+      '<select className="text-body" />',
+      '<input className="max-sm:p-2 text-caption" />',
+      '<textarea className={cn("p-2", typeClass("body"))} />'],
     good: [
       '<input className={cn("text-[13px]", fieldTouchClass)} />',
       '<input className={cn(typeClass("body"), fieldTouchClass)} />',
@@ -159,44 +180,92 @@ describe("the installed guardrails", () => {
     };
     for (const id of outtrueRules) {
       expect(plugins.outtrue.rules[id], id).toBeDefined();
-      expect(rules[`outtrue/${id}`]).toBe("error");
+      expect([rules[`outtrue/${id}`]].flat()[0]).toBe("error");
     }
     expect(new Set(outtrueRules).size).toBe(outtrueRules.length);
   });
 });
 
-describe("one-flavor", () => {
-  const cwd = process.cwd();
+describe("the rules that read your project", () => {
   const created: string[] = [];
   afterAll(() => {
-    process.chdir(cwd);
     for (const dir of created) rmSync(dir, { recursive: true, force: true });
   });
 
-  /** The rule as a project with this components.json style gets it. */
-  async function ruleFor(style: string) {
-    const dir = mkdtempSync(join(tmpdir(), "ff-guardrails-"));
+  /** What the config reports on each snippet inside a project with these
+   *  files. A process of its own: the config reads the project once, from the
+   *  folder it runs in. */
+  function lint(files: Record<string, string>, snippets: string[]): string[][] {
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), "ff-guardrails-")));
     created.push(dir);
-    writeFileSync(join(dir, "components.json"), JSON.stringify({ style }));
-    const { execFileSync } = await import("node:child_process");
+    for (const [path, content] of Object.entries(files)) {
+      mkdirSync(dirname(join(dir, path)), { recursive: true });
+      writeFileSync(join(dir, path), content);
+    }
     const script = `
-      import { Linter } from "eslint";
-      const load = ${JSON.stringify(join(root, "registry/default/guardrails/index.mjs"))};
+      import { ESLint } from "eslint";
+      import parser from "@typescript-eslint/parser";
       process.chdir(${JSON.stringify(dir)});
-      const { default: config } = await import(load);
-      const rule = config[0].plugins.ff.rules["one-flavor"];
-      const seen = (code) => rule ? new Linter().verify(code, [{ plugins: { ff: { rules: { r: rule } } }, rules: { "ff/r": "error" } }]).length : -1;
-      console.log(JSON.stringify([seen('import "@base-ui/react/menu"'), seen('import "@radix-ui/react-menu"'), seen('import "radix-ui"')]));`;
+      const { default: guardrails } = await import(${JSON.stringify(join(root, "registry/default/guardrails/index.mjs"))});
+      const eslint = new ESLint({ cwd: ${JSON.stringify(dir)}, overrideConfigFile: true, overrideConfig: [
+        { files: ["**/*.tsx"], languageOptions: { parser, parserOptions: { ecmaFeatures: { jsx: true } } } }, ...guardrails ] });
+      const out = [];
+      for (const code of ${JSON.stringify(snippets)}) {
+        const [r] = await eslint.lintText(code, { filePath: ${JSON.stringify(join(dir, "app/page.tsx"))} });
+        out.push(r.messages.map((m) => m.ruleId ?? m.message));
+      }
+      console.log(JSON.stringify(out));`;
     return JSON.parse(execFileSync("node", ["--input-type=module", "-e", script], { cwd: root, encoding: "utf8" }));
   }
 
-  it("flags the primitive library the project isn't on", async () => {
-    expect(await ruleFor("base-nova")).toEqual([0, 1, 1]);
-    expect(await ruleFor("radix-nova")).toEqual([1, 0, 0]);
+  it("one-flavor flags the primitive library the project isn't on", () => {
+    const code = ['import "@base-ui/react/menu"', 'import "@radix-ui/react-menu"', 'import "radix-ui"'];
+    const style = (style: string) => lint({ "components.json": JSON.stringify({ style }) }, code);
+    const hit = ["ff/one-flavor"];
+    expect(style("base-nova")).toEqual([[], hit, hit]);
+    expect(style("radix-nova")).toEqual([hit, [], []]);
+    // An older style doesn't say which.
+    expect(style("new-york")).toEqual([[], [], []]);
   });
 
-  it("stays off when the style doesn't say", async () => {
-    expect(await ruleFor("new-york")).toEqual([-1, -1, -1]);
+  it("one-icon-set follows the installed set, then components.json", () => {
+    const code = ["lucide-react", "@phosphor-icons/react", "@tabler/icons-react", "react-icons/fa"].map((p) => `import "${p}"`);
+    const hit = ["ff/one-icon-set"];
+    const json = (iconLibrary?: string) => ({ "components.json": JSON.stringify({ iconLibrary }) });
+    expect(lint(json(), code)).toEqual([[], hit, hit, hit]);
+    expect(lint(json("tabler"), code)).toEqual([hit, hit, [], hit]);
+    expect(lint({ ...json("lucide"), "lib/icons-phosphor.tsx": "" }, code)).toEqual([hit, [], hit, hit]);
+    expect(lint({ ...json("lucide"), "src/lib/icons-phosphor.tsx": "" }, code)).toEqual([hit, [], hit, hit]);
+    // The Fluid set covers the components' slots; Lucide fills in the rest.
+    expect(lint({ ...json("lucide"), "lib/icons-fluid.tsx": "" }, code)).toEqual([[], hit, hit, hit]);
+    expect(lint(json("something-else"), code)).toEqual([[], [], [], []]);
+  });
+
+  it("use-installed knows what is in components/ui, and leaves fluid hover rows alone", () => {
+    const button = { "components/ui/button.tsx": "export function Button({ className }) { return <button className={className} />; }" };
+    const raw = 'export default () => <button type="button" className="h-9 px-4">Save</button>;';
+    const row =
+      'import { useRegisterFluidHoverItem } from "@/hooks/use-fluid-hover";\nexport function Row({ ref }) { useRegisterFluidHoverItem(); return <button type="button" ref={ref} className="h-9 px-4">Row</button>; }';
+    const loose = row.replace(" ref={ref}", "");
+    expect(lint(button, [raw, row, loose])).toEqual([["ff/use-installed"], [], ["ff/use-installed"]]);
+    expect(lint({}, [raw])).toEqual([[]]);
+  });
+
+  it("layout-only-classname lets a component be placed, not restyled", () => {
+    const card = {
+      "components/ui/button.tsx": 'export function Button({ className }) { return <button className={"bg-black " + className} />; }',
+      "components/ui/card.tsx": 'export function Card({ className }) { return <div className={"bg-white " + className} />; }',
+    };
+    const use = (jsx: string) => `import { Button } from "@/components/ui/button";\nimport { Card } from "@/components/ui/card";\nexport default () => ${jsx};`;
+    const hit = ["outtrue/layout-only-classname"];
+    expect(
+      lint(card, [
+        use('<Button className="bg-destructive">Save</Button>'),
+        use('<Button className="mt-4 w-full">Save</Button>'),
+        use('<Button className="pl-8">Save</Button>'),
+        use('<Card className="p-4">Save</Card>'),
+      ]),
+    ).toEqual([hit, [], [], []]);
   });
 });
 
@@ -220,5 +289,46 @@ describe("what the registry installs passes", () => {
 
   it.each([...files.keys()])("%s", async (key) => {
     expect(await ids(files.get(key)!, key.split("#")[0])).toEqual([]);
+  });
+
+  // The rules that compare code with components/ui need the real files there,
+  // so this one writes a whole project and lints it as it would lint itself.
+  it.each(["radix", "base"])("a %s project with every item in it", (flavor) => {
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), "ff-guardrails-")));
+    try {
+      const write = (path: string, content: string) => {
+        mkdirSync(dirname(join(dir, path)), { recursive: true });
+        writeFileSync(join(dir, path), content);
+      };
+      write("components.json", JSON.stringify({ style: `${flavor}-nova` }));
+      write("app/globals.css", readFileSync(join(root, "app/globals.css"), "utf8"));
+      // The flavored items land on top of the single-source ones.
+      for (const sub of flavor === "base" ? ["", "base"] : [""]) {
+        for (const name of readdirSync(join(out, sub)).filter((f) => f.endsWith(".json") && !/^(registry|guardrails|icons-)/.test(f))) {
+          for (const f of JSON.parse(readFileSync(join(out, sub, name), "utf8")).files ?? []) {
+            write(f.target?.replace(/^~\//, "") || `${DIRS[f.type] ?? "components"}/${f.path.split("/").pop()}`, f.content);
+          }
+        }
+      }
+      for (const f of starterFiles({ ...STARTER_DEFAULTS, base: flavor as "radix" | "base", icons: "lucide" })) write(f.target.replace(/^~\//, ""), f.content);
+      const script = `
+        import { ESLint } from "eslint";
+        import parser from "@typescript-eslint/parser";
+        process.chdir(${JSON.stringify(dir)});
+        const { default: guardrails } = await import(${JSON.stringify(join(root, "registry/default/guardrails/index.mjs"))});
+        const eslint = new ESLint({ cwd: process.cwd(), overrideConfigFile: true, overrideConfig: [
+          { files: ["**/*.tsx"], languageOptions: { parser, parserOptions: { ecmaFeatures: { jsx: true } } } }, ...guardrails ] });
+        const results = await eslint.lintFiles(["**/*.tsx"]);
+        console.log(JSON.stringify({ files: results.length, found: results.flatMap((r) => r.messages
+          .filter((m) => m.fatal || /^(ff|outtrue)\\//.test(m.ruleId ?? ""))
+          .map((m) => r.filePath.slice(process.cwd().length + 1) + ":" + m.line + " " + m.ruleId + " " + m.message)) }));`;
+      const { files: count, found } = JSON.parse(
+        execFileSync("node", ["--input-type=module", "-e", script], { cwd: root, encoding: "utf8" }),
+      );
+      expect(found).toEqual([]);
+      expect(count).toBeGreaterThan(10);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

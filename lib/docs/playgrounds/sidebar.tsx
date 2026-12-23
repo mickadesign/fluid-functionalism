@@ -967,7 +967,9 @@ export function buildSidebarPlaygroundCode(o: PlayState): string {
     lines.push(`          late, appearing at its settled spot instead of riding the`);
     lines.push(`          inset's slide */}`);
     lines.push(
-      `      <SidebarTrigger className={\`transition-opacity delay-200 duration-160 \${isPeeking ? "opacity-0" : "opacity-100"}\`} />`
+      `      <div className={\`flex transition-opacity delay-200 duration-160 \${isPeeking ? "opacity-0" : "opacity-100"}\`}>`,
+      `        <SidebarTrigger />`,
+      `      </div>`
     );
   } else {
     lines.push(`      <SidebarTrigger />`);

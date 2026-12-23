@@ -191,6 +191,9 @@ Systems first — their craft applies across every component below.
 - Every rule has its own id: `ff/<rule>` for the system's, `outtrue/<rule>` for accessibility, forms, layout and motion. When a rule is wrong for one line, disable that line with a reason after two dashes; when it is wrong for the project, turn that id off in a later block. Never edit the installed files: the next update would undo it.
 - Fix what a message says rather than hiding it: a hand-written duration becomes a `spring` tier, a `hover:bg-*` on mapped rows becomes one `useFluidHover` highlight, a raw `shadow-lg` becomes `Elevated`, a `<kbd>` becomes `KeyCap`, `whileInView` becomes a `reveal-*` class, a fixed `rounded-lg` becomes a `useShape()` class.
 - `ff/one-flavor` reads the `style` in `components.json` (`base-*` or `radix-*`) and flags imports from the other primitive library. An older style name doesn't say which it is, so the rule stays off there.
+- `ff/one-icon-set` follows the `lib/icons-*` file you installed, then `iconLibrary` in `components.json`. With the Fluid set, Lucide is allowed too: 68 icons cover the components, not a whole app.
+- `ff/use-installed` only names components that exist in `components/ui`, and leaves the rows of a custom `useFluidHover` list alone, since those are plain buttons that register a ref.
+- `outtrue/layout-only-classname` lets a className place a component (margin, size, position) and not restyle it. Side padding passes anywhere, to make room for an icon laid over the edge, and any padding passes on containers like `Card` and `DialogContent`.
 - The shadcn palette passes (`primary`, `secondary`, `popover`): the project's theme defines those colors. So does a duration on a loop (`repeat`) or `duration: 0`, which is how motion snaps.
 
 # Components

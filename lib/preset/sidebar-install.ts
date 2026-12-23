@@ -533,7 +533,7 @@ function appSidebarFile(p: SidebarPreset): string {
       `${indent}<SidebarUserFooter`,
       `${indent}  name="Jane Doe"`,
       `${indent}  avatar={`,
-      `${indent}    <span className="flex size-5 items-center justify-center rounded-full bg-muted-foreground text-[10px] text-background">`,
+      `${indent}    <span className="flex size-5 items-center justify-center rounded-full bg-foreground text-[10px] text-background">`,
       `${indent}      J`,
       `${indent}    </span>`,
       `${indent}  }`,

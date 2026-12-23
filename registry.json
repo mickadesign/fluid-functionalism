@@ -2000,6 +2000,7 @@
         "shape-context",
         "size-context",
         "icon-context",
+        "button",
         "tooltip",
         "file-thumbnail",
         "input-message",

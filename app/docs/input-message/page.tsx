@@ -1,5 +1,6 @@
 "use client";
 
+import { Tooltip } from "@/registry/radix/tooltip";
 import { useEffect, useRef, useState } from "react";
 import { InputMessage } from "@/registry/default/input-message";
 import { ChatMessage } from "@/registry/default/chat-message";
@@ -211,7 +212,8 @@ import { spring } from "@/lib/springs";
 import { fontWeights } from "@/lib/font-weight";
 import { useIcon } from "@/lib/icon-context";
 import {
-  InputMessage, ChatMessage, ThinkingIndicator, FileThumbnail, type QueuedMessage,
+  Button, InputMessage, ChatMessage, ThinkingIndicator, FileThumbnail, Tooltip,
+  type QueuedMessage,
 } from "./components";
 
 // Sent turns dispatched from the queue keep their queued id, so the front
@@ -469,22 +471,26 @@ const removeQueued = (item: QueuedMessage) =>
                   {/* Edit + remove, revealed on hover (always shown on touch,
                       where there is no hover). */}
                   <div className="hidden shrink-0 items-center gap-1 group-hover/qm:flex">
-                    <button
-                      type="button"
-                      onClick={() => editQueued(item)}
-                      aria-label={\`Edit queued message: \${item.text}\`}
-                      className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
-                    >
-                      <PencilIcon size={14} strokeWidth={2} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => removeQueued(item)}
-                      aria-label={\`Remove queued message: \${item.text}\`}
-                      className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
-                    >
-                      <XIcon size={14} strokeWidth={2.5} />
-                    </button>
+                    <Tooltip content="Edit" side="top">
+                      <Button
+                        variant="ghost"
+                        size="icon-compact"
+                        onClick={() => editQueued(item)}
+                        aria-label={\`Edit queued message: \${item.text}\`}
+                      >
+                        <PencilIcon />
+                      </Button>
+                    </Tooltip>
+                    <Tooltip content="Remove" side="top">
+                      <Button
+                        variant="ghost"
+                        size="icon-compact"
+                        onClick={() => removeQueued(item)}
+                        aria-label={\`Remove queued message: \${item.text}\`}
+                      >
+                        <XIcon />
+                      </Button>
+                    </Tooltip>
                   </div>
                 </motion.div>
               );
@@ -756,9 +762,11 @@ export default function InputMessageDoc() {
               onValueChange={setLeftValue}
               onSend={() => setLeftValue("")}
               leftSlot={
-                <Button variant="ghost" size="icon-sm" aria-label="Attach">
-                  <PlusIcon />
-                </Button>
+                <Tooltip content="Attach" side="top">
+                  <Button variant="ghost" size="icon-sm" aria-label="Attach">
+                    <PlusIcon />
+                  </Button>
+                </Tooltip>
               }
             />
           </div>

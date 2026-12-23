@@ -1170,17 +1170,20 @@ function AlignmentPreview() {
               </SidebarMenu>
             </div>
             <div data-guide className="flex items-center gap-1">
-              {ALIGN_HEADER_ICONS.map((entry) => (
-                <Button
-                  key={entry.label}
-                  variant="ghost"
-                  size="icon-compact"
-                  aria-label={entry.label}
-                  className="size-6 shrink-0"
-                >
-                  {createElement(icons[entry.icon])}
-                </Button>
-              ))}
+              <TooltipGroup>
+                {ALIGN_HEADER_ICONS.map((entry) => (
+                  <Tooltip key={entry.label} content={entry.label} side="top">
+                    <Button
+                      variant="ghost"
+                      size="icon-compact"
+                      aria-label={entry.label}
+                      className="size-6 shrink-0"
+                    >
+                      {createElement(icons[entry.icon])}
+                    </Button>
+                  </Tooltip>
+                ))}
+              </TooltipGroup>
             </div>
           </div>
         </SidebarHeader>
@@ -1254,17 +1257,20 @@ function AlignmentPreview() {
               <DemoFooterUser />
             </div>
             <div data-guide className="flex items-center gap-1">
-              {ALIGN_FOOTER_ICONS.map((entry) => (
-                <Button
-                  key={entry.label}
-                  variant="ghost"
-                  size="icon-compact"
-                  aria-label={entry.label}
-                  className="size-6 shrink-0"
-                >
-                  {createElement(icons[entry.icon])}
-                </Button>
-              ))}
+              <TooltipGroup>
+                {ALIGN_FOOTER_ICONS.map((entry) => (
+                  <Tooltip key={entry.label} content={entry.label} side="top">
+                    <Button
+                      variant="ghost"
+                      size="icon-compact"
+                      aria-label={entry.label}
+                      className="size-6 shrink-0"
+                    >
+                      {createElement(icons[entry.icon])}
+                    </Button>
+                  </Tooltip>
+                ))}
+              </TooltipGroup>
             </div>
           </div>
         </SidebarFooter>
@@ -1686,9 +1692,11 @@ function HeaderFooterPreview({ stack }: { stack: "vertical" | "horizontal" }) {
             <div className="min-w-0 flex-1">
               <DemoFooterUser />
             </div>
-            <Button variant="ghost" size="icon-compact" aria-label="Settings" className="size-6 shrink-0">
-              {createElement(icons.settings, {})}
-            </Button>
+            <Tooltip content="Settings" side="top">
+              <Button variant="ghost" size="icon-compact" aria-label="Settings" className="size-6 shrink-0">
+                {createElement(icons.settings, {})}
+              </Button>
+            </Tooltip>
           </div>
         )}
       </SidebarFooter>
@@ -1728,25 +1736,27 @@ const [open, setOpen] = useState(false);
 // Inside the block — the same Sidebar, in a bounded frame:
 <DialogContent size="xl" className="flex h-[min(640px,calc(100dvh-4rem))] overflow-hidden p-0">
   <SidebarProvider persist={false} shortcut={null} width="13rem" className="h-full min-h-0">
-    <Sidebar collapsible="none" className="hidden h-full sm:flex bg-[rgb(var(--overlay)/0.03)]">
-      <SidebarHeader className="px-4 pt-5 pb-2">
-        <DialogTitle>Settings</DialogTitle>
-      </SidebarHeader>
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Workspace</SidebarGroupLabel>
-          <SidebarMenu focusRing={false}>
-            {sections.map((s) => (
-              <SidebarMenuItem key={s.id}>
-                <SidebarMenuButton icon={s.icon} isActive={s.id === section} onClick={() => setSection(s.id)}>
-                  {s.label}
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
-        </SidebarGroup>
-      </SidebarContent>
-    </Sidebar>
+    <div className="hidden h-full bg-[rgb(var(--overlay)/0.03)] sm:flex">
+      <Sidebar collapsible="none" className="h-full">
+        <SidebarHeader className="px-4 pt-5 pb-2">
+          <DialogTitle>Settings</DialogTitle>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>Workspace</SidebarGroupLabel>
+            <SidebarMenu focusRing={false}>
+              {sections.map((s) => (
+                <SidebarMenuItem key={s.id}>
+                  <SidebarMenuButton icon={s.icon} isActive={s.id === section} onClick={() => setSection(s.id)}>
+                    {s.label}
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+    </div>
     <div className="flex min-w-0 flex-1 flex-col">{/* header + ScrollArea panel */}</div>
   </SidebarProvider>
 </DialogContent>`;

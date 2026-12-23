@@ -12,7 +12,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import outtrue from "outtrue";
-import { checks, oneFlavor, outtrueRules } from "./checks.mjs";
+import { checks, oneFlavor, oneIconSet, outtrueRules } from "./checks.mjs";
 
 const read = (file) => {
   try {
@@ -50,7 +50,57 @@ if (flavor) {
 }
 
 const src = existsSync(join(process.cwd(), "src")) ? "src/" : "";
-const ui = (shadcn.aliases?.ui ?? "@/components/ui").replace(/^@\//, src);
+const folder = (alias, fallback) => (shadcn.aliases?.[alias] ?? fallback).replace(/^@\//, src);
+const ui = folder("ui", "@/components/ui");
+const lib = folder("lib", "@/lib");
+
+/** Every icon library, by the name components.json and lib/icons-<set> use. */
+const ICON_PACKAGES = {
+  lucide: "lucide-react",
+  tabler: "@tabler\\x2Ficons-react",
+  phosphor: "@phosphor-icons\\x2F.*",
+  hugeicons: "@hugeicons\\x2F.*",
+  untitledui: "@untitledui\\x2Ficons.*",
+  radix: "@radix-ui\\x2Freact-icons",
+  remixicon: "@remixicon\\x2Freact",
+  heroicons: "@heroicons\\x2F.*",
+  "react-icons": "react-icons(\\x2F.*)?",
+};
+const installedSets = ["fluid", "tabler", "phosphor", "hugeicons", "untitledui"].filter((set) =>
+  existsSync(join(process.cwd(), lib, `icons-${set}.tsx`)),
+);
+const iconSets = installedSets.length ? installedSets : [shadcn.iconLibrary ?? "lucide"];
+// The Fluid set covers the slots components use; Lucide fills in the rest.
+const allowedSets = iconSets.includes("fluid") ? [...iconSets, "lucide"] : iconSets;
+// A library this list doesn't know could be anything, so the rule stays off.
+if (allowedSets.every((set) => set === "fluid" || set in ICON_PACKAGES)) {
+  const others = Object.keys(ICON_PACKAGES).filter((set) => !allowedSets.includes(set));
+  rules["one-icon-set"] = rule(
+    oneIconSet.name,
+    `This project's icons are ${allowedSets.join(" and ")}: take the icon from there, or from useIcons() for a slot the components already have.`,
+    [`ImportDeclaration[source.value=/^(${others.map((set) => ICON_PACKAGES[set]).join("|")})$/]`],
+  );
+}
+
+// In a monorepo the components can live in another package. The rules that
+// compare your code with them need the files, so they stay off there.
+const hasUi = existsSync(join(process.cwd(), ui));
+const NEEDS_UI = ["layout-only-classname", "no-reach-in-selectors"];
+
+const rebuilt = outtrue.rules["no-rebuilt-primitives"];
+if (hasUi) rules["use-installed"] = {
+  ...rebuilt,
+  create(context) {
+    const listRows = /\buse(Register)?FluidHover(Item)?\b/.test(context.sourceCode.text);
+    if (!listRows) return rebuilt.create(context);
+    const report = (problem) => {
+      const tag = problem.node?.type === "JSXElement" ? problem.node.openingElement : problem.node;
+      const row = tag?.name?.name === "button" && tag.attributes.some((a) => a.name?.name === "ref");
+      if (!row) context.report(problem);
+    };
+    return rebuilt.create(Object.create(context, { report: { value: report } }));
+  },
+};
 
 const config = [
   {
@@ -64,13 +114,28 @@ const config = [
       "**/components/ui/**",
       "**/components/{fluid-hover-highlight,queued-stack}.tsx",
       "**/hooks/use-merge-split.tsx",
-      "**/lib/key-cap.tsx",
+      "**/lib/{key-cap,icon-context,icons-*}.tsx",
     ],
     plugins: { ff: { meta: { name: "fluid-guardrails" }, rules }, outtrue },
-    settings: { outtrue: { alias: { "@/": src }, primitives: ui } },
+    settings: { outtrue: { alias: { "@/": src }, ...(hasUi && { primitives: ui }) } },
     rules: {
       ...Object.fromEntries(Object.keys(rules).map((id) => [`ff/${id}`, "error"])),
       ...Object.fromEntries(outtrueRules.map((id) => [`outtrue/${id}`, "error"])),
+      // Side padding makes room for an icon laid over a component's edge, and
+      // a container's padding belongs to what you put in it.
+      "outtrue/layout-only-classname": [
+        "error",
+        {
+          allow: ["^p[lrse]-"],
+          allowFor: Object.fromEntries(
+            ["Card", "Dialog", "Sidebar"]
+              .flatMap((name) => [name, `${name}Header`, `${name}Content`, `${name}Footer`])
+              .concat("DropdownContent")
+              .map((name) => [name, ["^p[xytb]?-", "^gap-"]]),
+          ),
+        },
+      ],
+      ...(hasUi ? {} : Object.fromEntries(NEEDS_UI.map((id) => [`outtrue/${id}`, "off"]))),
     },
   },
 ];

@@ -8,6 +8,7 @@ import {
   GUARDRAILS_OFF,
   GUARDRAILS_WHY,
   INSTALLS_COUNT,
+  PROJECT_ONLY_COUNT,
   guardrailUrl,
   type Guardrail,
   type GuardrailSource,
@@ -119,7 +120,7 @@ export default async function GuardrailsDoc() {
           <a href="https://interfaces.dev" target="_blank" rel="noopener noreferrer" className={LINK}>
             Jakub Krehel
           </a>
-          {`, ${OTHER_SOURCES}. ${INSTALLS_COUNT} of them install into your project and are marked “In your project”.`}
+          {`, ${OTHER_SOURCES}. ${INSTALLS_COUNT} of them install into your project and are marked “In your project”. ${PROJECT_ONLY_COUNT} of those run only there, since our docs take components apart to show how they work.`}
         </p>
         <GuardrailsOverview rows={OVERVIEW} />
       </DocSection>
@@ -140,7 +141,7 @@ export default async function GuardrailsDoc() {
         <GroupHeader index={GUARDRAIL_GROUPS.length + 1} title="Other" intro={OTHER_INTRO} />
         <PartHeader
           title="Coming next"
-          intro={`${GUARDRAILS_NEXT.length} rules our own code doesn’t pass yet. Each one goes on once it does.`}
+          intro={`${GUARDRAILS_NEXT.length} ${GUARDRAILS_NEXT.length === 1 ? "rule" : "rules"} our own code doesn’t pass yet. On once it does.`}
         />
         <RuleCards rules={next} />
         <PartHeader title="Turned off" intro={`${OFF_COUNT} rules we tried and don’t use.`} />

@@ -91,41 +91,40 @@ export function SettingsDialog({
           width="13rem"
           className="h-full min-h-0"
         >
-          <Sidebar
-            collapsible="none"
-            className="hidden h-full sm:flex bg-[rgb(var(--overlay)/0.03)]"
-          >
-            <SidebarHeader className="px-4 pt-5 pb-2">
-              {/* Headings here are labels, not a headline: the dialog's own
-                  title weight would out-shout the nav beneath it. */}
-              <DialogTitle style={{ fontVariationSettings: fontWeights.normal }}>
-                Settings
-              </DialogTitle>
-              <DialogDescription className="sr-only">
-                Workspace and account settings.
-              </DialogDescription>
-            </SidebarHeader>
-            <SidebarContent>
-              <SidebarGroup>
-                <SidebarGroupLabel>Workspace</SidebarGroupLabel>
-                {/* Rows are the whole surface here; keyboard focus moves the
-                    highlight instead of drawing a ring. */}
-                <SidebarMenu focusRing={false}>
-                  {SECTIONS.map((s) => (
-                    <SidebarMenuItem key={s.id}>
-                      <SidebarMenuButton
-                        icon={icons[s.icon]}
-                        isActive={s.id === section}
-                        onClick={() => setSection(s.id)}
-                      >
-                        {s.label}
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </SidebarGroup>
-            </SidebarContent>
-          </Sidebar>
+          <div className="hidden h-full bg-[rgb(var(--overlay)/0.03)] sm:flex">
+            <Sidebar collapsible="none" className="h-full">
+              <SidebarHeader className="px-4 pt-5 pb-2">
+                {/* Headings here are labels, not a headline: the dialog's own
+                    title weight would out-shout the nav beneath it. */}
+                <DialogTitle style={{ fontVariationSettings: fontWeights.normal }}>
+                  Settings
+                </DialogTitle>
+                <DialogDescription className="sr-only">
+                  Workspace and account settings.
+                </DialogDescription>
+              </SidebarHeader>
+              <SidebarContent>
+                <SidebarGroup>
+                  <SidebarGroupLabel>Workspace</SidebarGroupLabel>
+                  {/* Rows are the whole surface here; keyboard focus moves the
+                      highlight instead of drawing a ring. */}
+                  <SidebarMenu focusRing={false}>
+                    {SECTIONS.map((s) => (
+                      <SidebarMenuItem key={s.id}>
+                        <SidebarMenuButton
+                          icon={icons[s.icon]}
+                          isActive={s.id === section}
+                          onClick={() => setSection(s.id)}
+                        >
+                          {s.label}
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    ))}
+                  </SidebarMenu>
+                </SidebarGroup>
+              </SidebarContent>
+            </Sidebar>
+          </div>
 
           <div className="flex min-w-0 flex-1 flex-col">
             {/* Panel header — pr-12 keeps clear of the dialog's ✕. */}

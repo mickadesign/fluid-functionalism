@@ -295,6 +295,13 @@ system:
   hover uses `useFluidHover` + `<FluidHoverHighlight />` (install
   `@fluid/use-fluid-hover`) — never a per-row `:hover` background next to
   components whose highlight glides.
+- **Use the installed component as it is.** `Button`, not a raw `<button>`
+  (the rows of a custom fluid hover list are the exception). A `className` on
+  a component places it: margin, size, position. A new look is a prop or a
+  variant, never `bg-…`, `dark:…` or `[&_svg]:…` at the call site.
+- **No browser popups.** `Dialog` or `Confirmation`, not `alert()` or
+  `confirm()`; `Tooltip`, not `title=`.
+- **One icon library**, the one the project is set to.
 - **Corners follow the Radius setting.** `useShape()` from
   `@/lib/shape-context` gives `container` for a card or panel, `bg` for a row,
   `button` and `input`. A server component uses

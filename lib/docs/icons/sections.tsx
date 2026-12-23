@@ -359,6 +359,7 @@ function SidebarTile() {
                 {/* The window's controls as ghost buttons, so they answer the
                     pointer. Their 28px boxes are pulled in by the 6px each
                     adds around its 16px icon, so the icons stay where they were. */}
+                {/* eslint-disable no-restricted-syntax -- a drawing of an app window: no tooltips over the artwork */}
                 <Button size="icon-compact" variant="ghost" aria-label="Toggle sidebar" className="ml-1.5 [&_svg]:!size-4">
                   <PanelLeft size={16} strokeWidth={1.5} />
                 </Button>
@@ -368,6 +369,7 @@ function SidebarTile() {
                 <Button size="icon-compact" variant="ghost" aria-label="Forward" disabled className="-mr-1.5 [&_svg]:!size-4">
                   <ArrowRight size={16} strokeWidth={1.5} />
                 </Button>
+                {/* eslint-enable no-restricted-syntax */}
               </div>
               <SidebarMenu aria-label="Navigate">
                 {NAV.map(([slot, label]) => (

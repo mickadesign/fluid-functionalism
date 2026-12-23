@@ -6,7 +6,7 @@
 // page can't promise a rule that isn't on, or hide one that is.
 
 import { FF_CHECKS } from "@/lib/lint/ff-checks.mjs";
-import { checks as INSTALLED_CHECKS, oneFlavor, outtrueRules } from "@/registry/default/guardrails/checks.mjs";
+import { checks as INSTALLED_CHECKS, oneFlavor, oneIconSet, outtrueRules, projectRules, useInstalled } from "@/registry/default/guardrails/checks.mjs";
 import type { IconName } from "@/lib/icon-context";
 
 export type GuardrailSource = "Fluid Functionalism" | "outtrue" | "React" | "Next.js" | "TypeScript";
@@ -22,6 +22,8 @@ export interface Guardrail {
   shipped?: boolean;
   /** Comes with @fluid/guardrails: it checks your code in your project. */
   installs?: boolean;
+  /** Runs in your project and not on this repo. */
+  projectOnly?: boolean;
 }
 
 export interface GuardrailGroup {
@@ -49,7 +51,7 @@ export const GUARDRAILS_WHY =
 /** Every rule id that @fluid/guardrails installs. */
 const INSTALLS = new Set([
   ...INSTALLED_CHECKS.map((c) => c.id),
-  oneFlavor.id,
+  ...projectRules.map((r) => r.id),
   ...outtrueRules.map((id) => `outtrue/${id}`),
 ]);
 
@@ -83,6 +85,11 @@ const o = (id: string, name: string, why: string): Guardrail => ({
   source: "outtrue",
   installs: INSTALLS.has(`outtrue/${id}`),
 });
+/** Rules our own repo doesn't run: it builds both flavors and every icon set,
+ *  and its docs rebuild and restyle components to show how they work. */
+const project = (rule: Guardrail): Guardrail => ({ ...rule, projectOnly: true, installs: true });
+const built = (rule: { id: string; name: string; why: string }) => project({ ...rule, source: "Fluid Functionalism" });
+
 const react = (id: string, name: string, why: string): Guardrail => ({ id: `react-hooks/${id}`, name, why, source: "React", shipped: true });
 const next = (id: string, name: string, why: string): Guardrail => ({ id: `@next/next/${id}`, name, why, source: "Next.js" });
 const ts = (id: string, name: string, why: string): Guardrail => ({ id: `@typescript-eslint/${id}`, name, why, source: "TypeScript" });
@@ -92,8 +99,11 @@ const CODE_PARTS: GuardrailPart[] = [
     title: "Components",
     intro: "Components that take exactly the props they document.",
     rules: [
-      // Runs in your project only: this repo builds both flavors.
-      { ...oneFlavor, source: "Fluid Functionalism", installs: true },
+      built(useInstalled),
+      project(o("layout-only-classname", "Components are placed, not restyled", "A className on a component positions it; how it looks comes from its props.")),
+      project(o("no-reach-in-selectors", "No styling a component’s insides", "[&_svg]:size-4 reaches past a component’s API.")),
+      built(oneFlavor),
+      built(oneIconSet),
       o("closed-variants", "Variants are a closed list", "variant and size are typed as their options, not any string."),
       o("classname-passthrough", "Components apply the className they accept", "Taking a prop and dropping it hides the bug."),
       o("primitive-naming", "Components are named for what they are", "Button, not PricingCardPro."),
@@ -207,6 +217,8 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
       ff("ff/no-shadcn-only-colors"),
       { ...o("semantic-tokens-only", "Roles, not palette steps", "border-neutral-400 says nothing about when to use it. A token for the role does, and follows the theme."), shipped: true },
       o("known-tokens", "Colors exist in the theme", "A typo like border-zin-500 renders nothing and fails quietly."),
+      project(o("no-theme-overrides", "No one-off dark colors", "A dark: color at the call site only fixes one place. A token switches everywhere.")),
+      project(o("text-contrast", "Readable contrast in both themes", "Measured with APCA in light and dark, and flagged under 55 Lc.")),
       o("dark-variant-matches-theme", "dark: follows the same switch as the theme", "Otherwise a dark: class and the dark tokens disagree about which mode you’re in."),
     ],
   },
@@ -215,6 +227,7 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
     icon: "user",
     intro: "Everything a pointer can reach, a keyboard and a screen reader can reach too.",
     rules: [
+      ff("ff/icon-tooltip"),
       o("visible-focus", "Focus is always visible", "A control that drops its outline draws a focus style of its own."),
       o("reveal-on-focus", "What hover reveals, focus reveals", "A copy button that appears on hover also appears when you tab to it."),
       o("no-hidden-focusable", "Nothing hidden takes focus", "A control inside aria-hidden content can’t be a tab stop."),
@@ -241,6 +254,7 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
     intro: "Links that go somewhere, and forms that help you finish them.",
     rules: [
       ff("ff/touch-fields"),
+      ff("ff/no-browser-popups"),
       o("link-for-navigation", "Navigation is a link", "So the address can be copied, opened in a new tab, or read before you click."),
       o("no-link-in-button-part", "Close buttons stay buttons", "A dialog’s close part rendered as a link breaks its keyboard behavior."),
       o("no-disabled-submit", "Submit stays enabled", "Pressing it explains what’s missing; a dead button explains nothing."),
@@ -303,11 +317,6 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
 
 /** outtrue rules our own code doesn't pass yet. On once the code is fixed. */
 export const GUARDRAILS_NEXT: Guardrail[] = [
-  o("layout-only-classname", "Components are placed, not restyled", "A className on a component positions it; how it looks comes from its props."),
-  o("no-rebuilt-primitives", "Use the component, not the raw element", "A plain <input> or <button> where Input or Button exists."),
-  o("no-reach-in-selectors", "No styling a component’s insides", "[&_svg]:size-4 reaches past a component’s API."),
-  o("no-theme-overrides", "No one-off dark colors", "A dark: color at the call site instead of a token that already switches. 19 left in shipped code: scrims, image outlines and accent tints, each waiting on a token."),
-  o("text-contrast", "Readable contrast in both themes", "Measured with APCA, warning under 55 Lc."),
   o("wrapped-libraries", "Radix and Base UI come through the components", "Not imported directly in pages."),
 ];
 
@@ -363,4 +372,5 @@ export const GUARDRAILS_OFF: GuardrailsOff[] = [
 
 export const GUARDRAIL_RULES: Guardrail[] = GUARDRAIL_GROUPS.flatMap((g) => g.rules);
 export const GUARDRAIL_COUNT = GUARDRAIL_RULES.length;
+export const PROJECT_ONLY_COUNT = GUARDRAIL_RULES.filter((r) => r.projectOnly).length;
 export const INSTALLS_COUNT = GUARDRAIL_RULES.filter((r) => r.installs).length;

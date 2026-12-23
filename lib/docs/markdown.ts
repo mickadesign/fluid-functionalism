@@ -34,7 +34,7 @@ import {
   plainDescription,
 } from "@/lib/docs/install-brief";
 import { DEFAULT_SLUG } from "@/lib/starter/settings";
-import { GUARDRAIL_COUNT, GUARDRAIL_GROUPS, GUARDRAILS_NEXT, GUARDRAILS_OFF, GUARDRAILS_WHY, guardrailUrl, type Guardrail } from "@/lib/docs/guardrails";
+import { GUARDRAIL_COUNT, GUARDRAIL_GROUPS, GUARDRAILS_NEXT, GUARDRAILS_OFF, GUARDRAILS_WHY, PROJECT_ONLY_COUNT, guardrailUrl, type Guardrail } from "@/lib/docs/guardrails";
 import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
 
 const REPO = "https://github.com/mickadesign/fluid-functionalism";
@@ -205,7 +205,7 @@ function guardrailsMarkdown(entry: DocEntry): string {
     "",
     GUARDRAILS_WHY,
     "",
-    `${GUARDRAIL_COUNT} ESLint rules check every change to Fluid Functionalism. Each one below is a do or a don't, the rule that enforces it, and why. The outtrue rules are by Jakub Krehel: https://github.com/jakubkrehel/outtrue. Rules marked (shipped) check the components themselves; rules marked (installs) come with @fluid/guardrails and check your code. Live page: ${SITE}/docs/guardrails`,
+    `${GUARDRAIL_COUNT} ESLint rules, ${PROJECT_ONLY_COUNT} of them for your project only. Each one below is a do or a don't, the rule that enforces it, and why. The outtrue rules are by Jakub Krehel: https://github.com/jakubkrehel/outtrue. Rules marked (shipped) check the components themselves; rules marked (installs) come with @fluid/guardrails and check your code. Live page: ${SITE}/docs/guardrails`,
     "",
   ];
   lines.push(

@@ -11,7 +11,7 @@ import { ESLint } from "eslint";
 import outtrue from "outtrue";
 import { FF_CHECKS } from "@/lib/lint/ff-checks.mjs";
 import { OUTTRUE_ON, OUTTRUE_SHIPPED } from "@/lib/lint/outtrue-on.mjs";
-import { checks, oneFlavor, outtrueRules } from "@/registry/default/guardrails/checks.mjs";
+import { checks, projectRules, outtrueRules } from "@/registry/default/guardrails/checks.mjs";
 import { GUARDRAIL_RULES, GUARDRAILS_NEXT, GUARDRAILS_OFF } from "@/lib/docs/guardrails";
 import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
 
@@ -38,7 +38,7 @@ describe("guardrails page", () => {
     // FF's own checks run as one no-restricted-syntax rule; the page lists
     // them one by one (checked below).
     running.delete("no-restricted-syntax");
-    const listed = GUARDRAIL_RULES.filter((r) => r.source !== "Fluid Functionalism").map((r) => r.id);
+    const listed = GUARDRAIL_RULES.filter((r) => r.source !== "Fluid Functionalism" && !r.projectOnly).map((r) => r.id);
     expect(new Set(listed).size).toBe(listed.length);
     expect([...listed].sort()).toEqual([...running].sort());
 
@@ -50,8 +50,10 @@ describe("guardrails page", () => {
   });
 
   it("lists every FF check once, with the scope it runs in", () => {
-    // one-flavor runs in an installed project only: this repo builds both.
-    const listed = GUARDRAIL_RULES.filter((r) => r.source === "Fluid Functionalism" && r.id !== oneFlavor.id);
+    // The rest run in an installed project only.
+    const ours = GUARDRAIL_RULES.filter((r) => r.source === "Fluid Functionalism");
+    expect(ours.filter((r) => r.projectOnly).map((r) => r.id).sort()).toEqual(projectRules.map((r) => r.id).sort());
+    const listed = ours.filter((r) => !r.projectOnly);
     expect(listed.map((r) => r.id).sort()).toEqual(FF_CHECKS.map((c) => c.id).sort());
     for (const rule of listed) {
       const check = FF_CHECKS.find((c) => c.id === rule.id)!;
@@ -62,16 +64,19 @@ describe("guardrails page", () => {
 
   it("marks exactly the rules @fluid/guardrails installs", () => {
     const marked = GUARDRAIL_RULES.filter((r) => r.installs).map((r) => r.id);
-    const installed = [...checks.map((c) => c.id), oneFlavor.id, ...outtrueRules.map((id) => `outtrue/${id}`)];
+    const installed = [...checks.map((c) => c.id), ...projectRules.map((r) => r.id), ...outtrueRules.map((id) => `outtrue/${id}`)];
     expect(marked.sort()).toEqual(installed.sort());
   });
 
   it("accounts for every outtrue rule once: on, next, or off with a reason", () => {
-    const on = GUARDRAIL_RULES.filter((r) => r.source === "outtrue").map((r) => r.id.replace("outtrue/", ""));
+    const ids = (projectOnly: boolean) =>
+      GUARDRAIL_RULES.filter((r) => r.source === "outtrue" && Boolean(r.projectOnly) === projectOnly).map((r) => r.id.replace("outtrue/", ""));
+    const on = ids(false);
     const next = GUARDRAILS_NEXT.map((r) => r.id.replace("outtrue/", ""));
     const off = GUARDRAILS_OFF.flatMap((g) => g.ids);
     expect([...on].sort()).toEqual([...OUTTRUE_ON, ...OUTTRUE_SHIPPED].sort());
-    const all = [...on, ...next, ...off];
+    // ff/use-installed is no-rebuilt-primitives with one exception.
+    const all = [...on, ...ids(true), "no-rebuilt-primitives", ...next, ...off];
     expect(new Set(all).size).toBe(all.length);
     expect(all.sort()).toEqual(Object.keys(outtrue.rules).sort());
   });

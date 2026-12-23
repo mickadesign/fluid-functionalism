@@ -29,7 +29,7 @@ const ROWS = MAPPED.flatMap((row) => [
   `${row}[openingElement.name.name="li"] > JSXElement > JSXOpeningElement[name.name=/^[a-z]/]`,
 ]);
 
-const FIELD = 'JSXOpeningElement[name.name=/^(input|textarea)$/] > JSXAttribute[name.name="className"]';
+const FIELD = 'JSXOpeningElement[name.name=/^(input|textarea|select)$/] > JSXAttribute[name.name="className"]';
 const NO_FIELD_CLASS = ':not(:has(Identifier[name="fieldTouchClass"]))';
 
 /**
@@ -173,6 +173,29 @@ export const checks = [
     selectors: ['JSXAttribute[name.name="whileInView"]'],
   },
   {
+    id: "ff/no-browser-popups",
+    name: "No browser popups",
+    why: "alert() and confirm() freeze the page in the browser’s own style, and title= never shows on touch or keyboard focus.",
+    message:
+      "Use Dialog or Confirmation instead of alert(), confirm() and prompt(), and Tooltip instead of a title attribute.",
+    // Bare confirm() with no argument is a function of your own.
+    selectors: [
+      "CallExpression[callee.name=/^(alert|confirm|prompt)$/][arguments.length>0]",
+      'CallExpression[callee.object.name=/^(window|globalThis)$/][callee.property.name=/^(alert|confirm|prompt)$/]',
+      // An iframe's title is its accessible name; abbr's is its meaning.
+      'JSXOpeningElement[name.name=/^(?!(iframe|abbr|object|embed|link|style)$)([a-z]|Button$)/] > JSXAttribute[name.name="title"]',
+    ],
+  },
+  {
+    id: "ff/icon-tooltip",
+    name: "Icon buttons have a tooltip",
+    why: "An icon alone is a guess. The tooltip says the same words as its aria-label.",
+    message: "Wrap an icon-only Button in <Tooltip content=\"…\">, with the same words as its aria-label.",
+    selectors: [
+      'JSXOpeningElement[name.name="Button"] > JSXAttribute[name.name="size"] > Literal[value=/^icon/]:not(JSXElement[openingElement.name.name=/Tooltip/] *)',
+    ],
+  },
+  {
     id: "ff/no-auto-size",
     name: "Heights animate to a number",
     why: "Motion measures “auto” on screen, so inside a scaled parent the box overshoots and snaps back. Measure the content and animate to that.",
@@ -207,7 +230,7 @@ export const checks = [
     message:
       "iOS zooms the page into a focused field under 16px: use useSize().field, or add fieldTouchClass from @/lib/size-context to its classes.",
     selectors: [
-      ...value("^(?!.*pointer-coarse:text-\\[16px\\])(.*\\s)?text-(xs|sm|\\[(1[0-5]|[0-9])px\\])").map(
+      ...value("^(?!.*pointer-coarse:text-\\[16px\\])(.*\\s)?text-(xs|sm|body|caption|micro|\\[(1[0-5]|[0-9])px\\])($|[\\s!\\x2F])").map(
         (v) => `${FIELD}${NO_FIELD_CLASS} ${v}`,
       ),
       `${FIELD}${NO_FIELD_CLASS} CallExpression[callee.name="typeClass"]`,
@@ -215,17 +238,42 @@ export const checks = [
   },
 ];
 
-/** Radix or Base UI, whichever components.json installs. Not a selector
- *  check: it depends on the project, so it is built per flavor below. */
+// The next three depend on the project they run in, so index.mjs builds them.
+
+/** Radix or Base UI, whichever components.json installs. */
 export const oneFlavor = {
   id: "ff/one-flavor",
   name: "1 primitive library per project",
   why: "Radix or Base UI, the one your components were installed on. Mixing them ships two popups, two focus traps, two of everything.",
 };
 
+/** The icon set the project picked: the installed lib/icons-<set> files, or
+ *  components.json's iconLibrary. */
+export const oneIconSet = {
+  id: "ff/one-icon-set",
+  name: "1 icon library per project",
+  why: "Two sets draw the same arrow at two weights. Your components already follow the one you picked.",
+};
+
+/** outtrue's no-rebuilt-primitives, which knows what components/ui holds,
+ *  minus the rows of a custom fluid hover list: those are plain buttons. */
+export const useInstalled = {
+  id: "ff/use-installed",
+  name: "Use the component you installed",
+  why: "A hand-made button has none of the focus ring, sizes or motion of the one in components/ui.",
+};
+
+export const projectRules = [oneFlavor, oneIconSet, useInstalled];
+
 /** The outtrue rules that hold in any app: accessibility, links and forms,
- *  layout, and motion (github.com/jakubkrehel/outtrue). */
+ *  layout, motion, color, and components used as they come
+ *  (github.com/jakubkrehel/outtrue). */
 export const outtrueRules = [
+  "layout-only-classname",
+  "no-reach-in-selectors",
+  "no-theme-overrides",
+  "known-tokens",
+  "text-contrast",
   "visible-focus",
   "reveal-on-focus",
   "no-hidden-focusable",
