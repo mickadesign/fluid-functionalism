@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { DocPage, DocSection, DocSectionTitle } from "@/lib/docs/DocPage";
-import { GUARDRAILS_WHY, GUIDES_INTRO, OPEN_SOURCE, OUR_GROUPS, OUR_RULES, SKILL_NEXT_INTRO, SKILL_NEXT_TITLE, guardrailNumber, type Guardrail } from "@/lib/docs/guardrails";
+import { GUARDRAILS_WHY, GUIDES_INTRO, OPEN_SOURCE, OUR_GROUPS, OUR_RULES, REQUEST_TITLE, SKILL_NEXT_INTRO, SKILL_NEXT_TITLE, guardrailNumber, type Guardrail } from "@/lib/docs/guardrails";
 import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
 import { hasVisual } from "@/lib/docs/guardrail-visual-ids";
 import { highlightDiff } from "@/lib/docs/highlight";
@@ -53,12 +53,16 @@ export default async function GuardrailsDoc() {
       ))}
     >
       <DocSection>
+        <DocSectionTitle>{REQUEST_TITLE}</DocSectionTitle>
+        <RequestSteps />
+      </DocSection>
+
+      <DocSection>
         <div className="flex flex-col gap-2">
           <DocSectionTitle>How it fits together</DocSectionTitle>
           <p className="text-site-body text-muted-foreground">{GUIDES_INTRO}</p>
         </div>
         <GuidesDiagram />
-        <RequestSteps />
       </DocSection>
 
       <DocSection>

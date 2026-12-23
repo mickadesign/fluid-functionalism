@@ -476,9 +476,9 @@ const NUMBERS = new Map(OUR_RULES.map((r, i) => [r.id, i + 1]));
  *  moves the ones under it. */
 export const guardrailNumber = (id: string): number | undefined => NUMBERS.get(id);
 
-/** The same steps on one request, under the diagram. `slip` is the mistake the
+/** One request from start to finish, above the diagram. `slip` is the mistake the
  *  guardrails catch. A function, since it quotes a rule by its number. */
-export const REQUEST_TITLE = "One request, start to finish";
+export const REQUEST_TITLE = "Simple prompt example";
 export function requestSteps(): { who: string; quote?: string; text?: string; slip?: string; accent?: boolean }[] {
   const rule = OUR_RULES.find((r) => r.id === "ff/type-styles")!;
   return [
