@@ -53,16 +53,10 @@ export const GUARDRAILS_WHY = [
   "Each one starts with “Always”, because it’s true on every page and a linter can check it. It only sees the code, so it catches a font size that’s off the scale, not a layout that looks wrong. What a page should do is advice, and it lives in the skill your agent reads.",
 ];
 
-/** The page ends on the skill: a taste of the advice a linter can't check.
- *  SKILL.md ("What a page should do") has the full list with the detail. */
+/** The page ends on the skill, for the advice a linter can't check. */
 export const SKILL_NEXT_TITLE = "Next, the Fluid Functionalism skill";
-export const SHOULDS = [
-  "A menu should stay short: past 7 links or so, group them.",
-  "A wait too short to notice should show nothing at all.",
-  "A like or a save should show right away, and undo itself if it fails.",
-];
-export const SHOULDS_INTRO =
-  "Guardrails catch a mistake once it’s written. The skill comes in before, and teaches your agent the calls that change from page to page. A taste of what’s inside:";
+export const SKILL_NEXT_INTRO =
+  "Guardrails catch a mistake once it’s written. The skill comes in before, and teaches your agent the calls that change from page to page.";
 
 /** Who tells the agent what, and when: the diagram above the categories. */
 export const GUIDES_INTRO = "Your agent reads 2 guides before it writes, and the guardrails check what it wrote.";

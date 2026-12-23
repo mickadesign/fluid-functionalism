@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { DocPage, DocSection, DocSectionTitle } from "@/lib/docs/DocPage";
-import { GUARDRAILS_WHY, GUIDES_INTRO, OPEN_SOURCE, OUR_GROUPS, OUR_RULES, SHOULDS, SHOULDS_INTRO, SKILL_NEXT_TITLE, guardrailNumber, type Guardrail } from "@/lib/docs/guardrails";
+import { GUARDRAILS_WHY, GUIDES_INTRO, OPEN_SOURCE, OUR_GROUPS, OUR_RULES, SKILL_NEXT_INTRO, SKILL_NEXT_TITLE, guardrailNumber, type Guardrail } from "@/lib/docs/guardrails";
 import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
 import { hasVisual } from "@/lib/docs/guardrail-visual-ids";
 import { highlightDiff } from "@/lib/docs/highlight";
@@ -87,13 +87,8 @@ export default async function GuardrailsDoc() {
       <DocSection spacious>
         <div className="flex flex-col gap-2">
           <DocSectionTitle>{SKILL_NEXT_TITLE}</DocSectionTitle>
-          <p className="text-site-body text-muted-foreground">{SHOULDS_INTRO}</p>
+          <p className="text-site-body text-muted-foreground">{SKILL_NEXT_INTRO}</p>
         </div>
-        <ul className="list-disc pl-5 text-site-body text-foreground marker:text-muted-foreground">
-          {SHOULDS.map((line) => (
-            <li key={line} className="py-1">{line}</li>
-          ))}
-        </ul>
         <Button asChild variant="primary" className="self-start">
           <Link href="/docs/skill">Explore the skill</Link>
         </Button>
