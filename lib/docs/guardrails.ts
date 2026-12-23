@@ -460,19 +460,20 @@ export const OPEN_SOURCE_GROUPS: GuardrailPart[] = GUARDRAIL_GROUPS.flatMap(
 export const OUTTRUE_URL = "https://github.com/jakubkrehel/outtrue";
 
 /** The open source rules a project also gets, for the end of the page. */
-export const OPEN_SOURCE: { title: string; why: string; links: { label: string; href: string }[] }[] = [
+export const OPEN_SOURCE: { id: string; title: (string | { label: string; href: string })[]; why: string }[] = [
   {
-    title: "outtrue, by Jakub Krehel",
+    id: "outtrue",
+    title: [{ label: "outtrue", href: `${OUTTRUE_URL}#rules` }, ", by ", { label: "Jakub Krehel", href: "https://jakub.kr" }],
     why: `${GUARDRAIL_RULES.filter((r) => r.source === "outtrue" && r.installs).length} rules that install with mine. They cover what any good interface needs: targets you can tap, a focus you can see, forms browsers can fill in, and motion that stops when people ask.`,
-    links: [{ label: "See Jakub’s rules", href: `${OUTTRUE_URL}#rules` }],
   },
   {
-    title: "React and TypeScript",
-    why: "The rules published for each, which catch bugs before you see them. The components pass them. They don’t install with mine, since most starters, like Vite and Next.js, set some of them up for you.",
-    links: [
-      { label: "See React’s rules", href: "https://react.dev/reference/eslint-plugin-react-hooks" },
-      { label: "See TypeScript’s rules", href: "https://typescript-eslint.io/rules" },
+    id: "react-typescript",
+    title: [
+      { label: "React", href: "https://react.dev/reference/eslint-plugin-react-hooks" },
+      " and ",
+      { label: "TypeScript", href: "https://typescript-eslint.io/rules" },
     ],
+    why: "The rules published for each, which catch bugs before you see them. The components pass them. They don’t install with mine, since most starters, like Vite and Next.js, set some of them up for you.",
   },
 ];
 

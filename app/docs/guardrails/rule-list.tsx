@@ -126,16 +126,19 @@ export function OpenSourceList({ items }: { items: typeof OPEN_SOURCE }) {
   return (
     <ul className={LIST}>
       {items.map((item) => (
-        <li key={item.title} className="flex flex-col gap-1 py-6 text-site-subtitle">
-          <h3 className="text-foreground">{item.title}</h3>
+        <li key={item.id} className="flex flex-col gap-1 py-6 text-site-subtitle">
+          <h3 className="text-foreground">
+            {item.title.map((part) =>
+              typeof part === "string" ? (
+                part
+              ) : (
+                <a key={part.href} href={part.href} target="_blank" rel="noopener noreferrer" className={LINK}>
+                  {part.label}
+                </a>
+              )
+            )}
+          </h3>
           <p className="text-site-body text-muted-foreground">{item.why}</p>
-          <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-site-body">
-            {item.links.map((link) => (
-              <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer" className={LINK}>
-                {link.label}
-              </a>
-            ))}
-          </p>
         </li>
       ))}
     </ul>
