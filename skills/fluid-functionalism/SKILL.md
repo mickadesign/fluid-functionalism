@@ -352,7 +352,7 @@ system:
 - **Lines break on purpose.** Headings take `text-balance`, so their lines come
   out even, and descriptions take `text-pretty`, so none ends on a lone word.
   Set both once in the stylesheet's `@layer base` (`h1, h2, h3 { text-wrap:
-  balance }`, `p { text-wrap: pretty }`). Text that streams in takes neither:
+  balance }`, `p { text-wrap: pretty }`); the starter already does. Text that streams in takes neither:
   its lines would jump as words arrive.
 - **Icon swaps crossfade in one cell.** Two glyphs mounted in the same grid
   cell, fading with a touch of blur and scale — the slot never resizes. Never

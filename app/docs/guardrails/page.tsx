@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { DocPage, DocSection, DocSectionTitle } from "@/lib/docs/DocPage";
-import { GUARDRAILS_WHY, GUIDES_INTRO, OPEN_SOURCE, OUR_GROUPS, SHOULDS, SHOULDS_INTRO, guardrailNumber, type Guardrail } from "@/lib/docs/guardrails";
+import { GUARDRAILS_WHY, GUIDES_INTRO, OPEN_SOURCE, OUR_GROUPS, OUR_RULES, SHOULDS, SHOULDS_INTRO, guardrailNumber, type Guardrail } from "@/lib/docs/guardrails";
 import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
 import { hasVisual } from "@/lib/docs/guardrail-visual-ids";
 import { highlightDiff } from "@/lib/docs/highlight";
@@ -43,7 +43,7 @@ export default async function GuardrailsDoc() {
     <DocPage
       title="Guardrails"
       slug="guardrails"
-      description="The dos and don’ts of the system, checked automatically on every change."
+      description={`The ${OUR_RULES.length} rules of the system, checked automatically on every change.`}
       introTitle="Why guardrails"
       intro={GUARDRAILS_WHY.map((text, i) => (
         <span key={i} className="block not-first:pt-3">

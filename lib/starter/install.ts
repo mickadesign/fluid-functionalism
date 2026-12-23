@@ -509,6 +509,15 @@ const RADIUS_SCALE = {
   "radius-4xl": "2rem",
 };
 
+/** The 2 line-break guardrails (balanced headings, no lone last word) read the
+ *  stylesheet, so setting both here once lets every page pass. */
+const LINE_BREAKS = {
+  "@layer base": {
+    "h1, h2, h3": { "text-wrap": "balance" },
+    p: { "text-wrap": "pretty" },
+  },
+};
+
 type DepUrl = (dep: string, flavor: "flat" | "radix" | "base") => string;
 
 function registryDepsFor(s: StarterSettings, items: readonly ManifestItem[], depUrl: DepUrl): string[] {
@@ -532,6 +541,7 @@ export function buildStarterItem(s: StarterSettings, items: readonly ManifestIte
     dependencies: ["next-themes", "motion"],
     registryDependencies: registryDepsFor(s, items, depUrl),
     cssVars: { theme: RADIUS_SCALE },
+    css: LINE_BREAKS,
     files: starterFiles(s),
   };
 }

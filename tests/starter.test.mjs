@@ -119,6 +119,14 @@ describe("starter item", () => {
     expect(Object.keys(files)).not.toContain("app/sidebar/page.tsx");
   });
 
+  it("sets the line breaks the guardrails ask for, once, in the base layer", () => {
+    expect(buildStarterItem(STARTER_DEFAULTS, manifest.items, depUrl).css["@layer base"]).toEqual({
+      "h1, h2, h3": { "text-wrap": "balance" },
+      p: { "text-wrap": "pretty" },
+    });
+    expect(buildSetupItem(STARTER_DEFAULTS, manifest.items, depUrl).css).toBeUndefined();
+  });
+
   it("keeps the setup item to components plus one wrapper", () => {
     const item = buildSetupItem(STARTER_DEFAULTS, manifest.items, depUrl);
     expect(item.type).toBe("registry:item");
