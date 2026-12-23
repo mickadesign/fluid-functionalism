@@ -52,6 +52,14 @@ export default async function GuardrailsDoc() {
       ))}
     >
       <DocSection>
+        <div className="flex flex-col gap-2">
+          <DocSectionTitle>How it fits together</DocSectionTitle>
+          <p className="text-site-body text-muted-foreground">{GUIDES_INTRO}</p>
+        </div>
+        <GuidesDiagram />
+      </DocSection>
+
+      <DocSection>
         <GuardrailsOverview rows={OVERVIEW} />
       </DocSection>
 
@@ -74,14 +82,6 @@ export default async function GuardrailsDoc() {
           </p>
         </div>
         <OpenSourceList items={OPEN_SOURCE} />
-      </DocSection>
-
-      <DocSection spacious>
-        <div className="flex flex-col gap-2">
-          <DocSectionTitle>How it fits together</DocSectionTitle>
-          <p className="text-site-body text-muted-foreground">{GUIDES_INTRO}</p>
-        </div>
-        <GuidesDiagram />
       </DocSection>
 
       <DocSection spacious>

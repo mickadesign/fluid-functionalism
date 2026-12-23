@@ -227,6 +227,7 @@ function guardrailsMarkdown(entry: DocEntry): string {
     PROMPT_ENTRIES.guardrails.needs!,
     "",
   );
+  lines.push("## How it fits together", "", GUIDES_INTRO, "", ...Object.values(GUIDES).map((g) => `- **${"href" in g ? `[${g.title}](${SITE}${g.href})` : g.title}.** ${g.what} ${g.when}.`), "");
   for (const group of OUR_GROUPS) {
     lines.push(`## ${group.title}`, "", group.intro, "");
     for (const rule of group.rules) lines.push(...guardrailBlock(rule));
@@ -236,7 +237,6 @@ function guardrailsMarkdown(entry: DocEntry): string {
     lines.push(`**${part.title}.**${part.intro ? ` ${part.intro}` : ""}`, "");
     for (const rule of part.rules) lines.push(...guardrailBlock(rule));
   }
-  lines.push("## How it fits together", "", GUIDES_INTRO, "", ...Object.values(GUIDES).map((g) => `- **${g.title}.** ${g.what} ${g.when}.`), "");
   lines.push("## What a page should do", "", SHOULDS_INTRO, "", ...SHOULDS.map((line) => `- ${line}`), "", `The skill: ${SITE}/docs/skill`, "");
   lines.push("## Other", "", "**Coming next.** Rules the code doesn't pass yet. Each goes on once it does.", "");
   for (const rule of GUARDRAILS_NEXT) lines.push(...guardrailBlock(rule));

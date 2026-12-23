@@ -66,11 +66,11 @@ export const SHOULDS = [
 export const SHOULDS_INTRO =
   "These depend on the page, so your agent weighs them case by case. The Fluid Functionalism skill teaches it how:";
 
-/** Who tells the agent what, and when: the diagram near the end of the page. */
+/** Who tells the agent what, and when: the diagram above the categories. */
 export const GUIDES_INTRO = "Your agent reads 2 guides before it writes, and the guardrails check what it wrote.";
 export const GUIDES = {
   agents: { title: "AGENTS.md", what: "What your project is: its commands, folders and habits.", when: "Read every time" },
-  skill: { title: "The skill", what: "What a page should do: advice to weigh case by case.", when: "Read for interface work" },
+  skill: { title: "Fluid Functionalism skill", href: "/docs/skill", what: "What a page should do: advice to weigh case by case.", when: "Read for interface work" },
   guardrails: { title: "Guardrails", what: "What’s always true: the rules on this page.", when: "Checked on every change", back: "Fixes what breaks a rule" },
 };
 

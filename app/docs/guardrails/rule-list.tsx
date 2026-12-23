@@ -125,7 +125,7 @@ export function RuleList({ rules }: { rules: RuleView[] }) {
   );
 }
 
-const LINK =
+export const LINK =
   "text-foreground underline decoration-border underline-offset-4 outline-none transition-[text-decoration-color] duration-80 hover:decoration-foreground focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]";
 
 /** Other people's rules: who wrote them, what they cover, and their own page

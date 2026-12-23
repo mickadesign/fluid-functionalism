@@ -5,11 +5,13 @@
 // only the arrows are drawn.
 
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { GUIDES } from "@/lib/docs/guardrails";
 import { useShape } from "@/lib/shape-context";
 import { cn } from "@/lib/utils";
+import { LINK } from "./rule-list";
 
-function Node({ title, children, accent, className }: { title: string; children?: ReactNode; accent?: boolean; className?: string }) {
+function Node({ title, href, children, accent, className }: { title: string; href?: string; children?: ReactNode; accent?: boolean; className?: string }) {
   const shape = useShape();
   return (
     <div
@@ -22,7 +24,7 @@ function Node({ title, children, accent, className }: { title: string; children?
         className
       )}
     >
-      <span className="text-site-subtitle text-foreground">{title}</span>
+      <span className="text-site-subtitle text-foreground">{href ? <Link href={href} className={LINK}>{title}</Link> : title}</span>
       {children && <span className="text-site-body text-muted-foreground">{children}</span>}
     </div>
   );
@@ -56,7 +58,7 @@ export function GuidesDiagram() {
   return (
     <div className="grid grid-cols-2 gap-x-4">
       <Node title={agents.title}>{agents.what}</Node>
-      <Node title={skill.title}>{skill.what}</Node>
+      <Node title={skill.title} href={skill.href}>{skill.what}</Node>
       <Arrow>{agents.when}</Arrow>
       <Arrow>{skill.when}</Arrow>
       <Node title="Your agent" className="col-span-2">Writes the page.</Node>
