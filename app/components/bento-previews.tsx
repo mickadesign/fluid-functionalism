@@ -206,6 +206,8 @@ import {
   ToolbarSeparator,
   ToolbarToggle,
 } from "@/registry/default/toolbar";
+import { MusicPlayer } from "@/registry/default/music-player";
+import { DEMO_TRACKS } from "@/lib/docs/music-player-tracks";
 import {
   Autocomplete,
   AutocompleteInput,
@@ -1233,7 +1235,14 @@ function AutocompletePreview() {
   );
 }
 
+// The bar a player lives in at the corner of an app. Its cover and title
+// open the card, and the queue plays through.
+function MusicPlayerPreview() {
+  return <MusicPlayer tracks={DEMO_TRACKS} defaultView="mini" />;
+}
+
 export const previewMap: Record<string, React.FC> = {
+  "music-player": MusicPlayerPreview,
   autocomplete: AutocompletePreview,
   kbd: KbdPreview,
   "number-field": NumberFieldPreview,

@@ -114,6 +114,7 @@ export const CUSTOM_ITEMS = new Set([
   "file-thumbnail",
   "input",
   "toolbar",
+  "music-player",
   "number-field",
   "kbd",
   "input-copy",

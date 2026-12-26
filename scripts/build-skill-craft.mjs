@@ -57,6 +57,7 @@ export const COMPONENTS = [
   ["input-group", "InputGroup"],
   ["input-message", "InputMessage"],
   ["kbd", "Kbd"],
+  ["music-player", "MusicPlayer"],
   ["number-field", "NumberField"],
   ["radio-group", "RadioGroup"],
   ["select", "Select"],

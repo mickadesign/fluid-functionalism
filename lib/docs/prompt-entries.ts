@@ -1398,6 +1398,44 @@ function Toolbar({ onSave }: { onSave: () => void }) {
       "useKeyboardShortcut(shortcut, handler, { enabled, scope, repeat }). Fires on the combo and prevents the browser default.",
     ],
   },
+  "music-player": {
+    craft: [
+      "3 views of one player, not 3 layouts: the cover, the title and the play button are the same elements in mini, card and full, moved with motion's layout on spring.slow (the whole surface moves). Controls only some views have fade in place on spring.slow and leave on spring.fast.exit. A view change reversed halfway turns around from where things are.",
+      "Plays through one <audio> element, never a Web Audio graph: any file or stream a browser plays works, cross-origin included, and the system's media keys and lock screen control it through Media Session. The position is a motion value read from the audio clock once a frame, so the bars, the hairline and the clock move without a React render.",
+      "The scrubber is a canvas of 2px bars 2px apart, played dark and the rest at 42%. Bars swell under the pointer (a gaussian about 3 bars wide), a time rides above it, and the stretch between the playhead and the pointer lights halfway as a preview of the skip. A drag commits on release; pulled 48px off the bars it scrubs at half speed, 112px at a quarter, and says so in the bubble. It is one role=slider: arrows 5 seconds, Page keys 30, Home and End, aria-valuetext spoken as minutes and seconds and written once a second.",
+      "A waveform is data (track.peaks), never a download: the player does not fetch a file to draw it. Without peaks every bar is one height.",
+      "Queue rows share one fluid hover fill, hidden while a row is dragged. A row reorders by its grip (shown on hover, on focus, and always on touch) or with the up and down arrows on the grip, announced in a live region. The playing row's title goes semibold over a ghost span, so nothing shifts, and its cover shows 3 level bars that hold still when paused or with reduced motion.",
+      "A track picked from the queue sends its cover flying from the row to the player's cover on spring.slow, so the eye sees which row became what is playing; the cover under it then swaps with a plain fade. Next and Previous slide the cover 12% in their direction instead. Reduced motion skips the flight.",
+      "Lyrics keep the line being sung in the middle (scrollTop animated on spring.slow), stop following for 4 seconds after a scroll by hand, and a click on a line seeks to it. The list's padding is half the scroller's height (a size container and cqh), so the first and last lines can center too.",
+      "Rules worth keeping: Previous restarts the track after 3 seconds; Next wraps at the end but a queue that plays out stops on the first track unless repeat is on; shuffle plays every track once before any repeats; repeat one only repeats a track that ends by itself. Volume is squared before it reaches the element so the slider's middle sounds half as loud; unmuting a volume of 0 comes back at half.",
+      "Corners are concentric: the cover's radius is the shell's minus the padding between them, in every shape. The play triangle is nudged 1px right, since its weight sits left of its box. While the network stalls the play glyph gives way to a spinner and the button still pauses.",
+      "The root is the keyboard scope (data-keyboard-scope): Space or K, arrows to seek and set volume, shift-arrows to change track, M, H, S, R, Q, L, Esc. A focused control keeps the keys it already uses, and when a view change removes the focused button, focus moves to the player so the keys keep working.",
+    ],
+    usage: `import { MusicPlayer, type MusicPlayerTrack } from "@/components/ui/music-player";
+
+const tracks: MusicPlayerTrack[] = [
+  {
+    id: "low-tide",
+    title: "Low Tide",
+    artist: "Marée",
+    src: "/music/low-tide.mp3",
+    cover: "/music/low-tide.jpg",
+    peaks: [0.09, 0.26, 0.24, 0.15],
+    lyrics: [{ time: 14.3, text: "The harbor empties out by six" }],
+  },
+];
+
+<MusicPlayer tracks={tracks} defaultView="card" />`,
+    props: [
+      "tracks: { id, title, artist?, src, cover?, duration?, peaks?: number[] (0 to 1), lyrics?: { time (seconds), text }[] }[]. 1 track drops Next, Previous and the queue; no lyrics drops the lyrics tab.",
+      "trackId / defaultTrackId / onTrackChange(track).",
+      "view / defaultView (\"mini\" | \"card\" | \"full\", default card) / onViewChange. panel / defaultPanel (\"queue\" | \"lyrics\") / onPanelChange.",
+      "defaultVolume (0 to 1, default 0.8), defaultShuffle, defaultRepeat (\"off\" | \"all\" | \"one\").",
+      "likeable (default true), defaultLiked: string[], onLikedChange(ids).",
+      "reorderable (default true), onTracksChange(tracks). onPlayingChange(playing).",
+      "MusicPlayerScrubber: { time: MotionValue<number>, duration, peaks?, onSeek, onScrub?, disabled? }, the waveform slider alone.",
+    ],
+  },
   "number-field": {
     craft: [
       "The field is Input's own: it reuses inputClasses (hairline, hover fill, neutral focus border, focus beats aria-invalid) and the ladder's height, px and field text, plus tabular-nums so a stepped value never moves its neighbors.",

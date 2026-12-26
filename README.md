@@ -137,6 +137,7 @@ Install with `npx shadcn@latest add @fluid/<name>`. A second name means the comp
 | [InputGroup](https://www.fluidfunctionalism.com/docs/input-group) | `input-group` | Input fields with fluid hover, animated labels, and validation |
 | [InputMessage](https://www.fluidfunctionalism.com/docs/input-message) | `input-message` · `base/input-message` | Chat-style composer with auto-resizing textarea, file drop, action slots, and a built-in send button |
 | [Kbd](https://www.fluidfunctionalism.com/docs/kbd) | `kbd` | Keys and shortcuts in one filled cap, written once as "mod+k" and drawn for the reader's platform, plus a hook that listens for the same combo |
+| [MusicPlayer](https://www.fluidfunctionalism.com/docs/music-player) | `music-player` · `base/music-player` | Music player in 3 views (mini bar, card, full) that morph into each other, with a waveform scrubber, a reorderable queue, synced lyrics, media keys and keyboard shortcuts |
 | [NumberField](https://www.fluidfunctionalism.com/docs/number-field) | `number-field` | Numeric field with hold-to-repeat steppers, a scrub label, and Intl formatting for currency, percent and units |
 | [RadioGroup](https://www.fluidfunctionalism.com/docs/radio-group) | `radio-group` · `base/radio-group` | Radio buttons with fluid hover and animated selection |
 | [Select](https://www.fluidfunctionalism.com/docs/select) | `select` · `base/select` | Animated select with bordered/borderless variants, typeahead, and optional icons |

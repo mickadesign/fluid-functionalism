@@ -11,6 +11,7 @@ import { DataTableDemoPlayground, DataTablePlayground } from "./data-table";
 import { DatePickerPlayground } from "./date-picker";
 import { DropdownPlayground } from "./dropdown";
 import { InputMessagePlayground } from "./input-message";
+import { MusicPlayerPlayground } from "./music-player";
 import { SidebarPlayground } from "./sidebar";
 import { TableOfContentsPlayground } from "./table-of-contents";
 import type { PlaygroundComponent } from "./types";
@@ -42,6 +43,7 @@ export const playgroundMap: Record<string, PlaygroundComponent> = {
   "date-picker": DatePickerPlayground,
   dropdown: DropdownPlayground,
   "input-message": InputMessagePlayground,
+  "music-player": MusicPlayerPlayground,
   sidebar: SidebarPlayground,
   "table-of-contents": TableOfContentsPlayground,
 };

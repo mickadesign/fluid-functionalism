@@ -50,6 +50,7 @@ Systems first — their craft applies across every component below.
 - [InputGroup](#input-group)
 - [InputMessage](#input-message)
 - [Kbd](#kbd)
+- [MusicPlayer](#music-player)
 - [NumberField](#number-field)
 - [RadioGroup](#radio-group)
 - [Select](#select)
@@ -708,6 +709,20 @@ Systems first — their craft applies across every component below.
 - A shortcut is written once, in the syntax CommandMenu uses: "mod+shift+p". KbdGroup draws it ⌘⇧P on a Mac and Ctrl Shift P elsewhere, and useKeyboardShortcut listens for the same string, so the caps shown and the key handled cannot disagree.
 - The server can't see the platform, so it draws ⌘ unless a ShortcutPlatform (CommandMenuPlatform is the same provider) passes the request's platform; each cap silences its own hydration mismatch for the visitor whose guess was wrong.
 - useKeyboardShortcut lets a combo with a modifier fire inside text fields and keeps a bare key ("/") out of them, so typing never triggers it. Without a scope it answers anywhere except inside a data-keyboard-scope region, whose keys stay its own; with scope it listens only while focus is inside that element. Repeats from a held key are ignored unless repeat is set.
+
+<a id="music-player"></a>
+## MusicPlayer
+
+- 3 views of one player, not 3 layouts: the cover, the title and the play button are the same elements in mini, card and full, moved with motion's layout on spring.slow (the whole surface moves). Controls only some views have fade in place on spring.slow and leave on spring.fast.exit. A view change reversed halfway turns around from where things are.
+- Plays through one <audio> element, never a Web Audio graph: any file or stream a browser plays works, cross-origin included, and the system's media keys and lock screen control it through Media Session. The position is a motion value read from the audio clock once a frame, so the bars, the hairline and the clock move without a React render.
+- The scrubber is a canvas of 2px bars 2px apart, played dark and the rest at 42%. Bars swell under the pointer (a gaussian about 3 bars wide), a time rides above it, and the stretch between the playhead and the pointer lights halfway as a preview of the skip. A drag commits on release; pulled 48px off the bars it scrubs at half speed, 112px at a quarter, and says so in the bubble. It is one role=slider: arrows 5 seconds, Page keys 30, Home and End, aria-valuetext spoken as minutes and seconds and written once a second.
+- A waveform is data (track.peaks), never a download: the player does not fetch a file to draw it. Without peaks every bar is one height.
+- Queue rows share one fluid hover fill, hidden while a row is dragged. A row reorders by its grip (shown on hover, on focus, and always on touch) or with the up and down arrows on the grip, announced in a live region. The playing row's title goes semibold over a ghost span, so nothing shifts, and its cover shows 3 level bars that hold still when paused or with reduced motion.
+- A track picked from the queue sends its cover flying from the row to the player's cover on spring.slow, so the eye sees which row became what is playing; the cover under it then swaps with a plain fade. Next and Previous slide the cover 12% in their direction instead. Reduced motion skips the flight.
+- Lyrics keep the line being sung in the middle (scrollTop animated on spring.slow), stop following for 4 seconds after a scroll by hand, and a click on a line seeks to it. The list's padding is half the scroller's height (a size container and cqh), so the first and last lines can center too.
+- Rules worth keeping: Previous restarts the track after 3 seconds; Next wraps at the end but a queue that plays out stops on the first track unless repeat is on; shuffle plays every track once before any repeats; repeat one only repeats a track that ends by itself. Volume is squared before it reaches the element so the slider's middle sounds half as loud; unmuting a volume of 0 comes back at half.
+- Corners are concentric: the cover's radius is the shell's minus the padding between them, in every shape. The play triangle is nudged 1px right, since its weight sits left of its box. While the network stalls the play glyph gives way to a spinner and the button still pauses.
+- The root is the keyboard scope (data-keyboard-scope): Space or K, arrows to seek and set volume, shift-arrows to change track, M, H, S, R, Q, L, Esc. A focused control keeps the keys it already uses, and when a view change removes the focused button, focus moves to the player so the keys keep working.
 
 <a id="number-field"></a>
 ## NumberField

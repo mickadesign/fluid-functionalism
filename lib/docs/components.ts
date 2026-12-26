@@ -59,6 +59,7 @@ export const componentEntries: ComponentEntry[] = [
   { slug: "input-group", name: "InputGroup", description: "Input field group with fluid hover and validation.", gridSize: "small" },
   { slug: "input-message", name: "InputMessage", description: "Chat-style message composer with auto-resizing textarea and configurable action slots.", gridSize: "medium" },
   { slug: "kbd", name: "Kbd", description: "Keys and shortcuts in one filled cap, drawn for the reader's platform, with a hook that listens for the same combo.", gridSize: "medium" },
+  { slug: "music-player", name: "MusicPlayer", description: "A music player in 3 views that morph into each other, with a waveform scrubber, a reorderable queue and synced lyrics.", gridSize: "medium" },
   { slug: "number-field", name: "NumberField", description: "A numeric field in the Input's hairline, with steppers, a scrub label and Intl formatting.", gridSize: "small" },
   { slug: "radio-group", name: "RadioGroup", description: "Radio button group with fluid hover and animated selection.", gridSize: "small" },
   { slug: "select", name: "Select", description: "Animated select menu with bordered/borderless variants and optional icons.", gridSize: "small" },
