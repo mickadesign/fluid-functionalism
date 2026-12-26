@@ -20,6 +20,7 @@ const CONCEPTS = [
   { slug: "atlas", name: "Atlas" },
   { slug: "beacon", name: "Beacon" },
   { slug: "quill", name: "Quill" },
+  { slug: "cadence", name: "Cadence" },
 ];
 
 // ConceptFrame wraps every concept screen with the same chrome as the main app:

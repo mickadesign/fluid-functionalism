@@ -9,6 +9,7 @@ const CONCEPTS = [
   { slug: "atlas", name: "Atlas" },
   { slug: "beacon", name: "Beacon" },
   { slug: "quill", name: "Quill" },
+  { slug: "cadence", name: "Cadence" },
 ];
 
 export default function ConceptsIndex() {
