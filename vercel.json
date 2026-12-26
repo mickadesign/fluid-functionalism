@@ -1,5 +1,12 @@
 {
   "framework": "nextjs",
+  "git": {
+    "deploymentEnabled": {
+      "deps-watch/**": false,
+      "readme-audit/**": false,
+      "dependabot/**": false
+    }
+  },
   "headers": [
     {
       "source": "/r/(.*)",
