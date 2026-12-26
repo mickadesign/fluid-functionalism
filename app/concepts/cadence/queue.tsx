@@ -23,10 +23,13 @@ import type { Player } from "./use-player";
 
 interface QueueProps {
   player: Player;
+  /** A row was picked: the track, and the cover in its row, for a player
+   *  that wants to show where the new cover came from. */
+  onPick?: (track: Track, cover: HTMLElement | null) => void;
   className?: string;
 }
 
-export function Queue({ player, className }: QueueProps) {
+export function Queue({ player, onPick, className }: QueueProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const shape = useShape();
   const hover = useFluidHover(containerRef);
@@ -67,6 +70,7 @@ export function Queue({ player, className }: QueueProps) {
             index={index}
             player={player}
             registerItem={hover.registerItem}
+            onPick={onPick}
             dragging={draggingId === track.id}
             onDragChange={(on) => setDraggingId(on ? track.id : null)}
             onMove={(delta) => move(track, delta)}
@@ -85,6 +89,7 @@ interface QueueRowProps {
   index: number;
   player: Player;
   registerItem: (index: number, element: HTMLElement | null) => void;
+  onPick?: (track: Track, cover: HTMLElement | null) => void;
   dragging: boolean;
   onDragChange: (dragging: boolean) => void;
   onMove: (delta: number) => void;
@@ -95,11 +100,13 @@ function QueueRow({
   index,
   player,
   registerItem,
+  onPick,
   dragging,
   onDragChange,
   onMove,
 }: QueueRowProps) {
   const ref = useRef<HTMLLIElement>(null);
+  const coverRef = useRef<HTMLSpanElement>(null);
   const controls = useDragControls();
   const shape = useShape();
   const current = player.track.id === track.id;
@@ -132,14 +139,21 @@ function QueueRow({
     >
       <button
         type="button"
-        onClick={() => (current ? player.toggle() : player.play(track.id))}
+        onClick={() => {
+          if (current) {
+            player.toggle();
+            return;
+          }
+          onPick?.(track, coverRef.current);
+          player.play(track.id);
+        }}
         className={cn(
           "flex h-full min-w-0 flex-1 cursor-pointer items-center gap-3 pl-2 pr-1 text-left outline-none",
           shape.item,
           "focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
         )}
       >
-        <span className="relative size-9 shrink-0 overflow-hidden rounded-[4px] bg-hover">
+        <span ref={coverRef} className="relative size-9 shrink-0 overflow-hidden rounded-[4px] bg-hover">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={trackCover(track)} alt="" draggable={false} className="size-full object-cover" />
           {current && (

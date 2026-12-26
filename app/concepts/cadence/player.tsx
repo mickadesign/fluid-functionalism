@@ -12,6 +12,7 @@ import {
   AnimatePresence,
   motion,
   useMotionValueEvent,
+  useReducedMotion,
   useTransform,
   type MotionValue,
 } from "motion/react";
@@ -45,7 +46,7 @@ import { formatTime } from "./logic";
 import { Lyrics } from "./lyrics";
 import { Queue } from "./queue";
 import { Scrubber } from "./scrubber";
-import { trackCover, trackPeaks } from "./tracks";
+import { trackCover, trackPeaks, type Track } from "./tracks";
 import type { Player } from "./use-player";
 
 // ---------------------------------------------------------------------------
@@ -88,7 +89,33 @@ export function MusicPlayer({ player, defaultSize = "card", className }: MusicPl
   const rootRef = useRef<HTMLDivElement>(null);
   const expandRef = useRef<HTMLButtonElement>(null);
   const hadFocus = useRef(false);
+  const coverRef = useRef<HTMLDivElement>(null);
   const shape = useShape();
+  const reduceMotion = useReducedMotion() ?? false;
+  // A track picked in the queue: its cover flies from the row to the
+  // player's cover, so the eye sees which row became what is playing.
+  const [flight, setFlight] = useState<{
+    id: string;
+    src: string;
+    from: { x: number; y: number; scale: number };
+    to: { x: number; y: number; size: number };
+  } | null>(null);
+
+  const onPick = useCallback(
+    (picked: Track, thumb: HTMLElement | null) => {
+      const root = rootRef.current?.getBoundingClientRect();
+      const to = coverRef.current?.getBoundingClientRect();
+      const from = thumb?.getBoundingClientRect();
+      if (reduceMotion || !root || !to || !from || to.width === 0) return;
+      setFlight({
+        id: picked.id,
+        src: trackCover(picked),
+        from: { x: from.left - root.left, y: from.top - root.top, scale: from.width / to.width },
+        to: { x: to.left - root.left, y: to.top - root.top, size: to.width },
+      });
+    },
+    [reduceMotion]
+  );
 
   const { track, playing, time, duration } = player;
   const mini = size === "mini";
@@ -222,6 +249,7 @@ export function MusicPlayer({ player, defaultSize = "card", className }: MusicPl
           </AnimatePresence>
 
           <motion.div
+            ref={coverRef}
             layout
             transition={MORPH}
             style={{ borderRadius: coverRadius }}
@@ -230,13 +258,15 @@ export function MusicPlayer({ player, defaultSize = "card", className }: MusicPl
               mini ? "size-10" : "aspect-square w-full"
             )}
           >
-            <AnimatePresence initial={false} custom={player.direction}>
+            {/* Under a flying cover the swap is a plain fade: one cover in
+                motion at a time. */}
+            <AnimatePresence initial={false} custom={flight ? 0 : player.direction}>
               <motion.img
                 key={track.id}
                 alt=""
                 src={cover}
                 draggable={false}
-                custom={player.direction}
+                custom={flight ? 0 : player.direction}
                 variants={{
                   enter: (dir: number) => ({ opacity: 0, x: `${dir * 12}%`, scale: 1.04 }),
                   center: { opacity: 1, x: "0%", scale: 1 },
@@ -538,7 +568,7 @@ export function MusicPlayer({ player, defaultSize = "card", className }: MusicPl
                   className="scroll-fade mt-2 min-h-0 flex-1 overflow-y-auto overscroll-contain"
                   data-scroll=""
                 >
-                  <Queue player={player} />
+                  <Queue player={player} onPick={onPick} />
                 </TabsPanel>
                 <TabsPanel
                   index={1}
@@ -550,6 +580,25 @@ export function MusicPlayer({ player, defaultSize = "card", className }: MusicPl
                 </TabsPanel>
               </div>
             </motion.div>
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {flight && (
+            <motion.img
+              key={flight.id}
+              aria-hidden
+              alt=""
+              src={flight.src}
+              draggable={false}
+              className="pointer-events-none absolute left-0 top-0 z-20 origin-top-left object-cover"
+              style={{ width: flight.to.size, height: flight.to.size, borderRadius: coverRadius }}
+              initial={flight.from}
+              animate={{ x: flight.to.x, y: flight.to.y, scale: 1 }}
+              exit={{ opacity: 0, transition: spring.fast.exit }}
+              transition={spring.slow}
+              onAnimationComplete={() => setFlight(null)}
+            />
           )}
         </AnimatePresence>
 
