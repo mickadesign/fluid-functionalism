@@ -6,7 +6,7 @@ import { docPages, listBriefs, parseInstallCommand } from "../evals/copy-prompts
 import { rankBriefs, rotationSlice, selectWeek } from "../evals/copy-prompts/select.mjs";
 import { attention, compare, reportHtml, summaryMarkdown } from "../evals/copy-prompts/report.mjs";
 import { readTranscript } from "../evals/copy-prompts/agents.mjs";
-import { flavorLeaks, readVerdict, runStatus, statusOf } from "../evals/copy-prompts/grade.mjs";
+import { composedFile, flavorLeaks, readVerdict, runStatus, statusOf } from "../evals/copy-prompts/grade.mjs";
 
 const briefs = await listBriefs();
 const ids = briefs.map((b) => b.id);
@@ -210,6 +210,13 @@ describe("grading", () => {
     expect(runStatus(["fail", "fail"])).toBe("fail");
     expect(runStatus(["unverified"])).toBe("unverified");
     expect(runStatus(["fail", "unverified"])).toBe("unverified");
+  });
+
+  it("lets an agent edit only the preset file its brief hands over", () => {
+    const preset = { kind: "preset", render: { importPath: "@/components/combobox-demo" } };
+    expect(composedFile(preset)).toBe("components/combobox-demo");
+    expect(composedFile({ kind: "preset", render: { route: "/dashboard" } })).toBeNull();
+    expect(composedFile({ kind: "doc", render: { importPath: "@/components/x-demo" } })).toBeNull();
   });
 
   it("fails a run that imports the other flavor in its own files", () => {

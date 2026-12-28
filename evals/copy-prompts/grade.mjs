@@ -148,8 +148,11 @@ export async function gradeRun({ brief, template, dir, control, port, browser, s
 
   // The brief says to compose with props and className, not to edit the
   // installed files. An agent that edits one to get the build through is
-  // usually working around a broken brief or payload.
+  // usually working around a broken brief or payload. A preset's composed
+  // file is the exception: its brief says to change props there.
+  const composed = composedFile(brief);
   const edited = [...control.installed.entries()]
+    .filter(([p]) => p.replace(/\.(t|j)sx?$/, "") !== composed)
     .filter(([p, content]) => existsSync(join(dir, p)) && readFileSync(join(dir, p), "utf8") !== content)
     .map(([p]) => p);
   checks.push(check("untouched", edited.length === 0, edited.length ? `edited: ${edited.join(", ")}` : ""));
@@ -197,6 +200,14 @@ export async function gradeRun({ brief, template, dir, control, port, browser, s
  *  A file identical to the no-agent install is the payload's doing (a few
  *  Radix payloads import Base UI on purpose), so only files the agent wrote
  *  or edited count. */
+/** The file a preset brief hands the agent to edit ("Change props in that
+ *  file"), as an installed path without its extension, or null for doc
+ *  briefs and route presets. */
+export function composedFile(brief) {
+  const importPath = brief.kind === "preset" ? brief.render?.importPath : null;
+  return importPath ? importPath.replace(/^@\//, "") : null;
+}
+
 export function flavorLeaks(sources, flavor, installed) {
   const other = flavor === "base" ? /from ["'](@radix-ui\/|radix-ui["'])/ : /from ["']@base-ui(-components)?\//;
   return [...sources].filter(([p, text]) => installed.get(p) !== text && other.test(text)).map(([p]) => p);
