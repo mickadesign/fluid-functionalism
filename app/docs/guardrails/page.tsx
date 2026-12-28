@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { TableOfContents, type TableOfContentsItem } from "@/components/ui/table-of-contents";
 import { DocPage, DocSection, DocSectionTitle } from "@/lib/docs/DocPage";
-import { BEST_PRACTICES, BEST_PRACTICES_INTRO, BEST_PRACTICES_TITLE, GUARDRAILS_WHY, GUIDES_INTRO, OUR_GROUPS, OUR_RULES, REQUEST_TITLE, RULES_TITLE, SKILL_NEXT_INTRO, SKILL_NEXT_TITLE, guardrailNumber, type Guardrail } from "@/lib/docs/guardrails";
+import { BEST_PRACTICES, BEST_PRACTICES_INTRO, BEST_PRACTICES_TITLE, GUARDRAILS_WHY, GUIDES_INTRO, OUR_GROUPS, OUR_RULES, REQUEST_TITLE, RULES_INTRO, RULES_TITLE, SKILL_NEXT_INTRO, SKILL_NEXT_TITLE, guardrailNumber, type Guardrail } from "@/lib/docs/guardrails";
 import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
 import { hasVisual } from "@/lib/docs/guardrail-visual-ids";
 import { highlightDiff } from "@/lib/docs/highlight";
@@ -86,7 +86,10 @@ export default async function GuardrailsDoc() {
         </DocSection>
 
         <div className="mt-12 flex flex-col gap-6 border-t border-border pt-20">
-          <DocSectionTitle id={slug(RULES_TITLE)}>{ALL_RULES_TITLE}</DocSectionTitle>
+          <div className="flex flex-col gap-2">
+            <DocSectionTitle id={slug(RULES_TITLE)}>{ALL_RULES_TITLE}</DocSectionTitle>
+            <p className="text-site-body text-muted-foreground">{RULES_INTRO}</p>
+          </div>
           <GuardrailsOverview rows={OVERVIEW} />
         </div>
 

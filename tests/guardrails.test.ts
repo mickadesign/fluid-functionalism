@@ -13,6 +13,7 @@ import { FF_CHECKS } from "@/lib/lint/ff-checks.mjs";
 import { OUTTRUE_ON, OUTTRUE_SHIPPED } from "@/lib/lint/outtrue-on.mjs";
 import { checks, projectRules, outtrueRules } from "@/registry/default/guardrails/checks.mjs";
 import { GUARDRAIL_RULES, GUARDRAILS_NEXT, GUARDRAILS_OFF, OPEN_SOURCE_GROUPS, OUR_RULES, guardrailNumber } from "@/lib/docs/guardrails";
+import { systemList } from "@/lib/docs/components";
 import { GUARDRAIL_VISUAL_IDS } from "@/lib/docs/guardrail-visual-ids";
 import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
 
@@ -68,6 +69,14 @@ describe("guardrails page", () => {
     const marked = GUARDRAIL_RULES.filter((r) => r.installs).map((r) => r.id);
     const installed = [...checks.map((c) => c.id), ...projectRules.map((r) => r.id), ...outtrueRules.map((id) => `outtrue/${id}`)];
     expect(marked.sort()).toEqual(installed.sort());
+  });
+
+  it("counts them right in the install note", () => {
+    const mine = OUR_RULES.filter((r) => r.installs).length;
+    const all = GUARDRAIL_RULES.filter((r) => r.installs).length;
+    const note = systemList.find((s) => s.slug === "guardrails")!.installNote;
+    expect(note).toContain(`Adds ${all} rules`);
+    expect(note).toContain(`${mine} from this page and ${all - mine} open source ones. The other ${OUR_RULES.length - mine} check`);
   });
 
   it("accounts for every outtrue rule once: on, next, or off with a reason", () => {

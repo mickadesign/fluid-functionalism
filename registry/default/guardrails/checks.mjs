@@ -218,8 +218,8 @@ export const checks = [
   },
   {
     id: "ff/elevated-panels",
-    name: "Always raise floating panels with Elevated",
-    why: "It picks the background and shadow for each level, so a menu inside a dialog still stands out.",
+    name: "Always lift floating panels off the page",
+    why: "A menu inside a dialog still has to stand out. Elevated picks the background and shadow for each level.",
     message:
       "Floating panels use <Elevated> from @fluid/elevated, which picks the surface and shadow for their level, not a raw shadow class.",
     selectors: inClasses("(^|[\\s:!])shadow-(md|lg|xl|2xl)($|[\\s!\\x2F])"),
@@ -325,7 +325,7 @@ export const checks = [
   {
     id: "ff/no-auto-size",
     name: "Always open panels to an exact height",
-    why: "Measure the content first, then animate to that height. Otherwise a panel can overshoot and snap back.",
+    why: "A panel that has to guess its height can overshoot and snap back. Measure the content first, then open to that number.",
     message:
       'Animate to a measured size, not "auto": read offsetHeight (or offsetWidth) from an inner element with a ResizeObserver and animate the outer one to that number.',
     // initial: "auto" passes: the first paint, before there is a size to read.
@@ -343,7 +343,7 @@ export const checks = [
   {
     id: "ff/no-slow-selectors",
     name: "Always open menus without a stutter",
-    why: "Some styles make the browser recheck the whole page every time a menu opens. On a long page, you feel it.",
+    why: "Some styles make the browser recheck the whole page every time a menu opens, and on a long page you feel it. Mark the open item itself instead.",
     message:
       "This selector restyles the whole page each time a popup opens or closes. Put the state on the element itself as a data attribute, and name what follows (or use :not(:first-child)) instead of a sibling *.",
     selectors: inClasses(
@@ -509,8 +509,8 @@ export const checks = [
   },
   {
     id: "ff/scroll-fade",
-    name: "Always fade a scrolling list, with a mask",
-    why: "A row cut in half looks like a mistake. Fading out, it says there’s more to scroll. A mask fades the rows themselves, so it works on any background.",
+    name: "Always fade the edges of a scrolling list",
+    why: "A row cut in half looks like a mistake. Fading out, it says there’s more to scroll. Fade the rows themselves, with a mask, so it works on any background.",
     message:
       "Fade the rows themselves: add `scroll-fade` (or `scroll-fade-x` sideways) to what scrolls, or to viewportClassName on ScrollArea. It comes with @fluid/scroll-area. Don't paint a strip of the background over them; anywhere else, use a mask-image gradient.",
     selectors: [

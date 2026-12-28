@@ -44,13 +44,11 @@ export interface GuardrailPart {
   rules: Guardrail[];
 }
 
-/** What lint rules are and why, next to the pages of dos and don'ts design
- *  systems used to ship. A paragraph each; the page and its Markdown both
- *  open with them. */
+/** What guardrails do for you, then what they can't. A paragraph each; the
+ *  page and its Markdown both open with them. */
 export const GUARDRAILS_WHY = [
-  "Design systems used to keep their dos and don’ts on documentation pages, which only work when someone reads and remembers them. Here, each one is checked for you, by a tool called a linter.",
-  "A linter is like a spell checker for code. It reads what’s written, points at the line that breaks a rule, and says how to fix it. It runs in the editor as you type or as a check before changes ship, and an AI agent can run it to correct its own work.",
-  "Each one starts with “Always” or “Never”, because it’s true on every page and a linter can check it. It only sees the code, so it catches a font size that’s off the scale, not a layout that looks wrong. What a page should do is advice, and it lives in the skill your agent reads.",
+  "With these rules, your agent can fix its own mistakes before you see them. A linter checks each one. It’s like a spell checker for code: it points at the line that breaks a rule and says how to fix it, as you type or before a change ships.",
+  "Each rule starts with “Always” or “Never”, because it’s true on every page. A linter only sees the code, so it catches a font size that’s off the scale, not a layout that looks wrong. That part is advice, and it lives in the skill your agent reads.",
 ];
 
 /** The page ends on the skill, for the advice a linter can't check. */
@@ -509,6 +507,7 @@ export const guardrailNumber = (id: string): number | undefined => NUMBERS.get(i
  *  guardrails catch. A function, since it quotes a rule by its number. */
 /** Opens the second half of the page: the rules, after how they work. */
 export const RULES_TITLE = "Fluid Functionalism lint rules";
+export const RULES_INTRO = "When a rule doesn’t fit, ask your agent to turn it off, for 1 line or for the whole project.";
 export const REQUEST_TITLE = "Simple prompt example";
 export function requestSteps(): { who: string; quote?: string; text?: string; slip?: string; accent?: boolean }[] {
   const rule = OUR_RULES.find((r) => r.id === "ff/type-styles")!;
@@ -517,7 +516,7 @@ export function requestSteps(): { who: string; quote?: string; text?: string; sl
     { who: GUIDES.agents.title, text: "Pages live in the app folder, and prices come from Stripe." },
     { who: GUIDES.skill.title, text: "A page should have 1 main button. Here, that’s “Change plan”." },
     { who: "Your agent", text: "Writes the page, with the price at", slip: "13.5px" },
-    { who: GUIDES.guardrails.title, quote: `#${guardrailNumber(rule.id)} ${rule.name}.`, text: "Your agent switches the price to body, 13px.", accent: true },
+    { who: GUIDES.guardrails.title, quote: `#${guardrailNumber(rule.id)} ${rule.name}.`, text: "Your agent switches it to 13px, the body style.", accent: true },
     { who: "You", text: "Get a page that follows the rules, and judge how it feels." },
   ];
 }
