@@ -109,6 +109,7 @@
       ".scroll-fade": {
         "mask-image": "linear-gradient(to bottom, rgba(0, 0, 0, var(--sf-start)) 0, #000 var(--scroll-fade-size), #000 calc(100% - var(--scroll-fade-size)), rgba(0, 0, 0, var(--sf-end)) 100%)",
         "-webkit-mask-image": "linear-gradient(to bottom, rgba(0, 0, 0, var(--sf-start)) 0, #000 var(--scroll-fade-size), #000 calc(100% - var(--scroll-fade-size)), rgba(0, 0, 0, var(--sf-end)) 100%)",
+        "scroll-padding-block": "var(--scroll-fade-size)",
         "animation": "sf-reveal-start both linear, sf-reveal-end both linear",
         "animation-timeline": "scroll(self), scroll(self)",
         "animation-range-start": "0, calc(100% - var(--scroll-fade-size))",
@@ -117,6 +118,7 @@
       ".scroll-fade-x": {
         "mask-image": "linear-gradient(to right, rgba(0, 0, 0, var(--sf-start)) 0, #000 var(--scroll-fade-size), #000 calc(100% - var(--scroll-fade-size)), rgba(0, 0, 0, var(--sf-end)) 100%)",
         "-webkit-mask-image": "linear-gradient(to right, rgba(0, 0, 0, var(--sf-start)) 0, #000 var(--scroll-fade-size), #000 calc(100% - var(--scroll-fade-size)), rgba(0, 0, 0, var(--sf-end)) 100%)",
+        "scroll-padding-inline": "var(--scroll-fade-size)",
         "animation": "sf-reveal-start both linear, sf-reveal-end both linear",
         "animation-timeline": "scroll(self inline), scroll(self inline)",
         "animation-range-start": "0, calc(100% - var(--scroll-fade-size))",

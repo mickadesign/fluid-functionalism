@@ -160,7 +160,7 @@ export function SettingsDialog({
                 {current.description}
               </p>
             </div>
-            <ScrollArea className="min-h-0 flex-1">
+            <ScrollArea className="min-h-0 flex-1" viewportClassName="scroll-fade">
               <div className="flex flex-col gap-6 px-6 pb-6">
                 <SectionPanel id={current.id} />
               </div>

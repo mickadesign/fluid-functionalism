@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { DocPage, DocSection, DocSectionTitle } from "@/lib/docs/DocPage";
-import { GUARDRAILS_WHY, GUIDES_INTRO, OPEN_SOURCE, OUR_GROUPS, OUR_RULES, REQUEST_TITLE, RULES_TITLE, SKILL_NEXT_INTRO, SKILL_NEXT_TITLE, guardrailNumber, type Guardrail } from "@/lib/docs/guardrails";
+import { BEST_PRACTICES, BEST_PRACTICES_INTRO, BEST_PRACTICES_TITLE, GUARDRAILS_WHY, GUIDES_INTRO, OUR_GROUPS, OUR_RULES, REQUEST_TITLE, RULES_TITLE, SKILL_NEXT_INTRO, SKILL_NEXT_TITLE, guardrailNumber, type Guardrail } from "@/lib/docs/guardrails";
 import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
 import { hasVisual } from "@/lib/docs/guardrail-visual-ids";
 import { highlightDiff } from "@/lib/docs/highlight";
 import { GuidesDiagram } from "./guides-diagram";
 import { RequestSteps } from "./request-steps";
-import { GroupIcon, GuardrailsOverview, OpenSourceList, RuleList, type OverviewRow, type RuleView } from "./rule-list";
+import { GroupIcon, GuardrailsOverview, BestPracticeList, RuleList, type OverviewRow, type RuleView } from "./rule-list";
 
 // A server component: every example is colored here, at build time, so the
 // page ships HTML and no highlighter.
@@ -66,7 +66,7 @@ export default async function GuardrailsDoc() {
       </DocSection>
 
       <div className="mt-12 flex flex-col gap-6 border-t border-border pt-20">
-        <DocSectionTitle>{RULES_TITLE}</DocSectionTitle>
+        <DocSectionTitle>{`${OUR_RULES.length} ${RULES_TITLE}`}</DocSectionTitle>
         <GuardrailsOverview rows={OVERVIEW} />
       </div>
 
@@ -84,12 +84,10 @@ export default async function GuardrailsDoc() {
 
       <DocSection spacious>
         <div className="flex flex-col gap-2">
-          <DocSectionTitle>Open source best practices</DocSectionTitle>
-          <p className="text-site-body text-muted-foreground">
-            The rules above are my opinions on design. The system also includes the ones below, with full credit to their authors.
-          </p>
+          <DocSectionTitle>{BEST_PRACTICES_TITLE}</DocSectionTitle>
+          <p className="text-site-body text-muted-foreground">{BEST_PRACTICES_INTRO}</p>
         </div>
-        <OpenSourceList items={OPEN_SOURCE} />
+        <BestPracticeList items={BEST_PRACTICES} />
       </DocSection>
 
       <DocSection spacious>

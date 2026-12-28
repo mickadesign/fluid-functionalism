@@ -53,7 +53,8 @@ describe("guardrails page", () => {
   it("lists every FF check once, with the scope it runs in", () => {
     // The rest run in an installed project only.
     const ours = GUARDRAIL_RULES.filter((r) => r.source === "Fluid Functionalism");
-    expect(ours.filter((r) => r.projectOnly).map((r) => r.id).sort()).toEqual(projectRules.map((r) => r.id).sort());
+    // The ones we fitted from outtrue are credited to it.
+    expect(GUARDRAIL_RULES.filter((r) => r.projectOnly && r.id.startsWith("ff/")).map((r) => r.id).sort()).toEqual(projectRules.map((r) => r.id).sort());
     const listed = ours.filter((r) => !r.projectOnly);
     expect(listed.map((r) => r.id).sort()).toEqual(FF_CHECKS.map((c) => c.id).sort());
     for (const rule of listed) {
@@ -71,7 +72,7 @@ describe("guardrails page", () => {
 
   it("accounts for every outtrue rule once: on, next, or off with a reason", () => {
     const ids = (projectOnly: boolean) =>
-      GUARDRAIL_RULES.filter((r) => r.source === "outtrue" && Boolean(r.projectOnly) === projectOnly).map((r) => r.id.replace("outtrue/", ""));
+      GUARDRAIL_RULES.filter((r) => r.id.startsWith("outtrue/") && Boolean(r.projectOnly) === projectOnly).map((r) => r.id.replace("outtrue/", ""));
     const on = ids(false);
     const next = GUARDRAILS_NEXT.map((r) => r.id.replace("outtrue/", ""));
     const off = GUARDRAILS_OFF.flatMap((g) => g.ids);

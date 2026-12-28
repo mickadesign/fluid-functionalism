@@ -662,7 +662,7 @@ export function InspectOverlay({
         background, and the info tooltip clears the header at z-[80]. */}
     <motion.div
       data-inspect-ui
-      className="absolute inset-0 z-[60] pointer-events-none overflow-hidden"
+      className="absolute inset-0 z-(--z-popover) pointer-events-none overflow-hidden"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: spring.moderate.exit }}

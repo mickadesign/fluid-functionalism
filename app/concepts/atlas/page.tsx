@@ -130,7 +130,7 @@ export default function AtlasPage() {
 
   return (
     <ConceptFrame>
-      <div className="flex h-screen w-full flex-col">
+      <div className="flex h-dvh w-full flex-col">
         {/* Transcript */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto">
           <div className="mx-auto flex max-w-[720px] flex-col gap-5 px-6 py-12">

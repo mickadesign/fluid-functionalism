@@ -1030,8 +1030,8 @@ function AlignmentPreview() {
   const frameRef = useRef<HTMLDivElement>(null);
   const inView = useInView(frameRef, { amount: 0.5 });
   const [guides, setGuides] = useState<number[]>([]);
-  // The guides render in a body portal at z-[60] so they draw OVER the
-  // (body-portaled, z-50) dropdown popups too — the menus sit below the
+  // The guides render in a body portal on the popover layer so they draw OVER the
+  // (body-portaled) dropdown popups too — the menus sit below the
   // lines, which then vouch for the popup icons as well. Document-space
   // coordinates keep them glued to the frame while the page scrolls.
   const [frameBox, setFrameBox] = useState<{ left: number; top: number; height: number } | null>(null);
@@ -1284,7 +1284,7 @@ function AlignmentPreview() {
             <span
               key={x}
               aria-hidden
-              className="pointer-events-none absolute z-[60] w-px opacity-40"
+              className="pointer-events-none absolute z-(--z-popover) w-px opacity-40"
               style={{
                 left: frameBox.left + x - 0.5,
                 top: frameBox.top,

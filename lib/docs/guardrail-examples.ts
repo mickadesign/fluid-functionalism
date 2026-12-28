@@ -60,9 +60,28 @@ export const GUARDRAIL_EXAMPLES: Record<string, GuardrailExample> = {
   "ff/pretty-descriptions": tsx("billing.tsx", `
 - <p>We’ll email you a receipt on the first day of every month.</p>
 + <p className="text-pretty">We’ll email you a receipt on the first day of every month.</p>`),
-  "ff/fade-with-mask": tsx("activity.tsx", `
-- <div className="absolute bottom-0 h-12 w-full bg-linear-to-t from-white to-transparent" />
-+ <div className="scroll-fade overflow-y-auto">{events}</div>`),
+  "ff/scroll-fade": tsx("members.tsx", `
+- <ul className="max-h-64 overflow-y-auto">{rows}</ul>
++ <ul className="scroll-fade max-h-64 overflow-y-auto">{rows}</ul>`),
+  "ff/field-label": tsx("sign-up.tsx", `
+- <Input placeholder="Email" />
++ <Input placeholder="you@company.com" aria-label="Email" />`),
+  "ff/allow-zoom": tsx("layout.tsx", `
+- export const viewport = { width: "device-width", maximumScale: 1 };
++ export const viewport = { width: "device-width" };`),
+  "ff/one-primary": tsx("save-bar.tsx", `
+- <Button>Cancel</Button>
++ <Button variant="secondary">Cancel</Button>
+  <Button>Save</Button>`),
+  "ff/screen-height": tsx("checkout.tsx", `
+- <main className="flex h-screen flex-col">
++ <main className="flex h-dvh flex-col">`),
+  "ff/layers": tsx("toast.tsx", `
+- <div className="fixed bottom-4 z-[9999]">
++ <div className="fixed bottom-4 z-(--z-popover)">`),
+  "ff/no-emoji-icons": tsx("deploy.tsx", `
+- <Button>🚀 Deploy</Button>
++ <Button leadingIcon={Rocket}>Deploy</Button>`),
   "ff/isolate-blends": tsx("cover.tsx", `
 - <div className="relative">
 + <div className="relative isolate">
@@ -128,6 +147,11 @@ export const GUARDRAIL_EXAMPLES: Record<string, GuardrailExample> = {
   "ff/two-text-colors": tsx("row.tsx", `
 - <span className="text-foreground/60">Last edited</span>
 + <span className="text-muted-foreground">Last edited</span>`),
+  "ff/focus-ring-room": tsx("files.tsx", `
+- <ul className="scroll-fade overflow-y-auto">
++ <ul className="scroll-fade overflow-y-auto p-1">
+    {files.map((f) => <li key={f.id}><Button>{f.name}</Button></li>)}
+  </ul>`),
   "ff/focus-ring-token": tsx("chip.tsx", `
 - "focus-visible:ring-2 focus-visible:ring-blue-500"
 + "focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"`),

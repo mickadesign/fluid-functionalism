@@ -167,7 +167,7 @@ export function ComponentPreview({
       <div
         onPointerEnter={wantCode}
         onFocus={wantCode}
-        className="relative z-[70] flex items-center gap-0 px-3 py-3 min-h-[52px] border-b border-border/60 bg-background"
+        className="relative z-(--z-tooltip) flex items-center gap-0 px-3 py-3 min-h-[52px] border-b border-border/60 bg-background"
         style={{ borderTopLeftRadius: "inherit", borderTopRightRadius: "inherit" }}
       >
         {title && (

@@ -276,7 +276,7 @@ export default function LumenPage() {
 
   return (
     <ConceptFrame>
-      <div className="flex h-screen w-full flex-col">
+      <div className="flex h-dvh w-full flex-col">
         <div className="flex-1 overflow-y-auto">
           <div className="mx-auto flex max-w-[760px] flex-col gap-10 px-6 py-12">
             {/* Turns there at first render are already sent and skip their

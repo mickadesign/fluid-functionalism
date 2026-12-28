@@ -228,6 +228,29 @@ function FocusRow({ rings }: { rings: CSSProperties[] }) {
 
 const RING: CSSProperties = { outline: "1px solid var(--focus-ring, #6B97FF)", outlineOffset: 2 };
 
+/** The first row of a list, focused: with no room around it, or 4px. */
+function RingList({ room }: { room?: boolean }) {
+  const shape = useShape();
+  return (
+    <div className="flex w-full max-w-[220px] border border-border bg-background text-site-body text-foreground">
+      <span className={cn("flex min-w-0 flex-1 flex-col gap-0.5 overflow-hidden", room && "p-1")}>
+        {["Invoices", "Contracts", "Receipts"].map((name, i) => (
+          <span key={name} className={cn("flex h-9 shrink-0 items-center px-3", i === 0 && "bg-hover", shape.item)} style={i === 0 ? RING : undefined}>
+            {name}
+          </span>
+        ))}
+      </span>
+    </div>
+  );
+}
+
+const focusRingRoom: Drawing = {
+  dont: "a list whose focused first row has its ring cut on 3 sides",
+  do: "the same list with 4px around its rows, and the whole ring",
+  Dont: () => <RingList />,
+  Do: () => <RingList room />,
+};
+
 const focusRing: Drawing = {
   dont: "3 controls with 3 different focus rings",
   do: "the same 3 controls with the same focus ring",
@@ -1022,59 +1045,27 @@ const iconImports: Drawing = {
   Do: () => <Download names={["home", "search", "bell"]} total="Uses 3, loads 3" />,
 };
 
-// ── Line breaks ──────────────────────────────────────────
-
-/** Text with its line breaks set by hand: the drawing has to break in the same
- *  place at every size and in every font. */
-function BrokenLines({ lines, heading }: { lines: string[]; heading?: boolean }) {
-  return (
-    <Panel className="w-full max-w-[240px] px-4 py-5">
-      <div className={cn("flex flex-col whitespace-nowrap", heading ? "text-site-title text-foreground" : "text-site-body text-muted-foreground")}>
-        {lines.map((line) => <span key={line}>{line}</span>)}
-      </div>
-    </Panel>
-  );
-}
-
-const balancedHeading: Drawing = {
-  dont: "a heading with 1 long line and a lone word under it",
-  do: "the same heading on 2 lines of about the same length",
-  Dont: () => <BrokenLines heading lines={["Pick a plan for your", "team"]} />,
-  Do: () => <BrokenLines heading lines={["Pick a plan", "for your team"]} />,
-};
-
-const prettyDescription: Drawing = {
-  dont: "a description whose last line is a single word",
-  do: "the same description ending on 2 words",
-  Dont: () => <BrokenLines lines={["We’ll email you a receipt on", "the first day of every month", "until you cancel your free", "trial."]} />,
-  Do: () => <BrokenLines lines={["We’ll email you a receipt on", "the first day of every month", "until you cancel your", "free trial."]} />,
-};
-
 // ── Fades, blends, swaps and lines ───────────────────────
 
 const EVENTS = ["Ada invited Sam", "Sam joined", "Lin sent invoice 204", "Ada changed the plan"];
 
-/** A list running off the bottom of a tinted panel. */
-function FadedList({ strip }: { strip?: boolean }) {
+/** A list cut by its own box: the last row in half, or faded. */
+function ScrollingList({ cut }: { cut?: boolean }) {
   const shape = useShape();
   return (
-    <div
-      className={cn("relative flex h-[120px] w-full max-w-[220px] flex-col gap-2.5 overflow-hidden px-4 pt-4 text-site-body text-foreground", shape.container)}
-      style={{ background: `color-mix(in oklab, ${ACCENT} 16%, var(--background))` }}
-    >
-      <span className="flex flex-col gap-2.5" style={strip ? undefined : { maskImage: "linear-gradient(to bottom, #000 30%, transparent 95%)" }}>
+    <div className={cn("flex h-[120px] w-full max-w-[220px] flex-col overflow-hidden border border-border bg-background px-4 pt-3 text-site-body text-foreground", shape.container)}>
+      <span className="flex flex-col gap-3" style={cut ? undefined : { maskImage: "linear-gradient(to bottom, #000 45%, transparent 90%)" }}>
         {EVENTS.map((event) => <span key={event} className="whitespace-nowrap">{event}</span>)}
       </span>
-      {strip && <span className="absolute inset-x-0 bottom-0 h-16" style={{ background: "linear-gradient(to top, var(--background), transparent)" }} />}
     </div>
   );
 }
 
-const fadeWithMask: Drawing = {
-  dont: "a list on a tinted panel, faded with a strip in the wrong color",
-  do: "the same list fading into its own panel",
-  Dont: () => <FadedList strip />,
-  Do: () => <FadedList />,
+const scrollFade: Drawing = {
+  dont: "a list whose last row is cut in half by the edge of its box",
+  do: "the same list, its last row fading out",
+  Dont: () => <ScrollingList cut />,
+  Do: () => <ScrollingList />,
 };
 
 /** The same badge on 2 pages. Multiplied with the page, it changes color. */
@@ -1148,6 +1139,132 @@ const iconStroke: Drawing = {
   Do: () => <StrokeRow strokes={[1.5, 1.5, 1.5, 1.5]} />,
 };
 
+// ── Labels, zoom, buttons, height, layers, emoji ─────────
+
+/** 2 filled fields: with nothing but their values, or with their labels. */
+function Filled({ labeled }: { labeled?: boolean }) {
+  return (
+    <Panel className="flex flex-col gap-3">
+      {[["City", "Paris"], ["Last name", "Monroe"]].map(([label, text]) => (
+        <span key={label} className="flex flex-col gap-1.5">
+          {labeled && <span className="text-site-caption text-foreground">{label}</span>}
+          <Field>{text}</Field>
+        </span>
+      ))}
+    </Panel>
+  );
+}
+
+const fieldLabel: Drawing = {
+  dont: "2 filled fields, Paris and Monroe, with nothing saying what they are",
+  do: "the same fields, labeled City and Last name",
+  Dont: () => <Filled />,
+  Do: () => <Filled labeled />,
+};
+
+/** A receipt on a phone, pinched to zoom: it stays put, or gets closer. */
+function Receipt({ closer }: { closer?: boolean }) {
+  return (
+    <div className="relative h-[168px] w-[150px] overflow-hidden border border-border bg-background" style={{ borderRadius: 20 }}>
+      <div
+        className="flex flex-col gap-2 px-4 pt-6 text-site-caption text-foreground"
+        style={{ transform: closer ? "scale(1.9) translate(-8px, -14px)" : undefined, transformOrigin: "0 0" }}
+      >
+        {[["Tea", "$4"], ["Cake", "$6"], ["Tip", "$2"], ["Total", "$12"]].map(([item, price]) => (
+          <span key={item} className="flex justify-between"><span>{item}</span><span className="tabular-nums">{price}</span></span>
+        ))}
+      </div>
+      {(closer ? [{ left: 14, top: 134 }, { left: 108, top: 40 }] : [{ left: 46, top: 124 }, { left: 86, top: 84 }]).map((finger) => (
+        <span key={finger.left} className="absolute size-7 rounded-full border border-border bg-active" style={finger} />
+      ))}
+    </div>
+  );
+}
+
+const allowZoom: Drawing = {
+  dont: "2 fingers pinching a receipt that stays small",
+  do: "the same receipt, larger under the same 2 fingers",
+  Dont: () => <Receipt />,
+  Do: () => <Receipt closer />,
+};
+
+const onePrimary: Drawing = {
+  dont: "Discard and Publish as 2 equally strong buttons",
+  do: "Publish strong, Discard quieter beside it",
+  Dont: () => <div className="flex gap-2">{["Discard", "Publish"].map((label) => <Button key={label} variant="primary">{label}</Button>)}</div>,
+  Do: () => <div className="flex gap-2"><Button variant="secondary">Discard</Button><Button variant="primary">Publish</Button></div>,
+};
+
+/** A checkout on a phone, its button at the bottom of the page. */
+function Checkout({ covered }: { covered?: boolean }) {
+  return (
+    <div className="flex h-[176px] w-[150px] flex-col overflow-hidden border border-border bg-background" style={{ borderRadius: 20 }}>
+      <div className="relative min-h-0 flex-1">
+        <div className="absolute inset-x-0 top-0 flex flex-col justify-between px-3 pt-5 pb-3" style={{ height: covered ? 162 : "100%" }}>
+          <span className="flex justify-between text-site-body text-foreground"><span>Total</span><span>$48</span></span>
+          <Button variant="primary" className="w-full">Pay</Button>
+        </div>
+      </div>
+      <div className="relative flex h-10 shrink-0 items-center justify-center border-t border-border bg-muted text-site-caption text-muted-foreground">acme.com</div>
+    </div>
+  );
+}
+
+const screenHeight: Drawing = {
+  dont: "a phone whose browser bar covers the Pay button",
+  do: "the same page, its Pay button above the bar",
+  Dont: () => <Checkout covered />,
+  Do: () => <Checkout />,
+};
+
+/** A dialog, and the page's help button: over it, or under. */
+function DialogAndHelp({ over }: { over?: boolean }) {
+  const shape = useShape();
+  const { "message-circle": Chat } = useIcons();
+  return (
+    <div className={cn("relative isolate flex h-[160px] w-full max-w-[230px] items-center justify-center overflow-hidden border border-border bg-background", shape.container)}>
+      <span className="absolute right-4 bottom-4 flex size-11 items-center justify-center rounded-full" style={{ background: ACCENT, color: "#FFFFFF", zIndex: over ? 3 : 0 }}>
+        <Chat size={20} strokeWidth={1.5} />
+      </span>
+      <span className="absolute inset-0 z-[1] bg-black/40" />
+      <Elevated offset={4} className={cn("relative z-[2] flex w-[190px] flex-col gap-4 p-4", shape.container)}>
+        <span className="text-site-subtitle text-foreground" style={semibold}>Delete Atlas?</span>
+        <span className="flex justify-end"><Button variant="primary" size="compact">Delete</Button></span>
+      </Elevated>
+    </div>
+  );
+}
+
+const layers: Drawing = {
+  dont: "a help button floating over a dialog and covering its Delete button",
+  do: "the same dialog above the help button",
+  Dont: () => <DialogAndHelp over />,
+  Do: () => <DialogAndHelp />,
+};
+
+/** 3 buttons, their icons from the set or from the keyboard. */
+function IconButtons({ emoji }: { emoji?: boolean }) {
+  const { rocket: Rocket, lock: Lock, bell: Bell } = useIcons();
+  return (
+    <div className="flex flex-col items-start gap-2">
+      {([["Deploy", Rocket, "🚀"], ["Make private", Lock, "🔒"], ["Notify me", Bell, "🔔"]] as const).map(([label, Icon, face]) =>
+        emoji ? (
+          <Button key={label} variant="secondary">{`${face} ${label}`}</Button>
+        ) : (
+          <Button key={label} variant="secondary" leadingIcon={Icon}>{label}</Button>
+        ),
+      )}
+    </div>
+  );
+}
+
+const noEmojiIcons: Drawing = {
+  dont: "3 buttons with a rocket, a lock and a bell emoji",
+  do: "the same buttons with icons from 1 set",
+  Dont: () => <IconButtons emoji />,
+  Do: () => <IconButtons />,
+};
+
 const drawn = ({ Dont, Do, ...labels }: Drawing) =>
   function RuleDrawing() {
     return (
@@ -1163,6 +1280,7 @@ export const GUARDRAIL_VISUALS: Record<GuardrailVisualId, ComponentType> = {
   "ff/no-case-or-tracking": drawn(capsAndTracking),
   "ff/two-text-colors": drawn(textColors),
   "ff/focus-ring-token": drawn(focusRing),
+  "ff/focus-ring-room": drawn(focusRingRoom),
   "ff/accent-token": drawn(accent),
   "ff/state-fills": drawn(stateFills),
   "ff/icon-tooltip": drawn(iconTooltip),
@@ -1187,10 +1305,14 @@ export const GUARDRAIL_VISUALS: Record<GuardrailVisualId, ComponentType> = {
   "ff/button-loading": drawn(buttonLoading),
   "ff/image-size": drawn(imageSize),
   "ff/icon-imports": drawn(iconImports),
-  "ff/fade-with-mask": drawn(fadeWithMask),
+  "ff/scroll-fade": drawn(scrollFade),
   "ff/isolate-blends": drawn(isolateBlends),
+  "ff/field-label": drawn(fieldLabel),
+  "ff/allow-zoom": drawn(allowZoom),
+  "ff/one-primary": drawn(onePrimary),
+  "ff/screen-height": drawn(screenHeight),
+  "ff/layers": drawn(layers),
+  "ff/no-emoji-icons": drawn(noEmojiIcons),
   "ff/swap-together": drawn(swapTogether),
   "ff/icon-stroke": drawn(iconStroke),
-  "ff/balanced-headings": drawn(balancedHeading),
-  "ff/pretty-descriptions": drawn(prettyDescription),
 };

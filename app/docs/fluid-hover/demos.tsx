@@ -793,9 +793,9 @@ function CostList({ onMeter }: { onMeter: (m: CostMeter) => void }) {
   return (
     <div
       ref={containerRef}
-      // scroll-py-1: a row focused at an edge stops 4px short of it, so its
-      // focus ring isn't cut by the scroll box.
-      className="relative flex max-h-64 w-full scroll-py-1 flex-col gap-0.5 overflow-y-auto p-2"
+      // scroll-fade also keeps a focused row clear of the edges, so neither
+      // the fade nor the scroll box cuts its ring.
+      className="relative flex scroll-fade max-h-64 w-full flex-col gap-0.5 overflow-y-auto p-2"
       onMouseEnter={() => {
         insideRef.current = true;
         handlers.onMouseEnter();

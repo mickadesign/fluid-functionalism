@@ -222,7 +222,7 @@ export default function StarsPage() {
   };
 
   return (
-    <div className="flex min-h-screen w-full flex-col items-center justify-center gap-10 overflow-hidden bg-background px-4 py-16 text-foreground">
+    <div className="flex min-h-dvh w-full flex-col items-center justify-center gap-10 overflow-hidden bg-background px-4 py-16 text-foreground">
       <div
         ref={wrapRef}
         className="w-full max-w-[1000px]"

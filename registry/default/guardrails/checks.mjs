@@ -31,6 +31,7 @@ const ROWS = MAPPED.flatMap((row) => [
 
 const MARGINS = "(^|[\\s:!])m[xytrblse]?-(?!auto|0($|[\\s!]))[0-9\\[]";
 const attr = (name) => `:has(> JSXAttribute[name.name="${name}"])`;
+const SPREAD_IN = ":has(JSXSpreadAttribute)";
 const SPREAD = ":has(> JSXSpreadAttribute)";
 const LINK = "[name.name=/^(a|Link)$/]";
 const IN_BUTTON = 'JSXElement[openingElement.name.name="Button"]';
@@ -53,9 +54,37 @@ const OFF_SCALE = `(^|[\\s:!])(p[xytb]?|m[xytrblse]?|gap(-[xy])?)-((?!${SCALE.st
 // Anything around it that already closes the blend off.
 const NO_ISOLATE = `:not(JSXElement:has(${value("(^|[\\s:])isolate($|\\s)").join(", ")}) *)`;
 
+// A list: marked up as one, or rows mapped straight into the element.
+const LISTS = [
+  "JSXOpeningElement[name.name=/^(ul|ol)$/]",
+  'JSXOpeningElement:has(> JSXAttribute[name.name="role"][value.value=/^(list|listbox|menu|tablist|tree)$/])',
+  'JSXElement:has(> JSXExpressionContainer[expression.callee.property.name="map"]) > JSXOpeningElement',
+];
+const FADED = `:has(${value("(^|[\\s:!])(scroll-fade|\\[?mask-)").map((v) => `JSXAttribute[name.name=/^(className|viewportClassName)$/] ${v}`).join(", ")})`;
+const SCROLLS = `:has(${value("(^|[\\s:!])overflow(-[xy])?-(auto|scroll)($|[\\s!])").map((v) => `JSXAttribute[name.name="className"] ${v}`).join(", ")})`;
+
+// A list of controls in a box that cuts what leaves it, with under 4px between
+// them on a side. Rings drawn inside the control have nothing to lose.
+const inClassName = (regex) => `:has(${value(regex).map((v) => `JSXAttribute[name.name="className"] ${v}`).join(", ")})`;
+const pad = (sides) => inClassName(`(^|[\\s:!])p${sides}-(?!(0|0\\.5|px|\\[[0-3]px\\])($|[\\s!]))`);
+const CLIPS = inClassName("(^|[\\s:!])overflow(-[xy])?-(auto|scroll|hidden|clip)($|[\\s!])");
+const CONTROLS = ':has(JSXOpeningElement[name.name=/^(a|Link|button|Button|input|summary)$/])';
+const INSET_RING = inClassName("ring-inset|outline-offset-\\[-|-outline-offset-");
+const CROPS = `${CLIPS}:not(${pad("")}):not(${pad("[xls]")}${pad("[ytb]")})`;
+
 const FIELD = 'JSXOpeningElement[name.name=/^(input|textarea|select)$/] > JSXAttribute[name.name="className"]';
 const WEB_HREF = `:has(${value("^(https?:)?\\x2F\\x2F").map((v) => `JSXAttribute[name.name="href"] ${v}`).join(", ")})`;
 const NO_FIELD_CLASS = ':not(:has(Identifier[name="fieldTouchClass"]))';
+
+// An emoji by its code units, so no flag is needed. Country flags aren't icons.
+const EMOJI = "(\\uD83C(?![\\uDDE6-\\uDDFF])|\\uD83D|\\uD83E)[\\uDC00-\\uDFFF]|[\\u26A0\\u26A1\\u2705\\u2728\\u274C\\u2764\\u2B50]";
+const LABELS = "JSXElement[openingElement.name.name=/^(button|a|Button|Link|Badge|h[1-6]|[A-Z][A-Za-z]*(Title|Heading))$/]";
+
+// Button is primary unless told otherwise.
+const PRIMARY = [
+  `JSXElement[openingElement.name.name="Button"]:not(:has(JSXAttribute[name.name="variant"])):not(${SPREAD_IN})`,
+  'JSXElement[openingElement.name.name="Button"]:has(JSXAttribute[name.name="variant"][value.value="primary"])',
+];
 
 /**
  * Every check of the system that applies to an app built with it.
@@ -118,6 +147,17 @@ export const checks = [
     // `>` into the attribute: a component's own className only, not one on an
     // element passed through its render prop.
     selectors: onElements(COMPONENTS, "\\btext-\\[[0-9]"),
+  },
+  {
+    id: "ff/focus-ring-room",
+    name: "Never crop a focus ring",
+    why: "The ring sits 2px outside its control. At the edge of a list it gets cut, and people can’t see where they are.",
+    message:
+      "This list cuts the focus rings of what’s inside it: give it at least 4px of padding on every side (p-1), or draw the rings inside (ring-inset).",
+    selectors: LISTS.map((list) => {
+      const [element, opening] = list.includes(" > JSXOpeningElement") ? [list.split(" > JSXOpeningElement")[0], "JSXOpeningElement"] : ["JSXElement", list];
+      return `${element}${CONTROLS}:not(${INSET_RING}) > ${opening}${CROPS}`;
+    }),
   },
   {
     id: "ff/accent-token",
@@ -196,6 +236,26 @@ export const checks = [
     message:
       "Reveal the page with 1 class on its container, reveal-landing or reveal-product (@fluid/reveal), not whileInView on each element.",
     selectors: ['JSXAttribute[name.name="whileInView"]'],
+  },
+  {
+    id: "ff/field-label",
+    name: "Always give a field a label",
+    why: "A placeholder disappears with the first letter. After that, nothing says what the field is for.",
+    message: "A placeholder is not a label: wrap the field in Field with a label, link a <label> to its id, or add aria-label.",
+    selectors: [
+      `JSXOpeningElement[name.name=/^(input|textarea|Input|Textarea)$/]${attr("placeholder")}${["id", "aria-label", "aria-labelledby"].map((a) => `:not(${attr(a)})`).join("")}:not(${SPREAD}):not(JSXElement[openingElement.name.name=/^(label|Label|Field[A-Za-z]*)$/] *)`,
+    ],
+  },
+  {
+    id: "ff/allow-zoom",
+    name: "Never block zoom",
+    why: "Some people zoom in to read. Turning zoom off locks them out.",
+    message: "Remove userScalable and maximumScale from the viewport. If the page zooms when a field is tapped, make its text 16px.",
+    selectors: [
+      'Property[key.name="userScalable"][value.value=false]',
+      'Property[key.name="maximumScale"][value.value<5]',
+      `JSXOpeningElement[name.name="meta"] > JSXAttribute[name.name="content"][value.value=/user-scalable=(no|0)|maximum-scale=[1-4]([^0-9]|$)/]`,
+    ],
   },
   {
     id: "ff/no-browser-popups",
@@ -430,15 +490,50 @@ export const checks = [
     ],
   },
   {
-    id: "ff/fade-with-mask",
-    name: "Always fade edges with a mask",
-    why: "A mask fades the content itself, so it works on any background. A strip of color painted on top shows as soon as the background changes.",
+    id: "ff/scroll-fade",
+    name: "Always fade a scrolling list, with a mask",
+    why: "A row cut in half looks like a mistake. Fading out, it says there’s more to scroll. A mask fades the rows themselves, so it works on any background.",
     message:
-      "Fade the content, not a strip over it: `scroll-fade` or `scroll-fade-x` on what scrolls (comes with @fluid/scroll-area), or a mask-image gradient.",
-    // Only page and panel colors: a dark scrim under text on a photo is fine.
-    selectors: inClasses(
-      "^(?=[^]*(^|[\\s:!])bg-(gradient|linear)-to-)(?=[^]*(^|[\\s:!])(from|to)-transparent)[^]*(^|[\\s:!])(from|to)-(background|card|popover|sidebar|white|surface-[0-9])($|[\\s!\\x2F])",
-    ),
+      "Fade the rows themselves: add `scroll-fade` (or `scroll-fade-x` sideways) to what scrolls, or to viewportClassName on ScrollArea. It comes with @fluid/scroll-area. Don't paint a strip of the background over them; anywhere else, use a mask-image gradient.",
+    selectors: [
+      ...LISTS.map((list) => `${list}${SCROLLS}:not(${FADED})`),
+      // Both ways at once has no fade. Classes passed in by name can hold one.
+      `JSXElement[openingElement.name.name="ScrollArea"]:has(CallExpression[callee.property.name="map"]) > JSXOpeningElement:not(${FADED}):not(:has(> JSXAttribute[name.name="orientation"][value.value="both"])):not(:has(> JSXAttribute[name.name="viewportClassName"][value.expression.type="Identifier"])):not(${SPREAD})`,
+      // A strip painted over the edge. Only page and panel colors: a dark scrim
+      // under text on a photo is fine.
+      ...inClasses(
+        "^(?=[^]*(^|[\\s:!])bg-(gradient|linear)-to-)(?=[^]*(^|[\\s:!])(from|to)-transparent)[^]*(^|[\\s:!])(from|to)-(background|card|popover|sidebar|white|surface-[0-9])($|[\\s!\\x2F])",
+      ),
+    ],
+  },
+  {
+    id: "ff/one-primary",
+    name: "Always keep 1 main button",
+    why: "With 2 strong buttons side by side, people have to stop and work out which one moves them forward.",
+    message: 'Two primary Buttons sit side by side. Keep the one that moves people forward, and give the other variant="secondary", "tertiary" or "ghost".',
+    selectors: PRIMARY.flatMap((first) => PRIMARY.map((second) => `${first} ~ ${second} > JSXOpeningElement`)),
+  },
+  {
+    id: "ff/screen-height",
+    name: "Always fit the height people see",
+    why: "On a phone, the browser’s bars cover part of a full-height page, and the button at the bottom with it.",
+    message: "Use dvh, the height that's really visible: h-dvh, min-h-dvh or 100dvh, not h-screen or 100vh.",
+    selectors: [
+      ...inClasses("(^|[\\s:!])(min-|max-)?h-(screen($|[\\s!])|\\[[^\\]]*100vh)"),
+      ...value("(^|[^0-9a-z])100vh").map((v) => `JSXAttribute[name.name="style"] Property[key.name=/^(min|max)?[hH]eight$/] ${v}`),
+    ],
+  },
+  {
+    id: "ff/layers",
+    name: "Always stack from the same 5 layers",
+    why: "Sticky, overlay, dialog, menu, tooltip: each has its place. A made-up number ends up over something it shouldn’t cover.",
+    message:
+      "Anything that floats over the page takes a layer: z-(--z-sticky), z-(--z-overlay), z-(--z-modal), z-(--z-popover) or z-(--z-tooltip). Inside 1 component, stay under 40.",
+    // Under 40 it's order inside a component, not over the page.
+    selectors: [
+      ...inClasses("(^|[\\s:!])z-(\\[)?([4-9][0-9]|[0-9]{3,})\\]?($|[\\s!])"),
+      'JSXAttribute[name.name="style"] Property[key.name="zIndex"][value.value>39]',
+    ],
   },
   {
     id: "ff/isolate-blends",
@@ -457,6 +552,19 @@ export const checks = [
     message:
       'Drop mode="wait" from AnimatePresence and put both in the same place: a grid cell (`grid *:col-start-1 *:row-start-1`), or mode="popLayout".',
     selectors: value("^wait$").map((v) => `JSXOpeningElement[name.name="AnimatePresence"] > JSXAttribute[name.name="mode"] ${v}`),
+  },
+  {
+    id: "ff/no-emoji-icons",
+    name: "Never use an emoji as an icon",
+    why: "An emoji looks different on every device, and ignores your colors. Icons from your set match everything around them.",
+    message: "Use an icon from your set, or useIcons(), in place of the emoji. If it says nothing, leave it out.",
+    selectors: [
+      `${LABELS} > JSXText[value=/${EMOJI}/]`,
+      `${LABELS} > JSXElement > JSXText[value=/${EMOJI}/]`,
+      `${LABELS} > JSXExpressionContainer > Literal[value=/${EMOJI}/]`,
+      `Property[key.name="icon"] > Literal[value=/${EMOJI}/]`,
+      `JSXAttribute[name.name=/^(icon|leadingIcon|trailingIcon)$/] Literal[value=/${EMOJI}/]`,
+    ],
   },
   {
     id: "ff/icon-stroke",
@@ -491,7 +599,7 @@ export const oneIconSet = {
  *  minus the rows of a custom fluid hover list: those are plain buttons. */
 export const useInstalled = {
   id: "ff/use-installed",
-  name: "Always use the component you already have",
+  name: "Use the component you already have",
   why: "A hand-made button misses the focus ring, the sizes and the motion of yours, and won’t follow when yours changes.",
 };
 
@@ -499,14 +607,14 @@ export const useInstalled = {
  *  wrap once for the whole project passes. */
 export const balancedHeadings = {
   id: "ff/balanced-headings",
-  name: "Always balance the lines of a heading",
+  name: "Balance the lines of a heading",
   why: "Its lines come out about the same length. Left alone, a heading can fill 1 line and drop its last word on the next.",
   message:
     "Add `text-balance` to this heading, or set it once in your stylesheet: `@layer base { h1, h2, h3 { text-wrap: balance } }`.",
 };
 export const prettyDescriptions = {
   id: "ff/pretty-descriptions",
-  name: "Always end a description on 2 words or more",
+  name: "End a description on 2 words or more",
   why: "A lone word on the last line looks like a mistake. Pretty wrapping brings another word down with it.",
   message: "Add `text-pretty` to this paragraph, or set it once in your stylesheet: `@layer base { p { text-wrap: pretty } }`.",
 };

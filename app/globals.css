@@ -343,7 +343,7 @@ body[data-scroll-locked][data-scroll-locked] {
 
 html, body {
   margin: 0;
-  min-height: 100vh;
+  min-height: 100dvh;
   /* No overscroll-behavior on the root: in Safari (WebKit) any value but
      auto there (none, contain) stops a mouse wheel from scrolling the page
      at all. The bounce at the ends is the price. */
@@ -1383,6 +1383,8 @@ html.transitioning *::after {
       #000 calc(100% - var(--scroll-fade-size)),
       rgba(0, 0, 0, var(--sf-end)) 100%
     );
+    /* A focused item stops clear of the fade, so its ring is never dimmed. */
+    scroll-padding-block: var(--scroll-fade-size);
     animation: sf-reveal-start both linear, sf-reveal-end both linear;
     animation-timeline: scroll(self), scroll(self);
     animation-range-start: 0, calc(100% - var(--scroll-fade-size));
@@ -1403,6 +1405,7 @@ html.transitioning *::after {
       #000 calc(100% - var(--scroll-fade-size)),
       rgba(0, 0, 0, var(--sf-end)) 100%
     );
+    scroll-padding-inline: var(--scroll-fade-size);
     animation: sf-reveal-start both linear, sf-reveal-end both linear;
     animation-timeline: scroll(self inline), scroll(self inline);
     animation-range-start: 0, calc(100% - var(--scroll-fade-size));

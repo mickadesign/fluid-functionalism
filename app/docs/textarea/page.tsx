@@ -10,7 +10,7 @@ import { textareaProps } from "@/lib/docs/api/textarea";
 
 const basicCode = `import { Textarea } from "./components";
 
-<Textarea placeholder="Type your message here." />`;
+<Textarea placeholder="Type your message here." aria-label="Message" />`;
 
 const fieldCode = `import { Field, FieldDescription, FieldLabel, Textarea } from "./components";
 
@@ -26,10 +26,10 @@ const invalidCode = `<Field data-invalid>
   <FieldError>Write at least 20 characters</FieldError>
 </Field>`;
 
-const disabledCode = `<Textarea placeholder="Comments are closed." disabled />`;
+const disabledCode = `<Textarea placeholder="Comments are closed." disabled aria-label="Comment" />`;
 
 const buttonCode = `<div className="flex flex-col gap-2">
-  <Textarea placeholder="Type your message here." />
+  <Textarea placeholder="Type your message here." aria-label="Message" />
   <Button>Send message</Button>
 </div>`;
 

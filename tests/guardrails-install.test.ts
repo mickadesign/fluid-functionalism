@@ -85,6 +85,21 @@ const CASES: Record<string, { bad: string[]; good: string[] }> = {
     bad: ['<p className="text-foreground/60" />', '<span className="text-blue-500" />'],
     good: ['<p className="text-muted-foreground" />', '<CheckIcon className="text-green-500" />', '<p className="text-destructive" />'],
   },
+  "ff/focus-ring-room": {
+    bad: [
+      '<ul className="scroll-fade overflow-y-auto"><li><button type="button">A</button></li></ul>',
+      // The top and bottom rows still lose theirs.
+      '<div className="scroll-fade overflow-y-auto px-4">{files.map((f) => <Button key={f}>{f}</Button>)}</div>',
+      '<div role="listbox" className={cn("overflow-hidden p-0.5", x)}><a href={url}>A</a></div>',
+    ],
+    good: [
+      '<ul className="scroll-fade overflow-y-auto p-1"><li><button type="button">A</button></li></ul>',
+      '<div className={cn("scroll-fade overflow-y-auto px-4", "py-2")}>{files.map((f) => <Button key={f}>{f}</Button>)}</div>',
+      '<ul className="overflow-hidden"><li><button type="button" className="focus-visible:ring-inset">A</button></li></ul>',
+      '<ul className="scroll-fade overflow-y-auto"><li>Only text</li></ul>',
+      '<ul className="flex flex-col"><li><button type="button">A</button></li></ul>',
+    ],
+  },
   "ff/focus-ring-token": {
     bad: ['<a className="focus-visible:ring-blue-500" />'],
     good: ['<a className="focus-visible:ring-[color:var(--focus-ring,#6B97FF)]" />'],
@@ -294,9 +309,66 @@ const CASES: Record<string, { bad: string[]; good: string[] }> = {
       '<Image src={photo} alt="" />',
     ],
   },
-  "ff/fade-with-mask": {
-    bad: ['<div className="h-8 w-full bg-gradient-to-t from-background to-transparent" />', '<div className={cn("bg-linear-to-r from-transparent to-white dark:to-black", x)} />'],
-    good: ['<div className="scroll-fade overflow-y-auto" />', '<div className="bg-linear-to-t from-black/60 to-transparent" />', '<div className="bg-gradient-to-t from-muted-foreground/70 to-transparent" />'],
+  "ff/scroll-fade": {
+    bad: [
+      '<ul className="max-h-64 overflow-y-auto"><li>A</li></ul>',
+      '<div role="listbox" className={cn("overflow-auto", x)} />',
+      '<div className="overflow-x-auto">{tabs.map((t) => <Tab key={t} />)}</div>',
+      '<ScrollArea className="h-64"><div>{rows.map((r) => <Row key={r} />)}</div></ScrollArea>',
+      '<div className="h-8 w-full bg-gradient-to-t from-background to-transparent" />',
+      '<div className={cn("bg-linear-to-r from-transparent to-white dark:to-black", x)} />',
+    ],
+    good: [
+      '<ul className="scroll-fade max-h-64 overflow-y-auto"><li>A</li></ul>',
+      '<ul className="overflow-hidden"><li>A</li></ul>',
+      '<main className="overflow-y-auto"><section>{rows.map((r) => <Row key={r} />)}</section></main>',
+      '<div className={cn("overflow-x-auto", "scroll-fade-x")}>{tabs.map((t) => <Tab key={t} />)}</div>',
+      '<ScrollArea viewportClassName="scroll-fade"><div>{rows.map((r) => <Row key={r} />)}</div></ScrollArea>',
+      '<ScrollArea orientation="both">{rows.map((r) => <Row key={r} />)}</ScrollArea>',
+      '<ScrollArea viewportClassName={viewport}>{rows.map((r) => <Row key={r} />)}</ScrollArea>',
+      '<ScrollArea><p>One long note</p></ScrollArea>',
+      '<div className="scroll-fade overflow-y-auto" />',
+      '<div className="bg-linear-to-t from-black/60 to-transparent" />',
+      '<div className="bg-gradient-to-t from-muted-foreground/70 to-transparent" />',
+    ],
+  },
+  "ff/field-label": {
+    bad: ['<input placeholder="Email" />', '<Input type="email" placeholder="Email" />', '<div><Textarea placeholder="Notes" /></div>'],
+    good: [
+      '<Input placeholder="you@company.com" aria-label="Email" />',
+      '<Input id="email" placeholder="you@company.com" />',
+      '<label>Email <input placeholder="you@company.com" /></label>',
+      '<Field label="Email"><Input placeholder="you@company.com" /></Field>',
+      '<Input placeholder="Email" {...props} />',
+    ],
+  },
+  "ff/allow-zoom": {
+    bad: ["<App viewport={{ userScalable: false }} />", "<App viewport={{ maximumScale: 1 }} />", '<meta name="viewport" content="width=device-width, maximum-scale=1" />'],
+    good: ["<App viewport={{ initialScale: 1, maximumScale: 5 }} />", '<meta name="viewport" content="width=device-width, initial-scale=1" />'],
+  },
+  "ff/one-primary": {
+    bad: [
+      "<div><Button>Cancel</Button><Button>Save</Button></div>",
+      '<div><Button variant="primary">Cancel</Button> <Button>Save</Button></div>',
+    ],
+    good: [
+      '<div><Button variant="secondary">Cancel</Button><Button>Save</Button></div>',
+      '<div><Button variant={first}>Cancel</Button><Button>Save</Button></div>',
+      "<div><p><Button>Save</Button></p><p><Button>Send</Button></p></div>",
+      "<div>{saved ? <Button>Open</Button> : <Button>Save</Button>}</div>",
+    ],
+  },
+  "ff/screen-height": {
+    bad: ['<main className="h-screen" />', '<main className="md:min-h-screen" />', '<main className={cn("h-[calc(100vh-4rem)]", x)} />', '<main style={{ minHeight: "100vh" }} />'],
+    good: ['<main className="h-dvh" />', '<main className="min-h-dvh w-screen" />', '<main style={{ minHeight: "100dvh" }} />'],
+  },
+  "ff/layers": {
+    bad: ['<div className="fixed z-50" />', '<div className="z-[9999]" />', "<div style={{ zIndex: 100 }} />"],
+    good: ['<div className="fixed z-(--z-popover)" />', '<div className="z-[var(--z-modal,50)]" />', '<div className="relative z-10" />', "<div style={{ zIndex: 1 }} />"],
+  },
+  "ff/no-emoji-icons": {
+    bad: ["<Button>🚀 Deploy</Button>", "<h2>✨ New</h2>", "<Button><span>⚡</span> Run</Button>", '<Feature {...{ icon: "🔒" }} />'],
+    good: ["<Button leadingIcon={Rocket}>Deploy</Button>", "<p>Thanks 🙏</p>", "<Button>Save ✓</Button>", "<Button>🇫🇷 France</Button>"],
   },
   "ff/isolate-blends": {
     bad: ['<div className="relative"><i className="mix-blend-overlay" /></div>', '<div><i style={{ mixBlendMode: "multiply" }} /></div>'],

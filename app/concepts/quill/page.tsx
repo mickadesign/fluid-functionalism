@@ -93,7 +93,7 @@ function AddBlockMenu() {
         Add block
       </Button>
       {open && (
-        <div className="absolute left-0 top-full z-50 mt-1.5">
+        <div className="absolute left-0 top-full z-(--z-popover) mt-1.5">
           <Dropdown>
             <DropdownLabel>Basic blocks</DropdownLabel>
             {BLOCK_TYPES.map((b, i) => (
@@ -273,7 +273,7 @@ export default function QuillPage() {
 
   return (
     <ConceptFrame>
-      <div className="h-screen w-full overflow-y-auto">
+      <div className="h-dvh w-full overflow-y-auto">
         <div className="mx-auto max-w-[760px] px-8 py-12">
           <div className="mb-2 text-[40px]">🗓️</div>
           <h1

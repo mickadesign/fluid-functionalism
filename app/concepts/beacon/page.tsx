@@ -239,7 +239,7 @@ function DisplayMenu() {
         Display
       </Button>
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-1.5">
+        <div className="absolute right-0 top-full z-(--z-popover) mt-1.5">
           <Dropdown checkedIndex={ordering}>
             <DropdownLabel>Ordering</DropdownLabel>
             {orderings.map((o, i) => (
@@ -382,7 +382,7 @@ export default function BeaconPage() {
 
   return (
     <ConceptFrame>
-      <div className="mx-auto flex h-screen w-full max-w-[960px] flex-col gap-4 px-6 py-12">
+      <div className="mx-auto flex h-dvh w-full max-w-[960px] flex-col gap-4 px-6 py-12">
         {/* Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Tabs idPrefix="beacon-view" selectedIndex={view} onSelect={setView}>

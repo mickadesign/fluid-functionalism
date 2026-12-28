@@ -225,7 +225,7 @@ export default function CompareBasesPage() {
   };
 
   return (
-    <div className="min-h-screen p-12 bg-background text-foreground">
+    <div className="min-h-dvh p-12 bg-background text-foreground">
       <section
         className="flex flex-col items-center text-center pt-40 pb-20 mb-8"
         onMouseEnter={() => setHeroHovered(true)}

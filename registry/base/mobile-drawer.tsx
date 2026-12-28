@@ -145,7 +145,7 @@ export function MobileDrawer({
             return (
               <motion.div
                 {...(rest as MotionSafeDivProps)}
-                className={`fixed top-0 left-0 bottom-0 w-64 ${surfaceClasses(level, 3)} z-[var(--z-modal,50)] overflow-y-auto p-4`}
+                className={`fixed top-0 left-0 bottom-0 w-64 ${surfaceClasses(level, 3)} z-[var(--z-modal,50)]`}
                 style={baseStyle as React.CSSProperties | undefined}
                 initial={{ x: "-100%" }}
                 animate={{ x: open ? 0 : "-100%" }}
@@ -159,7 +159,12 @@ export function MobileDrawer({
                   if (!open) actionsRef.current?.unmount();
                 }}
               >
-                <SurfaceProvider value={level}>{children}</SurfaceProvider>
+                {/* The list scrolls inside the panel, so the fade dissolves the
+                    rows and not the panel's own background. `scroll-fade`
+                    ships with ScrollArea. */}
+                <div className="scroll-fade h-full overflow-y-auto overscroll-contain p-4">
+                  <SurfaceProvider value={level}>{children}</SurfaceProvider>
+                </div>
               </motion.div>
             );
           }}

@@ -50,7 +50,7 @@ export interface GuardrailPart {
 export const GUARDRAILS_WHY = [
   "Design systems used to keep their dos and don’ts on documentation pages, which only work when someone reads and remembers them. Here, each one is checked for you, by a tool called a linter.",
   "A linter is like a spell checker for code. It reads what’s written, points at the line that breaks a rule, and says how to fix it. It runs in the editor as you type or as a check before changes ship, and an AI agent can run it to correct its own work.",
-  "Each one starts with “Always”, because it’s true on every page and a linter can check it. It only sees the code, so it catches a font size that’s off the scale, not a layout that looks wrong. What a page should do is advice, and it lives in the skill your agent reads.",
+  "Each one starts with “Always” or “Never”, because it’s true on every page and a linter can check it. It only sees the code, so it catches a font size that’s off the scale, not a layout that looks wrong. What a page should do is advice, and it lives in the skill your agent reads.",
 ];
 
 /** The page ends on the skill, for the advice a linter can't check. */
@@ -108,6 +108,9 @@ const o = (id: string, name: string, why: string): Guardrail => ({
  *  wrapping rules are the exception: here outtrue/text-wrap covers both. */
 const project = (rule: Guardrail): Guardrail => ({ ...rule, projectOnly: true, installs: true });
 const built = (rule: { id: string; name: string; why: string }) => project({ ...rule, source: "Fluid Functionalism" });
+/** outtrue's rules under an ff/ id: we fit them to installed components, but
+ *  the check is Jakub Krehel's, so the credit is too. */
+const fitted = (rule: { id: string; name: string; why: string }) => project({ ...rule, source: "outtrue" });
 
 const react = (id: string, name: string, why: string): Guardrail => ({ id: `react-hooks/${id}`, name, why, source: "React", shipped: true });
 const next = (id: string, name: string, why: string): Guardrail => ({ id: `@next/next/${id}`, name, why, source: "Next.js" });
@@ -118,11 +121,12 @@ const CODE_PARTS: GuardrailPart[] = [
     title: "Components",
     intro: "Use, place and name components the same way on every page.",
     rules: [
-      built(useInstalled),
+      fitted(useInstalled),
       ff("ff/native-pickers"),
       built(oneFlavor),
       built(oneIconSet),
       ff("ff/icon-stroke"),
+      ff("ff/no-emoji-icons"),
       project(o("layout-only-classname", "Place components, don’t restyle them", "A page decides where a button goes, not how it looks. Need a new look? Add it to the component, and every page gets it.")),
       project(o("no-reach-in-selectors", "Don’t restyle what’s inside a component", "It’s like detaching an instance: the next update to the component can break it.")),
       o("closed-variants", "Variants come from a fixed list", "Like variants in Figma: you pick from the options that exist, and a made-up one is an error."),
@@ -219,8 +223,8 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
       ff("ff/no-case-or-tracking"),
       ff("ff/component-type-size"),
       ff("ff/registry-type-scale"),
-      built(balancedHeadings),
-      built(prettyDescriptions),
+      fitted(balancedHeadings),
+      fitted(prettyDescriptions),
       o("smart-punctuation", "Use curly quotes and a real ellipsis", "’ and … are drawn for reading. Straight quotes and three dots are typewriter leftovers."),
       o("text-wrap", "No word left alone on the last line", "Headings break into lines of similar length, and descriptions never end on a single word."),
       o("tabular-numbers", "Changing numbers don’t wobble", "Every digit takes the same width, so timers and table columns hold still as values update."),
@@ -235,6 +239,7 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
     rules: [
       ff("ff/two-text-colors"),
       ff("ff/focus-ring-token"),
+      ff("ff/focus-ring-room"),
       ff("ff/accent-token"),
       ff("ff/state-fills"),
       ff("ff/no-shadcn-only-colors"),
@@ -250,6 +255,8 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
     icon: "user",
     intro: "What a mouse can reach, a keyboard and a screen reader can reach too.",
     rules: [
+      ff("ff/field-label"),
+      ff("ff/allow-zoom"),
       o("visible-focus", "Always show where the focus is", "Without a visible focus, someone using a keyboard can’t tell which control they’re on."),
       o("reveal-on-focus", "Show hover actions to keyboard users too", "If a copy button appears on hover, it also appears when you tab to it."),
       o("no-hidden-focusable", "Don’t let the keyboard land on hidden controls", "The focus disappears, and a screen reader has nothing to say."),
@@ -311,8 +318,11 @@ export const GUARDRAIL_GROUPS: GuardrailGroup[] = [
     rules: [
       ff("ff/elevated-panels"),
       ff("ff/shape-radius"),
-      ff("ff/fade-with-mask"),
+      ff("ff/scroll-fade"),
       ff("ff/isolate-blends"),
+      ff("ff/one-primary"),
+      ff("ff/screen-height"),
+      ff("ff/layers"),
       ff("ff/key-cap"),
       ff("ff/icon-tooltip"),
       o("no-squashed-icons", "Icons keep their size", "Next to a long label, an icon can get squeezed. The text gives way instead."),
@@ -451,11 +461,17 @@ export const OPEN_SOURCE_GROUPS: GuardrailPart[] = GUARDRAIL_GROUPS.flatMap(
 
 export const OUTTRUE_URL = "https://github.com/jakubkrehel/outtrue";
 
-/** The open source rules a project also gets, for the end of the page. */
-export const OPEN_SOURCE: { id: string; title: (string | { label: string; href: string })[]; why: string }[] = [
+export const BEST_PRACTICES_TITLE = "Best practices";
+export const BEST_PRACTICES_INTRO =
+  "The rules above are my opinions on design. These are other people’s, with full credit to them. The free ones are lint rules. The paid ones are for you to learn from.";
+
+/** Where to go past our own rules: other people's lint rules, then what they
+ *  teach. For the end of the page. */
+export const BEST_PRACTICES: { id: string; title: (string | { label: string; href: string })[]; price: "Free" | "Paid"; why: string }[] = [
   {
     id: "outtrue",
     title: [{ label: "outtrue", href: `${OUTTRUE_URL}#rules` }, ", by ", { label: "Jakub Krehel", href: "https://jakub.kr" }],
+    price: "Free",
     why: `${GUARDRAIL_RULES.filter((r) => r.source === "outtrue" && r.installs).length} rules that install with mine. They cover what any good interface needs: targets you can tap, a focus you can see, forms browsers can fill in, and motion that stops when people ask.`,
   },
   {
@@ -465,7 +481,20 @@ export const OPEN_SOURCE: { id: string; title: (string | { label: string; href: 
       " and ",
       { label: "TypeScript", href: "https://typescript-eslint.io/rules" },
     ],
+    price: "Free",
     why: "The rules published for each, which catch bugs before you see them. The components pass them. They don’t install with mine, since most starters, like Vite and Next.js, set some of them up for you.",
+  },
+  {
+    id: "interface-craft",
+    title: [{ label: "Interface Craft", href: "https://www.interfacecraft.dev/" }, ", by Josh Puckett"],
+    price: "Paid",
+    why: "A library of articles, walkthroughs and tools on designing interfaces with care. Go there to train your eye for what no linter can check.",
+  },
+  {
+    id: "ai-for-ui",
+    title: [{ label: "AI for UI", href: "https://aiforui.dev/" }, ", by Emil Kowalski"],
+    price: "Paid",
+    why: "A course on steering an agent toward the interface you have in mind, and on spotting what it gets wrong.",
   },
 ];
 

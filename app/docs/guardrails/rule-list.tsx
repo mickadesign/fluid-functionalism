@@ -9,7 +9,8 @@ import {
   CardMedia,
   CardTitle,
 } from "@/registry/default/card";
-import type { OPEN_SOURCE } from "@/lib/docs/guardrails";
+import { Badge } from "@/registry/default/badge";
+import type { BEST_PRACTICES } from "@/lib/docs/guardrails";
 import { hasVisual } from "@/lib/docs/guardrail-visual-ids";
 import { useShape } from "@/lib/shape-context";
 import { cn } from "@/lib/utils";
@@ -120,24 +121,27 @@ export function RuleList({ rules }: { rules: RuleView[] }) {
 export const LINK =
   "text-foreground underline decoration-border underline-offset-4 outline-none transition-[text-decoration-color] duration-80 hover:decoration-foreground focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]";
 
-/** Other people's rules: who wrote them, what they cover, and their own page
- *  for the details. */
-export function OpenSourceList({ items }: { items: typeof OPEN_SOURCE }) {
+/** Other people's rules and lessons: who made them, what they cover, whether
+ *  they cost anything, and their own page for the details. */
+export function BestPracticeList({ items }: { items: typeof BEST_PRACTICES }) {
   return (
     <ul className={LIST}>
       {items.map((item) => (
         <li key={item.id} className="flex flex-col gap-1 py-6 text-site-subtitle">
-          <h3 className="text-foreground">
-            {item.title.map((part) =>
-              typeof part === "string" ? (
-                part
-              ) : (
-                <a key={part.href} href={part.href} target="_blank" rel="noopener noreferrer" className={LINK}>
-                  {part.label}
-                </a>
-              )
-            )}
-          </h3>
+          <div className="flex items-center justify-between gap-4">
+            <h3 className="text-foreground">
+              {item.title.map((part) =>
+                typeof part === "string" ? (
+                  part
+                ) : (
+                  <a key={part.href} href={part.href} target="_blank" rel="noopener noreferrer" className={LINK}>
+                    {part.label}
+                  </a>
+                )
+              )}
+            </h3>
+            <Badge size="compact" color={item.price === "Free" ? "accent" : "gray"} className="shrink-0">{item.price}</Badge>
+          </div>
           <p className="text-site-body text-muted-foreground">{item.why}</p>
         </li>
       ))}

@@ -8,6 +8,7 @@ export const GUARDRAIL_VISUAL_IDS = [
   "ff/no-case-or-tracking",
   "ff/two-text-colors",
   "ff/focus-ring-token",
+  "ff/focus-ring-room",
   "ff/accent-token",
   "ff/state-fills",
   "ff/icon-tooltip",
@@ -32,12 +33,16 @@ export const GUARDRAIL_VISUAL_IDS = [
   "ff/button-loading",
   "ff/image-size",
   "ff/icon-imports",
-  "ff/fade-with-mask",
+  "ff/scroll-fade",
   "ff/isolate-blends",
+  "ff/field-label",
+  "ff/allow-zoom",
+  "ff/one-primary",
+  "ff/screen-height",
+  "ff/layers",
+  "ff/no-emoji-icons",
   "ff/swap-together",
   "ff/icon-stroke",
-  "ff/balanced-headings",
-  "ff/pretty-descriptions",
 ] as const;
 
 export type GuardrailVisualId = (typeof GUARDRAIL_VISUAL_IDS)[number];

@@ -1659,6 +1659,7 @@
         "https://www.fluidfunctionalism.com/r/springs.json",
         "https://www.fluidfunctionalism.com/r/surface-context.json",
         "https://www.fluidfunctionalism.com/r/surface-classes.json",
+        "https://www.fluidfunctionalism.com/r/scroll-area.json",
         "https://www.fluidfunctionalism.com/r/tokens.json"
       ],
       "files": [
@@ -1687,6 +1688,7 @@
         "https://www.fluidfunctionalism.com/r/omit.json",
         "https://www.fluidfunctionalism.com/r/surface-context.json",
         "https://www.fluidfunctionalism.com/r/surface-classes.json",
+        "https://www.fluidfunctionalism.com/r/base/scroll-area.json",
         "https://www.fluidfunctionalism.com/r/tokens.json"
       ],
       "files": [
@@ -2153,6 +2155,7 @@
         "https://www.fluidfunctionalism.com/r/icon-context.json",
         "https://www.fluidfunctionalism.com/r/use-fluid-hover.json",
         "https://www.fluidfunctionalism.com/r/size-context.json",
+        "https://www.fluidfunctionalism.com/r/scroll-area.json",
         "https://www.fluidfunctionalism.com/r/tokens.json"
       ],
       "files": [
@@ -2194,6 +2197,7 @@
         "https://www.fluidfunctionalism.com/r/icon-context.json",
         "https://www.fluidfunctionalism.com/r/use-fluid-hover.json",
         "https://www.fluidfunctionalism.com/r/size-context.json",
+        "https://www.fluidfunctionalism.com/r/base/scroll-area.json",
         "https://www.fluidfunctionalism.com/r/tokens.json"
       ],
       "files": [
@@ -3147,6 +3151,7 @@
           ".scroll-fade": {
             "mask-image": "linear-gradient(to bottom, rgba(0, 0, 0, var(--sf-start)) 0, #000 var(--scroll-fade-size), #000 calc(100% - var(--scroll-fade-size)), rgba(0, 0, 0, var(--sf-end)) 100%)",
             "-webkit-mask-image": "linear-gradient(to bottom, rgba(0, 0, 0, var(--sf-start)) 0, #000 var(--scroll-fade-size), #000 calc(100% - var(--scroll-fade-size)), rgba(0, 0, 0, var(--sf-end)) 100%)",
+            "scroll-padding-block": "var(--scroll-fade-size)",
             "animation": "sf-reveal-start both linear, sf-reveal-end both linear",
             "animation-timeline": "scroll(self), scroll(self)",
             "animation-range-start": "0, calc(100% - var(--scroll-fade-size))",
@@ -3155,6 +3160,7 @@
           ".scroll-fade-x": {
             "mask-image": "linear-gradient(to right, rgba(0, 0, 0, var(--sf-start)) 0, #000 var(--scroll-fade-size), #000 calc(100% - var(--scroll-fade-size)), rgba(0, 0, 0, var(--sf-end)) 100%)",
             "-webkit-mask-image": "linear-gradient(to right, rgba(0, 0, 0, var(--sf-start)) 0, #000 var(--scroll-fade-size), #000 calc(100% - var(--scroll-fade-size)), rgba(0, 0, 0, var(--sf-end)) 100%)",
+            "scroll-padding-inline": "var(--scroll-fade-size)",
             "animation": "sf-reveal-start both linear, sf-reveal-end both linear",
             "animation-timeline": "scroll(self inline), scroll(self inline)",
             "animation-range-start": "0, calc(100% - var(--scroll-fade-size))",
@@ -3310,6 +3316,7 @@
           ".scroll-fade": {
             "mask-image": "linear-gradient(to bottom, rgba(0, 0, 0, var(--sf-start)) 0, #000 var(--scroll-fade-size), #000 calc(100% - var(--scroll-fade-size)), rgba(0, 0, 0, var(--sf-end)) 100%)",
             "-webkit-mask-image": "linear-gradient(to bottom, rgba(0, 0, 0, var(--sf-start)) 0, #000 var(--scroll-fade-size), #000 calc(100% - var(--scroll-fade-size)), rgba(0, 0, 0, var(--sf-end)) 100%)",
+            "scroll-padding-block": "var(--scroll-fade-size)",
             "animation": "sf-reveal-start both linear, sf-reveal-end both linear",
             "animation-timeline": "scroll(self), scroll(self)",
             "animation-range-start": "0, calc(100% - var(--scroll-fade-size))",
@@ -3318,6 +3325,7 @@
           ".scroll-fade-x": {
             "mask-image": "linear-gradient(to right, rgba(0, 0, 0, var(--sf-start)) 0, #000 var(--scroll-fade-size), #000 calc(100% - var(--scroll-fade-size)), rgba(0, 0, 0, var(--sf-end)) 100%)",
             "-webkit-mask-image": "linear-gradient(to right, rgba(0, 0, 0, var(--sf-start)) 0, #000 var(--scroll-fade-size), #000 calc(100% - var(--scroll-fade-size)), rgba(0, 0, 0, var(--sf-end)) 100%)",
+            "scroll-padding-inline": "var(--scroll-fade-size)",
             "animation": "sf-reveal-start both linear, sf-reveal-end both linear",
             "animation-timeline": "scroll(self inline), scroll(self inline)",
             "animation-range-start": "0, calc(100% - var(--scroll-fade-size))",

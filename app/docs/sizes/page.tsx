@@ -324,7 +324,7 @@ function TokenInspectorDemo() {
       className={`relative flex flex-col w-full border border-border/60 ${shape.container}`}
     >
       <div
-        className="relative z-[70] flex items-center px-3 py-3 min-h-[52px] border-b border-border/60 bg-background"
+        className="relative z-(--z-tooltip) flex items-center px-3 py-3 min-h-[52px] border-b border-border/60 bg-background"
         style={{ borderTopLeftRadius: "inherit", borderTopRightRadius: "inherit" }}
       >
         <Tabs
