@@ -22,6 +22,7 @@ Systems first — their craft applies across every component below.
 - [Scrollbars (scroll-area)](#scrollbars)
 - [Reveal (reveal)](#reveal)
 - [Icons (icons-fluid)](#icons)
+- [Guardrails (guardrails)](#guardrails)
 - [Accordion](#accordion)
 - [AskUserQuestions](#ask-user-questions)
 - [Autocomplete](#autocomplete)
@@ -157,6 +158,8 @@ Systems first — their craft applies across every component below.
 - Show/hide is a plain CSS opacity fade matching the cue fade: 160ms in, 120ms out — exits faster, per the animation guidelines; spring tokens are Motion configs and don't apply to CSS. On hide, a 160ms delay waits out the thumb shrink first so the thumb visibly narrows back rather than the fade masking it.
 - The thumb is nudged 2px off the container edge with a `-translate`, but the track (and its 10px hit target) stays flush with the edge so edge-throws still land.
 - The baseline edge treatment is a vendored shadcn `scroll-fade`: a 48px mask dissolves content toward edges that have more to scroll, and CSS scroll-driven animations keep the true start/end edge crisp until you scroll past it — no JavaScript; browsers without scroll-driven animations (Firefox) get no fade, since a static one would sit on edges with nothing past them.
+- Every list that scrolls wears it, `scroll-fade` down or `scroll-fade-x` sideways: menus, tab rows, drawers, panels. The one exception is an edge something is pinned to, like a menu's search field: that edge stays solid and the other still fades. Put the fade on the element that scrolls and the background on its parent, or the panel fades with its rows.
+- Never crop a focus ring. `scroll-fade` sets `scroll-padding` to the fade's own size, so a focused row stops clear of the mask instead of under it, and the scroller keeps at least 4px of padding around its rows for the ring's 2px outset.
 - `scroll-divider` draws the hairline the fade can't: the line lives on the parent's pseudo-elements (inside the scroller the fade's own mask would erase it at exactly the edge it marks) and borrows the scroller's timeline by name; a region flush with the panel's top suppresses its start line, which would otherwise read as a stray border.
 - The viewport takes keyboard focus (to scroll) and its focus outline sits 1px inside its edge (`outline-offset: -1px`): the area's root clips, so the default outline 2px outside was cut on every side.
 
@@ -181,6 +184,22 @@ Systems first — their craft applies across every component below.
 - One 24 grid with 2 units of padding and four keyshapes (circle 20, square 18, landscape 20x16, portrait 16x20), at a 1.5 stroke: the stroke every component draws its icons at, so icons and text sit at one weight.
 - A part drawn over another knocks out clear space around itself, 5 strokes wide, so separate parts never merge at 16px. The cut scales with `strokeWidth`.
 - The set fills every IconName slot: pass `fluidIcons` to FluidProvider's `icons` prop (or IconProvider) and every component draws Fluid at once. No npm dependency, only icon-context and shape-context.
+
+<a id="guardrails"></a>
+## Guardrails (guardrails)
+
+- `@fluid/guardrails` runs on the linter the project already has, from `fluid-guardrails/` at the project root, with one dev dependency, `outtrue`. ESLint 9.30 and later (what Next.js sets up): spread `index.mjs` last in `eslint.config.*`, in a config that already parses TSX. Oxlint (what Vite's React template sets up): extend `oxlint.json` from `.oxlintrc.json`. Both run the same rules. Never add a second linter for it.
+- It checks the code written around the components and skips the components themselves: `components/ui`, the fluid hover highlight, and the shared files that hold the exact values a rule points to. Blocks meant to be edited (the sidebar-app shell, the settings dialog) are checked.
+- Every rule has its own id: `ff/<rule>` for the system's, `outtrue/<rule>` for accessibility, forms, layout and motion. When a rule is wrong for one line, disable that line with a reason after two dashes; when it is wrong for the project, turn that id off in a later block (on Oxlint, in an `overrides` entry, since a top-level `rules` loses to it). Never edit the installed files: the next update would undo it.
+- Fix what a message says rather than hiding it: a hand-written duration becomes a `spring` tier, a `hover:bg-*` on mapped rows becomes one `useFluidHover` highlight, a raw `shadow-lg` becomes `Elevated`, a `<kbd>` becomes `KeyCap`, `whileInView` becomes a `reveal-*` class, a fixed `rounded-lg` becomes a `useShape()` class.
+- Spacing follows 1 scale: 2 4 6 8 10 12 14 16 20 24 32 40 48 64 80 96px. Anything past 96px is page layout and passes, and so do a one-sided `pl-*` or `pr-*` (room for an icon laid over the edge) and a `calc()` that says where it comes from, like `py-[calc(0.5rem-1px)]` for a 1px border.
+- `ff/no-page-reload` turns on when `package.json` has a router (Next.js, React Router, TanStack Router, Remix, wouter). A link to a file, to `/api/…`, or with `target` or `download` passes.
+- `ff/one-flavor` reads the `style` in `components.json` (`base-*` or `radix-*`) and flags imports from the other primitive library. An older style name doesn't say which it is, so the rule stays off there.
+- `ff/one-icon-set` follows the `lib/icons-*` file you installed, then `iconLibrary` in `components.json`. With the Fluid set, Lucide is allowed too: 68 icons cover the components, not a whole app.
+- `ff/use-installed` only names components that exist in `components/ui`, and leaves the rows of a custom `useFluidHover` list alone, since those are plain buttons that register a ref.
+- `ff/balanced-headings` and `ff/pretty-descriptions` read your stylesheets too. Set the wrap once in `@layer base` (`h1, h2, h3 { text-wrap: balance }` and `p { text-wrap: pretty }`) and every page passes, with no class to repeat. The starter sets both. Text of 3 words or fewer and paragraphs of 50 or more are left alone.
+- `outtrue/layout-only-classname` lets a className place a component (margin, size, position) and not restyle it. Side padding passes anywhere, to make room for an icon laid over the edge, and any padding passes on containers like `Card` and `DialogContent`.
+- The shadcn palette passes (`primary`, `secondary`, `popover`): the project's theme defines those colors. So does a duration on a loop (`repeat`) or `duration: 0`, which is how motion snaps.
 
 # Components
 
@@ -659,7 +678,7 @@ Systems first — their craft applies across every component below.
 <a id="input-copy"></a>
 ## InputCopy
 
-- Icon swap is a wait-mode crossfade: the copy icon exits at scale 0.8, the check (or error ×) enters at scale 0.6→1 on spring.fast, and the check/× glyph then draws itself with a pathLength 0→1 stroke animation in 0.08s easeOut.
+- Icon swap is a crossfade in 1 grid cell: the copy icon exits at scale 0.8 while the check (or error ×) enters at scale 0.6→1 on spring.fast, and the check/× glyph then draws itself with a pathLength 0→1 stroke animation in 0.08s easeOut.
 - Success and error glyphs are keyed by a copy counter (`check-${copyCount}`), so clicking Copy again while already in the "copied" state replays the draw animation instead of doing nothing.
 - Status resets to idle after exactly 2000ms; "copied" and "error" deliberately occupy the same animation slot on the button.
 - Tooltip choreography (icon variant): tooltip visibility is captured on pointerdown — before Radix closes it on press — and after copying the tooltip is force-opened as "Copied" only if it was already showing; otherwise it's suppressed. Leaving the row suppresses it, re-entering re-arms normal 500ms-delay behavior.

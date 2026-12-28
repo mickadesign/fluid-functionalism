@@ -186,7 +186,7 @@ export function SidebarLayout({ children, defaultOpen = true, marks = NO_MARKS }
       <ReleaseMarksProvider marks={marks}>
       <SiteCommandMenuProvider>
         <SiteCommandMenu />
-        <main className="min-h-screen">
+        <main className="min-h-dvh">
           {children}
         </main>
       </SiteCommandMenuProvider>
@@ -204,7 +204,7 @@ export function SidebarLayout({ children, defaultOpen = true, marks = NO_MARKS }
           collapse (⌘B + cookie persistence via app/layout.tsx) and the
           mobile sheet. The site switches rail ↔ sheet at xl, so the
           breakpoint is 1280 instead of the component's 768 default. */}
-      <SidebarProvider defaultOpen={defaultOpen} mobileBreakpoint={1280} className="min-h-screen">
+      <SidebarProvider defaultOpen={defaultOpen} mobileBreakpoint={1280} className="min-h-dvh">
         <SiteSidebar />
         <CloseSheetOnNavigate />
 

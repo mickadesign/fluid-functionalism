@@ -36,7 +36,7 @@
       "from": {
         "--sf-start": "1"
       },
-      "to": {
+      "0.01%, to": {
         "--sf-start": "0"
       }
     },
@@ -55,7 +55,7 @@
       "from": {
         "opacity": "0"
       },
-      "to": {
+      "0.01%, to": {
         "opacity": "1"
       }
     },
@@ -91,7 +91,7 @@
         "top": "0",
         "animation": "sf-divider-start both linear",
         "animation-timeline": "--sf-scroller",
-        "animation-range": "0 var(--scroll-divider-size)"
+        "animation-range": "0 calc(var(--scroll-divider-size) * 10000)"
       },
       ".scroll-divider:first-child::before": {
         "content": "none"
@@ -110,18 +110,20 @@
       ".scroll-fade": {
         "mask-image": "linear-gradient(to bottom, rgba(0, 0, 0, var(--sf-start)) 0, #000 var(--scroll-fade-size), #000 calc(100% - var(--scroll-fade-size)), rgba(0, 0, 0, var(--sf-end)) 100%)",
         "-webkit-mask-image": "linear-gradient(to bottom, rgba(0, 0, 0, var(--sf-start)) 0, #000 var(--scroll-fade-size), #000 calc(100% - var(--scroll-fade-size)), rgba(0, 0, 0, var(--sf-end)) 100%)",
+        "scroll-padding-block": "var(--scroll-fade-size)",
         "animation": "sf-reveal-start both linear, sf-reveal-end both linear",
         "animation-timeline": "scroll(self), scroll(self)",
         "animation-range-start": "0, calc(100% - var(--scroll-fade-size))",
-        "animation-range-end": "var(--scroll-fade-size), 100%"
+        "animation-range-end": "calc(var(--scroll-fade-size) * 10000), 100%"
       },
       ".scroll-fade-x": {
         "mask-image": "linear-gradient(to right, rgba(0, 0, 0, var(--sf-start)) 0, #000 var(--scroll-fade-size), #000 calc(100% - var(--scroll-fade-size)), rgba(0, 0, 0, var(--sf-end)) 100%)",
         "-webkit-mask-image": "linear-gradient(to right, rgba(0, 0, 0, var(--sf-start)) 0, #000 var(--scroll-fade-size), #000 calc(100% - var(--scroll-fade-size)), rgba(0, 0, 0, var(--sf-end)) 100%)",
+        "scroll-padding-inline": "var(--scroll-fade-size)",
         "animation": "sf-reveal-start both linear, sf-reveal-end both linear",
         "animation-timeline": "scroll(self inline), scroll(self inline)",
         "animation-range-start": "0, calc(100% - var(--scroll-fade-size))",
-        "animation-range-end": "var(--scroll-fade-size), 100%"
+        "animation-range-end": "calc(var(--scroll-fade-size) * 10000), 100%"
       }
     },
     "@media (pointer: fine)": {

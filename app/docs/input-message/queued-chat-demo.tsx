@@ -488,7 +488,7 @@ export function QueuedChatDemo({
                           className="absolute bottom-full mb-2 left-0 z-10"
                           initial={{ opacity: 0, y: 4 }}
                           animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: 4, transition: { duration: 0.1 } }}
+                          exit={{ opacity: 0, y: 4, transition: spring.fast.exit }}
                           transition={spring.fast}
                         >
                           <Dropdown>
@@ -538,7 +538,7 @@ export function QueuedChatDemo({
                       className="absolute bottom-full mb-2 right-0 z-10"
                       initial={{ opacity: 0, y: 4 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 4, transition: { duration: 0.1 } }}
+                      exit={{ opacity: 0, y: 4, transition: spring.fast.exit }}
                       transition={spring.fast}
                     >
                       <Dropdown checkedIndex={MODELS.indexOf(model)}>

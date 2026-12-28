@@ -79,7 +79,7 @@ export default function InputGroupDoc() {
             <InputField
               index={0}
               label="Search"
-              placeholder="Search teamspaces..."
+              placeholder="Search teamspaces…"
               icon={Search}
               value={search}
               onChange={setSearch}

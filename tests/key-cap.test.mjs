@@ -11,7 +11,9 @@ import { describe, expect, it } from "vitest";
 const ROOT = new URL("..", import.meta.url).pathname;
 const DIRS = ["app", "components", "lib", "registry"];
 const KEY_CAP = "registry/default/lib/key-cap.tsx";
-const SKIP = [KEY_CAP, "components/shadcn/", "lib/docs/prompt-entries.ts"];
+const SKIP = [KEY_CAP, "components/shadcn/", "lib/docs/prompt-entries.ts",
+  // quotes the raw one as the "before" of its guardrail
+  "lib/docs/guardrail-examples.ts"];
 
 function sourceFiles(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {

@@ -290,7 +290,6 @@ export function MobileNav() {
   const pagesTriggerRef = useRef<HTMLButtonElement>(null);
   const settingsTriggerRef = useRef<HTMLButtonElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
-  const searching = query.trim() !== "";
 
   // Picking a page closes the menu.
   useEffect(() => {
@@ -389,16 +388,10 @@ export function MobileNav() {
                     }}
                     className="relative m-0 h-12 bg-transparent px-4 py-0"
                   />
-                  {/* The field's own rule is the line the rows pass under.
-                      The edge fade is the whole list's: once rows it found
-                      stop overflowing, its scroll timeline goes quiet and
-                      Chrome holds the last fade over the first of them. */}
+                  {/* The field's own rule is the line the rows pass under. */}
                   <div
                     ref={scrollerRef}
-                    className={cn(
-                      "min-h-0 flex-1 overflow-y-auto overscroll-contain py-1",
-                      !searching && "scroll-fade"
-                    )}
+                    className="scroll-fade min-h-0 flex-1 overflow-y-auto overscroll-contain py-1"
                   >
                     <SiteNav
                       query={query}

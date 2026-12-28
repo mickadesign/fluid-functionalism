@@ -99,7 +99,7 @@ function List({
   const RowKind = boxed ? BoxedRow : Row;
   return (
     <div ref={ref} data-testid="list" {...api.handlers}>
-      <input data-testid="search" placeholder="Search" />
+      <input aria-label="Search" data-testid="search" placeholder="Search" />
       {rows.map((onClick, i) => (
         <RowKind key={keys?.[i] ?? i} index={i} registerItem={api.registerItem} onClick={onClick} />
       ))}

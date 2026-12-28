@@ -107,6 +107,15 @@ describe("links", () => {
     expect(card.className).toContain("shadow-surface-3");
     expect(nav(container).hasAttribute("data-variant")).toBe(false);
   });
+
+  it("stacks the rail itself over the page, since a sticky one traps a z-index inside it", () => {
+    const { container } = render(<Page className="sticky top-1/2" />);
+    expect(nav(container).className).toContain("z-[var(--z-sticky,30)]");
+    act(() => links(container)[0].focus());
+    expect(nav(container).hasAttribute("data-open")).toBe(true);
+    expect(nav(container).className).toContain("z-[var(--z-popover,60)]");
+    expect(nav(container).className).not.toContain("--z-sticky");
+  });
 });
 
 describe("the current section", () => {

@@ -26,7 +26,7 @@ export function SkillExamples() {
         What your agent writes on its own, next to what it writes with the skill.
       </p>
       {EXAMPLES.map(({ label, caption, Example }, i) => (
-        <div key={label} className={cn("flex flex-col gap-4", i === 0 ? "mt-2" : "mt-6")}>
+        <div key={label} className={cn("flex flex-col gap-4", i === 0 ? "pt-2" : "pt-6")}>
           <h3
             className="-mb-2 text-site-subtitle text-foreground leading-none"
             style={{ fontVariationSettings: fontWeights.semibold }}

@@ -442,7 +442,7 @@ export function TypesetEditor({ content, label }: { content: string; label: stri
               setInspect((v) => !v);
               setHovered(null);
             }}
-            className="h-8 px-2 rounded-md"
+            className="h-8 px-2 rounded-[min(6px,var(--shape-input-radius,6px))]"
           />
         </div>
       </div>

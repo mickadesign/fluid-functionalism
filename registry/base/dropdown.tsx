@@ -50,6 +50,7 @@ import {
   DropdownSearch,
   DropdownEmpty,
   DropdownSearchHostContext,
+  pinnedSearchFadeClass,
   useDropdownSearchHost,
   type DropdownSearchProps,
 } from "@/components/ui/dropdown-search";
@@ -742,7 +743,7 @@ const DropdownContent = forwardRef<HTMLDivElement, DropdownContentProps>(
               >
                 {/* The list scrolls inside a ScrollArea; this wrapper is the rows'
                     offsetParent, so the overlays scroll with them. */}
-                <ScrollArea className={popupScrollAreaClass} viewportClassName={cn(popupViewportClass, !searchMounted && "scroll-fade")}>
+                <ScrollArea className={popupScrollAreaClass} viewportClassName={cn(popupViewportClass, searchMounted ? pinnedSearchFadeClass : "scroll-fade")}>
                   <div
                     ref={containerRef}
                     className="relative flex flex-col gap-0.5 p-1"

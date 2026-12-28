@@ -311,7 +311,7 @@ const CheckboxItem = forwardRef<HTMLDivElement, CheckboxItemProps>(
           {/* Border */}
           {/* Checked: the border turns transparent and the check alone marks
               the state. Unchecked: hover or focus darkens it from border to
-              neutral-400 (neutral-500 dark) over 80ms. */}
+              the foreground at 40% (neutral-400 light, neutral-500 dark) over 80ms. */}
           <div
             className={cn(
               "absolute inset-0 border-solid transition-[border-color] duration-80",
@@ -319,7 +319,7 @@ const CheckboxItem = forwardRef<HTMLDivElement, CheckboxItemProps>(
               checked
                 ? "border-[1.5px] border-transparent"
                 : isActive
-                ? "border-[1.5px] border-neutral-400 dark:border-neutral-500"
+                ? "border-[1.5px] border-[color-mix(in_oklab,var(--foreground)_40%,transparent)]"
                 : "border-[1.5px] border-border"
             )}
           />

@@ -157,12 +157,12 @@ function Line({
 
 function SidebarItems() {
   return (
-    <nav className="reveal-items flex flex-col gap-0.5">
+    <nav aria-label="Workspace" className="reveal-items flex flex-col gap-0.5">
       {NAV.map((item, i) => (
         <span
           key={item.label}
           className={cn(
-            "flex items-center gap-2 rounded-md px-2 py-1.5 text-site-caption",
+            "flex items-center gap-2 rounded-[min(6px,var(--shape-input-radius,6px))] px-2 py-1.5 text-site-caption",
             i === 0 ? "bg-muted text-foreground" : "text-muted-foreground",
           )}
         >
@@ -177,9 +177,9 @@ function SidebarItems() {
       {TEAMS.map((team) => (
         <span
           key={team}
-          className="flex items-center gap-2 rounded-md px-2 py-1.5 text-site-caption text-muted-foreground"
+          className="flex items-center gap-2 rounded-[min(6px,var(--shape-input-radius,6px))] px-2 py-1.5 text-site-caption text-muted-foreground"
         >
-          <span className="flex size-4 items-center justify-center">
+          <span className="flex size-4 items-center justify-center shrink-0">
             <span className="size-1.5 rounded-full bg-muted-foreground" />
           </span>
           {team}
@@ -352,7 +352,7 @@ function AppScreen({
       <aside className="hidden w-48 shrink-0 flex-col gap-4 border-r border-border p-3 sm:flex">
         <span className="flex items-center gap-2 px-2 py-1">
           <span
-            className="flex size-6 items-center justify-center rounded-md bg-foreground text-[12px] leading-4 text-background"
+            className="flex size-6 items-center justify-center rounded-[min(6px,var(--shape-input-radius,6px))] bg-foreground text-[12px] leading-4 text-background"
             style={bold}
           >
             T
@@ -481,7 +481,7 @@ function LandingPage({ className }: { className: string }) {
           <div
             aria-hidden
             className={cn(
-              "pointer-events-none mt-9 w-[calc(100%+24px)] overflow-hidden border border-border bg-background select-none sm:w-[calc(100%+48px)]",
+              "pointer-events-none mt-8 w-[calc(100%+24px)] overflow-hidden border border-border bg-background select-none sm:w-[calc(100%+48px)]",
               shape.container,
             )}
           >

@@ -279,6 +279,7 @@ function TileCard({ tile, children }: { tile: Tile; children: ReactNode }) {
       style={style}
       data-og-tile={tile.slug}
       className={cn(
+        // eslint-disable-next-line no-restricted-syntax -- the share image is one fixed picture
         "absolute flex items-center justify-center rounded-2xl",
         tile.padding ?? "p-5"
       )}

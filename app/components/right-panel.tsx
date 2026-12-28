@@ -102,19 +102,17 @@ export function GitHubStarButton() {
       leadingIcon={GitHubIcon}
       aria-label="View on GitHub"
       className={shapeCtx.button}
-      onClick={() =>
-        window.open(
-          `https://github.com/${REPO}`,
-          "_blank",
-          "noopener,noreferrer"
-        )
-      }
+      asChild
     >
-      {stars !== null && (
-        <span style={{ fontVariantNumeric: "tabular-nums" }}>
-          {formatStars(stars)}
-        </span>
-      )}
+      {/* A link, not window.open, so the address can be copied or opened
+          in a new tab. */}
+      <a href={`https://github.com/${REPO}`} target="_blank" rel="noopener noreferrer">
+        {stars !== null && (
+          <span style={{ fontVariantNumeric: "tabular-nums" }}>
+            {formatStars(stars)}
+          </span>
+        )}
+      </a>
     </Button>
   );
 }
@@ -154,9 +152,11 @@ export function Credit({ className }: { className?: string }) {
         leadingIcon={AuthorAvatar}
         aria-label="@micka_design on X"
         className={shapeCtx.button}
-        onClick={() => window.open("https://x.com/micka_design", "_blank", "noopener,noreferrer")}
+        asChild
       >
-        @micka_design
+        <a href="https://x.com/micka_design" target="_blank" rel="noopener noreferrer">
+          @micka_design
+        </a>
       </Button>
     </div>
   );

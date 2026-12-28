@@ -615,7 +615,7 @@ function ProblemDemo() {
                   <StaticRoleItem
                     icon={User}
                     label="Member"
-                    description="Can't change workspace settings or invite new members"
+                    description="Can’t change workspace settings or invite new members"
                     checked={true}
                   />
                   <StaticRoleItem
@@ -1265,7 +1265,7 @@ function InviteDialogDemo() {
                     index={1}
                     icon={User}
                     label="Member"
-                    description="Can't change workspace settings or invite new members"
+                    description="Can’t change workspace settings or invite new members"
                     checked={true}
                   />
                   <RoleItem
