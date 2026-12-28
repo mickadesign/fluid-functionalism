@@ -318,14 +318,7 @@ export function MobileNav() {
     const scroller = scrollerRef.current;
     if (!scroller) return;
     // What each keystroke finds starts at the top, under the field.
-    if (query.trim()) {
-      scroller.scrollTop = 0;
-      // Rows that stop overflowing leave the fade's scroll timeline quiet, and
-      // Chrome holds its last value over the first of them. Start it afresh.
-      scroller.style.animation = "none";
-      void scroller.offsetHeight;
-      scroller.style.animation = "";
-    }
+    if (query.trim()) scroller.scrollTop = 0;
     // The whole list opens on the page you are on, not at the top of forty
     // rows.
     else

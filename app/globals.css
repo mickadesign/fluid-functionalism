@@ -1271,10 +1271,15 @@ html.transitioning *::after {
   initial-value: 1;
 }
 
+/* The start fade is done after 1 fade size, 0.01% of a range 10,000 times as
+   long. Chrome only clears a scroll animation that is still running when the
+   scroller stops overflowing: one that finished holds its last value, and the
+   first item stays faded with nothing left to scroll. This one never finishes. */
 @keyframes sf-reveal-start {
   from {
     --sf-start: 1;
   }
+  0.01%,
   to {
     --sf-start: 0;
   }
@@ -1304,6 +1309,7 @@ html.transitioning *::after {
   from {
     opacity: 0;
   }
+  0.01%,
   to {
     opacity: 1;
   }
@@ -1345,7 +1351,7 @@ html.transitioning *::after {
     top: 0;
     animation: sf-divider-start both linear;
     animation-timeline: --sf-scroller;
-    animation-range: 0 var(--scroll-divider-size);
+    animation-range: 0 calc(var(--scroll-divider-size) * 10000);
   }
   /* A region flush with the panel's own top edge has nothing above for
      content to pass under, so the start line would read as a stray border. */
@@ -1388,7 +1394,7 @@ html.transitioning *::after {
     animation: sf-reveal-start both linear, sf-reveal-end both linear;
     animation-timeline: scroll(self), scroll(self);
     animation-range-start: 0, calc(100% - var(--scroll-fade-size));
-    animation-range-end: var(--scroll-fade-size), 100%;
+    animation-range-end: calc(var(--scroll-fade-size) * 10000), 100%;
   }
   .scroll-fade-x {
     mask-image: linear-gradient(
@@ -1409,7 +1415,7 @@ html.transitioning *::after {
     animation: sf-reveal-start both linear, sf-reveal-end both linear;
     animation-timeline: scroll(self inline), scroll(self inline);
     animation-range-start: 0, calc(100% - var(--scroll-fade-size));
-    animation-range-end: var(--scroll-fade-size), 100%;
+    animation-range-end: calc(var(--scroll-fade-size) * 10000), 100%;
   }
 }
 

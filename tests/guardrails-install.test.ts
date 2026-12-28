@@ -17,6 +17,9 @@ import { files as LINTED, ignores, layoutOnly } from "@/registry/default/guardra
 import guardrails from "@/registry/default/guardrails/index.mjs";
 import { STARTER_DEFAULTS } from "@/lib/starter/settings";
 import { setupFiles, starterFiles } from "@/lib/starter/install";
+import { getAllPresetComponents } from "@/lib/preset/codec";
+import { PRESET_GENERATORS } from "@/lib/preset/generators";
+import "@/lib/preset/components";
 
 const root = new URL("..", import.meta.url).pathname;
 
@@ -69,6 +72,17 @@ function oxlint(dir: string, cwd = dir): Record<string, string[]> {
   }
   return found;
 }
+
+/** confirm() as the project's own, whichever way the file got the name. */
+const OWN_CONFIRM = [
+  "const confirm = useConfirm();",
+  'import { confirm } from "@/lib/dialogs";',
+  'import confirm from "@/lib/dialogs";',
+  "const { ask: confirm } = useDialogs();",
+  "const { confirm } = useDialogs();",
+  "const [confirm] = useDialogs();",
+  "async function confirm(options) { return open(options); }",
+].map((own) => `${own}\nexport default () => <Button onClick={() => confirm({ title: "Delete?" })} />;`);
 
 /** Per rule: what it reports, and what it lets through. */
 const CASES: Record<string, { bad: string[]; good: string[] }> = {
@@ -171,7 +185,8 @@ const CASES: Record<string, { bad: string[]; good: string[] }> = {
       '<button title="Edit" />',
       '<Button title="Edit" />',
     ],
-    good: ['<iframe title="Map" />', '<Confirmation title="Sure?" />', "<Button onClick={() => confirm()} />", "<Button onClick={() => api.confirm(id)} />"],
+    good: [
+      '<iframe title="Map" />', '<Confirmation title="Sure?" />', "<Button onClick={() => confirm()} />", "<Button onClick={() => api.confirm(id)} />"],
   },
   "ff/native-pickers": {
     bad: ["<select><option>One</option></select>", '<input type="date" />', '<Input type={"date"} />'],
@@ -265,6 +280,11 @@ const CASES: Record<string, { bad: string[]; good: string[] }> = {
   "ff/no-page-reload": {
     bad: [
       '<a href="/pricing">Pricing</a>',
+      '<a href={"/pricing"}>Pricing</a>',
+      '<a href={user ? "/home" : "/login"}>Start</a>',
+      '<a href={back ?? "/home"}>Back</a>',
+      '<a href="/go?to=example.com">Go</a>',
+      "<ul>{xs.map((x) => <li key={x}><a href=\"/pricing\">Pricing</a></li>)}</ul>",
       "<a href={`/posts/${id}`}>Post</a>",
       "<a href={`/posts/${id}/edit`}>Edit</a>",
       "<Button onClick={() => { window.location.href = `/posts/${id}`; }} />",
@@ -277,6 +297,13 @@ const CASES: Record<string, { bad: string[]; good: string[] }> = {
       '<a href="/api/export">Export</a>',
       "<a href={`/api/${id}`}>Export</a>",
       "<a href={`/files/${name}.pdf`}>Terms</a>",
+      '<a href="/terms.pdf#page=2">Terms</a>',
+      '<a href="/terms.pdf?v=3">Terms</a>',
+      "<a href={`/terms.pdf#page=${page}`}>Terms</a>",
+      "<a href={`/files/${name}.pdf?v=3`}>Terms</a>",
+      '<a href={CDN + "/files"}>Files</a>',
+      '<a href={withBase("/files")}>Files</a>',
+      '<a href={path === "/files" ? url : other}>Files</a>',
       "<a href={`${CDN}/files`}>Files</a>",
       '<a href="/pricing" target="_blank" rel="noopener">Pricing</a>',
       "<Button onClick={() => location.reload()} />",
@@ -350,11 +377,14 @@ const CASES: Record<string, { bad: string[]; good: string[] }> = {
     bad: [
       "<div><Button>Cancel</Button><Button>Save</Button></div>",
       '<div><Button variant="primary">Cancel</Button> <Button>Save</Button></div>',
+      "<div>\n  <Button>Cancel</Button>\n  <Button>Save</Button>\n</div>",
     ],
     good: [
       '<div><Button variant="secondary">Cancel</Button><Button>Save</Button></div>',
       '<div><Button variant={first}>Cancel</Button><Button>Save</Button></div>',
       "<div><p><Button>Save</Button></p><p><Button>Send</Button></p></div>",
+      "<div><Button>Save profile</Button><section /><Button>Save password</Button></div>",
+      "<div><Button>Save</Button> or <Button>Send</Button></div>",
       "<div>{saved ? <Button>Open</Button> : <Button>Save</Button>}</div>",
     ],
   },
@@ -396,9 +426,15 @@ describe("the installed guardrails", () => {
     for (const jsx of good) expect(await ids(`export default () => ${jsx};`), jsx).not.toContain(id);
   });
 
+  it("no-browser-popups leaves a confirm() of the project's own alone", async () => {
+    for (const code of OWN_CONFIRM) expect(await ids(code), code).not.toContain("ff/no-browser-popups");
+    expect(await ids('const [open] = useDialogs(); export default () => <Button onClick={() => confirm("Delete?")} />;')).toContain("ff/no-browser-popups");
+  });
+
   it("reports the same on Oxlint", async () => {
     const snippets = [
       ...Object.values(CASES).flatMap(({ bad, good }) => [...bad, ...good]).map((jsx) => `export default () => ${jsx};`),
+      ...OWN_CONFIRM,
       'import { motion } from "framer-motion";\nexport default motion;',
       'import * as Icons from "lucide-react";\nexport default Icons;',
       // A few of outtrue's, one per way it reads code.
@@ -527,13 +563,15 @@ describe("the rules that read your project", () => {
   });
 
   it("one-flavor flags the primitive library the project isn't on", () => {
-    const code = ['import "@base-ui/react/menu"', 'import "@radix-ui/react-menu"', 'import "radix-ui"'];
-    const style = (style: string) => lint({ "components.json": JSON.stringify({ style }) }, code);
+    // Radix's icons and colors go with either library, and one-icon-set asks
+    // for those icons here.
+    const code = ['import "@base-ui/react/menu"', 'import "@radix-ui/react-menu"', 'import "radix-ui"', 'import "@radix-ui/react-icons"', 'import "@radix-ui/colors/blue.css"'];
+    const style = (style: string) => lint({ "components.json": JSON.stringify({ style, iconLibrary: "radix" }) }, code);
     const hit = ["ff/one-flavor"];
-    expect(style("base-nova")).toEqual([[], hit, hit]);
-    expect(style("radix-nova")).toEqual([hit, [], []]);
+    expect(style("base-nova")).toEqual([[], hit, hit, [], []]);
+    expect(style("radix-nova")).toEqual([hit, [], [], [], []]);
     // An older style doesn't say which.
-    expect(style("new-york")).toEqual([[], [], []]);
+    expect(style("new-york")).toEqual([[], [], [], [], []]);
   });
 
   it("one-icon-set follows the installed set, then components.json", () => {
@@ -624,6 +662,37 @@ describe("what the registry installs passes", () => {
   it.each([...files.keys()])("%s", async (key) => {
     expect(await ids(files.get(key)!, key.split("#")[0])).toEqual([]);
   });
+
+  // What the playgrounds' Copy prompt installs: the defaults, and each option
+  // changed once.
+  it.each(getAllPresetComponents().filter((def) => PRESET_GENERATORS[def.tag]).map((def) => [def.label, def] as const))(
+    "the %s presets",
+    async (_label, def) => {
+      const defaults = def.defaults as Record<string, unknown>;
+      const presets = [defaults];
+      for (const field of def.versions[def.currentVersion]) {
+        for (const value of field.values) presets.push({ ...defaults, [field.key]: value });
+      }
+      // The pile of callouts takes 2 options at once.
+      if ("footerCalloutStacked" in defaults) {
+        for (const footerCallout of ["inline", "banner"]) {
+          for (const footerCalloutStacked of [true, false]) presets.push({ ...defaults, footerCallout, footerCalloutStacked });
+        }
+      }
+      const seen = new Set<string>();
+      const found = new Set<string>();
+      for (const preset of presets) {
+        for (const file of PRESET_GENERATORS[def.tag].files(preset as never)) {
+          if (!file.path.endsWith(".tsx") || seen.has(file.path + file.content)) continue;
+          seen.add(file.path + file.content);
+          for (const id of await ids(file.content, file.path)) found.add(`${file.path} ${id}`);
+        }
+      }
+      expect(seen.size).toBeGreaterThan(0);
+      expect([...found]).toEqual([]);
+    },
+    60_000,
+  );
 
   // The rules that compare code with components/ui need the real files there,
   // so this one writes a whole project and lints it as it would lint itself.

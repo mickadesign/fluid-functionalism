@@ -225,6 +225,7 @@ export function QueuedStack({
               >
                 <Tooltip content="Collapse" side="left">
                   <Button
+                    type="button"
                     variant="ghost"
                     size="icon"
                     onPointerDown={(e) => e.stopPropagation()}
@@ -387,6 +388,7 @@ export function QueuedStack({
                       <TooltipGroup>
                         <Tooltip content="Edit" side="top">
                           <Button
+                            type="button"
                             variant="ghost"
                             size={isTouch ? "icon" : "icon-compact"}
                             onPointerDown={(e) => e.stopPropagation()}
@@ -401,6 +403,7 @@ export function QueuedStack({
                         </Tooltip>
                         <Tooltip content="Remove" side="top">
                           <Button
+                            type="button"
                             variant="ghost"
                             size={isTouch ? "icon" : "icon-compact"}
                             onPointerDown={(e) => e.stopPropagation()}

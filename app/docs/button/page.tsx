@@ -152,7 +152,6 @@ export default function ButtonDoc() {
               Click me
             </Button>
             <Button variant="secondary" loading leadingIcon={Loader}>Saving</Button>
-            {/* eslint-disable-next-line no-restricted-syntax -- the states of 1 button, not a choice between 2 */}
             <Button disabled>Disabled</Button>
           </div>
         </ComponentPreview>

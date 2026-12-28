@@ -473,6 +473,7 @@ const removeQueued = (item: QueuedMessage) =>
                   <div className="hidden shrink-0 items-center gap-1 group-hover/qm:flex">
                     <Tooltip content="Edit" side="top">
                       <Button
+                        type="button"
                         variant="ghost"
                         size="icon-compact"
                         onClick={() => editQueued(item)}
@@ -483,6 +484,7 @@ const removeQueued = (item: QueuedMessage) =>
                     </Tooltip>
                     <Tooltip content="Remove" side="top">
                       <Button
+                        type="button"
                         variant="ghost"
                         size="icon-compact"
                         onClick={() => removeQueued(item)}

@@ -6,7 +6,7 @@
       ],
       "excludeFiles": [
         "**/components/ui/**",
-        "**/components/{fluid-hover-highlight,queued-stack}.tsx",
+        "**/components/{fluid-hover-highlight,queued-stack,data-table-view-tabs,undo-toast}.tsx",
         "**/hooks/use-merge-split.tsx",
         "**/lib/{key-cap,icon-context,icons-*}.tsx"
       ],

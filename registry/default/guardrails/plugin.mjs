@@ -31,7 +31,8 @@ const flavor = /^(base|radix)-/.exec(shadcn.style ?? "")?.[1] ?? null;
 const OTHER = {
   radix: { imports: "^@base-ui\\x2F", message: "This project is on Radix: use the installed component, not Base UI." },
   base: {
-    imports: "^(@radix-ui\\x2F|radix-ui$)",
+    // Radix's icons and colors aren't primitives: they go with either.
+    imports: "^(@radix-ui\\x2F(?!(react-icons|colors)($|\\x2F))|radix-ui$)",
     message: "This project is on Base UI: use the installed component, not Radix.",
   },
 };
@@ -135,12 +136,14 @@ export const files = ["**/*.{jsx,tsx}"];
 /** Whether a file is in the components folder components.json names. */
 export const inUi = (file) => file.startsWith(join(root, ui) + sep);
 
-/** Installed components, and the shared files that draw what a rule points to
- *  (the one <kbd>, the one highlight). Everything else you install, like the
- *  sidebar-app block, is yours to edit, so it's checked. */
+/** Installed components, the parts that come with them (the queued stack, a
+ *  DataTable preset's view tabs and undo toast), and the shared files that draw
+ *  what a rule points to (the one <kbd>, the one highlight). Everything else
+ *  you install, like the sidebar-app block, is yours to edit, so it's
+ *  checked. */
 export const ignores = [
   "**/components/ui/**",
-  "**/components/{fluid-hover-highlight,queued-stack}.tsx",
+  "**/components/{fluid-hover-highlight,queued-stack,data-table-view-tabs,undo-toast}.tsx",
   "**/hooks/use-merge-split.tsx",
   "**/lib/{key-cap,icon-context,icons-*}.tsx",
 ];

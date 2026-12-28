@@ -72,6 +72,21 @@ const CONTROLS = ':has(JSXOpeningElement[name.name=/^(a|Link|button|Button|input
 const INSET_RING = inClassName("ring-inset|outline-offset-\\[-|-outline-offset-");
 const CROPS = `${CLIPS}:not(${pad("")}):not(${pad("[xls]")}${pad("[ytb]")})`;
 
+// A name the file makes its own: declared, imported, destructured or passed in.
+const OWN = (name) =>
+  [
+    `VariableDeclarator[id.name="${name}"]`,
+    `:function > Identifier[name="${name}"]`,
+    `ObjectPattern > Property[value.name="${name}"]`,
+    `ObjectPattern > Property[value.left.name="${name}"]`,
+    `ArrayPattern > Identifier[name="${name}"]`,
+    ...["ImportSpecifier", "ImportDefaultSpecifier"].map((type) => `${type}[local.name="${name}"]`),
+  ].join(", ");
+
+// What an attribute is set to: the value itself, or one end of a ternary or a
+// fallback. A string added to another or handed to a function isn't an address.
+const WHOLE = ["", "JSXExpressionContainer > ", "JSXExpressionContainer > ConditionalExpression > ", "JSXExpressionContainer > ConditionalExpression > ConditionalExpression > ", "JSXExpressionContainer > LogicalExpression > "];
+
 const FIELD = 'JSXOpeningElement[name.name=/^(input|textarea|select)$/] > JSXAttribute[name.name="className"]';
 const WEB_HREF = `:has(${value("^(https?:)?\\x2F\\x2F").map((v) => `JSXAttribute[name.name="href"] ${v}`).join(", ")})`;
 const NO_FIELD_CLASS = ':not(:has(Identifier[name="fieldTouchClass"]))';
@@ -263,9 +278,12 @@ export const checks = [
     why: "Browser popups freeze the page and ignore your design. Browser tooltips never show on touch.",
     message:
       "Use Dialog or Confirmation instead of alert(), confirm() and prompt(), and Tooltip instead of a title attribute.",
-    // Bare confirm() with no argument is a function of your own.
+    // confirm() with no argument is a function of your own, and so is one the
+    // file declares or imports (const confirm = useConfirm()).
     selectors: [
-      "CallExpression[callee.name=/^(alert|confirm|prompt)$/][arguments.length>0]",
+      ...["alert", "confirm", "prompt"].map(
+        (name) => `Program:not(:has(${OWN(name)})) CallExpression[callee.name="${name}"][arguments.length>0]`,
+      ),
       'CallExpression[callee.object.name=/^(window|globalThis)$/][callee.property.name=/^(alert|confirm|prompt)$/]',
       // An iframe's title is its accessible name; abbr's is its meaning.
       'JSXOpeningElement[name.name=/^(?!(iframe|abbr|object|embed|link|style)$)([a-z]|Button$)/] > JSXAttribute[name.name="title"]',
@@ -419,15 +437,15 @@ export const checks = [
     message: "Use your router's Link (or its navigate function) for your own pages, not <a href=\"/…\"> or window.location.",
     // Off in a project with no router: see plugin.mjs.
     needsRouter: true,
-    // A file (/terms.pdf) and an API route are not pages.
+    // A file (/terms.pdf, /terms.pdf#page=2) and an API route are not pages.
     // In a template, the first piece says where it goes and the last one holds
     // the extension: `${CDN}/files` may be another site, `/files/${id}.pdf` is
     // a file.
     selectors: [
-      "Literal[value=/^\\x2F(?!\\x2F|api\\x2F)(?!.*\\.[a-z0-9]{2,5}$)/]",
-      "TemplateLiteral:not(:has(> TemplateElement[tail=true][value.raw=/\\.[a-z0-9]{2,5}$/])) > TemplateElement:first-child[value.raw=/^\\x2F(?!\\x2F|api\\x2F)/]",
+      "Literal[value=/^\\x2F(?!\\x2F|api\\x2F)(?![^?#]*\\.[a-z0-9]{2,5}([?#]|$))/]",
+      "TemplateLiteral:not(:has(> TemplateElement[tail=true][value.raw=/\\.[a-z0-9]{2,5}([?#]|$)/])) > TemplateElement:first-child[value.raw=/^\\x2F(?!\\x2F|api\\x2F)(?![^?#]*\\.[a-z0-9]{2,5}[?#])/]",
     ].flatMap((v) => [
-      `JSXOpeningElement[name.name="a"]:not(:has(JSXAttribute[name.name=/^(target|download)$/])) > JSXAttribute[name.name="href"] ${v}`,
+      ...WHOLE.map((at) => `JSXOpeningElement[name.name="a"]:not(:has(JSXAttribute[name.name=/^(target|download)$/])) > JSXAttribute[name.name="href"] > ${at}${v}`),
       `AssignmentExpression[left.property.name="href"][left.object.name="location"] > ${v}`,
       `AssignmentExpression[left.property.name="href"][left.object.property.name="location"] > ${v}`,
       `CallExpression[callee.property.name=/^(assign|replace)$/][callee.object.name="location"] > ${v}`,
@@ -511,7 +529,10 @@ export const checks = [
     name: "Always keep 1 main button",
     why: "With 2 strong buttons side by side, people have to stop and work out which one moves them forward.",
     message: 'Two primary Buttons sit side by side. Keep the one that moves people forward, and give the other variant="secondary", "tertiary" or "ghost".',
-    selectors: PRIMARY.flatMap((first) => PRIMARY.map((second) => `${first} ~ ${second} > JSXOpeningElement`)),
+    // Nothing between them but the line break or space in the code.
+    selectors: PRIMARY.flatMap((first) =>
+      PRIMARY.flatMap((second) => ["", "JSXText[value=/^\\s*$/] + "].map((space) => `${first} + ${space}${second} > JSXOpeningElement`)),
+    ),
   },
   {
     id: "ff/screen-height",
