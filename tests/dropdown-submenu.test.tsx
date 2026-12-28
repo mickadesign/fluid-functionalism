@@ -303,7 +303,10 @@ describe.each(flavors)("%s submenu side", (_name, F) => {
     await waitFor(() => {
       const menus = view.getAllByRole("menu");
       expect(menus).toHaveLength(2);
-      expect(menus[1].closest("[data-side]")?.getAttribute("data-side")).toBe(side);
+      // Pick the submenu by its row: with both open from mount, Radix
+      // Portal 1.3 can put the submenu's portal before the parent's.
+      const sub = menus.find((m) => m.textContent?.includes("Inbox"));
+      expect(sub?.closest("[data-side]")?.getAttribute("data-side")).toBe(side);
     });
   });
 });

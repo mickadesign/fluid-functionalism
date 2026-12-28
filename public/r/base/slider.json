@@ -4,8 +4,8 @@
   "title": "Slider (Base UI)",
   "description": "Animated slider with spring-snapped thumb, step dots, range mode, and click-to-edit value display. Base UI flavor.",
   "dependencies": [
-    "motion",
-    "@base-ui/react@^1.9.0"
+    "motion@^14.14.0",
+    "@base-ui/react@^1.10.0"
   ],
   "registryDependencies": [
     "utils",

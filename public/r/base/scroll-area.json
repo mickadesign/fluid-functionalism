@@ -4,7 +4,7 @@
   "title": "Scroll Area (Base UI)",
   "description": "Scroll container with a restyled overlay scrollbar that stays discoverable on hover and follows the shape system. Falls back to native overflow scrolling on touch-primary devices. Base UI flavor; adapted from Lina (https://lina.sameer.sh).",
   "dependencies": [
-    "@base-ui/react@^1.9.0"
+    "@base-ui/react@^1.10.0"
   ],
   "registryDependencies": [
     "utils",

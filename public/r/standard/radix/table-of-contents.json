@@ -4,7 +4,7 @@
   "title": "Table of Contents",
   "description": "A rail of bars in the page margin, one per heading and shorter for each level down, that opens into links when a mouse rests on it. The row under the pointer stays where its bar was while the others spread, the current section follows the scroll, and the labels sit on the page or on a card, on the left or the right.",
   "dependencies": [
-    "motion"
+    "motion@^14.14.0"
   ],
   "registryDependencies": [
     "utils",

@@ -4,9 +4,9 @@
   "title": "Thinking Steps",
   "description": "Collapsible AI reasoning steps with animated expand/collapse, per-step icons, sources, and nested details. Base UI flavor.",
   "dependencies": [
-    "@base-ui/react@^1.9.0",
-    "motion",
-    "lucide-react"
+    "@base-ui/react@^1.10.0",
+    "motion@^14.14.0",
+    "lucide-react@^0.577.0"
   ],
   "registryDependencies": [
     "utils",

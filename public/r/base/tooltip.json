@@ -4,8 +4,8 @@
   "title": "Tooltip (Base UI)",
   "description": "Floating tooltip with spring-based animations, configurable placement, and rich content support. Base UI flavor.",
   "dependencies": [
-    "motion",
-    "@base-ui/react@^1.9.0"
+    "motion@^14.14.0",
+    "@base-ui/react@^1.10.0"
   ],
   "registryDependencies": [
     "utils",
