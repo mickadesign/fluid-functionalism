@@ -1129,6 +1129,10 @@ function TableOfContentsBody({
         // The rail is thin: its pseudo-element widens what the pointer can
         // land on by 8px a side.
         "group/toc relative shrink-0 before:absolute before:-inset-2 before:content-['']",
+        // On the nav, not the list: a sticky or moved rail is a layer of its
+        // own, and a z-index inside it can't rise over the page. Closed, it
+        // stays over the page's content while the list fades out.
+        open ? "z-[var(--z-popover,60)]" : "z-[var(--z-sticky,30)]",
         sizeClasses.text,
         className
       )}
@@ -1228,7 +1232,7 @@ function TableOfContentsBody({
           "absolute top-0 w-max min-w-32 max-w-[min(17.5rem,calc(100vw-2rem))]",
           // Closed, only the rail takes the pointer: the list's box is
           // still laid out at its open size around it.
-          open ? "z-[var(--z-popover,60)]" : "pointer-events-none"
+          !open && "pointer-events-none"
         )}
         // The list overhangs the rail by its own padding, so a label starts
         // on the line its bar started on.

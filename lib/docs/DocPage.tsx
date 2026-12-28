@@ -21,6 +21,8 @@ interface DocPageProps {
   /** A section title over the intro, for one long enough to need it. It then
    *  sits under the install instead of over it. */
   introTitle?: string;
+  /** The intro title's id, for a table of contents to link to. */
+  introId?: string;
   /** Slug used for prev/next navigation (must match a `componentList` entry). */
   slug?: string;
   /** Registry slug used for the auto-injected Installation snippet. Defaults to
@@ -47,6 +49,7 @@ export function DocPage({
   description,
   intro,
   introTitle,
+  introId,
   slug,
   installSlug: installSlugProp,
   showInstall = true,
@@ -165,7 +168,7 @@ export function DocPage({
       )}
       {intro && introTitle && (
         <div className="flex flex-col gap-2">
-          <DocSectionTitle>{introTitle}</DocSectionTitle>
+          <DocSectionTitle id={introId}>{introTitle}</DocSectionTitle>
           <p className="text-site-body text-muted-foreground">{intro}</p>
         </div>
       )}
@@ -183,11 +186,13 @@ interface DocSectionProps {
   children: ReactNode;
 }
 
-/** A section's heading, for content that places it itself. */
-export function DocSectionTitle({ children, className }: { children: ReactNode; className?: string }) {
+/** A section's heading, for content that places it itself. With an `id`, a
+ *  table of contents can link to it. */
+export function DocSectionTitle({ id, children, className }: { id?: string; children: ReactNode; className?: string }) {
   return (
     <h2
-      className={"text-site-title text-foreground leading-none" + (className ? ` ${className}` : "")}
+      id={id}
+      className={"text-site-title text-foreground leading-none" + (id ? " scroll-mt-6" : "") + (className ? ` ${className}` : "")}
       style={{ fontVariationSettings: fontWeights.semibold }}
     >
       {children}
