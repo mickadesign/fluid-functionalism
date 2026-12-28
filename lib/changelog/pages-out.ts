@@ -27,4 +27,5 @@ export const PAGES_OUT: Record<string, string> = {
   kbd: "2026-12-18",
   "number-field": "2026-12-18",
   toolbar: "2026-12-18",
+  guardrails: "2026-12-28",
 };

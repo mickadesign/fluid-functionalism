@@ -34,15 +34,27 @@ export function GroupIcon({ icon }: { icon: GuardrailIcon }) {
   return <CardMedia icon={useGuardrailIcons()[icon]} className={`${ACCENT_TILE} row-span-2 mb-0 self-start`} />;
 }
 
+/** Makes the jump about to follow a click on a #link a smooth scroll. The link
+ *  stays the browser's: it still moves focus, updates the address and opens in
+ *  a new tab. Only for that jump, so a Back or a page change stays instant. */
+function glideToHash() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const { style } = document.documentElement;
+  style.scrollBehavior = "smooth";
+  window.setTimeout(() => {
+    style.scrollBehavior = "";
+  }, 100);
+}
+
 /** The page's first view: a card per group, two a row and one on a
  *  phone (CardGroup takes a count, not breakpoints), each a jump to the
- *  group below. */
+ *  group below, scrolled to like a table of contents click. */
 export function GuardrailsOverview({ rows }: { rows: OverviewRow[] }) {
   const icons = useGuardrailIcons();
   return (
     <CardGroup columns={2} border="outlined" separated className="max-sm:grid-cols-1!">
       {rows.map((row) => (
-        <Card key={row.id} href={`#${row.id}`} label={row.title}>
+        <Card key={row.id} href={`#${row.id}`} label={row.title} onClick={glideToHash}>
           <CardHeader>
             {/* CardMedia's `accent` steps aside on a card that lights on hover.
                 Here the tile keeps it: the tint is an overlay, so it still
