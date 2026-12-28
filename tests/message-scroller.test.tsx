@@ -115,6 +115,22 @@ describe("MessageScroller", () => {
     expect(viewport.scrollTop).toBe(50);
   });
 
+  it("pins the button to the frame instead of the scrolling viewport", () => {
+    render(<Transcript />);
+    const viewport = screen.getByRole("region", { name: "Conversation" });
+    const frame = viewport.parentElement;
+    expect(frame).not.toBeNull();
+    setMetrics(viewport, 300);
+    resize();
+
+    viewport.scrollTop = 50;
+    fireEvent.scroll(viewport);
+
+    const button = screen.getByRole("button", { name: "Scroll to latest" });
+    expect(viewport.contains(button)).toBe(false);
+    expect(frame?.contains(button)).toBe(true);
+  });
+
   it("picks the follow back up when the reader returns to the end", () => {
     render(<Transcript />);
     const viewport = screen.getByRole("region", { name: "Conversation" });

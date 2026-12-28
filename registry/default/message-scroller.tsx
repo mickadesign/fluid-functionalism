@@ -13,6 +13,7 @@ import {
   type HTMLAttributes,
   type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 import {
   animate,
   AnimatePresence,
@@ -53,6 +54,8 @@ interface MessageScrollerContextValue {
   /** A turn-start row mounted (`present`) or left. */
   registerAnchor: (el: HTMLElement, present: boolean) => void;
   contentRef: (el: HTMLDivElement | null) => void;
+  /** The non-scrolling frame, used to pin floating controls. */
+  frame: HTMLDivElement | null;
 }
 
 const MessageScrollerContext = createContext<MessageScrollerContextValue | null>(
@@ -114,6 +117,7 @@ const MessageScroller = forwardRef<HTMLDivElement, MessageScrollerProps>(
     const contentElRef = useRef<HTMLDivElement | null>(null);
     const spacerRef = useRef<HTMLDivElement | null>(null);
     const anchorRef = useRef<HTMLElement | null>(null);
+    const [frame, setFrame] = useState<HTMLDivElement | null>(null);
     // True while the view follows the end. Scrolling away by hand clears it.
     const followRef = useRef(true);
     // The last scrollTop this component wrote, to tell its own scroll events
@@ -298,15 +302,30 @@ const MessageScroller = forwardRef<HTMLDivElement, MessageScrollerProps>(
       syncAtEnd();
     };
 
+    const setFrameRef = useCallback(
+      (node: HTMLDivElement | null) => {
+        setFrame(node);
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      },
+      [ref]
+    );
+
     const value = useMemo(
-      () => ({ atEnd, scrollToEnd: glideToEnd, registerAnchor, contentRef }),
-      [atEnd, glideToEnd, registerAnchor, contentRef]
+      () => ({
+        atEnd,
+        scrollToEnd: glideToEnd,
+        registerAnchor,
+        contentRef,
+        frame,
+      }),
+      [atEnd, glideToEnd, registerAnchor, contentRef, frame]
     );
 
     return (
       <MessageScrollerContext.Provider value={value}>
         <div
-          ref={ref}
+          ref={setFrameRef}
           className={cn("relative flex min-h-0 flex-col", className)}
           {...props}
         >
@@ -418,11 +437,13 @@ function MessageScrollerButton({
   onClick,
   ...props
 }: MessageScrollerButtonProps) {
-  const { atEnd, scrollToEnd } = useScrollerContext("MessageScrollerButton");
+  const { atEnd, scrollToEnd, frame } = useScrollerContext(
+    "MessageScrollerButton"
+  );
   const ArrowDown = useIcons()["arrow-down"];
   const compact = useSize().variant === "compact";
 
-  return (
+  const content = (
     <AnimatePresence initial={false}>
       {!atEnd && (
         <motion.div
@@ -459,6 +480,10 @@ function MessageScrollerButton({
       )}
     </AnimatePresence>
   );
+
+  // Pin the button to the frame instead of the scrolling viewport, so it
+  // stays visible at any scroll position.
+  return frame ? createPortal(content, frame) : content;
 }
 
 export {
