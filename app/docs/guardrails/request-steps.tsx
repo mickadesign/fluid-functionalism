@@ -1,8 +1,8 @@
-// One request from start to finish, as rows between dividers: the diagram's
-// steps, on an example.
+// One request from start to finish, as rows between dividers.
 
 import { requestSteps } from "@/lib/docs/guardrails";
 import { cn } from "@/lib/utils";
+import { AgentLogos } from "./agent-logos";
 
 export function RequestSteps() {
   return (
@@ -15,7 +15,10 @@ export function RequestSteps() {
             step.accent && "-mx-3 bg-[color-mix(in_oklab,var(--fluid-accent,#6B97FF)_8%,transparent)] px-3"
           )}
         >
-          <span className="text-foreground">{step.who}</span>
+          <span className="flex items-center gap-2 self-start text-foreground">
+            {step.who}
+            {step.logos && <AgentLogos />}
+          </span>
           <span className="text-muted-foreground">
             {step.quote && <span className="text-foreground">{step.quote}</span>}
             {step.quote && step.text && " "}

@@ -2,11 +2,10 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { TableOfContents, type TableOfContentsItem } from "@/components/ui/table-of-contents";
 import { DocPage, DocSection, DocSectionTitle } from "@/lib/docs/DocPage";
-import { BEST_PRACTICES, BEST_PRACTICES_INTRO, BEST_PRACTICES_TITLE, GUARDRAILS_WHY, GUIDES_INTRO, OUR_GROUPS, OUR_RULES, REQUEST_TITLE, RULES_INTRO, RULES_TITLE, SKILL_NEXT_INTRO, SKILL_NEXT_TITLE, guardrailNumber, type Guardrail } from "@/lib/docs/guardrails";
+import { BEST_PRACTICES, BEST_PRACTICES_INTRO, BEST_PRACTICES_TITLE, GUARDRAILS_WHY, OUR_GROUPS, OUR_RULES, REQUEST_TITLE, RULES_INTRO, RULES_TITLE, SKILL_NEXT_INTRO, SKILL_NEXT_TITLE, guardrailNumber, type Guardrail } from "@/lib/docs/guardrails";
 import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
 import { hasVisual } from "@/lib/docs/guardrail-visual-ids";
 import { highlightDiff } from "@/lib/docs/highlight";
-import { GuidesDiagram } from "./guides-diagram";
 import { RequestSteps } from "./request-steps";
 import { GroupIcon, GuardrailsOverview, BestPracticeList, RuleList, type OverviewRow, type RuleView } from "./rule-list";
 
@@ -24,7 +23,6 @@ const OVERVIEW: OverviewRow[] = OUR_GROUPS.map((g) => ({
 }));
 
 const WHY_TITLE = "Why guardrails";
-const FIT_TITLE = "How it fits together";
 const ALL_RULES_TITLE = `${OUR_RULES.length} ${RULES_TITLE}`;
 
 const section = (title: string) => ({ id: slug(title), label: title });
@@ -33,7 +31,6 @@ const section = (title: string) => ({ id: slug(title), label: title });
 const CONTENTS: TableOfContentsItem[] = [
   section(WHY_TITLE),
   section(REQUEST_TITLE),
-  section(FIT_TITLE),
   { id: slug(RULES_TITLE), label: ALL_RULES_TITLE },
   ...OUR_GROUPS.map((g) => ({ ...section(g.title), level: 2 as const })),
   section(BEST_PRACTICES_TITLE),
@@ -75,14 +72,6 @@ export default async function GuardrailsDoc() {
         <DocSection>
           <DocSectionTitle id={slug(REQUEST_TITLE)}>{REQUEST_TITLE}</DocSectionTitle>
           <RequestSteps />
-        </DocSection>
-
-        <DocSection>
-          <div className="flex flex-col gap-2">
-            <DocSectionTitle id={slug(FIT_TITLE)}>{FIT_TITLE}</DocSectionTitle>
-            <p className="text-site-body text-muted-foreground">{GUIDES_INTRO}</p>
-          </div>
-          <GuidesDiagram />
         </DocSection>
 
         <div className="mt-12 flex flex-col gap-6 border-t border-border pt-20">

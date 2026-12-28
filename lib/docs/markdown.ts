@@ -34,7 +34,7 @@ import {
   plainDescription,
 } from "@/lib/docs/install-brief";
 import { DEFAULT_SLUG } from "@/lib/starter/settings";
-import { BEST_PRACTICES, BEST_PRACTICES_INTRO, BEST_PRACTICES_TITLE, GUARDRAIL_COUNT, GUARDRAILS_NEXT, GUARDRAILS_OFF, GUARDRAILS_WHY, GUIDES, GUIDES_INTRO, OPEN_SOURCE_GROUPS, OUR_GROUPS, OUR_RULES, OUTTRUE_URL, SKILL_NEXT_INTRO, SKILL_NEXT_TITLE, PROJECT_ONLY_COUNT, REQUEST_TITLE, RULES_INTRO, RULES_TITLE, requestSteps, guardrailNumber, guardrailUrl, type Guardrail } from "@/lib/docs/guardrails";
+import { BEST_PRACTICES, BEST_PRACTICES_INTRO, BEST_PRACTICES_TITLE, GUARDRAIL_COUNT, GUARDRAILS_NEXT, GUARDRAILS_OFF, GUARDRAILS_WHY, OPEN_SOURCE_GROUPS, OUR_GROUPS, OUR_RULES, OUTTRUE_URL, SKILL_NEXT_INTRO, SKILL_NEXT_TITLE, PROJECT_ONLY_COUNT, REQUEST_TITLE, RULES_INTRO, RULES_TITLE, requestSteps, guardrailNumber, guardrailUrl, type Guardrail } from "@/lib/docs/guardrails";
 import { GUARDRAIL_EXAMPLES } from "@/lib/docs/guardrail-examples";
 
 const REPO = "https://github.com/mickadesign/fluid-functionalism";
@@ -233,7 +233,6 @@ function guardrailsMarkdown(entry: DocEntry): string {
     ...requestSteps().map((step, i) => `${i + 1}. **${step.who}.** ${[step.quote, step.slip ? `${step.text} ${step.slip}.` : step.text].filter(Boolean).join(" ")}`),
     "",
   );
-  lines.push("## How it fits together", "", GUIDES_INTRO, "", ...Object.values(GUIDES).map((g) => `- **${"href" in g ? `[${g.title}](${SITE}${g.href})` : g.title}.** ${g.what} ${g.when}.`), "");
   lines.push(`## ${OUR_RULES.length} ${RULES_TITLE}`, "", RULES_INTRO, "");
   for (const group of OUR_GROUPS) {
     lines.push(`### ${group.title}`, "", group.intro, "");

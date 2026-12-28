@@ -56,14 +56,6 @@ export const SKILL_NEXT_TITLE = "Next, the Fluid Functionalism skill";
 export const SKILL_NEXT_INTRO =
   "Guardrails catch a mistake once it’s written. The skill comes in before, and teaches your agent the calls that change from page to page.";
 
-/** Who tells the agent what, and when: the diagram above the categories. */
-export const GUIDES_INTRO = "Your agent reads 2 guides before it writes, and the guardrails check what it wrote.";
-export const GUIDES = {
-  agents: { title: "AGENTS.md", what: "What your project is: its commands, folders and habits.", when: "Read every time" },
-  skill: { title: "Fluid Functionalism skill", href: "/docs/skill", what: "What a page should do: advice to weigh case by case.", when: "Read for interface work" },
-  guardrails: { title: "Guardrails", what: "What’s always true: the rules on this page.", when: "Checked on every change", back: "Fixes what breaks a rule" },
-};
-
 /** Every rule id that @fluid/guardrails installs. */
 const INSTALLS = new Set([
   ...INSTALLED_CHECKS.map((c) => c.id),
@@ -503,20 +495,20 @@ const NUMBERS = new Map(OUR_RULES.map((r, i) => [r.id, i + 1]));
  *  moves the ones under it. */
 export const guardrailNumber = (id: string): number | undefined => NUMBERS.get(id);
 
-/** One request from start to finish, above the diagram. `slip` is the mistake the
- *  guardrails catch. A function, since it quotes a rule by its number. */
+/** One request from start to finish. `slip` is the mistake the guardrails
+ *  catch, and `logos` marks the agent's row. A function, since it quotes a rule by its number. */
 /** Opens the second half of the page: the rules, after how they work. */
 export const RULES_TITLE = "Fluid Functionalism lint rules";
 export const RULES_INTRO = "When a rule doesn’t fit, ask your agent to turn it off, for 1 line or for the whole project.";
 export const REQUEST_TITLE = "Simple prompt example";
-export function requestSteps(): { who: string; quote?: string; text?: string; slip?: string; accent?: boolean }[] {
+export function requestSteps(): { who: string; quote?: string; text?: string; slip?: string; accent?: boolean; logos?: boolean }[] {
   const rule = OUR_RULES.find((r) => r.id === "ff/type-styles")!;
   return [
     { who: "You", quote: "“Add a billing page.”" },
-    { who: GUIDES.agents.title, text: "Pages live in the app folder, and prices come from Stripe." },
-    { who: GUIDES.skill.title, text: "A page should have 1 main button. Here, that’s “Change plan”." },
-    { who: "Your agent", text: "Writes the page, with the price at", slip: "13.5px" },
-    { who: GUIDES.guardrails.title, quote: `#${guardrailNumber(rule.id)} ${rule.name}.`, text: "Your agent switches it to 13px, the body style.", accent: true },
+    { who: "AGENTS.md", text: "Pages live in the app folder, and prices come from Stripe." },
+    { who: "Fluid Functionalism skill", text: "A page should have 1 main button. Here, that’s “Change plan”." },
+    { who: "Your agent", text: "Writes the page, with the price at", slip: "13.5px", logos: true },
+    { who: "Guardrails", quote: `#${guardrailNumber(rule.id)} ${rule.name}.`, text: "Your agent switches it to 13px, the body style.", accent: true },
     { who: "You", text: "Get a page that follows the rules, and judge how it feels." },
   ];
 }

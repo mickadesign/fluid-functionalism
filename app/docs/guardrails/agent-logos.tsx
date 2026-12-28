@@ -8,9 +8,9 @@ const LOGOS = [
 
 export function AgentLogos() {
   return (
-    <span className="flex justify-center gap-3 pb-2 text-foreground">
+    <span className="flex gap-1.5">
       {LOGOS.map(({ name, d }) => (
-        <svg key={name} width={20} height={20} viewBox="0 0 24 24" fill="currentColor" role="img" aria-label={name}>
+        <svg key={name} width={16} height={16} viewBox="0 0 24 24" fill="currentColor" role="img" aria-label={name}>
           <path d={d} />
         </svg>
       ))}
