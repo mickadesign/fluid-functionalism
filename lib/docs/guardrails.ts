@@ -44,11 +44,12 @@ export interface GuardrailPart {
   rules: Guardrail[];
 }
 
-/** What guardrails do for you, then what they can't. A paragraph each; the
- *  page and its Markdown both open with them. */
+/** What guardrails do for you, then how the rules read. A paragraph each; the
+ *  page and its Markdown both open with them. What a linter can't check is the
+ *  skill's, at the end of the page. */
 export const GUARDRAILS_WHY = [
   "With these rules, your agent can fix its own mistakes before you see them. A linter checks each one. It’s like a spell checker for code: it points at the line that breaks a rule and says how to fix it, as you type or before a change ships.",
-  "Each rule starts with “Always” or “Never”, because it’s true on every page. A linter only sees the code, so it catches a font size that’s off the scale, not a layout that looks wrong. That part is advice, and it lives in the skill your agent reads.",
+  "Each rule starts with “Always” or “Never”, because it’s true on every page.",
 ];
 
 /** The page ends on the skill, for the advice a linter can't check. */
