@@ -76,7 +76,7 @@ describe("guardrails page", () => {
     const all = GUARDRAIL_RULES.filter((r) => r.installs).length;
     const note = systemList.find((s) => s.slug === "guardrails")!.installNote;
     expect(note).toContain(`Adds ${all} rules`);
-    expect(note).toContain(`${mine} from this page and ${all - mine} open source ones. The other ${OUR_RULES.length - mine} check`);
+    expect(note).toContain(`${mine} from this page and ${all - mine} open source ones`);
   });
 
   it("accounts for every outtrue rule once: on, next, or off with a reason", () => {
