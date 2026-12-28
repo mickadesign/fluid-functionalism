@@ -343,7 +343,7 @@ body[data-scroll-locked][data-scroll-locked] {
 
 html, body {
   margin: 0;
-  min-height: 100vh;
+  min-height: 100dvh;
   /* No overscroll-behavior on the root: in Safari (WebKit) any value but
      auto there (none, contain) stops a mouse wheel from scrolling the page
      at all. The bounce at the ends is the price. */
@@ -1242,6 +1242,10 @@ html.transitioning *::after {
     opacity: 0;
   }
 }
+/* A page's controls swapping in with the page: no fade. */
+.inview-fade-block[data-instant] {
+  transition: none;
+}
 @media (prefers-reduced-motion: reduce) {
   .inview-fade-block {
     transition: none;
@@ -1267,10 +1271,15 @@ html.transitioning *::after {
   initial-value: 1;
 }
 
+/* The start fade is done after 1 fade size, 0.01% of a range 10,000 times as
+   long. Chrome only clears a scroll animation that is still running when the
+   scroller stops overflowing: one that finished holds its last value, and the
+   first item stays faded with nothing left to scroll. This one never finishes. */
 @keyframes sf-reveal-start {
   from {
     --sf-start: 1;
   }
+  0.01%,
   to {
     --sf-start: 0;
   }
@@ -1300,6 +1309,7 @@ html.transitioning *::after {
   from {
     opacity: 0;
   }
+  0.01%,
   to {
     opacity: 1;
   }
@@ -1341,7 +1351,7 @@ html.transitioning *::after {
     top: 0;
     animation: sf-divider-start both linear;
     animation-timeline: --sf-scroller;
-    animation-range: 0 var(--scroll-divider-size);
+    animation-range: 0 calc(var(--scroll-divider-size) * 10000);
   }
   /* A region flush with the panel's own top edge has nothing above for
      content to pass under, so the start line would read as a stray border. */
@@ -1379,10 +1389,12 @@ html.transitioning *::after {
       #000 calc(100% - var(--scroll-fade-size)),
       rgba(0, 0, 0, var(--sf-end)) 100%
     );
+    /* A focused item stops clear of the fade, so its ring is never dimmed. */
+    scroll-padding-block: var(--scroll-fade-size);
     animation: sf-reveal-start both linear, sf-reveal-end both linear;
     animation-timeline: scroll(self), scroll(self);
     animation-range-start: 0, calc(100% - var(--scroll-fade-size));
-    animation-range-end: var(--scroll-fade-size), 100%;
+    animation-range-end: calc(var(--scroll-fade-size) * 10000), 100%;
   }
   .scroll-fade-x {
     mask-image: linear-gradient(
@@ -1399,10 +1411,11 @@ html.transitioning *::after {
       #000 calc(100% - var(--scroll-fade-size)),
       rgba(0, 0, 0, var(--sf-end)) 100%
     );
+    scroll-padding-inline: var(--scroll-fade-size);
     animation: sf-reveal-start both linear, sf-reveal-end both linear;
     animation-timeline: scroll(self inline), scroll(self inline);
     animation-range-start: 0, calc(100% - var(--scroll-fade-size));
-    animation-range-end: var(--scroll-fade-size), 100%;
+    animation-range-end: calc(var(--scroll-fade-size) * 10000), 100%;
   }
 }
 
@@ -1668,36 +1681,40 @@ html.transitioning *::after {
   background-color: transparent !important;
 }
 
-/* Changelog migration diffs (app/changelog): shiki's TSX colors per line,
+/* Diffs (changelog migrations, the /docs/guardrails examples): shiki's TSX colors per line,
    tinted green or red by the line's +/- marker, which moves into a gutter.
    The selectors outrank `.shiki span`'s transparent background above. */
-.changelog-diff pre {
+:is(.changelog-diff, .rule-diff) pre {
   margin: 0;
   padding: 8px 0;
 }
-.changelog-diff pre code {
+/* No box around it on /docs/guardrails, so nothing to pad. */
+.rule-diff pre {
+  padding: 0;
+}
+:is(.changelog-diff, .rule-diff) pre code {
   display: grid;
 }
-.changelog-diff .shiki .line {
+:is(.changelog-diff, .rule-diff) .shiki .line {
   position: relative;
   padding: 0 12px 0 28px;
   min-height: 1lh;
 }
-.changelog-diff .shiki .line.diff::before {
+:is(.changelog-diff, .rule-diff) .shiki .line.diff::before {
   position: absolute;
   left: 12px;
 }
-.changelog-diff .shiki .line.diff.add {
+:is(.changelog-diff, .rule-diff) .shiki .line.diff.add {
   background-color: color-mix(in oklab, var(--success) 14%, transparent) !important;
 }
-.changelog-diff .shiki .line.diff.add::before {
+:is(.changelog-diff, .rule-diff) .shiki .line.diff.add::before {
   content: "+";
   color: var(--success);
 }
-.changelog-diff .shiki .line.diff.remove {
+:is(.changelog-diff, .rule-diff) .shiki .line.diff.remove {
   background-color: color-mix(in oklab, var(--destructive) 14%, transparent) !important;
 }
-.changelog-diff .shiki .line.diff.remove::before {
+:is(.changelog-diff, .rule-diff) .shiki .line.diff.remove::before {
   content: "-";
   color: var(--destructive);
 }

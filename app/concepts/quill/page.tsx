@@ -1,5 +1,6 @@
 "use client";
 
+import { useShape } from "@/registry/default/lib/shape-context";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useIcon } from "@/lib/icon-context";
 import { fontWeights } from "@/registry/default/lib/font-weight";
@@ -92,7 +93,7 @@ function AddBlockMenu() {
         Add block
       </Button>
       {open && (
-        <div className="absolute left-0 top-full z-50 mt-1.5">
+        <div className="absolute left-0 top-full z-(--z-popover) mt-1.5">
           <Dropdown>
             <DropdownLabel>Basic blocks</DropdownLabel>
             {BLOCK_TYPES.map((b, i) => (
@@ -114,6 +115,7 @@ function AddBlockMenu() {
 // ── AI composer block ───────────────────────────────────────────────────────
 
 function AIBlock() {
+  const shape = useShape();
   const [draft, setDraft] = useState("");
   const [drafting, setDrafting] = useState(false);
   const [blocks, setBlocks] = useState<string[]>([]);
@@ -138,7 +140,7 @@ function AIBlock() {
       {blocks.map((b, i) => (
         <div
           key={i}
-          className={cn("flex gap-2.5 rounded-xl p-3.5", surfaceClasses(2, 2))}
+          className={cn("flex gap-2.5 p-3.5", shape.container, surfaceClasses(2, 2))}
         >
           <Sparkle size={16} className="mt-0.5 shrink-0 text-muted-foreground" />
           <p className="text-site-subtitle text-foreground">{b}</p>
@@ -177,6 +179,7 @@ function AIBlock() {
 // ── Document body ───────────────────────────────────────────────────────────
 
 function DocumentBody() {
+  const shape = useShape();
   return (
     <div className="flex flex-col gap-5">
       <p className="text-[15px] leading-6 text-muted-foreground">
@@ -186,7 +189,7 @@ function DocumentBody() {
       </p>
 
       {/* Callout */}
-      <div className={cn("flex gap-3 rounded-xl p-4", surfaceClasses(2, 2))}>
+      <div className={cn("flex gap-3 p-4", shape.container, surfaceClasses(2, 2))}>
         <span className="text-[18px] leading-none">💡</span>
         <p className="text-site-subtitle text-foreground">
           Decisions are final once they land in the Initiatives table. Use
@@ -270,7 +273,7 @@ export default function QuillPage() {
 
   return (
     <ConceptFrame>
-      <div className="h-screen w-full overflow-y-auto">
+      <div className="h-dvh w-full overflow-y-auto">
         <div className="mx-auto max-w-[760px] px-8 py-12">
           <div className="mb-2 text-[40px]">🗓️</div>
           <h1

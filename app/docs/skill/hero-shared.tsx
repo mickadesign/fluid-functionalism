@@ -436,6 +436,7 @@ export function Compare({
   bare,
   active,
   cursor,
+  captions = { generic: "Generic AI output", skill: "With the skill" },
 }: {
   rootRef: RefObject<HTMLDivElement | null>;
   bind: ReturnType<typeof usePlayback>["bind"];
@@ -448,6 +449,7 @@ export function Compare({
   active?: Side | null;
   /** The scripted cursor, drawn over both sides while the script plays. */
   cursor?: Cursor | null;
+  captions?: Record<Side, string>;
 }) {
   const shape = useShape();
   const frame = cn(
@@ -474,7 +476,7 @@ export function Compare({
           {generic}
         </div>
         <span className={labelClass("generic")}>
-          <span aria-hidden="true">❌</span> Generic AI output
+          <span aria-hidden="true">❌</span> {captions.generic}
         </span>
       </div>
       <div className="flex flex-col items-center gap-3">
@@ -482,7 +484,7 @@ export function Compare({
           {skill}
         </div>
         <span className={labelClass("skill")}>
-          <span aria-hidden="true">✅</span> With the skill
+          <span aria-hidden="true">✅</span> {captions.skill}
         </span>
       </div>
       {cursor && <FakeCursor x={cursor.x} y={cursor.y} scale={cursor.scale} opacity={cursor.opacity} />}

@@ -98,7 +98,7 @@ function SuccessToast({ message }: { message: string }) {
           shapeClasses.bg
         )}
       >
-        <CheckIcon size={12} strokeWidth={2.5} />
+        <CheckIcon size={12} strokeWidth={2} />
       </span>
       <span className="[text-box:trim-both_cap_alphabetic]">{message}</span>
     </div>

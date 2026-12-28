@@ -209,6 +209,21 @@ export function filtersHiddenCookie(hidden: boolean): string {
   return `${FILTERS_COOKIE}=${hidden ? "hidden" : "shown"}; path=/; max-age=${MAX_AGE}; samesite=lax`;
 }
 
+// ---------------------------------------------------------------------------
+// The star callout over the credit (app/components/star-callout.tsx): asked
+// once. Dismissing it or following it to GitHub puts it away for good.
+// ---------------------------------------------------------------------------
+
+export const STAR_CALLOUT_COOKIE = "ff_star_callout";
+
+export function readStarCalloutDone(get: (name: string) => string | undefined): boolean {
+  return get(STAR_CALLOUT_COOKIE) === "done";
+}
+
+export function starCalloutDoneCookie(): string {
+  return `${STAR_CALLOUT_COOKIE}=done; path=/; max-age=${MAX_AGE}; samesite=lax`;
+}
+
 /** Whether the request comes from a Mac (or iPhone/iPad), from the
  *  `Sec-CH-UA-Platform` hint where the browser sends one, the User-Agent
  *  otherwise. Seeds CommandMenuPlatform so shortcut caps paint as ⌘ or Ctrl

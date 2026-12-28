@@ -30,7 +30,7 @@ function useParkedHover() {
 export default function OgPage() {
   useParkedHover();
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted p-8">
+    <div className="flex min-h-dvh items-center justify-center bg-muted p-8">
       <OgStage state={OG_STILL} />
     </div>
   );

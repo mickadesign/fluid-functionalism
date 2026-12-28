@@ -14,6 +14,7 @@ import {
   type AnimationPlaybackControls,
   type MotionValue,
 } from "motion/react";
+import { useHydratedReducedMotion } from "@/lib/docs/use-reduced-motion";
 import { cn } from "@/lib/utils";
 import { FluidHoverHighlight } from "@/components/ui/fluid-hover-highlight";
 import type { ItemRect } from "@/registry/default/hooks/use-fluid-hover";
@@ -29,6 +30,7 @@ import { HEADING_FONTS } from "@/lib/docs/site-settings";
 import { nearestGoogleFontWeight } from "@/lib/docs/google-fonts";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsItem } from "@/components/flavored/tabs";
+import { spring } from "@/registry/default/lib/springs";
 
 /** One side of a before/after: a framed specimen with its verdict under it,
  *  as on the fluid hover page. */
@@ -278,7 +280,7 @@ function WeightItem({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.08 }}
+            transition={spring.fast}
           />
         )}
       </AnimatePresence>
@@ -553,7 +555,7 @@ export function NumbersDemo() {
   // shows the last count.
   const rootRef = useRef<HTMLDivElement>(null);
   const inView = useInView(rootRef, { amount: 0.5 });
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useHydratedReducedMotion();
   const [held, setHeld] = useState(false);
   const [tick, setTick] = useState(0);
   const playing = inView && !reduceMotion && !held;

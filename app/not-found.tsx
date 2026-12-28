@@ -68,7 +68,7 @@ export default function NotFound() {
         <p className="mt-2 text-site-body text-muted-foreground">
           We couldn’t find this page.
         </p>
-        <Button asChild variant="tertiary" trailingIcon={ArrowUpRight} className="mt-7">
+        <Button asChild variant="tertiary" trailingIcon={ArrowUpRight} className="mt-6">
           <Link href="/">Back to showcase</Link>
         </Button>
       </motion.div>

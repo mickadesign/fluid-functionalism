@@ -62,7 +62,7 @@ export function ContextMenuPreview() {
   return (
     <div className="w-full max-w-sm">
       <ContextMenu>
-        <ContextMenuTrigger className="grid h-40 select-none place-items-center rounded-lg border border-dashed border-border text-site-body text-muted-foreground">
+        <ContextMenuTrigger className="grid h-40 select-none place-items-center rounded-[var(--shape-input-radius,8px)] border border-dashed border-border text-site-body text-muted-foreground">
           Right-click here
         </ContextMenuTrigger>
         <ContextMenuContent className="w-56">

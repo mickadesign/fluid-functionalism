@@ -18,6 +18,9 @@ import { COMBOBOX_DEFAULT_CODE } from "@/lib/preset/combobox-options";
 import { INPUT_MESSAGE_DEFAULT_CODE } from "@/lib/preset/input-message-options";
 import { SIDEBAR_DEFAULT_CODE } from "@/lib/preset/components";
 
+// The playgrounds render here without Next.js around them; none navigates.
+vi.mock("next/navigation", async (original) => ({ ...(await original<object>()), useRouter: () => ({ push: () => {} }) }));
+
 beforeAll(() => {
   stubBrowser();
   // One day for both sides, at noon UTC: "today" is the same date in the
@@ -34,7 +37,7 @@ afterEach(cleanup);
 function placeholderIdentity(signature: string): string {
   return signature
     .split("\n")
-    .filter((line) => !/<img class="-outline-offset-1|<span class="bg-muted-foreground flex items-center justify-center rounded-full size-5|^\s*"J"$/.test(line))
+    .filter((line) => !/<img class="-outline-offset-1|<span class="bg-foreground flex items-center justify-center rounded-full size-5|^\s*"J"$/.test(line))
     .join("\n")
     .replaceAll("Micka Touillaud", "PERSON")
     .replaceAll("Jane Doe", "PERSON")

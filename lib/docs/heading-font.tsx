@@ -198,6 +198,10 @@ export function HeadingFontShortcut() {
 /** "Auto" in the weight select: the role weights. */
 const AUTO_WEIGHT = "auto";
 
+/** A weight as the select names it. */
+export const headingWeightLabel = (weight: number | null) =>
+  weight === null ? "Auto" : `${WEIGHT_NAMES[weight] ?? "Weight"} ${weight}`;
+
 /**
  * Docs-site-only: the custom family's heading weight, Auto (the role
  * weights) or any weight the family has. Renders nothing unless a custom
@@ -215,11 +219,11 @@ export function HeadingWeightSelect({ triggerClassName }: { triggerClassName?: s
       <SelectTrigger variant="borderless" className={triggerClassName} aria-label="Heading weight" />
       <SelectContent>
         <SelectItem value={AUTO_WEIGHT} index={0}>
-          Auto
+          {headingWeightLabel(null)}
         </SelectItem>
         {weights.map((w, i) => (
           <SelectItem key={w} value={String(w)} index={i + 1}>
-            {`${WEIGHT_NAMES[w] ?? "Weight"} ${w}`}
+            {headingWeightLabel(w)}
           </SelectItem>
         ))}
       </SelectContent>

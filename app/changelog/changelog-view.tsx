@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
+import { useHydratedReducedMotion } from "@/lib/docs/use-reduced-motion";
 import { fontWeights } from "@/registry/default/lib/font-weight";
 import { useShape } from "@/registry/default/lib/shape-context";
 import { spring } from "@/registry/default/lib/springs";
@@ -54,7 +55,7 @@ const PagePlaybackContext = createContext<{ paused: boolean; setPaused: (paused:
 });
 
 export function ChangelogView({ releases }: { releases: ReleaseView[] }) {
-  const reduceMotion = useReducedMotion() ?? false;
+  const reduceMotion = useHydratedReducedMotion();
   const [userPaused, setUserPaused] = useState<boolean | null>(null);
   const paused = userPaused ?? reduceMotion;
   // Memoized: a new month in view re-renders this view, and a fresh object
@@ -139,6 +140,7 @@ export function ChangelogView({ releases }: { releases: ReleaseView[] }) {
                 <div aria-hidden className="pt-16">
                   {/* -ml-[22px]: back across the 24px gutter to the timeline's
                       line at 2px, so the hairline branches off it. */}
+                  {/* eslint-disable-next-line no-restricted-syntax -- the hairline has to reach the timeline, outside this column */}
                   <div className="-ml-[22px] border-t border-border" />
                 </div>
               )}
@@ -274,7 +276,7 @@ function MonthHeading({ release }: { release: ReleaseView }) {
           void copy();
         }}
         aria-label={`Copy link to ${monthLabel(release.month)}`}
-        className="relative grid size-5 place-items-center rounded-md text-muted-foreground opacity-0 outline-none transition-opacity duration-80 hover:text-foreground focus-visible:opacity-100 focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)] group-hover/month:opacity-100 max-sm:opacity-100"
+        className="relative grid size-5 place-items-center after:absolute after:-inset-0.5 after:content-[''] rounded-[min(6px,var(--shape-input-radius,6px))] text-muted-foreground opacity-0 outline-none transition-opacity duration-80 hover:text-foreground focus-visible:opacity-100 focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)] group-hover/month:opacity-100 max-sm:opacity-100"
       >
         <AnimatePresence initial={false} mode="popLayout">
           <motion.span
@@ -383,7 +385,7 @@ function Entry({ entry, month, first }: { entry: EntryView; month: string; first
           {entry.href ? (
             <Link
               href={entry.href}
-              className="group/name inline-flex items-center gap-1.5 rounded-md outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
+              className="group/name inline-flex items-center gap-1.5 rounded-[min(6px,var(--shape-input-radius,6px))] outline-none focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
             >
               {entry.name}
               <ArrowRight className="size-3.5 text-muted-foreground transition-[color,translate] duration-80 group-hover/name:translate-x-0.5 group-hover/name:text-foreground" />
@@ -404,7 +406,7 @@ function Entry({ entry, month, first }: { entry: EntryView; month: string; first
       {entry.diffHtml && (
         <div className="mt-3 flex flex-col items-start gap-3">
           <div
-            className="changelog-diff w-full overflow-x-auto rounded-lg border border-border text-site-caption [&_pre:focus-visible]:outline-offset-[-1px]"
+            className="changelog-diff w-full overflow-x-auto rounded-[var(--shape-input-radius,8px)] border border-border text-site-caption [&_pre:focus-visible]:outline-offset-[-1px]"
             dangerouslySetInnerHTML={{ __html: entry.diffHtml }}
           />
           <CopyPromptButton
@@ -457,7 +459,7 @@ function RefChip({ gitRef }: { gitRef: ChangeRef }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={pr ? `Pull request ${gitRef.number} on GitHub` : `Commit ${gitRef.sha} on GitHub`}
-      className="flex h-5 items-center rounded-md px-1.5 font-mono text-site-caption tabular-nums text-muted-foreground outline-none transition-colors duration-80 hover:bg-active hover:text-foreground focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
+      className="flex h-5 items-center rounded-[min(6px,var(--shape-input-radius,6px))] px-1.5 font-mono text-site-caption tabular-nums text-muted-foreground outline-none transition-colors duration-80 hover:bg-active hover:text-foreground focus-visible:ring-1 focus-visible:ring-[color:var(--focus-ring,#6B97FF)]"
     >
       <span className="[text-box:trim-both_cap_alphabetic]">
         {pr ? `#${gitRef.number}` : gitRef.sha.slice(0, 7)}

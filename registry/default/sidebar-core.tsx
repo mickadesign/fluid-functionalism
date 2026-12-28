@@ -822,7 +822,7 @@ const SidebarShell = forwardRef<HTMLDivElement, SidebarShellProps>(
               aria-label="Peek sidebar"
               aria-expanded={isPeeking}
               className={cn(
-                "group/peek-strip absolute inset-y-0 z-40 w-3 cursor-pointer outline-none",
+                "group/peek-strip absolute inset-y-0 z-[var(--z-overlay,40)] w-3 cursor-pointer outline-none",
                 side === "left" ? "left-0" : "right-0"
               )}
               onPointerEnter={
@@ -850,7 +850,7 @@ const SidebarShell = forwardRef<HTMLDivElement, SidebarShellProps>(
                 <motion.div
                   data-sidebar="peek"
                   className={cn(
-                    "absolute inset-y-2 z-50 flex flex-col overflow-hidden",
+                    "absolute inset-y-2 z-[var(--z-modal,50)] flex flex-col overflow-hidden",
                     // The card's edge inset matches where the PINNED rail's
                     // content sits, so pinning from a peek never shifts the
                     // rows sideways: floating pins into a card inset by the

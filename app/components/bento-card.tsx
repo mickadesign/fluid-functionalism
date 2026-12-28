@@ -86,7 +86,7 @@ export function BentoCard({ slug, name, isNew, animateLayout = false, action, cl
         // overflow-clip, not -hidden: hidden makes the card a scroll
         // container, which would capture the view() timeline of the
         // reveal-scroll content inside it on the Showcase.
-        "relative flex flex-col border overflow-clip outline-none transition-[shadow,border-color] duration-80 bento-card-border",
+        "relative flex flex-col border overflow-clip outline-none transition-[box-shadow,border-color] duration-80 bento-card-border",
         sharp ? "rounded-[1px]" : "rounded-xl",
         extraClassName,
       )}

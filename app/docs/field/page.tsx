@@ -309,7 +309,7 @@ export default function FieldDoc() {
           <div className="w-full max-w-sm">
             <Field>
               <FieldLabel htmlFor="field-feedback">Feedback</FieldLabel>
-              <Textarea id="field-feedback" placeholder="What worked, what didn't?" />
+              <Textarea id="field-feedback" placeholder="What worked, what didn’t?" />
               <FieldDescription>It grows with your text.</FieldDescription>
             </Field>
           </div>

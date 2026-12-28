@@ -143,81 +143,83 @@ const InputCopy = forwardRef<HTMLDivElement, InputCopyProps>(
       setTooltipState((prev) => prev === "copied" ? "suppressed" : prev);
     }, []);
 
-    // A wait-mode swap on spring.fast: the copy icon shrinks out to 0.8
-    // before the result grows in from 0.6, then the check or × strokes draw
+    // A crossfade on spring.fast: the copy icon shrinks out to 0.8 while the
+    // result grows in from 0.6 in the same grid cell, then its strokes draw
     // themselves (pathLength 0 → 1 in 0.08s). Strokes go 1.5 → 2 on hover
     // over 80ms, with the rest of the row.
     const iconSwitch = (
-      <AnimatePresence mode="wait" initial={false}>
-        {status === "error" ? (
-          <motion.span
-            key={`error-${copyCount}`}
-            initial={{ opacity: 0, scale: 0.6 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-            transition={spring.fast}
-            className="flex items-center justify-center text-destructive [&_svg]:stroke-[1.5] [&_svg]:transition-[stroke-width] [&_svg]:duration-80 group-hover:[&_svg]:stroke-[2]"
-          >
-            <svg
-              width={14}
-              height={14}
-              viewBox="2 4 20 16"
-              fill="none"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+      <span className="grid place-items-center *:col-start-1 *:row-start-1">
+        <AnimatePresence initial={false}>
+          {status === "error" ? (
+            <motion.span
+              key={`error-${copyCount}`}
+              initial={{ opacity: 0, scale: 0.6 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.8, transition: spring.fast.exit }}
+              transition={spring.fast}
+              className="flex items-center justify-center text-destructive [&_svg]:stroke-[1.5] [&_svg]:transition-[stroke-width] [&_svg]:duration-80 group-hover:[&_svg]:stroke-[2]"
             >
-              <motion.path
-                d="M9 9L15 15M15 9L9 15"
-                initial={{ pathLength: 0 }}
-                animate={{
-                  pathLength: 1,
-                  transition: { duration: 0.08, ease: "easeOut" },
-                }}
-              />
-            </svg>
-          </motion.span>
-        ) : status === "copied" ? (
-          <motion.span
-            key={`check-${copyCount}`}
-            initial={{ opacity: 0, scale: 0.6 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-            transition={spring.fast}
-            className="flex items-center justify-center [&_svg]:stroke-[1.5] [&_svg]:transition-[stroke-width] [&_svg]:duration-80 group-hover:[&_svg]:stroke-[2]"
-          >
-            <svg
-              width={14}
-              height={14}
-              viewBox="2 4 20 16"
-              fill="none"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+              <svg
+                width={14}
+                height={14}
+                viewBox="2 4 20 16"
+                fill="none"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <motion.path
+                  d="M9 9L15 15M15 9L9 15"
+                  initial={{ pathLength: 0 }}
+                  animate={{
+                    pathLength: 1,
+                    transition: { duration: 0.08, ease: "easeOut" },
+                  }}
+                />
+              </svg>
+            </motion.span>
+          ) : status === "copied" ? (
+            <motion.span
+              key={`check-${copyCount}`}
+              initial={{ opacity: 0, scale: 0.6 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.8, transition: spring.fast.exit }}
+              transition={spring.fast}
+              className="flex items-center justify-center [&_svg]:stroke-[1.5] [&_svg]:transition-[stroke-width] [&_svg]:duration-80 group-hover:[&_svg]:stroke-[2]"
             >
-              <motion.path
-                d="M6 12L10 16L18 8"
-                initial={{ pathLength: 0 }}
-                animate={{
-                  pathLength: 1,
-                  transition: { duration: 0.08, ease: "easeOut" },
-                }}
-              />
-            </svg>
-          </motion.span>
-        ) : (
-          <motion.span
-            key="copy"
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.8 }}
-            transition={spring.fast}
-            className="flex items-center justify-center"
-          >
-            <CopyIcon size={14} strokeWidth={1.5} className="transition-[stroke-width] duration-80 group-hover:stroke-[2]" />
-          </motion.span>
-        )}
-      </AnimatePresence>
+              <svg
+                width={14}
+                height={14}
+                viewBox="2 4 20 16"
+                fill="none"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <motion.path
+                  d="M6 12L10 16L18 8"
+                  initial={{ pathLength: 0 }}
+                  animate={{
+                    pathLength: 1,
+                    transition: { duration: 0.08, ease: "easeOut" },
+                  }}
+                />
+              </svg>
+            </motion.span>
+          ) : (
+            <motion.span
+              key="copy"
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.8, transition: spring.fast.exit }}
+              transition={spring.fast}
+              className="flex items-center justify-center"
+            >
+              <CopyIcon size={14} strokeWidth={1.5} className="transition-[stroke-width] duration-80 group-hover:stroke-[2]" />
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </span>
     );
 
     const actionElement = variant === "button" ? (
@@ -230,99 +232,101 @@ const InputCopy = forwardRef<HTMLDivElement, InputCopyProps>(
         )}
         style={{ fontVariationSettings: fontWeights.normal }}
       >
-        <AnimatePresence mode="wait" initial={false}>
-          {status === "error" ? (
-            <motion.span
-              key={`error-label-${copyCount}`}
-              className="flex items-center gap-1.5 text-destructive"
-              initial={{ opacity: 0, scale: 0.6 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
-              transition={spring.fast}
-            >
-              <span className="flex items-center justify-center">
-                <svg
-                  width={14}
-                  height={14}
-                  viewBox="2 4 20 16"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <motion.path
-                    d="M9 9L15 15M15 9L9 15"
-                    initial={{ pathLength: 0 }}
-                    animate={{
-                      pathLength: 1,
-                      transition: { duration: 0.08, ease: "easeOut" },
-                    }}
-                  />
-                </svg>
-              </span>
-              {/* The invisible "Copied" shares the grid cell with every label
-                  (Copy, Copied, Failed), so the swap never changes the row's
-                  width. */}
-              <span className="select-none inline-grid text-left">
-                <span className="col-start-1 row-start-1 invisible" aria-hidden="true">Copied</span>
-                <span className="col-start-1 row-start-1">Failed</span>
-              </span>
-            </motion.span>
-          ) : status === "copied" ? (
-            <motion.span
-              key={`check-label-${copyCount}`}
-              className="flex items-center gap-1.5"
-              initial={{ opacity: 0, scale: 0.6 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
-              transition={spring.fast}
-            >
-              <span className="flex items-center justify-center">
-                <svg
-                  width={14}
-                  height={14}
-                  viewBox="2 4 20 16"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <motion.path
-                    d="M6 12L10 16L18 8"
-                    initial={{ pathLength: 0 }}
-                    animate={{
-                      pathLength: 1,
-                      transition: { duration: 0.08, ease: "easeOut" },
-                    }}
-                  />
-                </svg>
-              </span>
-              <span className="select-none inline-grid text-left">
-                <span className="col-start-1 row-start-1 invisible" aria-hidden="true">Copied</span>
-                <span className="col-start-1 row-start-1">Copied</span>
-              </span>
-            </motion.span>
-          ) : (
-            <motion.span
-              key="copy-label"
-              className="flex items-center gap-1.5"
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
-              transition={spring.fast}
-            >
-              <span className="flex items-center justify-center">
-                <CopyIcon size={14} strokeWidth={1.5} className="transition-[stroke-width] duration-80 group-hover:stroke-[2]" />
-              </span>
-              <span className="select-none inline-grid text-left">
-                <span className="col-start-1 row-start-1 invisible" aria-hidden="true">Copied</span>
-                <span className="col-start-1 row-start-1">Copy</span>
-              </span>
-            </motion.span>
-          )}
-        </AnimatePresence>
+        <span className="grid place-items-center *:col-start-1 *:row-start-1">
+          <AnimatePresence initial={false}>
+            {status === "error" ? (
+              <motion.span
+                key={`error-label-${copyCount}`}
+                className="flex items-center gap-1.5 text-destructive"
+                initial={{ opacity: 0, scale: 0.6 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8, transition: spring.fast.exit }}
+                transition={spring.fast}
+              >
+                <span className="flex items-center justify-center">
+                  <svg
+                    width={14}
+                    height={14}
+                    viewBox="2 4 20 16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <motion.path
+                      d="M9 9L15 15M15 9L9 15"
+                      initial={{ pathLength: 0 }}
+                      animate={{
+                        pathLength: 1,
+                        transition: { duration: 0.08, ease: "easeOut" },
+                      }}
+                    />
+                  </svg>
+                </span>
+                {/* The invisible "Copied" shares the grid cell with every label
+                    (Copy, Copied, Failed), so the swap never changes the row's
+                    width. */}
+                <span className="select-none inline-grid text-left">
+                  <span className="col-start-1 row-start-1 invisible" aria-hidden="true">Copied</span>
+                  <span className="col-start-1 row-start-1">Failed</span>
+                </span>
+              </motion.span>
+            ) : status === "copied" ? (
+              <motion.span
+                key={`check-label-${copyCount}`}
+                className="flex items-center gap-1.5"
+                initial={{ opacity: 0, scale: 0.6 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8, transition: spring.fast.exit }}
+                transition={spring.fast}
+              >
+                <span className="flex items-center justify-center">
+                  <svg
+                    width={14}
+                    height={14}
+                    viewBox="2 4 20 16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <motion.path
+                      d="M6 12L10 16L18 8"
+                      initial={{ pathLength: 0 }}
+                      animate={{
+                        pathLength: 1,
+                        transition: { duration: 0.08, ease: "easeOut" },
+                      }}
+                    />
+                  </svg>
+                </span>
+                <span className="select-none inline-grid text-left">
+                  <span className="col-start-1 row-start-1 invisible" aria-hidden="true">Copied</span>
+                  <span className="col-start-1 row-start-1">Copied</span>
+                </span>
+              </motion.span>
+            ) : (
+              <motion.span
+                key="copy-label"
+                className="flex items-center gap-1.5"
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8, transition: spring.fast.exit }}
+                transition={spring.fast}
+              >
+                <span className="flex items-center justify-center">
+                  <CopyIcon size={14} strokeWidth={1.5} className="transition-[stroke-width] duration-80 group-hover:stroke-[2]" />
+                </span>
+                <span className="select-none inline-grid text-left">
+                  <span className="col-start-1 row-start-1 invisible" aria-hidden="true">Copied</span>
+                  <span className="col-start-1 row-start-1">Copy</span>
+                </span>
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </span>
       </span>
     ) : (
       <span

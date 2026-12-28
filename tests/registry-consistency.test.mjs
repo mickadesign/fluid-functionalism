@@ -27,6 +27,10 @@ const itemNames = new Set(registry.items.map((item) => item.name));
 // `skeleton` is shadcn's own Skeleton, which the reveal item builds on.
 const SHADCN_DEFAULT_DEPS = new Set(["utils", "skeleton"]);
 
+// The guardrails name classes and variables in their messages and patterns;
+// nothing in the file draws with them.
+const LINT_TEXT = new Set(["registry/default/guardrails/checks.mjs"]);
+
 describe("dual-flavour slugs", () => {
   it.each(DUAL_FLAVOR_SLUGS)("%s has a Radix and a Base UI source file", (slug) => {
     expect(existsSync(join(ROOT, "registry/radix", `${slug}.tsx`))).toBe(true);
@@ -123,10 +127,13 @@ describe("docs pages", () => {
     // The skill page sits in the sidebar's System group but is not a
     // registry item, so it stays out of systemList (which feeds the README
     // install table and the install prompts).
-    expect(pages).toContain("skill");
-    expect(listed.has("skill")).toBe(false);
-    expect(systemNavList.some((e) => e.slug === "skill")).toBe(true);
-    for (const page of pages.filter((slug) => slug !== "skill")) {
+    const NAV_ONLY = ["skill"];
+    for (const slug of NAV_ONLY) {
+      expect(pages).toContain(slug);
+      expect(listed.has(slug)).toBe(false);
+      expect(systemNavList.some((e) => e.slug === slug)).toBe(true);
+    }
+    for (const page of pages.filter((slug) => !NAV_ONLY.includes(slug))) {
       expect(listed.has(page), `app/docs/${page} is not in componentEntries/systemList`).toBe(true);
     }
   });
@@ -297,6 +304,7 @@ describe("shipped CSS variables reach installers", () => {
 
     const payload = payloads.get(rel);
     for (const file of payload.files ?? []) {
+      if (LINT_TEXT.has(file.path)) continue;
       for (const m of (file.content ?? "").matchAll(/var\(\s*(--[\w-]+)/g)) {
         const name = m[1];
         const ok =
@@ -489,7 +497,7 @@ describe("shipped theme utilities reach installers", () => {
 
     const missing = [];
     for (const file of payloads.get(rel).files ?? []) {
-      if (NOT_PAINTED.has(file.path)) continue;
+      if (NOT_PAINTED.has(file.path) || LINT_TEXT.has(file.path)) continue;
       for (const { key, pattern } of checked) {
         if (defined.has(key)) continue;
         const used = (file.content ?? "").match(pattern)?.[0];

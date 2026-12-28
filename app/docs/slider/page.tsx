@@ -144,7 +144,7 @@ export default function SliderDoc() {
     <DocPage
       title="Slider"
       slug="slider"
-      description="One slider, two ladder steps: the default step's pip/scrubber design, and the compact step's dense design with track fill, range mode, and value display."
+      description="One slider, two ladder steps: the default step’s pip/scrubber design, and the compact step’s dense design with track fill, range mode, and value display."
     >
       {/* ------------------------------------------------------------------ */}
       {/* Compact                                                              */}

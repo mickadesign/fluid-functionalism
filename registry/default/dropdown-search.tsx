@@ -109,6 +109,15 @@ function scrollToTop(row: HTMLElement) {
 }
 
 /**
+ * The fade for a list with a search field pinned at its top: the bottom edge
+ * only, since the field already covers the rows passing under it and a fade
+ * up there would dissolve the field itself. `!` because the utility's CSS is
+ * unlayered, which outranks plain classes.
+ */
+export const pinnedSearchFadeClass =
+  "scroll-fade [mask-image:linear-gradient(to_bottom,#000_calc(100%-var(--scroll-fade-size)),rgba(0,0,0,var(--sf-end))_100%)]!";
+
+/**
  * Hosts a DropdownSearch inside a popup. Returns the context value to
  * provide, a capture-phase keydown handler for the popup element, and
  * `hasSearch()` / `searchMounted` for decisions that depend on a field
@@ -116,8 +125,8 @@ function scrollToTop(row: HTMLElement) {
  */
 export function useDropdownSearchHost(open: boolean) {
   const handleRef = useRef<SearchHandle | null>(null);
-  // Reactive twin of the ref, for render-time decisions (the popup drops its
-  // scroll fade while a field is pinned at the top).
+  // Reactive twin of the ref, for render-time decisions (the popup fades
+  // its bottom edge only while a field is pinned at the top).
   const [searchMounted, setSearchMounted] = useState(false);
 
   const register = useCallback((handle: SearchHandle) => {

@@ -85,6 +85,8 @@ export default function DocsIndex() {
               Make them yours with the right panel, then copy the install prompt. MIT licensed, on{" "}
               <a
                 href="https://github.com/mickadesign/fluid-functionalism"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground transition-[text-decoration-color] duration-80"
               >
                 GitHub

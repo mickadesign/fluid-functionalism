@@ -11,6 +11,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type ReactNode,
   type RefObject,
 } from "react";
@@ -44,7 +45,7 @@ import { StarterPromptButton } from "@/app/components/starter-install";
 import { ColorPickerPopover } from "@/registry/default/color-picker";
 import { accentHexOf, accentSwatches, useAccent } from "@/lib/docs/accent";
 import { LOW_ACCENT_CONTRAST, accentLabel, contrastRatio } from "@/lib/accent";
-import { useHeadingFont, headingFontLabel, HeadingWeightSelect } from "@/lib/docs/heading-font";
+import { useHeadingFont, headingFontLabel, headingWeightLabel, HeadingWeightSelect } from "@/lib/docs/heading-font";
 import { HOVER_MODE_LABELS, useHoverModeSetting } from "@/lib/docs/hover-mode";
 import {
   DEFAULT_HEADING_FONT,
@@ -95,8 +96,12 @@ export function AccentContrastNote({ hex, dark }: { hex: string; dark: boolean }
 
 /** A value word's trigger: one line of the sentence tall (24px in its 28px
  *  line), 4px of fill either side of the text, no chevron. The fill on
- *  hover is the sentence's fluid hover, so the trigger's own goes. */
-const WORD = "h-6 min-w-0 w-auto gap-1 px-1 text-site-body hover:bg-transparent [&>svg]:hidden";
+ *  hover is the sentence's fluid hover, so the trigger's own goes. A Radix
+ *  select has no label until it mounts (its item hands it over), so its
+ *  empty value prints the Word's `text` until then: the server's HTML reads
+ *  whole, and nothing rewraps as the labels land. */
+const WORD =
+  "h-6 min-w-0 w-auto gap-1 px-1 text-site-body hover:bg-transparent [&>svg]:hidden [&_span:empty]:before:content-[var(--word-text)]";
 
 // ---------------------------------------------------------------------------
 // Layout changes: a value of another length rewraps the sentence. Every
@@ -234,6 +239,7 @@ function Word({
   label,
   shortcut,
   value,
+  text,
   changed = false,
   children,
 }: {
@@ -242,6 +248,8 @@ function Word({
   label: string;
   shortcut?: string;
   value?: string;
+  /** The value as its trigger shows it, for a select still without it. */
+  text?: string;
   changed?: boolean;
   children: ReactNode;
 }) {
@@ -290,6 +298,16 @@ function Word({
       clearTimeout(release);
     };
   }, [shortcut]);
+  const cap = (className?: string) => (
+    <KeyCap
+      ref={keyRef}
+      aria-hidden
+      className={cn("normal-case pointer-coarse:hidden", className)}
+      style={{ fontVariationSettings: fontWeights.normal }}
+    >
+      {shortcut}
+    </KeyCap>
+  );
   return (
     <Tooltip
       content={label}
@@ -306,25 +324,24 @@ function Word({
         // -mx-0.5: the fill reaches 4px past the text, but the text keeps
         // close to a plain space from its neighbors.
         className="relative -mx-0.5 inline-flex align-baseline"
-        style={{ fontVariationSettings: changed ? fontWeights.semibold : fontWeights.normal }}
+        style={
+          {
+            fontVariationSettings: changed ? fontWeights.semibold : fontWeights.normal,
+            "--word-text": text === undefined ? undefined : JSON.stringify(text),
+          } as CSSProperties
+        }
       >
         {children}
         {/* The key sits in the trigger, after the value, so it reads as
             part of the control and the hover fill takes it in. Hidden from
-            the control's name, and on touch screens: no keyboard there. */}
-        {shortcut &&
-          trigger &&
-          createPortal(
-            <KeyCap
-              ref={keyRef}
-              aria-hidden
-              className="normal-case pointer-coarse:hidden"
-              style={{ fontVariationSettings: fontWeights.normal }}
-            >
-              {shortcut}
-            </KeyCap>,
-            trigger
-          )}
+            the control's name, and on touch screens: no keyboard there.
+            Until the trigger is found (the server's HTML, and the page
+            before it hydrates) the key sits right after it, on the same
+            pixels: the trigger's 4px end padding stands in for its gap (its
+            1px clear border taken back), the key's margin for the padding
+            and border. The sentence paints with its final line breaks
+            instead of rewrapping as the keys land. */}
+        {shortcut && (trigger ? createPortal(cap(), trigger) : cap("-ml-px mr-[5px] self-center"))}
       </span>
     </Tooltip>
   );
@@ -411,6 +428,8 @@ export function SettingsSentence({
     { label: "Radix", value: "radix" },
     { label: "Base UI", value: "base" },
   ];
+  const textOf = <V extends string>(options: { label: string; value: V }[], value: V) =>
+    options.find((o) => o.value === value)?.label;
   const customWeight = font === "custom" && custom;
 
   return (
@@ -430,7 +449,7 @@ export function SettingsSentence({
         {/* Word for word the install prompt's first line (starterSentence
             in lib/docs/install-prompt.ts): change one, change the other. */}
         <Text id="a">Start a new React app with a</Text>{" "}
-        <Word id="theme" hoverIndex={0} label="Theme" shortcut="T" value={theme} changed={changed.theme}>
+        <Word id="theme" hoverIndex={0} label="Theme" shortcut="T" value={theme} text={textOf(themeOptions, theme)} changed={changed.theme}>
           <Select value={theme} onValueChange={(v) => setTheme(v as Theme)}>
             <SelectTrigger variant="borderless" className={cn(WORD, "lowercase")} aria-label="Theme" />
             <SelectContent>
@@ -462,13 +481,14 @@ export function SettingsSentence({
             triggerClassName={cn(
               "h-6 min-w-0 gap-1 border-transparent px-1 text-site-body hover:bg-transparent",
               "[&>span:first-child]:size-2.5! [&>span:first-child]:rounded-full!",
-              "[&>span:last-child]:px-0 [&>span:last-child]:text-foreground",
-              changed.accent && "[&>span:last-child]:[font-variation-settings:'wght'_550,'opsz'_18]"
+              // The label is the 2nd span: the key cap may follow it.
+              "[&>span:nth-child(2)]:px-0 [&>span:nth-child(2)]:text-foreground",
+              changed.accent && "[&>span:nth-child(2)]:[font-variation-settings:'wght'_550,'opsz'_18]"
             )}
           />
         </Word>{" "}
         <Text id="c">accents,</Text>{" "}
-        <Word id="font" hoverIndex={2} label="Heading font" shortcut="F" value={font === "custom" ? custom?.n : font} changed={changed.font}>
+        <Word id="font" hoverIndex={2} label="Heading font" shortcut="F" value={font === "custom" ? custom?.n : font} text={headingFontLabel(font, custom)} changed={changed.font}>
           {/* The last row is an action, not a value: it opens the Google
               Fonts picker and leaves the selection alone. */}
           <Select
@@ -492,13 +512,13 @@ export function SettingsSentence({
         {customWeight && (
           <>
             <Text id="w1">at</Text>{" "}
-            <Word id="weight" hoverIndex={3} label="Heading weight" value={String(weight)} changed={weight !== null}>
+            <Word id="weight" hoverIndex={3} label="Heading weight" value={String(weight)} text={headingWeightLabel(weight)} changed={weight !== null}>
               <HeadingWeightSelect triggerClassName={cn(WORD, "lowercase")} />
             </Word>{" "}
             <Text id="w2">weight,</Text>{" "}
           </>
         )}
-        <Word id="shape" hoverIndex={4} label="Radius" shortcut="R" value={shape} changed={changed.shape}>
+        <Word id="shape" hoverIndex={4} label="Radius" shortcut="R" value={shape} text={textOf(shapeOptions, shape)} changed={changed.shape}>
           <Select value={shape} onValueChange={(v) => setShape(v as ShapeVariant)}>
             <SelectTrigger variant="borderless" className={cn(WORD, "lowercase")} aria-label="Radius" />
             <SelectContent>
@@ -511,7 +531,7 @@ export function SettingsSentence({
           </Select>
         </Word>{" "}
         <Text id="e">corners at</Text>{" "}
-        <Word id="size" hoverIndex={5} label="Size" shortcut="S" value={size} changed={changed.size}>
+        <Word id="size" hoverIndex={5} label="Size" shortcut="S" value={size} text={textOf(sizeOptions, size)} changed={changed.size}>
           <Select value={size} onValueChange={(v) => setSize(v as SizeVariant)}>
             <SelectTrigger variant="borderless" className={cn(WORD, "lowercase")} aria-label="Size" />
             <SelectContent>
@@ -524,7 +544,7 @@ export function SettingsSentence({
           </Select>
         </Word>{" "}
         <Text id="f">size,</Text>{" "}
-        <Word id="icons" hoverIndex={6} label="Icons" shortcut="I" value={iconLibrary} changed={changed.icons}>
+        <Word id="icons" hoverIndex={6} label="Icons" shortcut="I" value={iconLibrary} text={iconLibraryLabels[iconLibrary]} changed={changed.icons}>
           <Select value={iconLibrary} onValueChange={(v) => setIconLibrary(v as IconLibrary)}>
             <SelectTrigger variant="borderless" className={WORD} aria-label="Icons" />
             <SelectContent>
@@ -537,7 +557,7 @@ export function SettingsSentence({
           </Select>
         </Word>{" "}
         <Text id="g">icons and</Text>{" "}
-        <Word id="hover" hoverIndex={7} label="Hover" shortcut="H" value={hoverMode} changed={changed.hover}>
+        <Word id="hover" hoverIndex={7} label="Hover" shortcut="H" value={hoverMode} text={HOVER_MODE_LABELS[hoverMode]} changed={changed.hover}>
           <Select value={hoverMode} onValueChange={(v) => setHoverMode(v as HoverMode)}>
             <SelectTrigger variant="borderless" className={cn(WORD, "lowercase")} aria-label="Hover" />
             <SelectContent>
@@ -552,7 +572,7 @@ export function SettingsSentence({
         <Text id="h">hover, built on</Text>{" "}
         {/* The period never wraps to a line of its own. */}
         <span className="whitespace-nowrap">
-          <Word id="base" hoverIndex={8} label="Primitive" value={base} changed={changed.base}>
+          <Word id="base" hoverIndex={8} label="Primitive" value={base} text={textOf(baseOptions, base)} changed={changed.base}>
             <Select value={base} onValueChange={(v) => setBase(v as Base)}>
               <SelectTrigger variant="borderless" className={WORD} aria-label="Primitive" />
               <SelectContent>

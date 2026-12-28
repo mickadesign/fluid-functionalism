@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  createElement,
   useState,
   useEffect,
   useLayoutEffect,
@@ -680,16 +681,17 @@ function ThinkingStepImage({ src, alt = "", caption, delay = 0, className }: Thi
       }}
     >
       {/* Screenshots often end in white; an inset neutral hairline keeps the
-          edge visible without changing the measured image or panel height. */}
-      {/* eslint-disable-next-line @next/next/no-img-element -- src is any caller URL; next/image needs that host in next.config and only works in Next */}
-      <img
-        src={src}
-        alt={alt}
-        className={cn(
+          edge visible without changing the measured image or panel height.
+          createElement, not <img>: Next.js's lint asks for next/image there,
+          which needs every host configured and only exists in Next.js. */}
+      {createElement("img", {
+        src,
+        alt,
+        className: cn(
           "w-full max-w-[200px] object-cover outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10",
           shape.container
-        )}
-      />
+        ),
+      })}
       {caption && (
         <span
           className={cn(

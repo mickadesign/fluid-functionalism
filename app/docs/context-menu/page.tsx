@@ -1,5 +1,6 @@
 "use client";
 
+import { spring } from "@/registry/default/lib/springs";
 import { cloneElement, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowRight, RotateCw, Copy, Link, Mail, Share, Pencil, Trash2 } from "lucide-react";
@@ -112,7 +113,7 @@ function BasicDemo() {
         <ContextMenu>
           <ContextMenuTrigger
             onFocus={() => setStill(false)}
-            className="grid h-40 select-none place-items-center rounded-lg border border-dashed border-border text-site-body text-muted-foreground"
+            className="grid h-40 select-none place-items-center rounded-[var(--shape-input-radius,8px)] border border-dashed border-border text-site-body text-muted-foreground"
           >
             Right-click here
           </ContextMenuTrigger>
@@ -137,7 +138,7 @@ function BasicDemo() {
               inert
               className="pointer-events-none absolute left-1/2 top-24 z-10 w-56"
               initial={false}
-              exit={{ opacity: 0, transition: { duration: 0.1, ease: "easeOut" } }}
+              exit={{ opacity: 0, transition: spring.fast.exit }}
             >
               <Dropdown>
                 <MenuItem index={0} icon={ArrowLeft} label="Back" />
@@ -165,7 +166,7 @@ function FilterDemo() {
     <div className="flex w-full max-w-xs flex-col gap-2">
       <ContextMenu onOpenChange={setOpen}>
         <ContextMenuTrigger
-          className="flex flex-col gap-1 rounded-lg border border-border p-1"
+          className="flex flex-col gap-1 rounded-[var(--shape-input-radius,8px)] border border-border p-1"
           filter={(target) => !!target.closest("[data-file]")}
           onContextMenu={(e) => {
             const row = (e.target as Element).closest<HTMLElement>("[data-file]");
@@ -182,6 +183,7 @@ function FilterDemo() {
               data-file={name}
               data-menu-open={open && file === name ? "" : undefined}
               tabIndex={0}
+              // eslint-disable-next-line no-restricted-syntax -- the lit row is also the one whose menu is open, held by data-menu-open
               className="select-none rounded-md px-2 py-1.5 text-site-body outline-none hover:bg-hover focus-visible:bg-hover data-[menu-open]:bg-hover"
             >
               {name}

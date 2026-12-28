@@ -21,7 +21,7 @@ import { useBase } from "@/lib/base-context";
  * Registry consumers never see these wrappers — they install one flavor,
  * targeted at components/ui/<name>.tsx.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- any component type, its props pass through
 export function flavored<C extends ComponentType<any>>(
   BaseImpl: C,
   RadixImpl: C,
@@ -30,7 +30,7 @@ export function flavored<C extends ComponentType<any>>(
   const Flavored = forwardRef<unknown, ComponentProps<C>>(
     function FlavoredComponent(props, ref) {
       const { base } = useBase();
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- either flavor takes the same props
       const Impl: ComponentType<any> = base === "base" ? BaseImpl : RadixImpl;
       return <Impl {...props} ref={ref} />;
     }

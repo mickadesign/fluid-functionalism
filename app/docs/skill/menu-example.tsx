@@ -155,8 +155,8 @@ function FluidRow({
               <motion.path
                 d="M4 12L9 17L20 6"
                 initial={{ pathLength: 0 }}
-                animate={{ pathLength: 1, transition: { duration: 0.08, ease: "easeOut" } }}
-                exit={{ pathLength: 0, transition: { duration: 0.04, ease: "easeIn" } }}
+                animate={{ pathLength: 1, transition: { duration: spring.fast.duration, ease: "easeOut" } }}
+                exit={{ pathLength: 0, transition: { ...spring.fast.exit, ease: "easeIn" } }}
               />
             </motion.svg>
           )}
