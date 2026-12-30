@@ -28,14 +28,14 @@ const CONCEPTS = [
 export function ConceptFrame({ children, bare = false }: ConceptFrameProps) {
   if (bare) {
     return (
-      <div className="relative flex min-h-screen w-full flex-col bg-background text-foreground">
+      <div className="relative flex min-h-dvh w-full flex-col bg-background text-foreground">
         {children}
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen w-full bg-background text-foreground">
+    <div className="flex min-h-dvh w-full bg-background text-foreground">
       <ConceptNav />
       {/* `main` is already provided by the root fullscreen layout, so this is a
           plain div to avoid nesting landmark elements. */}
@@ -50,7 +50,7 @@ function ConceptNav() {
   const Home = useIcon("home");
 
   return (
-    <aside className="sticky top-0 hidden h-screen w-56 shrink-0 flex-col lg:flex">
+    <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col lg:flex">
       <ScrollArea className="min-h-0 w-full flex-1" viewportClassName="scroll-fade p-4">
         <NavMenu activeSlug={pathname} aria-label="Concept screens">
           <NavItem index={0} href="/" label="Home" icon={Home} />

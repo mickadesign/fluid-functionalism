@@ -172,7 +172,7 @@ function buildCode(o: TrailState, autoHidden: number, expanded: boolean) {
     }
     const iconOnly = o.icons && i === 0;
     item([
-      `<BreadcrumbLink href="#"${iconOnly ? ' aria-label="Home"' : ""}>`,
+      `<BreadcrumbLink href="/"${iconOnly ? ' aria-label="Home"' : ""}>`,
       ...icon(i),
       ...(iconOnly ? [] : [`  ${links[i].label}`]),
       "</BreadcrumbLink>",
@@ -339,7 +339,7 @@ export function BreadcrumbPlayground({ children }: PlaygroundProps) {
           const iconOnly = iconsOn && i === 0;
           return (
             <BreadcrumbItem key={l.label}>
-              <BreadcrumbLink href="#" onClick={stay} aria-label={iconOnly ? l.label : undefined}>
+              <BreadcrumbLink href="/" onClick={stay} aria-label={iconOnly ? l.label : undefined}>
                 {iconsOn && renderIcon(l.icon)}
                 {!iconOnly && l.label}
               </BreadcrumbLink>

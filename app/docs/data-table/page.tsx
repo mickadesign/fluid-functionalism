@@ -246,7 +246,7 @@ export default function DataTableDoc() {
       <DocSection>
         <KeyboardShortcuts
           title="Keyboard"
-          description="The rows work like a spreadsheet's: 20 shortcuts, grouped by what they act on."
+          description="The rows work like a spreadsheet’s: 20 shortcuts, grouped by what they act on."
         />
       </DocSection>
 

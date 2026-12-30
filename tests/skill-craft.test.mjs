@@ -22,8 +22,8 @@ const craftSrc = readFileSync(
   "utf8",
 );
 
-// The skill page documents the skill itself, not a registry item, so it
-// has no craft to ship.
+// The skill page documents the skill, not a registry item, so it has no
+// craft to ship.
 const NOT_REGISTRY = new Set(["skill"]);
 
 const docSlugs = readdirSync(join(root, "app/docs")).filter(

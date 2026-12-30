@@ -256,6 +256,7 @@ function appSidebarFile(p: SidebarPreset): string {
     );
     l.push(`import { surfaceClasses, surfaceHoverClasses } from "@/lib/surface-classes";`);
     l.push(`import { useSurface } from "@/lib/surface-context";`);
+    l.push(`import { useShape } from "@/lib/shape-context";`);
     if (p.footerCalloutStacked) l.push(`import { AnimatePresence, motion as m } from "motion/react";`);
     if (p.footerCalloutStacked && !nests) l.push(`import { spring } from "@/lib/springs";`);
   }
@@ -273,7 +274,11 @@ function appSidebarFile(p: SidebarPreset): string {
     if (p.footerCalloutStacked && p.footerCallout === "inline") {
       l.push(`// The pile reads as one family with depth: each card's tile is a step`);
       l.push(`// of the same tint, the front one the strongest.`);
-      l.push(`const CALLOUT_TILE_TINTS = ["bg-[#6B97FF]/25", "bg-[#6B97FF]/[0.08]", "bg-[#6B97FF]/15"];`);
+      l.push(`const CALLOUT_TILE_TINTS = [`);
+      for (const step of [25, 8, 15]) {
+        l.push(`  "bg-[color-mix(in_oklab,var(--fluid-accent,#6B97FF)_${step}%,transparent)]",`);
+      }
+      l.push(`];`);
     }
     l.push(``);
   }
@@ -285,6 +290,7 @@ function appSidebarFile(p: SidebarPreset): string {
     l.push(`  const [closedRows, setClosedRows] = useState<Record<string, boolean>>({});`);
   }
   if (hasCallout) {
+    l.push(`  const shape = useShape();`);
     l.push(`  const [callouts, setCallouts] = useState(CALLOUTS);`);
     l.push(`  const dismiss = (id: number) => setCallouts((c) => c.filter((x) => x.id !== id));`);
     l.push(`  // The callout rests one surface step above the rail${p.design === "floating" ? ", and a floating\n  // rail is itself a step above the page" : ""}.`);
@@ -496,8 +502,8 @@ function appSidebarFile(p: SidebarPreset): string {
       l.push(`                        <SidebarMenuSubItem key={child.label}>`);
       l.push(
         p.l2Icon
-          ? `                          <SidebarMenuSubButton icon={icons[child.icon]} href="#">`
-          : `                          <SidebarMenuSubButton href="#">`
+          ? `                          <SidebarMenuSubButton icon={icons[child.icon]} href="/">`
+          : `                          <SidebarMenuSubButton href="/">`
       );
       l.push(`                            {child.label}`);
       l.push(`                          </SidebarMenuSubButton>`);
@@ -533,7 +539,7 @@ function appSidebarFile(p: SidebarPreset): string {
       `${indent}<SidebarUserFooter`,
       `${indent}  name="Jane Doe"`,
       `${indent}  avatar={`,
-      `${indent}    <span className="flex size-5 items-center justify-center rounded-full bg-muted-foreground text-[10px] text-background">`,
+      `${indent}    <span className="flex size-5 items-center justify-center rounded-full bg-foreground text-[10px] text-background">`,
       `${indent}      J`,
       `${indent}    </span>`,
       `${indent}  }`,
@@ -596,11 +602,11 @@ function calloutLines(p: SidebarPreset): string[] {
   const l: string[] = [];
   const cardClass = (ind: string, stacked = false) => [
     `${ind}  // Where the callout leads: the whole card is the link.`,
-    `${ind}  href="#"`,
+    `${ind}  href="/"`,
     stacked ? `${ind}  label={\`\${c.title}: \${c.desc}\`}` : `${ind}  label="Aurora 2 is here: longer context, faster agents"`,
     // The icon row drops the card's 60px floor and tightens its inset:
     // there is one line of text beside the icon, nothing to give room to.
-    `${ind}  className={\`rounded-xl overflow-hidden transition-[background-color,box-shadow]`,
+    `${ind}  className={\`\${shape.container} overflow-hidden transition-[background-color,box-shadow]`,
     `${ind}    duration-80 \${surfaceClasses(level, 2)} \${surfaceHoverClasses(level + 1, 3)}`,
     // A card in the pile drops the floor either way: the pile's height is
     // the front card's.
@@ -610,8 +616,8 @@ function calloutLines(p: SidebarPreset): string[] {
     p.footerCallout === "banner"
       ? `${ind}  {/* swap for your artwork */}\n${ind}  <CardImage src="/banner.png" className="aspect-[2/1] max-h-28" />`
       : stacked
-        ? // Full color on the glyph; the tinted tile carries the step.
-          `${ind}  <CardMedia icon={icons[c.icon]} size={18} className={\`\${CALLOUT_TILE_TINTS[CALLOUTS.findIndex((x) => x.id === c.id)] ?? CALLOUT_TILE_TINTS[2]} [&_svg]:text-[#6B97FF]\`} />`
+        ? // Accent on the glyph; the tinted tile carries the step.
+          `${ind}  <CardMedia icon={icons[c.icon]} size={18} accent className={CALLOUT_TILE_TINTS[CALLOUTS.findIndex((x) => x.id === c.id)] ?? CALLOUT_TILE_TINTS[2]} />`
         : `${ind}  <CardMedia icon={CalloutIcon} size={18} />`;
   const header = (ind: string, dynamic: boolean) => [
     inline ? `${ind}  <CardHeader className="gap-[2px] py-3">` : `${ind}  <CardHeader className="gap-0 pt-3">`,
@@ -658,7 +664,7 @@ function calloutLines(p: SidebarPreset): string[] {
       ? `                animate={expanded\n                  ? { y: -i * (cardH + 4), scale: 1, opacity: 1 }\n                  : { y: -Math.min(i, 2) * 12, scale: 1 - Math.min(i, 2) * 0.05,\n                      opacity: i <= 2 ? 1 : 0 }}`
       : `                animate={{ y: -Math.min(i, 2) * 12, scale: 1 - Math.min(i, 2) * 0.05,\n                  opacity: i <= 2 ? 1 : 0 }}`
   );
-  l.push(`                exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.12 } }}`);
+  l.push(`                exit={{ opacity: 0, scale: 0.9, transition: spring.moderate.exit }}`);
   l.push(`                transition={spring.moderate}`);
   l.push(`                ref={i === 0 ? (el) => { if (el) setCardH(el.offsetHeight); } : undefined}`);
   l.push(`              >`);
@@ -763,6 +769,7 @@ export function presetRegistryDeps(p: SidebarPreset): string[] {
     deps.add("card");
     deps.add("surface-classes");
     deps.add("surface-context");
+    deps.add("shape-context");
     deps.add("springs");
   }
   if (p.l1Primary === "menu" && p.l1Children) deps.add("springs");

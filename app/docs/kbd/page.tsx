@@ -74,7 +74,7 @@ export default function KbdDoc() {
     <DocPage
       title="Kbd"
       slug="kbd"
-      description="Keys and shortcuts in one filled cap, drawn for the reader's platform."
+      description="Keys and shortcuts in one filled cap, drawn for the reader’s platform."
     >
       <DocSection title="Key">
         <ComponentPreview code={keyCode}>

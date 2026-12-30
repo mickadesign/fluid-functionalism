@@ -23,11 +23,14 @@ export function SidebarInsetTopbar({
     <header
       className={cn("flex h-12 shrink-0 items-center gap-2 px-1.5", className)}
     >
-      <SidebarTrigger
-        className={`transition-opacity delay-200 duration-160 ${
+      <div
+        className={cn(
+          "flex transition-opacity delay-200 duration-160",
           isPeeking ? "opacity-0" : "opacity-100"
-        }`}
-      />
+        )}
+      >
+        <SidebarTrigger />
+      </div>
       {children}
     </header>
   );

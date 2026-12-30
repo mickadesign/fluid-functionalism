@@ -70,17 +70,19 @@ const [open, setOpen] = useState(false);
 // runs the full left edge and the panel scrolls beside it.
 <DialogContent size="xl" className="flex h-[min(640px,calc(100dvh-4rem))] overflow-hidden p-0">
   <SidebarProvider persist={false} shortcut={null} width="13rem" className="h-full min-h-0">
-    <Sidebar collapsible="none" className="hidden h-full sm:flex bg-[rgb(var(--overlay)/0.03)]">
-      <SidebarHeader className="px-4 pt-5 pb-2">
-        <DialogTitle>Settings</DialogTitle>
-      </SidebarHeader>
-      <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupLabel>Workspace</SidebarGroupLabel>
-          <SidebarMenu focusRing={false}>{/* one SidebarMenuButton per section */}</SidebarMenu>
-        </SidebarGroup>
-      </SidebarContent>
-    </Sidebar>
+    <div className="hidden h-full bg-[rgb(var(--overlay)/0.03)] sm:flex">
+      <Sidebar collapsible="none" className="h-full">
+        <SidebarHeader className="px-4 pt-5 pb-2">
+          <DialogTitle>Settings</DialogTitle>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarGroupLabel>Workspace</SidebarGroupLabel>
+            <SidebarMenu focusRing={false}>{/* one SidebarMenuButton per section */}</SidebarMenu>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+    </div>
     <div className="flex min-w-0 flex-1 flex-col">
       {/* section header, then a ScrollArea with the section's controls */}
     </div>

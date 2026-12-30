@@ -640,6 +640,21 @@ export function readStack(input = ".") {
       /--hover\s*:/.test(css) ? "interaction tokens (--hover, --active) present" : "interaction tokens not installed yet; arrive with the first component"),
   ];
 
+  // The guardrails (@fluid/guardrails) only run once the lint config
+  // loads them, so an install nobody wired in reads as a miss.
+  const eslintConfig = ["mjs", "js", "ts", "mts", "cjs"].map((e) => join(root, `eslint.config.${e}`)).find((f) => existsSync(f));
+  const guardrails = existsSync(join(root, "fluid-guardrails", "index.mjs"));
+  const oxlintConfig = [".oxlintrc.json", ".oxlintrc.jsonc", "oxlint.config.ts"].map((f) => join(root, f)).find((f) => existsSync(f));
+  const lintConfigs = [eslintConfig, oxlintConfig].filter(Boolean);
+  const guardrailsWired = guardrails && lintConfigs.find((f) => /fluid-guardrails/.test(readText(f) ?? ""));
+  wiring.push(
+    guardrailsWired
+      ? check(true, `guardrails in ${rel(guardrailsWired)}: run ${guardrailsWired === oxlintConfig ? "oxlint" : "eslint"} on the UI you write`)
+      : guardrails
+        ? check(false, `fluid-guardrails/ is installed but ${lintConfigs.length ? `${lintConfigs.map(rel).join(" and ")} doesn't load it` : "there is no ESLint or Oxlint config to load it"}`)
+        : check(null, "guardrails not installed (@fluid/guardrails, the system's rules as lint)"),
+  );
+
   // Decisions are the one thing code cannot show; the skill keeps them, with
   // consent, under a "Fluid Functionalism" heading in the project's agent notes.
   // In a monorepo those notes (and an earlier audit file) usually sit at the

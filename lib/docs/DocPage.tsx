@@ -18,6 +18,11 @@ interface DocPageProps {
   description: ReactNode;
   /** A short paragraph under the description, read before the install. */
   intro?: ReactNode;
+  /** A section title over the intro, for one long enough to need it. It then
+   *  sits under the install instead of over it. */
+  introTitle?: string;
+  /** The intro title's id, for a table of contents to link to. */
+  introId?: string;
   /** Slug used for prev/next navigation (must match a `componentList` entry). */
   slug?: string;
   /** Registry slug used for the auto-injected Installation snippet. Defaults to
@@ -43,6 +48,8 @@ export function DocPage({
   title,
   description,
   intro,
+  introTitle,
+  introId,
   slug,
   installSlug: installSlugProp,
   showInstall = true,
@@ -124,7 +131,7 @@ export function DocPage({
           )}
         </div>
         <p className="mt-2 text-site-body text-muted-foreground">{description}</p>
-        {intro && <p className="mt-4 text-site-body text-muted-foreground">{intro}</p>}
+        {intro && !introTitle && <p className="mt-4 text-site-body text-muted-foreground">{intro}</p>}
       </div>
       {slug && showInstall && (
         // Two columns: title with its note on the left, the copy button
@@ -159,6 +166,12 @@ export function DocPage({
           />
         </div>
       )}
+      {intro && introTitle && (
+        <div className="flex flex-col gap-2">
+          <DocSectionTitle id={introId}>{introTitle}</DocSectionTitle>
+          <p className="text-site-body text-muted-foreground">{intro}</p>
+        </div>
+      )}
       {children}
     </div>
   );
@@ -168,14 +181,18 @@ interface DocSectionProps {
   /** Omit it when what's inside carries the heading itself (a table with
    *  the title on its toolbar's row: see DocSectionTitle). */
   title?: string;
+  /** More air above, for a long page whose sections hold many items. */
+  spacious?: boolean;
   children: ReactNode;
 }
 
-/** A section's heading, for content that places it itself. */
-export function DocSectionTitle({ children, className }: { children: ReactNode; className?: string }) {
+/** A section's heading, for content that places it itself. With an `id`, a
+ *  table of contents can link to it. */
+export function DocSectionTitle({ id, children, className }: { id?: string; children: ReactNode; className?: string }) {
   return (
     <h2
-      className={"text-site-title text-foreground leading-none" + (className ? ` ${className}` : "")}
+      id={id}
+      className={"text-site-title text-foreground leading-none" + (id ? " scroll-mt-6" : "") + (className ? ` ${className}` : "")}
       style={{ fontVariationSettings: fontWeights.semibold }}
     >
       {children}
@@ -183,7 +200,7 @@ export function DocSectionTitle({ children, className }: { children: ReactNode; 
   );
 }
 
-export function DocSection({ title, children }: DocSectionProps) {
+export function DocSection({ title, spacious, children }: DocSectionProps) {
   // Section headings are the title role of the type scale (see /docs/sizes).
   // The extra top padding (over the page's gap-8) lets each section breathe
   // and makes the title read as a fresh start rather than a caption for
@@ -191,7 +208,7 @@ export function DocSection({ title, children }: DocSectionProps) {
   // description against its title (8px) while the gap gives the content
   // below the description a fuller 16px.
   return (
-    <div className="flex flex-col gap-4 pt-6">
+    <div className={`flex flex-col gap-4 ${spacious ? "pt-16" : "pt-6"}`}>
       {title !== undefined && <DocSectionTitle className="-mb-2">{title}</DocSectionTitle>}
       {children}
     </div>

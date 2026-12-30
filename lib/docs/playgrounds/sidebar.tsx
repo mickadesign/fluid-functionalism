@@ -206,9 +206,9 @@ const CALLOUT_MESH_STEPS = [1, 0.4, 0.66] as const;
 /** The inline tile's flat equivalent of the same ladder (the second card is
  *  the lightest, so the pile alternates instead of just fading back). */
 const CALLOUT_TILE_TINTS = [
-  "bg-[#6B97FF]/25",
-  "bg-[#6B97FF]/[0.08]",
-  "bg-[#6B97FF]/15",
+  "bg-[color-mix(in_oklab,var(--fluid-accent,#6B97FF)_25%,transparent)]",
+  "bg-[color-mix(in_oklab,var(--fluid-accent,#6B97FF)_8%,transparent)]",
+  "bg-[color-mix(in_oklab,var(--fluid-accent,#6B97FF)_15%,transparent)]",
 ] as const;
 
 /** Scales every opacity stop in the card playground's brand-blue mesh, so
@@ -321,10 +321,10 @@ export function FooterCalloutStack({
                 <CardMedia
                   icon={icons[c.icon]}
                   size={18}
-                  // Full brand color on the glyph — the tinted tile carries
-                  // the intensity step, the icon stays at full strength. The
-                  // [&_svg] variant out-specifies CardMedia's own muted color.
-                  className={`${CALLOUT_TILE_TINTS[step] ?? CALLOUT_TILE_TINTS[2]} [&_svg]:text-[#6B97FF]`}
+                  // The accent at full strength on the glyph; the tile's tint
+                  // carries the intensity step.
+                  accent
+                  className={CALLOUT_TILE_TINTS[step] ?? CALLOUT_TILE_TINTS[2]}
                 />
               )}
               <CardHeader
@@ -357,7 +357,7 @@ export function FooterCalloutStack({
                       opacity: i <= CALLOUT_MAX_PEEK ? 1 : 0,
                     }
               }
-              exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.12 } }}
+              exit={{ opacity: 0, scale: 0.9, transition: spring.moderate.exit }}
               transition={spring.moderate}
               style={{ transformOrigin: "bottom center", zIndex: 100 - i }}
             >
@@ -777,8 +777,8 @@ export function buildSidebarPlaygroundCode(o: PlayState): string {
       lines.push(`                  <SidebarMenuSubItem key={child.label}>`);
       lines.push(
         o.l2Icon
-          ? `                    <SidebarMenuSubButton icon={child.icon} href="#">`
-          : `                    <SidebarMenuSubButton href="#">`
+          ? `                    <SidebarMenuSubButton icon={child.icon} href="/">`
+          : `                    <SidebarMenuSubButton href="/">`
       );
       lines.push(`                      {child.label}`);
       lines.push(`                    </SidebarMenuSubButton>`);
@@ -849,7 +849,7 @@ export function buildSidebarPlaygroundCode(o: PlayState): string {
           ? `              animate={{ y: -Math.min(i, 2) * 12, scale: 1 - Math.min(i, 2) * 0.05,\n                opacity: i <= 2 ? 1 : 0 }}`
           : `              animate={expanded\n                ? { y: -i * (CARD_H + 4), scale: 1, opacity: 1 }\n                : { y: -Math.min(i, 2) * 12, scale: 1 - Math.min(i, 2) * 0.05,\n                    opacity: i <= 2 ? 1 : 0 }}`
       );
-      lines.push(`              exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.12 } }}`);
+      lines.push(`              exit={{ opacity: 0, scale: 0.9, transition: spring.moderate.exit }}`);
       lines.push(`              transition={spring.moderate}>`);
       if (o.footerCallout === "inline") {
         lines.push(`              {/* inline orientation puts the icon beside the text */}`);
@@ -860,7 +860,7 @@ export function buildSidebarPlaygroundCode(o: PlayState): string {
       lines.push(`${stackCardIndent}    pointer — the inset shadow keeps the hairline inside the box */}`);
       lines.push(`${stackCardIndent}<Card size="compact" dismissible onDismiss={() => dismiss(c.id)}`);
       lines.push(`${stackCardIndent}  label={\`\${c.title} — \${c.desc}\`}`);
-      lines.push(`${stackCardIndent}  className={\`rounded-xl overflow-hidden min-h-0 transition-[background-color,box-shadow]`);
+      lines.push(`${stackCardIndent}  className={\`\${shape.container} overflow-hidden min-h-0 transition-[background-color,box-shadow]`);
       lines.push(`${stackCardIndent}    duration-80 \${surfaceClasses(level, 2)} \${surfaceHoverClasses(level + 1, 3)}`);
       lines.push(
         `${stackCardIndent}    shadow-[var(--shadow-2-inset)] hover:shadow-[var(--shadow-3-inset)]${o.footerCallout === "inline" ? " pl-2.5" : ""}\`}>`
@@ -868,7 +868,7 @@ export function buildSidebarPlaygroundCode(o: PlayState): string {
       lines.push(
         o.footerCallout === "banner"
           ? `${stackCardIndent}  {/* meshAt scales the brand mesh's stops to the card's step */}\n${stackCardIndent}  <CardImage src={meshAt(banner, c.intensity)} className="aspect-[2/1] max-h-28" />`
-          : `${stackCardIndent}  <CardMedia icon={c.icon} size={18} className={\`\${c.tint} [&_svg]:text-[#6B97FF]\`} />`
+          : `${stackCardIndent}  <CardMedia icon={c.icon} size={18} accent className={c.tint} />`
       );
       lines.push(
         o.footerCallout === "banner"
@@ -901,7 +901,7 @@ export function buildSidebarPlaygroundCode(o: PlayState): string {
       const calloutIndent = o.footerCallout === "inline" ? `        ` : `      `;
       lines.push(`${calloutIndent}<Card size="compact" dismissible onDismiss={hide} href="/docs/sidebar"`);
       lines.push(`${calloutIndent}  label="Sidebar is here — new in Fluid Functionalism"`);
-      lines.push(`${calloutIndent}  className={\`rounded-xl overflow-hidden transition-[background-color,box-shadow] duration-80`);
+      lines.push(`${calloutIndent}  className={\`\${shape.container} overflow-hidden transition-[background-color,box-shadow] duration-80`);
       lines.push(`${calloutIndent}    \${surfaceClasses(level, 2)} \${surfaceHoverClasses(level + 1, 3)}`);
       lines.push(
         `${calloutIndent}    shadow-[var(--shadow-2-inset)] hover:shadow-[var(--shadow-3-inset)]${o.footerCallout === "inline" ? " min-h-0 pl-2.5" : ""}\`}>`
@@ -967,7 +967,9 @@ export function buildSidebarPlaygroundCode(o: PlayState): string {
     lines.push(`          late, appearing at its settled spot instead of riding the`);
     lines.push(`          inset's slide */}`);
     lines.push(
-      `      <SidebarTrigger className={\`transition-opacity delay-200 duration-160 \${isPeeking ? "opacity-0" : "opacity-100"}\`} />`
+      `      <div className={\`flex transition-opacity delay-200 duration-160 \${isPeeking ? "opacity-0" : "opacity-100"}\`}>`,
+      `        <SidebarTrigger />`,
+      `      </div>`
     );
   } else {
     lines.push(`      <SidebarTrigger />`);
@@ -1198,7 +1200,7 @@ export function SidebarPlayground({ children }: PlaygroundProps) {
         <SidebarMenuSubItem key={row.label}>
           <SidebarMenuSubButton
             icon={state.l2Icon ? icons[row.icon] : undefined}
-            href="#"
+            href="/"
             isActive={selected === `${parentKey}/${row.label}`}
             onClick={(e) => {
               e.preventDefault();

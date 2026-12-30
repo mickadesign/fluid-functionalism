@@ -16,7 +16,7 @@ const OUT =
         new URL("../skills/fluid-functionalism/references/craft.md", import.meta.url),
       );
 
-// Section order: the eight systems first (one adopted system lifts every
+// Section order: the systems first (one adopted system lifts every
 // surface), then components alphabetically. Display names match the docs.
 export const SYSTEMS = [
   ["motion", "Motion (springs)"],
@@ -27,6 +27,7 @@ export const SYSTEMS = [
   ["scrollbars", "Scrollbars (scroll-area)"],
   ["reveal", "Reveal (reveal)"],
   ["icons", "Icons (icons-fluid)"],
+  ["guardrails", "Guardrails (guardrails)"],
 ];
 export const COMPONENTS = [
   ["accordion", "Accordion"],

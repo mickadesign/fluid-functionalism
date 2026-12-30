@@ -10,7 +10,7 @@ import { inputProps } from "@/lib/docs/api/input";
 
 const basicCode = `import { Input } from "./components";
 
-<Input type="email" placeholder="you@company.com" />`;
+<Input type="email" placeholder="you@company.com" aria-label="Email" />`;
 
 const fieldCode = `import { Field, FieldDescription, FieldLabel, Input } from "./components";
 
@@ -26,14 +26,14 @@ const invalidCode = `<Field data-invalid>
   <FieldError>Enter a valid email address</FieldError>
 </Field>`;
 
-const disabledCode = `<Input placeholder="Read-only workspace" disabled />`;
+const disabledCode = `<Input placeholder="Read-only workspace" disabled aria-label="Workspace" />`;
 
-const typesCode = `<Input type="password" placeholder="Password" />
-<Input type="number" placeholder="Seats" min={1} />
-<Input type="file" />`;
+const typesCode = `<Input type="password" placeholder="Password" aria-label="Password" />
+<Input type="number" placeholder="Seats" min={1} aria-label="Seats" />
+<Input type="file" aria-label="Attachment" />`;
 
 const buttonCode = `<div className="flex gap-2">
-  <Input type="email" placeholder="you@company.com" />
+  <Input type="email" placeholder="you@company.com" aria-label="Email" />
   <Button>Subscribe</Button>
 </div>`;
 
@@ -42,7 +42,7 @@ export default function InputDoc() {
     <DocPage
       title="Input"
       slug="input"
-      description="A single-line text field in the Select trigger's hairline, with a neutral focus border."
+      description="A single-line text field in the Select trigger’s hairline, with a neutral focus border."
     >
       <DocSection title="Basic">
         <ComponentPreview code={basicCode}>

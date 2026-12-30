@@ -1659,6 +1659,7 @@
         "https://www.fluidfunctionalism.com/r/springs.json",
         "https://www.fluidfunctionalism.com/r/surface-context.json",
         "https://www.fluidfunctionalism.com/r/surface-classes.json",
+        "https://www.fluidfunctionalism.com/r/scroll-area.json",
         "https://www.fluidfunctionalism.com/r/tokens.json"
       ],
       "files": [
@@ -1687,6 +1688,7 @@
         "https://www.fluidfunctionalism.com/r/omit.json",
         "https://www.fluidfunctionalism.com/r/surface-context.json",
         "https://www.fluidfunctionalism.com/r/surface-classes.json",
+        "https://www.fluidfunctionalism.com/r/base/scroll-area.json",
         "https://www.fluidfunctionalism.com/r/tokens.json"
       ],
       "files": [
@@ -2000,6 +2002,7 @@
         "https://www.fluidfunctionalism.com/r/shape-context.json",
         "https://www.fluidfunctionalism.com/r/size-context.json",
         "https://www.fluidfunctionalism.com/r/icon-context.json",
+        "https://www.fluidfunctionalism.com/r/button.json",
         "https://www.fluidfunctionalism.com/r/tooltip.json",
         "https://www.fluidfunctionalism.com/r/file-thumbnail.json",
         "https://www.fluidfunctionalism.com/r/input-message.json",
@@ -2152,6 +2155,7 @@
         "https://www.fluidfunctionalism.com/r/icon-context.json",
         "https://www.fluidfunctionalism.com/r/use-fluid-hover.json",
         "https://www.fluidfunctionalism.com/r/size-context.json",
+        "https://www.fluidfunctionalism.com/r/scroll-area.json",
         "https://www.fluidfunctionalism.com/r/tokens.json"
       ],
       "files": [
@@ -2193,6 +2197,7 @@
         "https://www.fluidfunctionalism.com/r/icon-context.json",
         "https://www.fluidfunctionalism.com/r/use-fluid-hover.json",
         "https://www.fluidfunctionalism.com/r/size-context.json",
+        "https://www.fluidfunctionalism.com/r/base/scroll-area.json",
         "https://www.fluidfunctionalism.com/r/tokens.json"
       ],
       "files": [
@@ -2815,6 +2820,51 @@
       ]
     },
     {
+      "name": "guardrails",
+      "type": "registry:item",
+      "title": "Guardrails",
+      "description": "The system's dos and don'ts as a config for ESLint or Oxlint: its own checks (3 springs, 1 hover per list, 5 type styles, 2 text colors, token fills and focus rings), plus outtrue's rules for accessibility, forms, layout and motion. Installed components are skipped; the code you write around them is checked.",
+      "devDependencies": [
+        "outtrue@^1.1.0"
+      ],
+      "files": [
+        {
+          "path": "registry/default/guardrails/index.mjs",
+          "type": "registry:file",
+          "target": "~/fluid-guardrails/index.mjs"
+        },
+        {
+          "path": "registry/default/guardrails/checks.mjs",
+          "type": "registry:file",
+          "target": "~/fluid-guardrails/checks.mjs"
+        },
+        {
+          "path": "registry/default/guardrails/plugin.mjs",
+          "type": "registry:file",
+          "target": "~/fluid-guardrails/plugin.mjs"
+        },
+        {
+          "path": "registry/default/guardrails/oxlint.json",
+          "type": "registry:file",
+          "target": "~/fluid-guardrails/oxlint.json"
+        },
+        {
+          "path": "registry/default/guardrails/oxlint-ff.mjs",
+          "type": "registry:file",
+          "target": "~/fluid-guardrails/oxlint-ff.mjs"
+        },
+        {
+          "path": "registry/default/guardrails/oxlint-outtrue.mjs",
+          "type": "registry:file",
+          "target": "~/fluid-guardrails/oxlint-outtrue.mjs"
+        }
+      ],
+      "docs": "ESLint: spread it at the end of eslint.config.mjs: import fluidGuardrails from \"./fluid-guardrails/index.mjs\", then ...fluidGuardrails. Oxlint: add \"extends\": [\"./fluid-guardrails/oxlint.json\"] to .oxlintrc.json. Every rule, with a before and after: https://www.fluidfunctionalism.com/docs/guardrails.",
+      "categories": [
+        "lib"
+      ]
+    },
+    {
       "name": "reveal",
       "type": "registry:item",
       "title": "Reveal",
@@ -3027,7 +3077,7 @@
           "from": {
             "--sf-start": "1"
           },
-          "to": {
+          "0.01%, to": {
             "--sf-start": "0"
           }
         },
@@ -3046,7 +3096,7 @@
           "from": {
             "opacity": "0"
           },
-          "to": {
+          "0.01%, to": {
             "opacity": "1"
           }
         },
@@ -3082,7 +3132,7 @@
             "top": "0",
             "animation": "sf-divider-start both linear",
             "animation-timeline": "--sf-scroller",
-            "animation-range": "0 var(--scroll-divider-size)"
+            "animation-range": "0 calc(var(--scroll-divider-size) * 10000)"
           },
           ".scroll-divider:first-child::before": {
             "content": "none"
@@ -3101,18 +3151,20 @@
           ".scroll-fade": {
             "mask-image": "linear-gradient(to bottom, rgba(0, 0, 0, var(--sf-start)) 0, #000 var(--scroll-fade-size), #000 calc(100% - var(--scroll-fade-size)), rgba(0, 0, 0, var(--sf-end)) 100%)",
             "-webkit-mask-image": "linear-gradient(to bottom, rgba(0, 0, 0, var(--sf-start)) 0, #000 var(--scroll-fade-size), #000 calc(100% - var(--scroll-fade-size)), rgba(0, 0, 0, var(--sf-end)) 100%)",
+            "scroll-padding-block": "var(--scroll-fade-size)",
             "animation": "sf-reveal-start both linear, sf-reveal-end both linear",
             "animation-timeline": "scroll(self), scroll(self)",
             "animation-range-start": "0, calc(100% - var(--scroll-fade-size))",
-            "animation-range-end": "var(--scroll-fade-size), 100%"
+            "animation-range-end": "calc(var(--scroll-fade-size) * 10000), 100%"
           },
           ".scroll-fade-x": {
             "mask-image": "linear-gradient(to right, rgba(0, 0, 0, var(--sf-start)) 0, #000 var(--scroll-fade-size), #000 calc(100% - var(--scroll-fade-size)), rgba(0, 0, 0, var(--sf-end)) 100%)",
             "-webkit-mask-image": "linear-gradient(to right, rgba(0, 0, 0, var(--sf-start)) 0, #000 var(--scroll-fade-size), #000 calc(100% - var(--scroll-fade-size)), rgba(0, 0, 0, var(--sf-end)) 100%)",
+            "scroll-padding-inline": "var(--scroll-fade-size)",
             "animation": "sf-reveal-start both linear, sf-reveal-end both linear",
             "animation-timeline": "scroll(self inline), scroll(self inline)",
             "animation-range-start": "0, calc(100% - var(--scroll-fade-size))",
-            "animation-range-end": "var(--scroll-fade-size), 100%"
+            "animation-range-end": "calc(var(--scroll-fade-size) * 10000), 100%"
           }
         },
         "@media (pointer: fine)": {
@@ -3190,7 +3242,7 @@
           "from": {
             "--sf-start": "1"
           },
-          "to": {
+          "0.01%, to": {
             "--sf-start": "0"
           }
         },
@@ -3209,7 +3261,7 @@
           "from": {
             "opacity": "0"
           },
-          "to": {
+          "0.01%, to": {
             "opacity": "1"
           }
         },
@@ -3245,7 +3297,7 @@
             "top": "0",
             "animation": "sf-divider-start both linear",
             "animation-timeline": "--sf-scroller",
-            "animation-range": "0 var(--scroll-divider-size)"
+            "animation-range": "0 calc(var(--scroll-divider-size) * 10000)"
           },
           ".scroll-divider:first-child::before": {
             "content": "none"
@@ -3264,18 +3316,20 @@
           ".scroll-fade": {
             "mask-image": "linear-gradient(to bottom, rgba(0, 0, 0, var(--sf-start)) 0, #000 var(--scroll-fade-size), #000 calc(100% - var(--scroll-fade-size)), rgba(0, 0, 0, var(--sf-end)) 100%)",
             "-webkit-mask-image": "linear-gradient(to bottom, rgba(0, 0, 0, var(--sf-start)) 0, #000 var(--scroll-fade-size), #000 calc(100% - var(--scroll-fade-size)), rgba(0, 0, 0, var(--sf-end)) 100%)",
+            "scroll-padding-block": "var(--scroll-fade-size)",
             "animation": "sf-reveal-start both linear, sf-reveal-end both linear",
             "animation-timeline": "scroll(self), scroll(self)",
             "animation-range-start": "0, calc(100% - var(--scroll-fade-size))",
-            "animation-range-end": "var(--scroll-fade-size), 100%"
+            "animation-range-end": "calc(var(--scroll-fade-size) * 10000), 100%"
           },
           ".scroll-fade-x": {
             "mask-image": "linear-gradient(to right, rgba(0, 0, 0, var(--sf-start)) 0, #000 var(--scroll-fade-size), #000 calc(100% - var(--scroll-fade-size)), rgba(0, 0, 0, var(--sf-end)) 100%)",
             "-webkit-mask-image": "linear-gradient(to right, rgba(0, 0, 0, var(--sf-start)) 0, #000 var(--scroll-fade-size), #000 calc(100% - var(--scroll-fade-size)), rgba(0, 0, 0, var(--sf-end)) 100%)",
+            "scroll-padding-inline": "var(--scroll-fade-size)",
             "animation": "sf-reveal-start both linear, sf-reveal-end both linear",
             "animation-timeline": "scroll(self inline), scroll(self inline)",
             "animation-range-start": "0, calc(100% - var(--scroll-fade-size))",
-            "animation-range-end": "var(--scroll-fade-size), 100%"
+            "animation-range-end": "calc(var(--scroll-fade-size) * 10000), 100%"
           }
         },
         "@media (pointer: fine)": {

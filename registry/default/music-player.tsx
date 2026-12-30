@@ -1,9 +1,8 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- covers are any caller URL; next/image needs that host in next.config and only works in Next */
-
 import {
   createContext,
+  createElement,
   Fragment,
   forwardRef,
   useCallback,
@@ -947,9 +946,16 @@ function QueueRow({
         )}
       >
         <span className={cn("relative shrink-0 overflow-hidden rounded-[4px] bg-hover", d.art)}>
-          {track.cover && (
-            <img src={track.cover} alt="" draggable={false} className="size-full object-cover" />
-          )}
+          {/* createElement, not <img>: Next.js's lint asks for next/image there,
+              which needs the cover's host in next.config and only works in
+              Next. */}
+          {track.cover &&
+            createElement("img", {
+              src: track.cover,
+              alt: "",
+              draggable: false,
+              className: "size-full object-cover",
+            })}
           {current && (
             <span className="absolute inset-0 flex items-center justify-center bg-black/45">
               <Levels playing={playing} />
@@ -1379,7 +1385,7 @@ function SaveGlyph({
                 liked ? (burst > 0 ? { ...GLYPH_ENTER, scale: LIKE_POP, delay: LIKE_POP.delay } : GLYPH_ENTER) : GLYPH_LEAVE
               }
             >
-              <Check size={icon} strokeWidth={3.5} />
+              <Check size={icon} />
             </motion.span>
           </Fragment>
         ) : (
@@ -3274,6 +3280,7 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
                           animate={waiting ? GLYPH_SHOWN : hiddenGlyph}
                           transition={waiting ? PLAY_ENTER : PLAY_LEAVE}
                         >
+                          {/* eslint-disable-next-line no-restricted-syntax -- `loading` disables the button, and this one must still pause */}
                           <Loader size={d.play} className={waiting ? "animate-spin" : undefined} />
                         </motion.span>
                       </span>

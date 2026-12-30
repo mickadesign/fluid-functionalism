@@ -1,5 +1,6 @@
 "use client";
 
+import { useShape } from "@/registry/default/lib/shape-context";
 import { useState, useMemo, useRef, useEffect, useCallback } from "react";
 import { useIcon } from "@/lib/icon-context";
 import { fontWeights } from "@/registry/default/lib/font-weight";
@@ -159,6 +160,7 @@ function IssueTable({ rows }: { rows: Issue[] }) {
 }
 
 function Board({ rows }: { rows: Issue[] }) {
+  const shape = useShape();
   const cols: { key: StatusKey; label: string }[] = [
     { key: "todo", label: "Todo" },
     { key: "progress", label: "In Progress" },
@@ -181,7 +183,7 @@ function Board({ rows }: { rows: Issue[] }) {
             {items.map((issue) => (
               <div
                 key={issue.key}
-                className={cn("flex flex-col gap-2 rounded-xl p-3", surfaceClasses(2, 2))}
+                className={cn("flex flex-col gap-2 p-3", shape.container, surfaceClasses(2, 2))}
               >
                 <span className="text-site-body text-foreground">{issue.title}</span>
                 <div className="flex items-center justify-between">
@@ -237,7 +239,7 @@ function DisplayMenu() {
         Display
       </Button>
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-1.5">
+        <div className="absolute right-0 top-full z-(--z-popover) mt-1.5">
           <Dropdown checkedIndex={ordering}>
             <DropdownLabel>Ordering</DropdownLabel>
             {orderings.map((o, i) => (
@@ -277,13 +279,14 @@ function TriagePanel({
   onAdvance: (next: TriageState) => void;
   onClose: () => void;
 }) {
+  const shape = useShape();
   const Sparkle = useIcon("brain");
   const Check = useIcon("check");
 
   if (state === "idle") return null;
 
   return (
-    <div className={cn("flex flex-col gap-3 rounded-2xl p-4", surfaceClasses(2, 2))}>
+    <div className={cn("flex flex-col gap-3 p-4", shape.container, surfaceClasses(2, 2))}>
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Sparkle size={16} className="text-foreground" />
@@ -379,7 +382,7 @@ export default function BeaconPage() {
 
   return (
     <ConceptFrame>
-      <div className="mx-auto flex h-screen w-full max-w-[960px] flex-col gap-4 px-6 py-12">
+      <div className="mx-auto flex h-dvh w-full max-w-[960px] flex-col gap-4 px-6 py-12">
         {/* Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Tabs idPrefix="beacon-view" selectedIndex={view} onSelect={setView}>

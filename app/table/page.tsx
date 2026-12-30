@@ -18,6 +18,7 @@ import {
   TableCell,
 } from "@/registry/default/table";
 import { fontWeights } from "@/registry/default/lib/font-weight";
+import { spring } from "@/registry/default/lib/springs";
 
 // ── Data ──────────────────────────────────────────────────
 
@@ -307,7 +308,7 @@ function RowCheckbox({
       className="relative w-[18px] h-[18px] shrink-0 appearance-none bg-transparent p-0 border-0 outline-none cursor-pointer"
     >
       <div
-        className={`absolute inset-0 rounded-[5px] border-solid transition-all duration-80 ${
+        className={`absolute inset-0 rounded-[5px] border-solid transition-colors duration-80 ${
           checked
             ? "border-[1.5px] border-transparent"
             : "border-[1.5px] border-border"
@@ -335,11 +336,11 @@ function RowCheckbox({
                 initial={{ pathLength: 0 }}
                 animate={{
                   pathLength: 1,
-                  transition: { duration: 0.08, ease: "easeOut" },
+                  transition: { duration: spring.fast.duration, ease: "easeOut" },
                 }}
                 exit={{
                   pathLength: 0,
-                  transition: { duration: 0.04, ease: "easeIn" },
+                  transition: { ...spring.fast.exit, ease: "easeIn" },
                 }}
               />
             </motion.svg>

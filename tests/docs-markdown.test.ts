@@ -60,7 +60,7 @@ describe("every doc page has a Markdown version", () => {
 });
 
 describe("page Markdown", () => {
-  const pages = MARKDOWN_PAGES.filter((p) => p.kind !== "skill").map((p) => p.slug);
+  const pages = MARKDOWN_PAGES.filter((p) => p.kind !== "skill" && p.kind !== "guardrails").map((p) => p.slug);
 
   it.each(pages)("%s: title, install command, usage and the full API", (slug) => {
     const md = docMarkdown(slug)!;
