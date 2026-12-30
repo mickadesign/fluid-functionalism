@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { MusicPlayer, type MusicPlayerView } from "@/components/ui/music-player";
+import { MusicPlayer, type MusicPlayerSaveIcon, type MusicPlayerView } from "@/components/ui/music-player";
 import { Switch } from "@/registry/radix/switch";
 import { PLAY_SWITCH, PlayDivider, PlayField, PlaySelect, PlaygroundPanel } from "@/lib/docs/playground";
 import { DEMO_TRACKS } from "@/lib/docs/music-player-tracks";
@@ -20,7 +20,10 @@ interface PlayState {
   waveform: boolean;
   /** The cover's color: none, around the cover, or under the whole player. */
   glow: "off" | "cover" | "spread";
-  likeable: boolean;
+  /** The AirPlay or Cast button. */
+  device: boolean;
+  volume: boolean;
+  save: "off" | MusicPlayerSaveIcon;
   reorderable: boolean;
 }
 
@@ -30,7 +33,9 @@ const DEFAULT_STATE: PlayState = {
   lyrics: true,
   waveform: true,
   glow: "cover",
-  likeable: true,
+  device: true,
+  volume: true,
+  save: "heart",
   reorderable: true,
 };
 
@@ -53,7 +58,9 @@ export function buildMusicPlayerPlaygroundCode(o: PlayState): string {
     `      view={view}`,
     `      onViewChange={setView}`,
     ...(o.glow === "cover" ? [] : [`      glow="${o.glow}"`]),
-    ...(o.likeable ? [] : [`      likeable={false}`]),
+    ...(o.device ? [] : [`      remotePlayback={false}`]),
+    ...(o.volume ? [] : [`      volumeControl={false}`]),
+    ...(o.save === "off" ? [`      saveIcon={false}`] : o.save === "heart" ? [] : [`      saveIcon="${o.save}"`]),
     ...(o.reorderable || !o.queue ? [] : [`      reorderable={false}`]),
   ];
   return [
@@ -102,7 +109,9 @@ export function MusicPlayerPlayground({ children }: PlaygroundProps) {
       lyrics: pick([true, true, false]),
       waveform: pick([true, true, false]),
       glow: pick(["off", "cover", "spread"] as const),
-      likeable: pick([true, false]),
+      device: pick([true, true, false]),
+      volume: pick([true, true, false]),
+      save: pick(["off", "heart", "star", "plus"] as const),
       reorderable: pick([true, false]),
     });
 
@@ -130,11 +139,24 @@ export function MusicPlayerPlayground({ children }: PlaygroundProps) {
           ]}
         />
       </PlayField>
+      <PlayField label="Save">
+        <PlaySelect
+          value={state.save}
+          onChange={(v) => set("save", v as PlayState["save"])}
+          options={[
+            { value: "off", label: "Off" },
+            { value: "heart", label: "Heart" },
+            { value: "star", label: "Star" },
+            { value: "plus", label: "Plus" },
+          ]}
+        />
+      </PlayField>
       <PlayDivider />
       <Switch label="Queue" checked={state.queue} onToggle={() => set("queue", !state.queue)} className={PLAY_SWITCH} />
       <Switch label="Lyrics" checked={state.lyrics} onToggle={() => set("lyrics", !state.lyrics)} className={PLAY_SWITCH} />
       <Switch label="Waveform" checked={state.waveform} onToggle={() => set("waveform", !state.waveform)} className={PLAY_SWITCH} />
-      <Switch label="Like" checked={state.likeable} onToggle={() => set("likeable", !state.likeable)} className={PLAY_SWITCH} />
+      <Switch label="Volume" checked={state.volume} onToggle={() => set("volume", !state.volume)} className={PLAY_SWITCH} />
+      <Switch label="AirPlay and Cast" checked={state.device} onToggle={() => set("device", !state.device)} className={PLAY_SWITCH} />
       <Switch
         label="Reorder"
         checked={state.reorderable}
@@ -151,7 +173,9 @@ export function MusicPlayerPlayground({ children }: PlaygroundProps) {
       tracks={tracks}
       view={state.view}
       onViewChange={(view) => set("view", view)}
-      likeable={state.likeable}
+      remotePlayback={state.device}
+      volumeControl={state.volume}
+      saveIcon={state.save === "off" ? false : state.save}
       reorderable={state.reorderable}
     />
   );

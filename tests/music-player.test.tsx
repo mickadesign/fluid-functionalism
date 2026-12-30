@@ -5,7 +5,6 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import {
   MusicPlayer,
   activeLine,
-  barAt,
   formatTime,
   moveItem,
   pickNext,
@@ -123,15 +122,6 @@ describe("the scrubber's math", () => {
     expect(scrubRate(0)).toBe(1);
     expect(scrubRate(-60)).toBe(0.5);
     expect(scrubRate(200)).toBe(0.25);
-  });
-  it("grows only the bar under the pointer", () => {
-    expect(barAt(1, 10)).toBe(0);
-    expect(barAt(5, 10)).toBe(1);
-    expect(barAt(6.9, 10)).toBe(1);
-    expect(barAt(7.1, 10)).toBe(2);
-    expect(barAt(-20, 10)).toBe(0);
-    expect(barAt(500, 10)).toBe(9);
-    expect(barAt(5, 0)).toBe(-1);
   });
   it("finds the line being sung", () => {
     const starts = [4, 8, 15].map((time) => ({ time, text: "" }));
@@ -262,7 +252,9 @@ describe("MusicPlayer", () => {
   });
 
   it("repeats the track that ends when repeat is one", () => {
-    render(<MusicPlayer tracks={TRACKS} defaultRepeat="one" />);
+    render(<MusicPlayer tracks={TRACKS} />);
+    fireEvent.click(button("Repeat: off"));
+    fireEvent.click(button("Repeat: queue"));
     fireEvent.click(button("Play"));
     fireEvent.ended(audio());
     expect(audio().getAttribute("src")).toBe("/a.mp3");
@@ -316,6 +308,47 @@ describe("MusicPlayer", () => {
     expect(audio().volume).toBeCloseTo(0.25);
     key("ArrowUp");
     expect(audio().volume).toBeCloseTo(0.55 * 0.55);
+  });
+
+  describe("the second row", () => {
+    const more = () => document.querySelector("[data-music-player-part=more]");
+    const bare = TRACKS.map((t) => ({ ...t, lyrics: undefined }));
+
+    it("holds Volume, Lyrics and Queue above 4 buttons", () => {
+      render(<MusicPlayer tracks={TRACKS} />);
+      const names = [...more()!.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"));
+      expect(names).toEqual(["Lyrics", "Queue", "Volume"]);
+    });
+
+    it("goes away at 4 buttons or fewer", () => {
+      render(<MusicPlayer tracks={bare} remotePlayback={false} />);
+      expect(more()).toBeNull();
+      expect(screen.getByRole("button", { name: "Volume" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "Queue" })).toBeTruthy();
+      cleanup();
+      render(<MusicPlayer tracks={bare} volumeControl={false} />);
+      expect(more()).toBeNull();
+    });
+  });
+
+  it("puts every icon button in a group with 1 hover", () => {
+    for (const view of ["compact", "card"] as const) {
+      const { container } = render(<MusicPlayer tracks={TRACKS} view={view} />);
+      const groups = [...container.querySelectorAll("[data-music-player-group]")];
+      expect(groups.length).toBe(view === "card" ? 5 : 3);
+      for (const name of ["Like", "Shuffle", "Repeat: off"]) {
+        expect(button(name).closest("[data-music-player-group]")).toBeTruthy();
+      }
+      cleanup();
+    }
+  });
+
+  it("has no volume button or keys with volumeControl off", () => {
+    render(<MusicPlayer tracks={TRACKS} defaultVolume={0.5} volumeControl={false} />);
+    expect(screen.queryByRole("button", { name: "Volume" })).toBeNull();
+    key("m");
+    key("ArrowUp");
+    expect(audio().volume).toBeCloseTo(0.25);
   });
 
   it("opens the volume slider from its button, and Escape closes only the slider", async () => {
@@ -446,6 +479,30 @@ describe("MusicPlayer", () => {
     }
   });
 
+  it("shows the spinner only for a wait long enough to notice", () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = render(<MusicPlayer tracks={TRACKS} />);
+      const audio = container.querySelector("audio")!;
+      fireEvent.click(screen.getByRole("button", { name: "Play" }));
+      const busy = () => screen.getByRole("button", { name: "Pause" }).getAttribute("aria-busy");
+      fireEvent.playing(audio);
+      fireEvent.waiting(audio);
+      act(() => void vi.advanceTimersByTime(300));
+      expect(busy()).toBeNull();
+      fireEvent.playing(audio);
+      act(() => void vi.advanceTimersByTime(1000));
+      expect(busy()).toBeNull();
+      fireEvent.waiting(audio);
+      act(() => void vi.advanceTimersByTime(450));
+      expect(busy()).toBe("true");
+      fireEvent.playing(audio);
+      expect(busy()).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   describe("playing on a device", () => {
     const remote = Object.assign(new EventTarget(), {
       state: "disconnected",
@@ -463,6 +520,15 @@ describe("MusicPlayer", () => {
       remote.prompt.mockReset();
     });
 
+    it("shows the button in the card only", () => {
+      const button = () => screen.queryByRole("button", { name: "Connect to a device" });
+      const { rerender } = render(<MusicPlayer tracks={TRACKS} view="card" />);
+      expect(button()).not.toBeNull();
+      rerender(<MusicPlayer tracks={TRACKS} view="compact" key="compact" />);
+      expect(button()).toBeNull();
+      rerender(<MusicPlayer tracks={TRACKS} view="mini" key="mini" />);
+      expect(button()).toBeNull();
+    });
     it("has no button when the browser cannot, or when it is off", () => {
       const { unmount } = render(<MusicPlayer tracks={TRACKS} remotePlayback={false} />);
       expect(screen.queryByRole("button", { name: "Connect to a device" })).toBeNull();
@@ -470,6 +536,11 @@ describe("MusicPlayer", () => {
       delete (HTMLMediaElement.prototype as unknown as { remote?: unknown }).remote;
       render(<MusicPlayer tracks={TRACKS} />);
       expect(screen.queryByRole("button", { name: "Connect to a device" })).toBeNull();
+    });
+
+    it("sits on the second row in the card", () => {
+      render(<MusicPlayer tracks={TRACKS} />);
+      expect(button("Connect to a device").closest("[data-music-player-part=more]")).toBeTruthy();
     });
 
     it("follows the connection", () => {
@@ -556,6 +627,35 @@ describe("MusicPlayer", () => {
       expect(frame.contentDocument!.querySelector("[data-slot=music-player]")).toBeNull();
       expect(audio()).toBe(sound);
     });
+
+    it("gives the page its arrow keys back once the player has left it", async () => {
+      render(<MusicPlayer tracks={TRACKS} defaultVolume={0.5} />);
+      fireEvent.pointerEnter(player(), { pointerType: "mouse" });
+      fireEvent.click(button("Picture in picture"));
+      await screen.findByText("Playing in its own window");
+      expect(fireEvent.keyDown(document.body, { key: "ArrowUp" })).toBe(true);
+      expect(audio().volume).toBeCloseTo(0.25);
+    });
+  });
+
+  it("keeps focus in the player when the card shrinks from under its second row", async () => {
+    render(<MusicPlayer tracks={TRACKS.map((t) => ({ ...t, lyrics: [{ time: 0, text: "La" }] }))} />);
+    const queue = button("Queue");
+    expect(queue.closest("[data-music-player-part=more]")).toBeTruthy();
+    queue.focus();
+    fireEvent.keyDown(queue, { key: "Escape" });
+    expect(player().getAttribute("data-view")).toBe("mini");
+    expect(document.activeElement).toBe(button("Open player, Alpha by One"));
+  });
+
+  it("does not read the track out again when the volume note goes", () => {
+    const { container } = render(<MusicPlayer tracks={TRACKS} />);
+    fireEvent.click(button("Play"));
+    const [notes, status] = container.querySelectorAll("[aria-live]");
+    expect(status.textContent).toBe("Playing Alpha by One");
+    key("ArrowDown");
+    expect(notes.textContent).toBe("Volume 75%");
+    expect(status.textContent).toBe("Playing Alpha by One");
   });
 
   it("shuffles and cycles repeat from the transport row", () => {
@@ -612,23 +712,49 @@ describe("MusicPlayer", () => {
     expect(button("Like").getAttribute("aria-pressed")).toBe("true");
   });
 
-  it("has no heart when likeable is off", () => {
-    render(<MusicPlayer tracks={TRACKS} likeable={false} />);
+  it.each([
+    ["star", "Favorite", 5],
+    ["plus", "Save", 7],
+  ] as const)("saves with a %s and its own burst", (saveIcon, name, pairs) => {
+    const onLikedChange = vi.fn();
+    const { container } = render(
+      <MusicPlayer tracks={TRACKS} saveIcon={saveIcon} onLikedChange={onLikedChange} />
+    );
+    fireEvent.click(button(name));
+    expect(onLikedChange).toHaveBeenLastCalledWith(["a"]);
+    expect(button(name).getAttribute("aria-pressed")).toBe("true");
+    // The ring, then 2 dots a pair.
+    expect(container.querySelectorAll("[data-slot='like-burst'] circle")).toHaveLength(1 + pairs * 2);
+    fireEvent.click(button(name));
+    expect(container.querySelector("[data-slot='like-burst']")).toBeNull();
+  });
+
+  it("changes the volume with its slider closed, from the seek bar or under the pointer", () => {
+    render(<MusicPlayer tracks={TRACKS} defaultVolume={0.5} />);
+    const seek = screen.getAllByRole("slider").find((s) => /Seek/.test(s.getAttribute("aria-label")!))!;
+    fireEvent.keyDown(seek, { key: "ArrowUp" });
+    expect(audio().volume).toBeCloseTo(0.55 * 0.55);
+    // Not hovered, not focused: the page keeps its keys.
+    fireEvent.keyDown(document.body, { key: "ArrowUp" });
+    expect(audio().volume).toBeCloseTo(0.55 * 0.55);
+    fireEvent.pointerEnter(screen.getByRole("region"), { pointerType: "mouse" });
+    fireEvent.keyDown(document.body, { key: "ArrowUp" });
+    expect(audio().volume).toBeCloseTo(0.6 * 0.6);
+  });
+
+  it("has no save button when saveIcon is false", () => {
+    render(<MusicPlayer tracks={TRACKS} saveIcon={false} />);
     expect(screen.queryByRole("button", { name: "Like" })).toBeNull();
   });
 
   it("changes view from its buttons and keys, and reports it", () => {
     const onViewChange = vi.fn();
-    const onPanelChange = vi.fn();
-    render(
-      <MusicPlayer tracks={TRACKS} onViewChange={onViewChange} onPanelChange={onPanelChange} />
-    );
+    render(<MusicPlayer tracks={TRACKS} onViewChange={onViewChange} />);
     key("q");
-    expect(onPanelChange).toHaveBeenLastCalledWith("queue");
     expect(player().getAttribute("data-view")).toBe("card");
     expect(screen.getByRole("list", { name: "Queue" })).toBeTruthy();
     key("Escape");
-    expect(onPanelChange).toHaveBeenLastCalledWith(null);
+    expect(screen.queryByRole("button", { name: "Queue" })?.getAttribute("aria-pressed")).not.toBe("true");
     expect(player().getAttribute("data-view")).toBe("card");
     key("Escape");
     expect(player().getAttribute("data-view")).toBe("mini");

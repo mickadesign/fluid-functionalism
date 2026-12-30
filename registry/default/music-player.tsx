@@ -3,8 +3,11 @@
 /* eslint-disable @next/next/no-img-element -- covers are any caller URL; next/image needs that host in next.config and only works in Next */
 
 import {
+  createContext,
+  Fragment,
   forwardRef,
   useCallback,
+  useContext,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -70,6 +73,7 @@ import { Tooltip, TooltipGroup, TooltipPortalContainer } from "@/components/ui/t
 // ---------------------------------------------------------------------------
 
 type MusicPlayerView = "mini" | "compact" | "card";
+type MusicPlayerSaveIcon = "heart" | "star" | "plus";
 type MusicPlayerPanel = "queue" | "lyrics";
 type MusicPlayerRepeat = "off" | "all" | "one";
 
@@ -145,12 +149,6 @@ function scrubRate(distance: number): 1 | 0.5 | 0.25 {
   if (d < 48) return 1;
   if (d < 112) return 0.5;
   return 0.25;
-}
-
-/** The one bar under a pointer `x` px from the left edge, -1 with no bars.
- *  A pointer in the gap between 2 bars takes the closer one. */
-function barAt(x: number, count: number): number {
-  return clamp(Math.round((x - BAR / 2) / (BAR + GAP)), 0, count - 1);
 }
 
 interface PickNextInput {
@@ -289,22 +287,26 @@ const DENSITY = {
     playSvg: "[&_svg]:h-7 [&_svg]:w-7",
     wave: SCRUBBER_HEIGHT,
     // From a 36px button's edge to its glyph.
-    inset: "px-2.5 @max-[351px]:px-1.5 @max-[279px]:px-1 @max-[243px]:px-[2.5px]",
-    titleInset: "ml-2.5 @max-[351px]:ml-1.5 @max-[279px]:ml-1 @max-[243px]:ml-[2.5px]",
-    // From the Volume button to Previous.
-    volume: "w-[68px] @max-[351px]:w-[52px] @max-[243px]:w-9",
+    inset: "px-2.5 @max-[351px]/player:px-1.5 @max-[279px]/player:px-1 @max-[243px]/player:px-[2.5px]",
+    titleInset: "ml-2.5 @max-[351px]/player:ml-1.5 @max-[279px]/player:ml-1 @max-[243px]/player:ml-[2.5px]",
+    // From the card's cover down to the title.
+    titleGap: "mt-5",
+    // From Next to the Volume button.
+    volume: "w-[68px] @max-[351px]/player:w-[52px] @max-[243px]/player:w-9",
     miniPad: 8,
     pad: 12,
     miniShell: "w-[320px] gap-3 p-2 pb-2.5",
     shell: "w-[384px] p-3",
     miniCover: "size-10",
+    miniCoverSize: 40,
     compactCover: "size-20",
+    compactCoverSize: 80,
     openQueue: "right-[128px]",
     openSingle: "right-[52px]",
     row: "h-[52px]",
     // The window each view asks for in picture in picture. A card is as tall
     // as it is wide (its cover) plus the rest.
-    window: { mini: [320, 58], compact: [384, 180], card: [384, 566], wave: 48 },
+    window: { mini: [320, 58], compact: [384, 180], card: [384, 574], wave: 48, row: 48 },
     art: "size-9",
   },
   compact: {
@@ -316,30 +318,38 @@ const DENSITY = {
     playBox: "size-[22px]",
     playSvg: "[&_svg]:h-[22px] [&_svg]:w-[22px]",
     wave: 40,
-    inset: "px-[7px] @max-[279px]:px-[5px] @max-[243px]:px-[3.5px]",
-    titleInset: "ml-[7px] @max-[279px]:ml-[5px] @max-[243px]:ml-[3.5px]",
-    volume: "w-[56px] @max-[279px]:w-12 @max-[243px]:w-9",
+    inset: "px-[7px] @max-[279px]/player:px-[5px] @max-[243px]/player:px-[3.5px]",
+    titleInset: "ml-[7px] @max-[279px]/player:ml-[5px] @max-[243px]/player:ml-[3.5px]",
+    titleGap: "mt-4",
+    volume: "w-[56px] @max-[279px]/player:w-12 @max-[243px]/player:w-9",
     miniPad: 6,
     pad: 10,
     miniShell: "w-[264px] gap-2 p-1.5 pb-2",
     shell: "w-[320px] p-2.5",
     miniCover: "size-8",
+    miniCoverSize: 32,
     compactCover: "size-16",
+    compactCoverSize: 64,
     openQueue: "right-[102px]",
     openSingle: "right-[42px]",
     row: "h-11",
-    window: { mini: [264, 46], compact: [320, 152], card: [320, 480], wave: 38 },
+    window: { mini: [264, 46], compact: [320, 152], card: [320, 484], wave: 38, row: 40 },
     art: "size-7",
   },
 } satisfies Record<SizeVariant, object>;
-/** The row holds 3 buttons on each side of Previous, Play and Next, more than
- *  a phone's width has room for at full size. They get narrower with the
- *  card, never shorter, so they stay easy to hit. */
-const SIDE_FIT = "@max-[351px]:w-7 @max-[279px]:w-6 @max-[243px]:w-[21px]";
-const TRANSPORT_FIT = "@max-[351px]:w-9 @max-[279px]:w-8 @max-[243px]:w-7";
+/** How many buttons the row takes besides Previous, Play and Next. With more,
+ *  Volume, Lyrics, the device button and Queue get a row of their own under it. */
+const ROW_BUTTONS = 4;
 
-/** The height of every bar when a track has no `peaks`. */
-const FLAT_PEAK = 0.32;
+/** With everything on 1 row, a phone has no room for the buttons at full
+ *  size. They get narrower with the player, never shorter, so they stay easy
+ *  to hit. */
+const SIDE_FIT = "@max-[351px]/player:w-7 @max-[279px]/player:w-6 @max-[243px]/player:w-[21px]";
+const SIDE_GAP = "gap-0.5 @max-[351px]/player:gap-0";
+const TRANSPORT_FIT = "@max-[351px]/player:w-9 @max-[279px]/player:w-8 @max-[243px]/player:w-7";
+
+/** How long a track may wait for its sound before Play shows it, in ms. */
+const SPINNER_AFTER = 400;
 
 interface MusicPlayerScrubberProps
   extends Omit<HTMLAttributes<HTMLDivElement>, "onChange"> {
@@ -356,15 +366,14 @@ interface MusicPlayerScrubberProps
   onScrub?: (time: number | null) => void;
   /** `bars` draws the waveform, `line` 1 thin track for a small player. */
   variant?: "bars" | "line";
-  disabled?: boolean;
 }
 
 /**
  * The track as a row of bars. What has played is dark, the rest is faint.
- * The bar under the pointer grows, a time rides above it, and the stretch
- * between the playhead and the pointer turns halfway, in both directions, to
- * show what a click would skip. Pull the pointer away from the bars during a drag and the same
- * movement covers half, then a quarter of the time.
+ * The bars keep their shape whether it plays, is hovered or is clicked: only
+ * the color moves. A 1px line marks the exact spot under the pointer, with
+ * its time above it. Pull the pointer away from the bars during a drag and
+ * the same movement covers half, then a quarter of the time.
  *
  * One slider to a keyboard and a screen reader: arrows move 5 seconds, Page
  * Up and Page Down 30, Home and End jump to the ends.
@@ -378,7 +387,6 @@ const MusicPlayerScrubber = forwardRef<HTMLDivElement, MusicPlayerScrubberProps>
       onSeek,
       onScrub,
       variant = "bars",
-      disabled = false,
       className,
       style,
       ...props
@@ -434,8 +442,8 @@ const MusicPlayerScrubber = forwardRef<HTMLDivElement, MusicPlayerScrubberProps>
       const mid = height / 2;
 
       if (line) {
-        // 4px, and 6 under the pointer. The same preview as the bars: the
-        // stretch a click would skip turns halfway.
+        // 4px, and 6 under the pointer. The stretch a click would skip turns
+        // halfway.
         const h = 4 + (reduceMotion ? 0 : 2 * strength);
         const stretch = (from: number, to: number, color: string, alpha: number) => {
           if (to <= from) return;
@@ -459,31 +467,37 @@ const MusicPlayerScrubber = forwardRef<HTMLDivElement, MusicPlayerScrubberProps>
         return;
       }
 
-      const current = barAt(pointer, list.length);
       const old = leaving.current;
       const mix = morph.get();
+      // The playhead, counted in bars.
+      const front = share * list.length;
 
       for (let i = 0; i < list.length; i++) {
         const x = i * (BAR + GAP);
-        const center = x + BAR / 2;
-        // At rest a bar uses at most 70% of the height, which leaves the
-        // one under the pointer room to grow into.
-        const lift = !reduceMotion && i === current ? strength : 0;
         const peak = mix === 1 ? list[i] : (old[i] ?? 0) + (list[i] - (old[i] ?? 0)) * mix;
-        const h = Math.max(2, peak * height * (0.7 + 0.3 * lift) + lift * 4);
-        const isPlayed = center <= playedTo;
-        // The stretch a click would skip, forward or back from the playhead,
-        // like the Slider's hover bar. Going back it dims, but stays well
-        // above the unplayed bars.
-        const between = isPlayed ? i > current : center <= pointer;
-        ctx.fillStyle = isPlayed ? colors.current.played : colors.current.rest;
-        ctx.globalAlpha = isPlayed
-          ? 1 - (between ? 0.4 * strength : 0)
-          : 0.42 + (between ? 0.3 * strength : 0);
-        ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(x, mid - h / 2, BAR, h, 1);
-        else ctx.rect(x, mid - h / 2, BAR, h);
-        ctx.fill();
+        // The tallest bar leaves the hover's line room to stand out.
+        const h = Math.max(2, peak * height * 0.7);
+        // The bar the playhead is in fills by as much as has played of it, so
+        // the color flows on without a step.
+        const filled = clamp(front - i, 0, 1);
+        const bar = (color: string, alpha: number) => {
+          ctx.fillStyle = color;
+          ctx.globalAlpha = alpha;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(x, mid - h / 2, BAR, h, 1);
+          else ctx.rect(x, mid - h / 2, BAR, h);
+          ctx.fill();
+        };
+        if (filled < 1) bar(colors.current.rest, 0.42 * (1 - filled));
+        if (filled > 0) bar(colors.current.played, filled);
+      }
+      // The pointer's exact time: a 1px line over bars that stay as they are,
+      // set on whole pixels so it never blurs.
+      if (strength > 0) {
+        const x = clamp(Math.round((pointer - 0.5) * dpr) / dpr, 0, width - 1);
+        ctx.fillStyle = colors.current.played;
+        ctx.globalAlpha = strength;
+        ctx.fillRect(x, 0, 1, height);
       }
       ctx.globalAlpha = 1;
     }, [duration, height, hoverX, jump, line, morph, presence, reduceMotion, scrub, time]);
@@ -522,10 +536,7 @@ const MusicPlayerScrubber = forwardRef<HTMLDivElement, MusicPlayerScrubberProps>
         canvas.width = Math.round(width * dpr);
         canvas.height = Math.round(height * dpr);
         const count = Math.max(0, Math.floor((width + GAP) / (BAR + GAP)));
-        const next =
-          peaks && peaks.length > 0
-            ? resamplePeaks(peaks, count)
-            : new Array<number>(count).fill(FLAT_PEAK);
+        const next = resamplePeaks(peaks ?? [], count);
         const shown = bars.current;
         if (shown.length !== count || reduceMotion) {
           // The first draw, or a resize: nothing to morph from.
@@ -598,7 +609,7 @@ const MusicPlayerScrubber = forwardRef<HTMLDivElement, MusicPlayerScrubberProps>
     }, [presence]);
 
     const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-      if (disabled || duration <= 0) return;
+      if (duration <= 0) return;
       const rect = e.currentTarget.getBoundingClientRect();
       if (rect.width === 0) return;
       const active = drag.current;
@@ -621,7 +632,7 @@ const MusicPlayerScrubber = forwardRef<HTMLDivElement, MusicPlayerScrubberProps>
     };
 
     const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-      if (disabled || duration <= 0 || e.button !== 0) return;
+      if (duration <= 0 || e.button !== 0) return;
       const rect = e.currentTarget.getBoundingClientRect();
       if (rect.width === 0) return;
       e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -669,7 +680,7 @@ const MusicPlayerScrubber = forwardRef<HTMLDivElement, MusicPlayerScrubberProps>
 
     const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
       props.onKeyDown?.(e);
-      if (disabled || e.defaultPrevented) return;
+      if (e.defaultPrevented) return;
       if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
       const now = time.get();
       const to =
@@ -724,9 +735,8 @@ const MusicPlayerScrubber = forwardRef<HTMLDivElement, MusicPlayerScrubberProps>
         {...props}
         ref={mergeRefs(ref, rootRef)}
         role="slider"
-        tabIndex={disabled ? -1 : 0}
+        tabIndex={0}
         aria-orientation="horizontal"
-        aria-disabled={disabled || undefined}
         aria-valuemin={0}
         aria-valuemax={Math.floor(duration)}
         aria-valuenow={0}
@@ -734,13 +744,12 @@ const MusicPlayerScrubber = forwardRef<HTMLDivElement, MusicPlayerScrubberProps>
         className={cn(
           "relative w-full cursor-pointer touch-none select-none rounded-[var(--shape-input-radius,8px)]",
           FOCUS_RING,
-          disabled && "cursor-default opacity-50",
           className
         )}
         style={{ height, ...style }}
         onPointerEnter={(e) => {
           props.onPointerEnter?.(e);
-          if (!disabled && duration > 0 && e.pointerType === "mouse") show();
+          if (duration > 0 && e.pointerType === "mouse") show();
         }}
         onPointerLeave={(e) => {
           props.onPointerLeave?.(e);
@@ -1164,7 +1173,7 @@ function Lyrics({ track, time, onSeek }: LyricsProps) {
 
 // ─── Small parts ──────────────────────────────────────────────────────────
 
-// Play and Pause change with the library's icon swap: 2 glyphs in one cell,
+// The library's icon swap: 2 glyphs in one cell,
 // crossfading with a touch of blur and scale. Both are tweens, and the arriving
 // one outlasts the leaving one.
 const GLYPH_SHOWN = { opacity: 1, scale: 1, filter: "blur(0px)" };
@@ -1177,7 +1186,18 @@ const GLYPH_ENTER = {
 };
 const GLYPH_LEAVE = { type: "tween" as const, ...spring.fast.exit, ease: "easeIn" as const };
 
-/** A press squeezes the skip glyphs, and letting go releases it. */
+// Play and Pause make the same swap on slower tiers: at twice an icon's size
+// the fast one reads as a cut. The old glyph is gone by the time the new one
+// is half in, and the new one lands on the slow spring.
+const PLAY_ENTER = {
+  type: "tween" as const,
+  duration: spring.slow.duration,
+  ease: "easeOut" as const,
+  scale: spring.slow,
+};
+const PLAY_LEAVE = { type: "tween" as const, ...spring.moderate.exit, ease: "easeOut" as const };
+
+/** A press squeezes the transport glyphs, and letting go releases it. */
 const SQUEEZE =
   "transition-transform duration-160 ease-out [button:active_&]:scale-[0.84] [button:active_&]:duration-80 motion-reduce:transform-none";
 
@@ -1247,18 +1267,6 @@ const COVER = {
   },
 };
 
-/** The title and the artist change in place too, with a touch of blur. */
-const TITLE = {
-  enter: { opacity: 0, filter: "blur(4px)" },
-  center: {
-    opacity: 1,
-    filter: "blur(0px)",
-    transition: { ...spring.slow, bounce: 0, delay: 0.04 },
-  },
-  // Gone before the new one can be read, so 2 titles never overlap.
-  exit: { opacity: 0, filter: "blur(4px)", transition: spring.fast.exit },
-};
-
 // The transport's shared fill is the hover, so each button's own steps aside.
 // The press keeps its fill.
 const OVERLAY_HOVER =
@@ -1290,53 +1298,104 @@ function PlayGlyph({ size }: { size: number }) {
   );
 }
 
-/** A like wears the app's accent: the heart, the ring, and dots in 3 tints of
- *  it. */
+/** A like wears the app's accent: the icon, the ring, and dots in 3 tints
+ *  of it. */
 const LIKE_COLOR = "var(--fluid-accent, #6B97FF)";
 const LIKE_DOTS = [
   LIKE_COLOR,
   `color-mix(in oklab, ${LIKE_COLOR} 70%, white)`,
   `color-mix(in oklab, ${LIKE_COLOR} 80%, black)`,
 ];
-const LIKE_PAIRS = 7;
-/** Past critical on purpose, unlike the shared springs: the heart overshoots
+/** What saving a track looks like, and what its button says. The dots fly off
+ *  between a heart's curves, and from the 5 points of a star. */
+const SAVE = {
+  heart: { on: "Unlike", off: "Like", pairs: 7 },
+  star: { on: "Remove from favorites", off: "Favorite", pairs: 5 },
+  plus: { on: "Remove from saved", off: "Save", pairs: 7 },
+} as const;
+/** Past critical on purpose, unlike the shared springs: the icon overshoots
  *  by about a quarter as it lands, which is what makes a like feel like one. */
 const LIKE_POP = { type: "spring" as const, stiffness: 500, damping: 18, delay: 0.14 };
 
-/** The heart. A like plays once: a disc grows out of the middle and opens
- *  into a ring, the heart pops in filled through it, and 7 pairs of dots fly
- *  off. Taking a like back, or landing on a track already liked, plays
- *  nothing, and neither does reduced motion. */
-function LikeHeart({ trackId, liked }: { trackId: string; liked: boolean }) {
+/** The save button's icon. Saving plays once: a disc grows out of the middle
+ *  and opens into a ring, the icon pops in through it, and pairs of dots fly
+ *  off. A heart comes in filled, a star filled and turning a fifth of the way
+ *  round, and a plus turns into a check on a tile. Taking it back, or landing
+ *  on a track already saved, plays no burst, and neither does reduced motion. */
+function SaveGlyph({
+  trackId,
+  liked,
+  variant,
+}: {
+  trackId: string;
+  liked: boolean;
+  variant: MusicPlayerSaveIcon;
+}) {
   const icons = useIcons();
-  const Heart = icons.heart;
+  const Icon = icons[variant];
+  const Check = icons.check;
   const { icon, glyph } = DENSITY[useSize().variant];
+  const { variant: shape } = useShape();
   const reduceMotion = useReducedMotion() ?? false;
-  // Counts the likes given while this track is on screen; 0 plays nothing.
+  // Counts the saves made while this track is on screen; 0 plays nothing.
   const [seen, setSeen] = useState({ trackId, liked, burst: 0 });
   if (seen.trackId !== trackId) setSeen({ trackId, liked, burst: 0 });
   else if (seen.liked !== liked) {
     setSeen({ trackId, liked, burst: liked ? seen.burst + 1 : seen.burst });
   }
   const burst = reduceMotion ? 0 : seen.burst;
+  const pairs = SAVE[variant].pairs;
+  const hidden = reduceMotion ? GLYPH_STILL : GLYPH_HIDDEN;
 
   return (
-    // The heart lives in an AnimatePresence with initial={false}, which would
+    // The icon lives in an AnimatePresence with initial={false}, which would
     // start the burst at its end. No presence context: it plays from the start.
     <PresenceContext.Provider value={null}>
       <span className={cn("relative grid", glyph)} style={liked ? { color: LIKE_COLOR } : undefined}>
-        <motion.span
-          key={burst}
-          className="flex"
-          initial={burst > 0 ? { scale: 0 } : false}
-          animate={{ scale: 1 }}
-          transition={LIKE_POP}
-        >
-          <Heart
-            size={icon}
-            className={cn("transition-[fill] duration-80", liked ? "fill-current" : "fill-transparent")}
-          />
-        </motion.span>
+        {variant === "plus" ? (
+          // 2 icons trading places. A new track shows its own at once.
+          <Fragment key={trackId}>
+            <motion.span
+              className="col-start-1 row-start-1 flex"
+              initial={false}
+              animate={liked ? { ...hidden, rotate: reduceMotion ? 0 : 90 } : { ...GLYPH_SHOWN, rotate: 0 }}
+              transition={liked ? GLYPH_LEAVE : GLYPH_ENTER}
+            >
+              <Icon size={icon} />
+            </motion.span>
+            <motion.span
+              // A tile 3px larger than the plus on every side, with the
+              // corners the shape setting gives a checkbox. A Button sets the
+              // size and the stroke of every svg in it, so the check's own
+              // are forced: at 2px it reads on the color.
+              className={cn(
+                "absolute -inset-[3px] grid place-items-center [&_svg]:!size-[62%] [&_svg]:!stroke-[3.5]",
+                shape === "pill" ? "rounded-full" : shape === "sharp" ? "rounded-[1px]" : "rounded-[6px]"
+              )}
+              style={{ backgroundColor: LIKE_COLOR, color: "#fff" }}
+              initial={false}
+              animate={liked ? GLYPH_SHOWN : hidden}
+              transition={
+                liked ? (burst > 0 ? { ...GLYPH_ENTER, scale: LIKE_POP, delay: LIKE_POP.delay } : GLYPH_ENTER) : GLYPH_LEAVE
+              }
+            >
+              <Check size={icon} strokeWidth={3.5} />
+            </motion.span>
+          </Fragment>
+        ) : (
+          <motion.span
+            key={`${variant} ${burst}`}
+            className="flex"
+            initial={burst > 0 ? { scale: 0, rotate: variant === "star" ? -72 : 0 } : false}
+            animate={{ scale: 1, rotate: 0 }}
+            transition={LIKE_POP}
+          >
+            <Icon
+              size={icon}
+              className={cn("transition-[fill] duration-80", liked ? "fill-current" : "fill-transparent")}
+            />
+          </motion.span>
+        )}
         {liked && burst > 0 && (
           // Drawn from its center and left to overflow: a Button sizes every
           // svg in it to the icon's 16px.
@@ -1354,10 +1413,10 @@ function LikeHeart({ trackId, liked }: { trackId: string; liked: boolean }) {
               animate={{ r: [0, 5.5, 12], strokeWidth: [0, 11, 0] }}
               transition={{ duration: 0.36, times: [0, 0.4, 1], ease: "easeOut" }}
             />
-            {Array.from({ length: LIKE_PAIRS }).flatMap((_, i) =>
+            {Array.from({ length: pairs }).flatMap((_, i) =>
               [0, 1].map((twin) => {
                 // The second dot of a pair sits a little behind and to the side.
-                const angle = (i / LIKE_PAIRS) * Math.PI * 2 - Math.PI / 2 + twin * 0.24;
+                const angle = (i / pairs) * Math.PI * 2 - Math.PI / 2 + twin * 0.24;
                 const [x, y] = [Math.cos(angle), Math.sin(angle)];
                 const reach = twin ? 15 : 18;
                 return (
@@ -1588,11 +1647,9 @@ interface MusicPlayerProps extends Omit<HTMLAttributes<HTMLDivElement>, "childre
   view?: MusicPlayerView;
   defaultView?: MusicPlayerView;
   onViewChange?: (view: MusicPlayerView) => void;
-  /** What the card shows in place of the track's details: the queue, the
-   *  lyrics, or `null` for the details. Controlled. */
-  panel?: MusicPlayerPanel | null;
+  /** What the card opens on: the queue or the lyrics, or `null` for the
+   *  cover, the title and the waveform. */
   defaultPanel?: MusicPlayerPanel | null;
-  onPanelChange?: (panel: MusicPlayerPanel | null) => void;
   /** Where the cover's color shows. `cover` lights the area around the
    *  cover, `spread` runs it under the whole player, controls included,
    *  and `off` leaves the surface plain. The same in all 3 sizes. */
@@ -1602,16 +1659,18 @@ interface MusicPlayerProps extends Omit<HTMLAttributes<HTMLDivElement>, "childre
    *  without the Document Picture-in-Picture API. */
   pictureInPicture?: boolean;
   /** Lets the listener send the sound to a speaker or a TV (C, or the button
-   *  in the card and compact) from the browser's own picker: AirPlay in
+   *  in the card) from the browser's own picker: AirPlay in
    *  Safari, Cast in Chrome. Hidden in browsers without Remote Playback. */
   remotePlayback?: boolean;
+  /** The volume's button, slider and keys (the up and down arrows, M). Turn
+   *  it off where the app or the device sets the volume. */
+  volumeControl?: boolean;
   /** 0 to 1. */
   defaultVolume?: number;
-  defaultShuffle?: boolean;
-  defaultRepeat?: MusicPlayerRepeat;
-  /** Shows the heart on the current track. */
-  likeable?: boolean;
-  /** Ids of the tracks liked at the start. */
+  /** The save button beside the title: a heart to like, a star for a
+   *  favorite, or a plus that turns into a check. `false` removes it. */
+  saveIcon?: MusicPlayerSaveIcon | false;
+  /** Ids of the tracks saved at the start. */
   defaultLiked?: readonly string[];
   onLikedChange?: (ids: string[]) => void;
   /** Lets the queue be reordered, by dragging a row's grip or with the
@@ -1644,69 +1703,133 @@ function pullFrom(from: number, y: number, rest: number) {
   return clamp(y, rest, from);
 }
 
-/** Volume: an icon button that opens a small slider beside it, in the room
- *  the row keeps for it, so opening it moves nothing. The icon follows the
- *  level, which tells muted, low and loud apart while the slider is closed. */
-function VolumeControl({
+type RegisterItem = (index: number, element: HTMLElement | null) => void;
+const IconGroupContext = createContext<RegisterItem | undefined>(undefined);
+
+/** Icon buttons side by side: 1 hover fill and 1 tooltip that glide from one
+ *  to the next, like Previous, Play and Next. Not positioned, so a button on
+ *  its way out holds its place in the player: the fill and the measured
+ *  buttons then share the same positioned ancestor, whichever that is. */
+function IconGroup({
+  place,
+  className,
+  children,
+}: {
+  /** Changes when the group moves without changing size. */
+  place: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const hover = useFluidHover(ref, { axis: "x" });
+  const { registerItem, remeasure, handlers } = hover;
+  const shape = useShape();
+  useEffect(() => remeasure(), [place, remeasure]);
+  return (
+    <div
+      ref={ref}
+      data-music-player-group=""
+      className={cn("flex items-center", className)}
+      onMouseEnter={handlers.onMouseEnter}
+      onMouseMove={handlers.onMouseMove}
+      onMouseLeave={handlers.onMouseLeave}
+      onClick={handlers.onClick}
+    >
+      <FluidHoverHighlight hover={hover} className={shape.button} />
+      <TooltipGroup>
+        <IconGroupContext.Provider value={registerItem}>{children}</IconGroupContext.Provider>
+      </TooltipGroup>
+    </div>
+  );
+}
+
+interface IconButtonProps extends Omit<HTMLAttributes<HTMLButtonElement>, "children"> {
+  /** Its place in the group, from the left. */
+  index: number;
+  /** The tooltip and the accessible name. */
+  label: string;
+  /** Another accessible name, for a toggle whose tooltip says the action. */
+  name?: string;
+  shortcut?: string | string[];
+  active?: boolean;
+  /** Keeps the tooltip open. */
+  tipOpen?: boolean;
+  children: ReactNode;
+}
+
+/** 1 button of an IconGroup, with its tooltip. */
+function IconButton({
+  index,
+  label,
+  name = label,
+  shortcut,
+  active = false,
+  tipOpen,
+  children,
+  ...props
+}: IconButtonProps) {
+  const d = DENSITY[useSize().variant];
+  const ref = useRef<HTMLButtonElement>(null);
+  useRegisterFluidHoverItem(useContext(IconGroupContext), index, ref);
+  return (
+    <Tooltip content={label} shortcut={shortcut} forceOpen={tipOpen}>
+      <Button
+        {...props}
+        ref={ref}
+        variant="ghost"
+        size={d.button}
+        // The group draws the hover. An active button keeps its own fill.
+        className={cn("relative", SIDE_FIT, !active && OVERLAY_HOVER)}
+        aria-label={name}
+        active={active}
+      >
+        {children}
+      </Button>
+    </Tooltip>
+  );
+}
+
+/** The volume's slider, beside its button. */
+function VolumeSlider({
   value,
   onChange,
   open,
-  onOpenChange,
+  className,
 }: {
   /** From 0 to 1, and 0 while muted. */
   value: number;
   onChange: (value: number) => void;
   open: boolean;
-  onOpenChange: (open: boolean) => void;
+  className?: string;
 }) {
-  const icons = useIcons();
-  const d = DENSITY[useSize().variant];
-  const Icon = icons[value === 0 ? "volume-off" : value < 0.5 ? "volume-low" : "volume"];
   return (
-    <>
-      <Tooltip content="Volume" shortcut={["↑", "↓"]}>
-        <Button
-          variant="ghost"
-          className={SIDE_FIT}
-          size={d.button}
-          aria-label="Volume"
-          aria-expanded={open}
-          active={open}
-          onClick={() => onOpenChange(!open)}
+    <AnimatePresence initial={false}>
+      {open && (
+        <motion.div
+          className={cn("flex origin-right items-center", className)}
+          initial={{ opacity: 0, scaleX: 0.9 }}
+          animate={{ opacity: 1, scaleX: 1, transition: spring.fast }}
+          exit={{ opacity: 0, scaleX: 0.9, transition: spring.fast.exit }}
         >
-          <Icon size={d.icon} />
-        </Button>
-      </Tooltip>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            // Out of the flow, in the room Shuffle leaves: opening it moves
-            // nothing in the row and never grows the card.
-            className={cn(
-              "absolute inset-y-0 left-full ml-1 flex origin-left items-center",
-              d.volume
-            )}
-            initial={{ opacity: 0, scaleX: 0.9 }}
-            animate={{ opacity: 1, scaleX: 1, transition: spring.fast }}
-            exit={{ opacity: 0, scaleX: 0.9, transition: spring.fast.exit }}
-          >
-            <Slider
-              size="compact"
-              label="Volume"
-              value={Math.round(value * 100)}
-              onChange={(v) => onChange((v as number) / 100)}
-              min={0}
-              max={100}
-              step={1}
-              showValue={false}
-              className="mb-0 w-full"
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+          <Slider
+            size="compact"
+            label="Volume"
+            value={Math.round(value * 100)}
+            onChange={(v) => onChange((v as number) / 100)}
+            min={0}
+            max={100}
+            step={1}
+            showValue={false}
+            className="mb-0 w-full"
+          />
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
+
+/** The card's smallest cover in a window that is short. */
+const SMALLEST_COVER = 96;
 
 /** The player the system's media keys control. */
 let sessionOwner: object | null = null;
@@ -1724,13 +1847,10 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
       pictureInPicture = true,
       remotePlayback = true,
       onViewChange,
-      panel: panelProp,
       defaultPanel = null,
-      onPanelChange,
+      volumeControl = true,
       defaultVolume = 0.8,
-      defaultShuffle = false,
-      defaultRepeat = "off",
-      likeable = true,
+      saveIcon = "heart",
       defaultLiked,
       onLikedChange,
       reorderable = true,
@@ -1778,13 +1898,25 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
 
     const [playing, setPlayingState] = useState(false);
     const [buffering, setBuffering] = useState(false);
+    // Every seek and every new track waits a few milliseconds for its sound.
+    // Only a wait long enough to notice turns the button into a spinner.
+    const [waiting, setWaiting] = useState(false);
+    const stalled = playing && buffering;
+    useEffect(() => {
+      if (!stalled) return;
+      const timer = setTimeout(() => setWaiting(true), SPINNER_AFTER);
+      return () => {
+        clearTimeout(timer);
+        setWaiting(false);
+      };
+    }, [stalled]);
     const [failedId, setFailedId] = useState<string | null>(null);
     const [measured, setMeasured] = useState<Readonly<Record<string, number>>>({});
     const [volume, setVolumeState] = useState(() => clamp(defaultVolume, 0, 1));
     const [muted, setMuted] = useState(false);
     const [volumeOpen, setVolumeOpen] = useState(false);
-    const [shuffle, setShuffle] = useState(defaultShuffle);
-    const [repeat, setRepeat] = useState<MusicPlayerRepeat>(defaultRepeat);
+    const [shuffle, setShuffle] = useState(false);
+    const [repeat, setRepeat] = useState<MusicPlayerRepeat>("off");
     const [liked, setLiked] = useState<ReadonlySet<string>>(() => new Set(defaultLiked));
     const [scrubTime, setScrubTime] = useState<number | null>(null);
     const time = useMotionValue(0);
@@ -1815,7 +1947,7 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
     const startAudio = useCallback(() => {
       const audio = audioRef.current;
       if (!audio) return;
-      if (audio.readyState < 3) setBuffering(true);
+      setBuffering(audio.readyState < 3);
       let attempt: Promise<void> | undefined;
       try {
         attempt = audio.play() as Promise<void> | undefined;
@@ -1839,7 +1971,9 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
         if (!next) return;
         pendingSeek.current = null;
         setFailedId(null);
-        setBuffering(false);
+        // Still playing, the next track carries the wait on, so a spinner
+        // already up never blinks between 2 tracks.
+        if (!keepPlaying) setBuffering(false);
         time.set(0);
         if (id === live.current.currentId) {
           // The same track again (repeat one, a queue of 1): rewind it.
@@ -1973,6 +2107,22 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
       setMuted(false);
     }, []);
 
+    // What the keys did, on the Volume button while its slider is closed.
+    const [volumeNote, setVolumeNote] = useState("");
+    useEffect(() => {
+      if (!volumeNote) return;
+      const timer = setTimeout(() => setVolumeNote(""), 1000);
+      return () => clearTimeout(timer);
+    }, [volumeNote]);
+    const nudgeVolume = useCallback(
+      (by: number) => {
+        const to = clamp(live.current.volume + by, 0, 1);
+        setVolume(to);
+        setVolumeNote(`Volume ${Math.round(to * 100)}%`);
+      },
+      [setVolume]
+    );
+
     const toggleMute = useCallback(() => {
       const s = live.current;
       // Unmuting a volume of 0 would stay silent: it comes back at half.
@@ -2091,11 +2241,16 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
     // ── View and panel ───────────────────────────────────────────────────
     const hasQueue = tracks.length > 1;
     const hasLyrics = useMemo(() => tracks.some((t) => (t.lyrics?.length ?? 0) > 0), [tracks]);
+    // Shuffle, Repeat and Queue come together. The device button counts even
+    // where the browser has none: that is known only after the first paint,
+    // and the card would grow then.
+    const crowded =
+      (hasQueue ? 3 : 0) + [volumeControl, hasLyrics, remotePlayback].filter(Boolean).length >
+      ROW_BUTTONS;
 
     const [viewState, setViewState] = useState<MusicPlayerView>(defaultView);
     const view = viewProp ?? viewState;
-    const [panelState, setPanelState] = useState<MusicPlayerPanel | null>(defaultPanel);
-    const requestedPanel = panelProp === undefined ? panelState : panelProp;
+    const [requestedPanel, setRequestedPanel] = useState<MusicPlayerPanel | null>(defaultPanel);
     // A track list with nothing for the panel to show keeps the details.
     const panel =
       (requestedPanel === "queue" && hasQueue) || (requestedPanel === "lyrics" && hasLyrics)
@@ -2123,10 +2278,9 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
     const setPanel = useCallback(
       (nextPanel: MusicPlayerPanel | null) => {
         hadFocus.current = rootRef.current?.contains(rootRef.current.ownerDocument.activeElement) ?? false;
-        setPanelState(nextPanel);
-        onPanelChange?.(nextPanel);
+        setRequestedPanel(nextPanel);
       },
-      [onPanelChange]
+      []
     );
 
     // A view or panel change can remove the control that had focus (the
@@ -2147,7 +2301,7 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
         (view === "mini" && active?.closest("[data-music-player-part='extra']")) ||
         (view !== "compact" && active?.closest("[data-music-player-part='compact']")) ||
         ((view === "mini" || view === "compact") &&
-          active?.closest("[data-music-player-part='large']")) ||
+          active?.closest("[data-music-player-part='large'], [data-music-player-part='more']")) ||
         // The details the panel stands in for are hidden, not removed.
         active?.closest("[inert]");
       if (root.contains(active) && !leaving) return;
@@ -2243,15 +2397,20 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
       ) && pictureInPicture;
     const [pip, setPip] = useState<PipWindow | null>(null);
     const pipHead = pip?.document.head;
+    const [hovered, setHovered] = useState(false);
     // The room the player leaves in the page, so nothing jumps.
     const [left, setLeft] = useState({ width: 0, height: 0 });
     const hasWave = (track?.peaks?.length ?? 0) > 0;
     const windowOf = useCallback(
       (which: MusicPlayerView) => {
         const [width, height] = d.window[which];
-        return { width, height: which === "card" && !hasWave ? height - d.window.wave : height };
+        if (which !== "card") return { width, height };
+        return {
+          width,
+          height: height - (hasWave ? 0 : d.window.wave) + (crowded ? d.window.row : 0),
+        };
       },
-      [d, hasWave]
+      [d, hasWave, crowded]
     );
 
     const togglePip = async () => {
@@ -2279,8 +2438,14 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
         return;
       }
       setLeft({ width: root.offsetWidth, height: root.offsetHeight });
-      next.addEventListener("pagehide", () => setPip(null));
+      // The pointer was over the player that goes, and it leaves without
+      // saying so.
+      next.addEventListener("pagehide", () => {
+        setPip(null);
+        setHovered(false);
+      });
       setPip(next);
+      setHovered(false);
     };
 
     const alive = useRef(true);
@@ -2307,12 +2472,14 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
     const fitting = useCallback(
       (win: PipWindow): MusicPlayerView => {
         const card = windowOf("card");
-        const rest = card.height - card.width;
         const slack = 16;
-        if (win.innerHeight >= Math.min(win.innerWidth, card.width) + rest - slack) return "card";
+        // Down to a small cover: a card with one still holds more than
+        // compact in the same window.
+        const rest = card.height - (card.width - 2 * d.pad);
+        if (win.innerHeight >= rest + SMALLEST_COVER) return "card";
         return win.innerHeight >= windowOf("compact").height - slack ? "compact" : "mini";
       },
-      [windowOf]
+      [d, windowOf]
     );
 
     // A change of size resizes the window, and resizing the window by hand
@@ -2380,18 +2547,18 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
       if (!ownsArrows) {
         if (key === "ArrowRight") return run(() => seekBy(5));
         if (key === "ArrowLeft") return run(() => seekBy(-5));
-        if (key === "ArrowUp") return run(() => setVolume(volume + 0.05));
-        if (key === "ArrowDown") return run(() => setVolume(volume - 0.05));
+        if (key === "ArrowUp" && volumeControl) return run(() => nudgeVolume(0.05));
+        if (key === "ArrowDown" && volumeControl) return run(() => nudgeVolume(-0.05));
       }
-      if (key === "m") return run(toggleMute);
-      if (key === "h" && likeable) return run(toggleLike);
+      if (key === "m" && volumeControl) return run(toggleMute);
+      if (key === "h" && saveIcon) return run(toggleLike);
       if (key === "s" && hasQueue) return run(toggleShuffle);
       if (key === "r") return run(cycleRepeat);
       if (key === "q") return run(() => togglePanel("queue"));
       if (key === "l") return run(() => togglePanel("lyrics"));
       if (key === "c" && canCast) return run(toggleCast);
       if (key === "p" && canPip) return run(togglePip);
-      if (key === "Escape" && large && volumeOpen) return run(() => setVolumeOpen(false));
+      if (key === "Escape" && large && volumeControl && volumeOpen) return run(() => setVolumeOpen(false));
       if (key === "Escape" && view !== "mini") return run(() => (open ? setPanel(null) : setView("mini")));
     };
 
@@ -2427,7 +2594,28 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
     }, [coverAfter, coverBefore]);
 
     const [pulling, setPulling] = useState(false);
-    const [hovered, setHovered] = useState(false);
+    // Under the pointer the volume keys work before the player is clicked, as
+    // long as nothing else on the page has the focus.
+    useEffect(() => {
+      const doc = rootRef.current?.ownerDocument;
+      if (!hovered || !volumeControl || !doc) return;
+      const onKey = (e: globalThis.KeyboardEvent) => {
+        if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+        if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+        if (doc.activeElement && doc.activeElement !== doc.body) return;
+        e.preventDefault();
+        nudgeVolume(e.key === "ArrowUp" ? 0.05 : -0.05);
+      };
+      doc.addEventListener("keydown", onKey);
+      return () => doc.removeEventListener("keydown", onKey);
+    }, [hovered, pip, volumeControl, nudgeVolume]);
+    // The seek bar takes left and right, and leaves up and down to the volume.
+    const seekKeys = (e: KeyboardEvent<HTMLDivElement>) => {
+      if (!volumeControl || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+      e.preventDefault();
+      nudgeVolume(e.key === "ArrowUp" ? 0.05 : -0.05);
+    };
     const [handleLit, setHandleLit] = useState(false);
     const pull = useRef<{
       /** Where the drag started, and where the player's top edge was then. */
@@ -2528,7 +2716,27 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
       shape.variant === "sharp" ? 1 : shape.variant === "pill" ? (mini ? 28 : 32) : mini ? 16 : 20;
     const pad = mini ? d.miniPad : d.pad;
     const coverRadius = Math.max(1, shell - pad);
+    // In its own window the player fills it, whatever its size: a page cannot
+    // hold the window to the player's sizes. The cover takes up the
+    // difference, still a square: as large as the height left by the rest
+    // allows, and never so wide that the title has no room.
+    const room = windowOf(view);
+    const coverBase = large ? room.width - 2 * pad : mini ? d.miniCoverSize : d.compactCoverSize;
+    const coverWidest = large
+      ? `100vw - ${2 * pad}px`
+      : `max(${coverBase}px, 100vw - ${mini ? 280 : 220}px)`;
+    const rest = room.height - coverBase;
+    const fill = `max(24px, min(100vh - ${rest}px, ${coverWidest}))`;
+    const inset = large ? 12 : 0;
+    const fillGlow = pip && {
+      width: `calc(${fill} - ${2 * inset}px)`,
+      height: `calc(${fill} - ${2 * inset}px)`,
+      left: large ? `calc(50% - ${fill} / 2 + ${inset}px)` : pad,
+      // What the cover could not use is shared above and below.
+      top: `calc(${pad + inset}px + max(0px, 100vh - ${rest}px - ${fill}) / 2)`,
+    };
     const isLiked = liked.has(track.id);
+    const saveLook = saveIcon || "heart";
     // The panel replaces the details: they leave fast, before it is in.
     const details = { opacity: open ? 0 : 1 };
     const detailsFade = {
@@ -2544,7 +2752,6 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
     const Pause = icons.pause;
     const hiddenGlyph = still ? GLYPH_STILL : GLYPH_HIDDEN;
     const Loader = icons.loader;
-    const waiting = playing && buffering;
     const Shuffle = icons.shuffle;
     const Lyric = icons.lyrics;
     const QueueGlyph = icons.queue;
@@ -2558,26 +2765,15 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
     const CastGlyph = icons.cast;
     const castLabel = casting === "disconnected" ? "Connect to a device" : "Playing on a device";
     const pipLabel = pip ? "Back to the page" : "Picture in picture";
-    const pipButton = canPip && (
-      <Tooltip content={pipLabel} shortcut="P">
-        <Button
-          variant="ghost"
-          className={SIDE_FIT}
-          size={d.button}
-          aria-label={pipLabel}
-          active={!!pip}
-          onClick={togglePip}
-        >
-          <PipGlyph size={d.icon} />
-        </Button>
-      </Tooltip>
-    );
+    // Where the groups stand: every size and kind of card moves them.
+    const place = `${view} ${hasWave} ${crowded}`;
 
     // Compact's seek line, and the card's for a track with no waveform.
     const line = (
       <Clock time={time} duration={duration} held={scrubTime}>
         <MusicPlayerScrubber
           variant="line"
+          onKeyDown={seekKeys}
           aria-label={`Seek in ${track.title}`}
           time={time}
           duration={duration}
@@ -2585,6 +2781,65 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
           onScrub={setScrubTime}
         />
       </Clock>
+    );
+
+    // On the playback row, or on their own under it.
+    const split = large && crowded;
+    const level = muted ? 0 : volume;
+    const VolumeGlyph = icons[level === 0 ? "volume-off" : level < 0.5 ? "volume-low" : "volume"];
+    // Lyrics and Queue on the left, Volume and the device on the right. On
+    // the playback row, Shuffle and Repeat stand between them and Play.
+    const lyricsButton = (
+      <IconButton
+        index={0}
+        label="Lyrics"
+        shortcut="L"
+        aria-pressed={open === "lyrics"}
+        active={open === "lyrics"}
+        onClick={() => togglePanel("lyrics")}
+      >
+        <Lyric size={d.icon} />
+      </IconButton>
+    );
+    const queueButton = (
+      <IconButton
+        index={1}
+        label="Queue"
+        shortcut="Q"
+        aria-pressed={open === "queue"}
+        active={open === "queue"}
+        onClick={() => togglePanel("queue")}
+      >
+        <QueueGlyph size={d.icon} />
+      </IconButton>
+    );
+    const volumeButton = (
+      <IconButton
+        index={1}
+        label={(!volumeOpen && volumeNote) || "Volume"}
+        name="Volume"
+        shortcut={!volumeOpen && volumeNote ? undefined : ["↑", "↓"]}
+        tipOpen={!volumeOpen && volumeNote ? true : undefined}
+        aria-expanded={volumeOpen}
+        active={volumeOpen}
+        onClick={() => setVolumeOpen(!volumeOpen)}
+      >
+        <VolumeGlyph size={d.icon} />
+      </IconButton>
+    );
+    const castButton = (
+      <IconButton
+        index={2}
+        label={castNote || castLabel}
+        name={castLabel}
+        shortcut={castNote ? undefined : "C"}
+        tipOpen={castNote ? true : undefined}
+        aria-busy={casting === "connecting" || undefined}
+        active={casting !== "disconnected"}
+        onClick={toggleCast}
+      >
+        <CastGlyph size={d.icon} />
+      </IconButton>
     );
 
     const player = (
@@ -2681,12 +2936,15 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
 
         <div
           className={cn(
-            "@container relative flex min-w-0 shrink-0 overflow-hidden",
+            "relative flex min-w-0 shrink-0 overflow-hidden",
+            // On 2 rows every button fits a phone at full size.
+            !split && "@container/player",
             // Mini: the 2px hairline adds to the bottom padding, so the 8px
             // around the cover stay clear of it.
             mini
               ? cn("max-w-full items-center", d.miniShell)
-              : cn("max-w-full flex-col", d.shell)
+              : cn("max-w-full flex-col", d.shell),
+            pip && "size-full justify-center"
           )}
         >
           {/* The cover's own light: a blurred copy under it, so the card
@@ -2714,7 +2972,7 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
                         ? cn("blur-xl", d.compactCover)
                         : "aspect-square w-[calc(100%-48px)] blur-2xl"
                 )}
-                style={spread ? undefined : large ? { left: 24, top: 24 } : { left: pad, top: pad }}
+                style={spread ? undefined : fillGlow || (large ? { left: 24, top: 24 } : { left: pad, top: pad })}
                 initial={{ opacity: 0, scale: spread && !still ? SPREAD_SWELL : light.scale }}
                 animate={spread ? { opacity: 0.5, scale: 1 } : light}
                 exit={{ opacity: 0, scale: spread && !still ? SPREAD_SWELL : light.scale }}
@@ -2738,9 +2996,10 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
               initial={false}
               animate={details}
               transition={detailsFade}
-              style={{ borderRadius: coverRadius }}
+              style={{ borderRadius: coverRadius, ...(pip && { width: fill, height: fill }) }}
               className={cn(
                 "relative shrink-0 overflow-hidden bg-hover",
+                pip && large && "self-center",
                 mini && d.miniCover,
                 compact && d.compactCover,
                 large && "aspect-square w-full"
@@ -2773,74 +3032,48 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
                 "relative flex min-w-0 flex-1 items-center gap-2",
                 // In line with the time and Shuffle below. A margin, not a
                 // padding, so the title glides to it between sizes.
-                large && cn("mt-3 flex-none self-stretch", d.titleInset)
+                large && cn("flex-none self-stretch", d.titleGap, d.titleInset)
               )}
             >
-              <div className="grid min-w-0 flex-1">
-                <AnimatePresence initial={false}>
-                  <motion.div
-                    key={track.id}
-                    className="col-start-1 row-start-1 min-w-0"
-                    variants={TITLE}
-                    initial="enter"
-                    animate="center"
-                    exit="exit"
-                  >
-                    <div
-                      className={cn("truncate text-foreground", type[mini ? "body" : "title"])}
-                      style={{ fontVariationSettings: fontWeights.semibold }}
-                    >
-                      {track.title}
-                    </div>
-                    {track.artist && (
-                      <div
-                        className={cn(
-                          "truncate text-muted-foreground",
-                          type[mini ? "caption" : "body"]
-                        )}
-                      >
-                        {track.artist}
-                      </div>
+              {/* The words change at once: a name is read, not watched. */}
+              <div className="min-w-0 flex-1">
+                <div
+                  className={cn("truncate text-foreground", type[mini ? "body" : "title"])}
+                  style={{ fontVariationSettings: fontWeights.semibold }}
+                >
+                  {track.title}
+                </div>
+                {track.artist && (
+                  <div
+                    className={cn(
+                      "truncate text-muted-foreground",
+                      type[mini ? "caption" : "body"]
                     )}
-                  </motion.div>
-                </AnimatePresence>
+                  >
+                    {track.artist}
+                  </div>
+                )}
               </div>
-              <Appear root={pipHead} show={!mini && likeable}>
-                <Tooltip content={isLiked ? "Unlike" : "Like"} shortcut="H">
-                  <Button
-                    variant="ghost"
-                    className={SIDE_FIT}
-                    size={d.button}
-                    aria-label="Like"
+              <IconGroup place={place} className={mini ? "contents" : "shrink-0 gap-0.5"}>
+                <Appear root={pipHead} show={!mini && saveIcon !== false}>
+                  <IconButton
+                    index={0}
+                    label={isLiked ? SAVE[saveLook].on : SAVE[saveLook].off}
+                    name={SAVE[saveLook].off}
+                    shortcut="H"
                     aria-pressed={isLiked}
                     onClick={toggleLike}
                   >
-                    <LikeHeart trackId={track.id} liked={isLiked} />
-                  </Button>
-                </Tooltip>
-              </Appear>
-              <Appear root={pipHead} show={!mini && canCast} className="-ml-1">
-                <Tooltip
-                  content={castNote || castLabel}
-                  shortcut={castNote ? undefined : "C"}
-                  forceOpen={castNote ? true : undefined}
-                >
-                  <Button
-                    variant="ghost"
-                    className={SIDE_FIT}
-                    size={d.button}
-                    aria-label={castLabel}
-                    aria-busy={casting === "connecting" || undefined}
-                    active={casting !== "disconnected"}
-                    onClick={toggleCast}
-                  >
-                    <CastGlyph size={d.icon} />
-                  </Button>
-                </Tooltip>
-              </Appear>
-              <Appear root={pipHead} show={!mini && canPip} className="-ml-1">
-                {pipButton}
-              </Appear>
+                    <SaveGlyph trackId={track.id} liked={isLiked} variant={saveLook} />
+                  </IconButton>
+                </Appear>
+                {/* The card has it on the controls' row. */}
+                <Appear root={pipHead} show={!mini && canPip}>
+                  <IconButton index={3} label={pipLabel} shortcut="P" active={!!pip} onClick={togglePip}>
+                    <PipGlyph size={d.icon} />
+                  </IconButton>
+                </Appear>
+              </IconGroup>
             </motion.div>
 
             <AnimatePresence initial={false} mode="popLayout" root={pipHead}>
@@ -2857,6 +3090,7 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
                   {hasWave ? (
                     <>
                       <MusicPlayerScrubber
+                        onKeyDown={seekKeys}
                         aria-label={`Seek in ${track.title}`}
                         time={time}
                         duration={duration}
@@ -2946,35 +3180,32 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
             )}
           >
             {/* The 2 sides take equal shares of the row, so Play stays in the
-                middle however many buttons each one holds. The card adds
-                Volume outside Shuffle, and the lyrics and the queue outside
-                Repeat. */}
-            <div className={mini ? "contents" : "flex min-w-0 flex-1 basis-0 items-center"}>
-              <Appear root={pipHead} show={large} inPlace part="large">
-                <VolumeControl
-                  value={muted ? 0 : volume}
-                  onChange={setVolume}
-                  open={volumeOpen}
-                  onOpenChange={setVolumeOpen}
-                />
+                middle however many buttons each one holds. A card with few
+                buttons adds the lyrics and the queue outside Shuffle, and
+                Volume and the device button outside Repeat. */}
+            <IconGroup
+              place={place}
+              className={mini ? "contents" : cn("min-w-0 flex-1 basis-0", SIDE_GAP)}
+            >
+              <Appear root={pipHead} show={large && !split && hasLyrics} inPlace part="large">
+                {lyricsButton}
               </Appear>
-              {/* Shuffle gives its place to the volume's slider. */}
-              <Appear root={pipHead} show={!mini && hasQueue && !(large && volumeOpen)} inPlace>
-                <Tooltip content="Shuffle" shortcut="S">
-                  <Button
-                    variant="ghost"
-                    className={SIDE_FIT}
-                    size={d.button}
-                    aria-label="Shuffle"
-                    aria-pressed={shuffle}
-                    active={shuffle}
-                    onClick={toggleShuffle}
-                  >
-                    <Shuffle size={d.icon} />
-                  </Button>
-                </Tooltip>
+              <Appear root={pipHead} show={large && !split && hasQueue} inPlace part="large">
+                {queueButton}
               </Appear>
-            </div>
+              <Appear root={pipHead} show={!mini && hasQueue} inPlace>
+                <IconButton
+                  index={2}
+                  label="Shuffle"
+                  shortcut="S"
+                  aria-pressed={shuffle}
+                  active={shuffle}
+                  onClick={toggleShuffle}
+                >
+                  <Shuffle size={d.icon} />
+                </IconButton>
+              </Appear>
+            </IconGroup>
             {/* One hover fill and one tooltip for the 3, gliding from button
                 to button. */}
             <motion.div
@@ -3018,12 +3249,12 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
                       // glyph than Previous and Next, by as much in every view.
                       className={cn("text-foreground", OVERLAY_HOVER, d.playSvg, !mini && cn(d.transport, TRANSPORT_FIT))}
                     >
-                      <span className={cn("grid", d.playBox)}>
+                      <span className={cn("grid", d.playBox, SQUEEZE)}>
                         <motion.span
                           className="col-start-1 row-start-1 flex"
                           initial={false}
                           animate={!playing ? GLYPH_SHOWN : hiddenGlyph}
-                          transition={!playing ? GLYPH_ENTER : GLYPH_LEAVE}
+                          transition={!playing ? PLAY_ENTER : PLAY_LEAVE}
                         >
                           <PlayGlyph size={d.play} />
                         </motion.span>
@@ -3031,7 +3262,7 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
                           className="col-start-1 row-start-1 flex"
                           initial={false}
                           animate={playing && !waiting ? GLYPH_SHOWN : hiddenGlyph}
-                          transition={playing && !waiting ? GLYPH_ENTER : GLYPH_LEAVE}
+                          transition={playing && !waiting ? PLAY_ENTER : PLAY_LEAVE}
                         >
                           <Pause size={d.play} className="fill-current" />
                         </motion.span>
@@ -3041,7 +3272,7 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
                           className="col-start-1 row-start-1 flex"
                           initial={false}
                           animate={waiting ? GLYPH_SHOWN : hiddenGlyph}
-                          transition={waiting ? GLYPH_ENTER : GLYPH_LEAVE}
+                          transition={waiting ? PLAY_ENTER : PLAY_LEAVE}
                         >
                           <Loader size={d.play} className={waiting ? "animate-spin" : undefined} />
                         </motion.span>
@@ -3067,52 +3298,37 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
                 )}
               </TooltipGroup>
             </motion.div>
-            <div className={mini ? "contents" : "flex min-w-0 flex-1 basis-0 items-center justify-end"}>
-              <Appear root={pipHead} show={!mini && hasQueue} inPlace>
-                <Tooltip content={repeatLabel} shortcut="R">
-                  <Button
-                    variant="ghost"
-                    className={SIDE_FIT}
-                    size={d.button}
-                    aria-label={repeatLabel}
-                    active={repeat !== "off"}
-                    onClick={cycleRepeat}
-                  >
-                    <RepeatGlyph size={d.icon} />
-                  </Button>
-                </Tooltip>
+            <IconGroup
+              place={place}
+              className={mini ? "contents" : cn("min-w-0 flex-1 basis-0 justify-end", SIDE_GAP)}
+            >
+              {/* On the same row, Repeat gives its place to the volume's
+                  slider. */}
+              <Appear root={pipHead} show={!mini && hasQueue && !(large && !split && volumeControl && volumeOpen)} inPlace>
+                <IconButton
+                  index={0}
+                  label={repeatLabel}
+                  shortcut="R"
+                  active={repeat !== "off"}
+                  onClick={cycleRepeat}
+                >
+                  <RepeatGlyph size={d.icon} />
+                </IconButton>
               </Appear>
-              <Appear root={pipHead} show={large && hasLyrics} inPlace part="large">
-                <Tooltip content="Lyrics" shortcut="L">
-                  <Button
-                    variant="ghost"
-                    className={SIDE_FIT}
-                    size={d.button}
-                    aria-label="Lyrics"
-                    aria-pressed={open === "lyrics"}
-                    active={open === "lyrics"}
-                    onClick={() => togglePanel("lyrics")}
-                  >
-                    <Lyric size={d.icon} />
-                  </Button>
-                </Tooltip>
+              <Appear root={pipHead} show={large && !split && volumeControl} inPlace part="large">
+                {/* Out of the flow: opening it moves nothing. */}
+                <VolumeSlider
+                  value={level}
+                  onChange={setVolume}
+                  open={volumeOpen}
+                  className={cn("absolute inset-y-0 right-full mr-1", d.volume)}
+                />
+                {volumeButton}
               </Appear>
-              <Appear root={pipHead} show={large && hasQueue} inPlace part="large">
-                <Tooltip content="Queue" shortcut="Q">
-                  <Button
-                    variant="ghost"
-                    className={SIDE_FIT}
-                    size={d.button}
-                    aria-label="Queue"
-                    aria-pressed={open === "queue"}
-                    active={open === "queue"}
-                    onClick={() => togglePanel("queue")}
-                  >
-                    <QueueGlyph size={d.icon} />
-                  </Button>
-                </Tooltip>
+              <Appear root={pipHead} show={large && !split && canCast} inPlace part="large">
+                {castButton}
               </Appear>
-            </div>
+            </IconGroup>
           </div>
 
           <AnimatePresence initial={false} mode="popLayout" root={pipHead}>
@@ -3128,6 +3344,30 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
                 {line}
               </motion.div>
             )}
+            {split && (
+              <motion.div
+                key="more"
+                data-music-player-part="more"
+                className="relative mt-3 flex w-full items-center"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1, transition: spring.slow }}
+                exit={{ opacity: 0, transition: spring.fast.exit }}
+              >
+                <IconGroup place={place} className={SIDE_GAP}>
+                  {hasLyrics && lyricsButton}
+                  {hasQueue && queueButton}
+                </IconGroup>
+                <div className="flex h-0 min-w-0 flex-1 items-center justify-end pl-2 pr-1">
+                  {volumeControl && (
+                    <VolumeSlider value={level} onChange={setVolume} open={volumeOpen} className="w-full max-w-24" />
+                  )}
+                </div>
+                <IconGroup place={place} className={SIDE_GAP}>
+                  {volumeControl && volumeButton}
+                  {canCast && castButton}
+                </IconGroup>
+              </motion.div>
+            )}
           </AnimatePresence>
         </div>
 
@@ -3136,9 +3376,11 @@ const MusicPlayer = forwardRef<HTMLDivElement, MusicPlayerProps>(
         </AnimatePresence>
 
         <span className="sr-only" aria-live="polite">
-          {castNote
-            ? castNote
-            : failedId === track.id
+          {castNote || volumeNote}
+        </span>
+        {/* Apart, or a note going away would read the track out again. */}
+        <span className="sr-only" aria-live="polite">
+          {failedId === track.id
             ? `${track.title} cannot be played`
             : playing
               ? `Playing ${track.title}${track.artist ? ` by ${track.artist}` : ""}`
@@ -3221,10 +3463,8 @@ MusicPlayer.displayName = "MusicPlayer";
 
 export {
   MusicPlayer,
-  MusicPlayerScrubber,
   // The rules, for the unit tests.
   activeLine,
-  barAt,
   formatTime,
   moveItem,
   pickNext,
@@ -3241,7 +3481,7 @@ export type {
   MusicPlayerPanel,
   MusicPlayerProps,
   MusicPlayerRepeat,
-  MusicPlayerScrubberProps,
+  MusicPlayerSaveIcon,
   MusicPlayerTrack,
   MusicPlayerView,
 };

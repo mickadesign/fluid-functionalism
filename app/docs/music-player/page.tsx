@@ -107,9 +107,9 @@ const KEYS: [keys: string[], action: string][] = [
   [["Space"], "Play or pause. K does the same from anywhere in the player."],
   [["←", "→"], "Seek 5 seconds."],
   [["⇧", "←"], "Previous track. ⇧ → for the next."],
-  [["↑", "↓"], "Volume. On the handle, the player's size."],
+  [["↑", "↓"], "Volume, also with the pointer over the player. On the handle, the player's size."],
   [["M"], "Mute."],
-  [["H"], "Like."],
+  [["H"], "Save: like, favorite or add."],
   [["S"], "Shuffle."],
   [["R"], "Repeat: off, all, 1."],
   [["Q"], "Open or close the queue."],
@@ -223,7 +223,7 @@ export default function MusicPlayerDoc() {
         <p className="text-site-body text-muted-foreground">
           The button next to the heart pops the player out into a small window that stays above every other app, and the
           song plays on through the move. All 3 sizes work there: pick one from the handle, or resize the window and the
-          player takes the largest that fits. Close the window and it is back in the page. It needs a browser with{" "}
+          player takes the largest that fits and fills the window, the cover growing or shrinking with it. Close the window and it is back in the page. It needs a browser with{" "}
           <code>documentPictureInPicture</code>, such as Chrome or Edge, and the button is hidden in the others. Turn it
           off with <code>pictureInPicture={"{false}"}</code>.
         </p>
@@ -231,7 +231,7 @@ export default function MusicPlayerDoc() {
 
       <DocSection title="Playing on a device">
         <p className="text-site-body text-muted-foreground">
-          The cast button opens the browser&rsquo;s own device picker: AirPlay in Safari, Cast in Chrome. The player
+          The card&rsquo;s cast button opens the browser&rsquo;s own device picker: AirPlay in Safari, Cast in Chrome. The player
           keeps its controls while the sound comes out of the speaker or the TV. The device fetches the file itself, so{" "}
           <code>src</code> has to be an address it can reach, not localhost. Browsers without the Remote Playback API
           don&rsquo;t show the button, and <code>remotePlayback={"{false}"}</code> removes it everywhere.
@@ -254,7 +254,7 @@ export default function MusicPlayerDoc() {
           nothing until one plays. Measure each file once and store the numbers with the track.
         </p>
         <ComponentPreview code={peaksCode} padding="responsive">
-          <MusicPlayer tracks={DEMO_TRACKS.slice(2, 3)} likeable={false} />
+          <MusicPlayer tracks={DEMO_TRACKS.slice(2, 3)} saveIcon={false} />
         </ComponentPreview>
       </DocSection>
 

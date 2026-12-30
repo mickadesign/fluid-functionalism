@@ -91,6 +91,10 @@ critically damped spring settles visibly well before its nominal duration and
 would invert that order, and blur is a `filter` string a spring cannot drive
 anyway. Reduced motion swaps the glyphs in place.
 
+A glyph drawn large (28px, such as a player's Play and Pause) makes the same swap
+on slower tiers, or it reads as a cut: `spring.moderate.exit` to leave,
+`spring.slow` to arrive.
+
 ```tsx
 import { motion } from "motion/react";
 import { spring } from "@/lib/springs";
