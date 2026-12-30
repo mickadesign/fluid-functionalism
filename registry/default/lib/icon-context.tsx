@@ -85,6 +85,16 @@ import {
   GripVertical,
   Tag,
   ListFilter,
+  Shuffle,
+  Repeat,
+  Repeat1,
+  ListMusic,
+  MicVocal,
+  Volume2,
+  Volume1,
+  VolumeX,
+  PictureInPicture2,
+  Cast,
 } from "lucide-react";
 
 // The whole contract an icon has to meet. Components pass `strokeWidth` and
@@ -117,7 +127,10 @@ export type IconName =
   | "pencil" | "scaling" | "skip-forward" | "corner-down-right" | "corner-down-left"
   | "panel-left" | "panel-right" | "chevrons-up-down" | "more-horizontal" | "more-vertical" | "calendar" | "folder"
   | "sliders-horizontal" | "info" | "circle-alert" | "file" | "minus"
-  | "maximize" | "minimize" | "grip-vertical" | "tag" | "filter";
+  | "maximize" | "minimize" | "grip-vertical" | "tag" | "filter"
+  | "shuffle" | "repeat" | "repeat-one" | "queue" | "lyrics"
+  | "volume" | "volume-low" | "volume-off"
+  | "picture-in-picture" | "cast";
 
 export const defaultIcons: Record<IconName, IconComponent> = {
   "chevron-right": ChevronRight,
@@ -188,6 +201,16 @@ export const defaultIcons: Record<IconName, IconComponent> = {
   "grip-vertical": GripVertical,
   tag: Tag,
   filter: ListFilter,
+  "shuffle": Shuffle,
+  "repeat": Repeat,
+  "repeat-one": Repeat1,
+  "queue": ListMusic,
+  "lyrics": MicVocal,
+  "volume": Volume2,
+  "volume-low": Volume1,
+  "volume-off": VolumeX,
+  "picture-in-picture": PictureInPicture2,
+  "cast": Cast,
 };
 
 const IconContext = createContext<Record<IconName, IconComponent> | null>(null);

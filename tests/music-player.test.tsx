@@ -1,22 +1,24 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useState } from "react";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { StrictMode, useState } from "react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import {
   MusicPlayer,
   activeLine,
+  barAt,
   formatTime,
   moveItem,
   pickNext,
   pickPrevious,
+  pullFrom,
   reconcileOrder,
   resamplePeaks,
   scrubRate,
   spokenTime,
-  swell,
   type MusicPlayerTrack,
   type MusicPlayerView,
 } from "@/registry/default/music-player";
+import { SizeProvider } from "@/lib/size-context";
 import { DEMO_TRACKS } from "@/lib/docs/music-player-tracks";
 
 /** A repeatable random, so the shuffle test draws the same order every run. */
@@ -122,10 +124,14 @@ describe("the scrubber's math", () => {
     expect(scrubRate(-60)).toBe(0.5);
     expect(scrubRate(200)).toBe(0.25);
   });
-  it("swells most under the pointer and not at all far away", () => {
-    expect(swell(0)).toBe(1);
-    expect(swell(14)).toBeLessThan(swell(4));
-    expect(swell(80)).toBeLessThan(0.001);
+  it("grows only the bar under the pointer", () => {
+    expect(barAt(1, 10)).toBe(0);
+    expect(barAt(5, 10)).toBe(1);
+    expect(barAt(6.9, 10)).toBe(1);
+    expect(barAt(7.1, 10)).toBe(2);
+    expect(barAt(-20, 10)).toBe(0);
+    expect(barAt(500, 10)).toBe(9);
+    expect(barAt(5, 0)).toBe(-1);
   });
   it("finds the line being sung", () => {
     const starts = [4, 8, 15].map((time) => ({ time, text: "" }));
@@ -145,9 +151,9 @@ describe("reconcileOrder", () => {
 });
 
 describe("demo tracks", () => {
-  it("are 6 tracks with files, covers, peaks from 0 to 1 and lyrics in time order", () => {
-    expect(DEMO_TRACKS).toHaveLength(6);
-    expect(new Set(DEMO_TRACKS.map((t) => t.id)).size).toBe(6);
+  it("are 12 tracks with files, covers, peaks from 0 to 1 and lyrics in time order", () => {
+    expect(DEMO_TRACKS).toHaveLength(12);
+    expect(new Set(DEMO_TRACKS.map((t) => t.id)).size).toBe(12);
     for (const track of DEMO_TRACKS) {
       expect(track.src).toBe(`/music-player/${track.id}.mp3`);
       expect(track.cover).toBe(`/music-player/${track.id}.svg`);
@@ -312,6 +318,290 @@ describe("MusicPlayer", () => {
     expect(audio().volume).toBeCloseTo(0.55 * 0.55);
   });
 
+  it("opens the volume slider from its button, and Escape closes only the slider", async () => {
+    render(<MusicPlayer tracks={TRACKS} defaultVolume={0.5} />);
+    const button = screen.getByRole("button", { name: "Volume" });
+    expect(screen.queryByRole("slider", { name: "Volume" })).toBeNull();
+    fireEvent.click(button);
+    const slider = await screen.findByRole("slider", { name: "Volume" });
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.keyDown(slider, { key: "ArrowRight" });
+    expect(audio().volume).toBeCloseTo(0.51 * 0.51);
+    key("Escape");
+    await waitFor(() => expect(screen.queryByRole("slider", { name: "Volume" })).toBeNull());
+    expect(player().getAttribute("data-view")).toBe("card");
+  });
+
+  it("steps through its sizes from the handle", () => {
+    render(<MusicPlayer tracks={TRACKS} />);
+    const handle = screen.getByRole("slider", { name: "Player size" });
+    expect(handle.getAttribute("aria-valuetext")).toBe("Card");
+    fireEvent.keyDown(handle, { key: "ArrowDown" });
+    expect(player().getAttribute("data-view")).toBe("compact");
+    expect(screen.getByRole("button", { name: "Shuffle" })).toBeTruthy();
+    fireEvent.keyDown(handle, { key: "ArrowDown" });
+    expect(player().getAttribute("data-view")).toBe("mini");
+    fireEvent.keyDown(handle, { key: "ArrowDown" });
+    expect(player().getAttribute("data-view")).toBe("mini");
+    fireEvent.keyDown(handle, { key: "End" });
+    expect(player().getAttribute("data-view")).toBe("card");
+    // The arrows on the handle leave the volume alone.
+    expect(audio().volume).toBeCloseTo(0.64);
+  });
+
+  it("measures a pull from where the handle comes to rest", () => {
+    // Snapped at 48, the handle rests at 174: the way there is not a pull.
+    expect(pullFrom(48, 100, 174)).toBe(100);
+    expect(pullFrom(48, 230, 174)).toBe(174);
+    // Turning back counts at once.
+    expect(pullFrom(100, 60, 174)).toBe(100);
+    // A player that keeps its top edge in place measures from the snap.
+    expect(pullFrom(0, 40, 0)).toBe(0);
+    expect(pullFrom(-48, -90, -200)).toBe(-90);
+  });
+
+  it("follows the library's size setting", () => {
+    const { rerender } = render(<MusicPlayer tracks={TRACKS} />);
+    expect(button("Next track").className).toContain("size-11");
+    expect(button("Shuffle").className).toContain("h-9");
+    rerender(
+      <SizeProvider size="compact">
+        <MusicPlayer tracks={TRACKS} />
+      </SizeProvider>
+    );
+    expect(button("Next track").className).toContain("size-9");
+    expect(button("Shuffle").className).toContain("h-7");
+  });
+
+  it("shows the cover's color around it, under everything or not at all, in every size", () => {
+    const tracks = TRACKS.map((t) => ({ ...t, cover: "/c.svg" }));
+    for (const view of ["mini", "compact", "card"] as const) {
+      for (const glow of ["off", "cover", "spread"] as const) {
+        const { container, unmount } = render(
+          <MusicPlayer tracks={tracks} defaultView={view} glow={glow} />
+        );
+        const light = container.querySelector("[data-music-player-glow]");
+        expect(light?.getAttribute("data-music-player-glow") ?? "off").toBe(glow);
+        unmount();
+      }
+    }
+  });
+
+  it("draws the card's waveform only from peaks, and a seek line without them", () => {
+    const { container, unmount } = render(<MusicPlayer tracks={[{ ...TRACKS[0], peaks: undefined }]} />);
+    const tall = (root: HTMLElement) => parseFloat(root.querySelector<HTMLElement>("[data-music-player-part='large'] [role=slider]")!.style.height);
+    const line = tall(container);
+    expect(screen.getByRole("slider", { name: "Seek in Alpha" })).toBeTruthy();
+    unmount();
+    const drawn = render(<MusicPlayer tracks={[{ ...TRACKS[0], peaks: [0.2, 1] }]} />);
+    expect(tall(drawn.container)).toBeGreaterThan(line);
+  });
+
+  it("reports a like and a play once, in strict mode too", () => {
+    const onLikedChange = vi.fn();
+    const onPlayingChange = vi.fn();
+    render(
+      <StrictMode>
+        <MusicPlayer tracks={TRACKS} onLikedChange={onLikedChange} onPlayingChange={onPlayingChange} />
+      </StrictMode>
+    );
+    fireEvent.click(button("Like"));
+    expect(onLikedChange.mock.calls).toEqual([[[TRACKS[0].id]]]);
+    fireEvent.click(button("Play"));
+    expect(onPlayingChange.mock.calls).toEqual([[true]]);
+  });
+
+  it("follows a new order of the tracks prop", () => {
+    const { rerender } = render(<MusicPlayer tracks={TRACKS} />);
+    rerender(<MusicPlayer tracks={[TRACKS[0], TRACKS[2], TRACKS[1]]} />);
+    fireEvent.click(button("Next track"));
+    expect(audio().getAttribute("src")).toBe(TRACKS[2].src);
+  });
+
+  it("gives the media keys to the player that started last", () => {
+    const handlers = new Map<string, unknown>();
+    const session = {
+      metadata: null as unknown,
+      setActionHandler: (action: string, handler: unknown) => handlers.set(action, handler),
+    };
+    Object.defineProperty(navigator, "mediaSession", { configurable: true, value: session });
+    try {
+      const { unmount } = render(
+        <>
+          <MusicPlayer aria-label="A" tracks={TRACKS} />
+          <MusicPlayer aria-label="B" tracks={TRACKS} />
+        </>
+      );
+      expect(handlers.size).toBe(0);
+      const [a, b] = screen.getAllByRole("button", { name: "Play" });
+      fireEvent.click(b);
+      const fromB = handlers.get("pause");
+      fireEvent.click(a);
+      expect(handlers.get("pause")).not.toBe(fromB);
+      expect(handlers.get("pause")).toBeTruthy();
+      unmount();
+      expect(handlers.get("pause")).toBeNull();
+    } finally {
+      delete (navigator as unknown as { mediaSession?: unknown }).mediaSession;
+    }
+  });
+
+  describe("playing on a device", () => {
+    const remote = Object.assign(new EventTarget(), {
+      state: "disconnected",
+      prompt: vi.fn(),
+      watchAvailability: vi.fn(async () => 1),
+      cancelWatchAvailability: vi.fn(async () => {}),
+    });
+    beforeEach(() => {
+      Object.defineProperty(HTMLMediaElement.prototype, "remote", { configurable: true, get: () => remote });
+    });
+    afterEach(() => {
+      cleanup();
+      delete (HTMLMediaElement.prototype as unknown as { remote?: unknown }).remote;
+      remote.state = "disconnected";
+      remote.prompt.mockReset();
+    });
+
+    it("has no button when the browser cannot, or when it is off", () => {
+      const { unmount } = render(<MusicPlayer tracks={TRACKS} remotePlayback={false} />);
+      expect(screen.queryByRole("button", { name: "Connect to a device" })).toBeNull();
+      unmount();
+      delete (HTMLMediaElement.prototype as unknown as { remote?: unknown }).remote;
+      render(<MusicPlayer tracks={TRACKS} />);
+      expect(screen.queryByRole("button", { name: "Connect to a device" })).toBeNull();
+    });
+
+    it("follows the connection", () => {
+      render(<MusicPlayer tracks={TRACKS} />);
+      act(() => {
+        remote.state = "connected";
+        remote.dispatchEvent(new Event("connect"));
+      });
+      expect(button("Playing on a device")).toBeTruthy();
+      act(() => {
+        remote.state = "disconnected";
+        remote.dispatchEvent(new Event("disconnect"));
+      });
+      expect(button("Connect to a device")).toBeTruthy();
+    });
+
+    it("says when there is no device, and nothing when the picker is closed", async () => {
+      const { container } = render(<MusicPlayer tracks={TRACKS} />);
+      const said = () => container.querySelector("[aria-live]")!.textContent;
+      remote.prompt.mockRejectedValueOnce(new DOMException("", "NotAllowedError"));
+      await act(async () => key("c"));
+      expect(said()).toBe("");
+      remote.prompt.mockRejectedValueOnce(new DOMException("", "NotFoundError"));
+      await act(async () => key("c"));
+      expect(said()).toBe("No device found");
+    });
+  });
+
+  describe("picture in picture", () => {
+    const api = window as unknown as { documentPictureInPicture?: unknown };
+    let frame: HTMLIFrameElement;
+    const requestWindow = vi.fn(async () => frame.contentWindow);
+    beforeEach(() => {
+      frame = document.body.appendChild(document.createElement("iframe"));
+      requestWindow.mockClear();
+      frame.contentWindow!.close = () => {
+        frame.contentWindow!.dispatchEvent(new Event("pagehide"));
+      };
+      frame.contentWindow!.resizeTo = () => {};
+      api.documentPictureInPicture = { requestWindow };
+    });
+    it("closes the window when the player is gone before it opens", async () => {
+      const close = vi.fn();
+      frame.contentWindow!.close = close;
+      const { unmount } = render(<MusicPlayer tracks={TRACKS} />);
+      fireEvent.click(button("Picture in picture"));
+      unmount();
+      await waitFor(() => expect(close).toHaveBeenCalled());
+    });
+
+    afterEach(() => {
+      cleanup();
+      document.body.className = "";
+      delete api.documentPictureInPicture;
+      frame.remove();
+    });
+
+    it("has no button where the browser has no such window, or when it is off", () => {
+      const { unmount } = render(<MusicPlayer tracks={TRACKS} pictureInPicture={false} />);
+      expect(screen.queryByRole("button", { name: "Picture in picture" })).toBeNull();
+      unmount();
+      delete api.documentPictureInPicture;
+      render(<MusicPlayer tracks={TRACKS} />);
+      expect(screen.queryByRole("button", { name: "Picture in picture" })).toBeNull();
+    });
+
+    it("moves the view and leaves the sound in the page, then comes back", async () => {
+      document.body.className = "some-font";
+      render(<MusicPlayer tracks={TRACKS} />);
+      const sound = audio();
+      fireEvent.click(button("Picture in picture"));
+      await screen.findByText("Playing in its own window");
+      expect(requestWindow).toHaveBeenCalledWith(
+        expect.objectContaining({ width: 384, height: expect.any(Number) })
+      );
+      expect(frame.contentDocument!.querySelector("[data-slot=music-player]")).toBeTruthy();
+      expect(document.querySelector("[data-slot=music-player]")).toBeNull();
+      expect(audio()).toBe(sound);
+      // The keys work there at once, and what <body> sets comes along.
+      expect(frame.contentDocument!.activeElement?.getAttribute("data-slot")).toBe("music-player");
+      expect(frame.contentDocument!.body.className).toBe("some-font");
+      fireEvent.click(button("Bring back"));
+      await waitFor(() => expect(player()).toBeTruthy());
+      expect(frame.contentDocument!.querySelector("[data-slot=music-player]")).toBeNull();
+      expect(audio()).toBe(sound);
+    });
+  });
+
+  it("shuffles and cycles repeat from the transport row", () => {
+    render(<MusicPlayer tracks={TRACKS} />);
+    expect(button("Shuffle").getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(button("Shuffle"));
+    expect(button("Shuffle").getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(button("Repeat: off"));
+    fireEvent.click(button("Repeat: queue"));
+    fireEvent.click(button("Repeat: this track"));
+    expect(button("Repeat: off")).toBeTruthy();
+  });
+
+  it("bursts for a like given here, not for a track already liked", () => {
+    const { container } = render(<MusicPlayer tracks={TRACKS} defaultLiked={["b"]} />);
+    const burst = () => container.querySelector("[data-slot='like-burst']");
+    fireEvent.click(button("Like"));
+    expect(burst()).not.toBeNull();
+    fireEvent.click(button("Like"));
+    expect(burst()).toBeNull();
+    fireEvent.click(button("Next track"));
+    expect(button("Like").getAttribute("aria-pressed")).toBe("true");
+    expect(burst()).toBeNull();
+  });
+
+  it("names the queue and the lyrics once, on the buttons that switch them", async () => {
+    render(<MusicPlayer tracks={TRACKS.map((t) => ({ ...t, lyrics: [{ time: 0, text: "La" }] }))} />);
+    fireEvent.click(button("Queue"));
+    expect(screen.queryByRole("tab")).toBeNull();
+    expect(button("Queue").getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(button("Lyrics"));
+    expect(button("Lyrics").getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("group", { name: "Lyrics" })).toBeTruthy();
+    await waitFor(() => expect(screen.queryByRole("group", { name: "Queue" })).toBeNull());
+  });
+
+  it("puts the queue in place of the title and the waveform", () => {
+    render(<MusicPlayer tracks={TRACKS} />);
+    const wave = screen.getByRole("slider", { name: /^Seek/ });
+    expect(wave.closest("[inert]")).toBeNull();
+    fireEvent.click(button("Queue"));
+    expect(wave.closest("[inert]")).not.toBeNull();
+    fireEvent.click(button("Queue"));
+    expect(wave.closest("[inert]")).toBeNull();
+  });
+
   it("likes the current track and reports every liked id", () => {
     const onLikedChange = vi.fn();
     render(<MusicPlayer tracks={TRACKS} defaultLiked={["c"]} onLikedChange={onLikedChange} />);
@@ -329,15 +619,20 @@ describe("MusicPlayer", () => {
 
   it("changes view from its buttons and keys, and reports it", () => {
     const onViewChange = vi.fn();
-    render(<MusicPlayer tracks={TRACKS} onViewChange={onViewChange} />);
+    const onPanelChange = vi.fn();
+    render(
+      <MusicPlayer tracks={TRACKS} onViewChange={onViewChange} onPanelChange={onPanelChange} />
+    );
     key("q");
-    expect(player().getAttribute("data-view")).toBe("full");
-    expect(onViewChange).toHaveBeenLastCalledWith("full");
+    expect(onPanelChange).toHaveBeenLastCalledWith("queue");
+    expect(player().getAttribute("data-view")).toBe("card");
     expect(screen.getByRole("list", { name: "Queue" })).toBeTruthy();
     key("Escape");
+    expect(onPanelChange).toHaveBeenLastCalledWith(null);
     expect(player().getAttribute("data-view")).toBe("card");
     key("Escape");
     expect(player().getAttribute("data-view")).toBe("mini");
+    expect(onViewChange).toHaveBeenLastCalledWith("mini");
     fireEvent.click(button("Open player, Alpha by One"));
     expect(player().getAttribute("data-view")).toBe("card");
   });
@@ -347,7 +642,7 @@ describe("MusicPlayer", () => {
       const [view, setView] = useState<MusicPlayerView>("mini");
       return (
         <>
-          <button onClick={() => setView("full")}>open</button>
+          <button onClick={() => setView("card")}>open</button>
           <MusicPlayer tracks={TRACKS} view={view} onViewChange={() => {}} />
         </>
       );
@@ -356,11 +651,11 @@ describe("MusicPlayer", () => {
     fireEvent.click(button("Open player, Alpha by One"));
     expect(player().getAttribute("data-view")).toBe("mini");
     fireEvent.click(screen.getByText("open"));
-    expect(player().getAttribute("data-view")).toBe("full");
+    expect(player().getAttribute("data-view")).toBe("card");
   });
 
   it("plays the row picked from the queue", () => {
-    render(<MusicPlayer tracks={TRACKS} defaultView="full" />);
+    render(<MusicPlayer tracks={TRACKS} defaultPanel="queue" />);
     const rows = screen.getByRole("list", { name: "Queue" }).querySelectorAll("li");
     expect(rows).toHaveLength(3);
     fireEvent.click(rows[2].querySelector("button")!);
@@ -371,7 +666,7 @@ describe("MusicPlayer", () => {
 
   it("reorders the queue from a grip's arrow keys", () => {
     const onTracksChange = vi.fn();
-    render(<MusicPlayer tracks={TRACKS} defaultView="full" onTracksChange={onTracksChange} />);
+    render(<MusicPlayer tracks={TRACKS} defaultPanel="queue" onTracksChange={onTracksChange} />);
     fireEvent.keyDown(button("Reorder Alpha"), { key: "ArrowDown" });
     expect(onTracksChange).toHaveBeenLastCalledWith([TRACKS[1], TRACKS[0], TRACKS[2]]);
     // Next now follows the new order.
@@ -380,13 +675,13 @@ describe("MusicPlayer", () => {
   });
 
   it("has no grips when reorderable is off", () => {
-    render(<MusicPlayer tracks={TRACKS} defaultView="full" reorderable={false} />);
+    render(<MusicPlayer tracks={TRACKS} defaultPanel="queue" reorderable={false} />);
     expect(screen.queryByRole("button", { name: "Reorder Alpha" })).toBeNull();
   });
 
   it("drops the queue controls for 1 track and the lyrics for none", () => {
-    render(<MusicPlayer tracks={[TRACKS[1]]} defaultView="full" />);
-    // Nothing for the panel to show: full is the card.
+    render(<MusicPlayer tracks={[TRACKS[1]]} defaultPanel="queue" />);
+    // Nothing for the panel to show, so the details stay.
     expect(player().getAttribute("data-view")).toBe("card");
     expect(screen.queryByRole("button", { name: "Next track" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Queue" })).toBeNull();
@@ -394,7 +689,7 @@ describe("MusicPlayer", () => {
   });
 
   it("seeks to a clicked lyric and starts playing", () => {
-    render(<MusicPlayer tracks={TRACKS} defaultView="full" defaultPanel="lyrics" />);
+    render(<MusicPlayer tracks={TRACKS} defaultPanel="lyrics" />);
     Object.defineProperty(audio(), "readyState", { configurable: true, value: 4 });
     fireEvent.click(screen.getByRole("button", { name: "First line" }));
     expect(audio().currentTime).toBe(5);

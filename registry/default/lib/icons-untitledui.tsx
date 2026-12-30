@@ -7,8 +7,9 @@
 //   <IconProvider icons={untitleduiIcons}>{children}</IconProvider>
 //
 // Each adapter maps the shared props (size, strokeWidth, className) onto
-// what Untitled UI takes. The free set has no bare play/pause pair, so
-// those two slots keep Lucide's.
+// what Untitled UI takes. The free set has no bare play/pause pair, no
+// repeat with a 1, no playlist and no picture in picture, so those 5 slots
+// keep Lucide's.
 // ---------------------------------------------------------------------------
 
 import {
@@ -76,8 +77,15 @@ import {
   FilterLines as UuiFilterLines,
   Calendar as UuiCalendar,
   Folder as UuiFolder,
+  Shuffle01 as UuiShuffle01,
+  Repeat01 as UuiRepeat01,
+  Microphone01 as UuiMicrophone01,
+  VolumeMax as UuiVolumeMax,
+  VolumeMin as UuiVolumeMin,
+  VolumeX as UuiVolumeX,
+  ChromeCast as UuiChromeCast,
 } from "@untitledui/icons";
-import { Play, Pause } from "lucide-react";
+import { ListMusic, Pause, PictureInPicture2, Play, Repeat1 } from "lucide-react";
 import type { ComponentType } from "react";
 import type { IconComponent, IconComponentProps, IconName } from "@/lib/icon-context";
 
@@ -163,4 +171,15 @@ export const untitleduiIcons: Record<IconName, IconComponent> = {
   "grip-vertical": untitledui(UuiDotsGrid),
   tag: untitledui(UuiTag),
   filter: untitledui(UuiFilterLines),
+  "shuffle": untitledui(UuiShuffle01),
+  "repeat": untitledui(UuiRepeat01),
+  // No repeat with a 1 and no playlist in the set: Lucide's stand in.
+  "repeat-one": Repeat1,
+  "queue": ListMusic,
+  "lyrics": untitledui(UuiMicrophone01),
+  "volume": untitledui(UuiVolumeMax),
+  "volume-low": untitledui(UuiVolumeMin),
+  "volume-off": untitledui(UuiVolumeX),
+  "picture-in-picture": PictureInPicture2,
+  "cast": untitledui(UuiChromeCast),
 };

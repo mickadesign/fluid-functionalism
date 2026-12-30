@@ -78,6 +78,16 @@ import {
   IconGripVertical,
   IconTag,
   IconFilter,
+  IconArrowsShuffle,
+  IconRepeat,
+  IconRepeatOnce,
+  IconPlaylist,
+  IconMicrophone2,
+  IconVolume,
+  IconVolume2,
+  IconVolume3,
+  IconPictureInPicture,
+  IconCast,
 } from "@tabler/icons-react";
 import type { ComponentType } from "react";
 import type { IconComponent, IconComponentProps, IconName } from "@/lib/icon-context";
@@ -158,4 +168,14 @@ export const tablerIcons: Record<IconName, IconComponent> = {
   "grip-vertical": tabler(IconGripVertical),
   tag: tabler(IconTag),
   filter: tabler(IconFilter),
+  "shuffle": tabler(IconArrowsShuffle),
+  "repeat": tabler(IconRepeat),
+  "repeat-one": tabler(IconRepeatOnce),
+  "queue": tabler(IconPlaylist),
+  "lyrics": tabler(IconMicrophone2),
+  "volume": tabler(IconVolume),
+  "volume-low": tabler(IconVolume2),
+  "volume-off": tabler(IconVolume3),
+  "picture-in-picture": tabler(IconPictureInPicture),
+  "cast": tabler(IconCast),
 };

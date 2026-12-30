@@ -1,9 +1,10 @@
 import type { MusicPlayerTrack } from "@/registry/default/music-player";
 
-// The 6 tracks the docs play. Each is a short piece written for this page
-// and rendered to a mono MP3 under public/music-player, with its cover. The
-// peaks are measured from the rendered audio, 160 per track, and the lyric
-// times are in seconds.
+// The 12 tracks the docs play, enough for the queue to scroll. 3 have a long
+// title and artist, to show where a name is cut. Each is a short piece
+// written for this page and rendered to a mono MP3 under public/music-player,
+// with its cover. The peaks are measured from the rendered audio, 160 per
+// track, and the lyric times are in seconds.
 export const DEMO_TRACKS: MusicPlayerTrack[] = [
   {
     id: "low-tide",
@@ -78,6 +79,27 @@ export const DEMO_TRACKS: MusicPlayerTrack[] = [
     ],
   },
   {
+    id: "weather-balloon",
+    title: "Weather Balloon, or Everything We Let Go Of",
+    artist: "Odile Vance & the Paper Orchestra",
+    src: "/music-player/weather-balloon.mp3",
+    cover: "/music-player/weather-balloon.svg",
+    duration: 90,
+    // prettier-ignore
+    peaks: [0.19, 0.41, 0.43, 0.3, 0.15, 0.38, 0.5, 0.41, 0.18, 0.24, 0.39, 0.38, 0.22, 0.19, 0.48, 0.59, 0.41, 0.2, 0.34, 0.6, 0.57, 0.35, 0.33, 0.57, 0.68, 0.49, 0.3, 0.42, 0.49, 0.49, 0.29, 0.37, 0.6, 0.67, 0.46, 0.29, 0.48, 0.65, 0.6, 0.34, 1, 0.85, 0.9, 0.72, 0.81, 0.74, 0.86, 0.84, 0.47, 0.95, 0.91, 0.9, 0.61, 0.86, 0.73, 0.98, 0.91, 0.6, 0.91, 0.93, 0.92, 0.51, 0.91, 0.68, 0.84, 0.83, 0.65, 0.89, 0.95, 0.91, 0.41, 0.93, 0.8, 0.93, 0.83, 0.76, 0.83, 0.95, 0.93, 0.34, 0.36, 0.49, 0.51, 0.35, 0.28, 0.55, 0.67, 0.54, 0.32, 0.38, 0.64, 0.64, 0.44, 0.32, 0.55, 0.68, 0.52, 0.3, 0.39, 0.49, 0.51, 0.3, 0.95, 0.75, 0.94, 0.85, 0.63, 0.86, 0.97, 0.92, 0.47, 0.98, 0.78, 0.91, 0.8, 0.71, 0.81, 0.86, 0.87, 0.29, 1, 0.86, 0.9, 0.72, 0.78, 0.78, 1, 0.93, 0.51, 0.94, 0.91, 0.91, 0.62, 0.9, 0.68, 0.9, 0.81, 0.57, 0.92, 0.93, 0.91, 0.5, 0.92, 0.74, 0.94, 0.88, 0.27, 0.39, 0.58, 0.53, 0.28, 0.2, 0.35, 0.37, 0.25, 0.11, 0.31, 0.4, 0.36, 0.17],
+    lyrics: [
+      { time: 12.5, text: "We let it go behind the school" },
+      { time: 15, text: "A white dot, then a guess, then none" },
+      { time: 20, text: "It carried up a little box" },
+      { time: 25, text: "To write down what the cold had done" },
+      { time: 32.5, text: "Weather balloon, tell me true" },
+      { time: 35, text: "Is it any quieter where they sent you" },
+      { time: 57.5, text: "A farmer found it in the wheat" },
+      { time: 62.5, text: "The box was cracked, the needle fine" },
+      { time: 70, text: "Weather balloon, same sky as mine" },
+    ],
+  },
+  {
     id: "glasshouse",
     title: "Glasshouse",
     artist: "Odile Vance",
@@ -97,6 +119,49 @@ export const DEMO_TRACKS: MusicPlayerTrack[] = [
       { time: 44.35, text: "Nothing in here has to hide" },
       { time: 62.61, text: "Glasshouse, warm in March" },
       { time: 67.83, text: "Leave the door, leave it wide" },
+    ],
+  },
+  {
+    id: "second-shift",
+    title: "Second Shift",
+    artist: "Tessellate",
+    src: "/music-player/second-shift.mp3",
+    cover: "/music-player/second-shift.svg",
+    duration: 98,
+    // prettier-ignore
+    peaks: [0.17, 0.33, 0.28, 0.12, 0.37, 0.43, 0.26, 0.27, 0.46, 0.39, 0.18, 0.38, 0.45, 0.22, 0.27, 0.43, 0.35, 0.17, 0.5, 0.54, 0.32, 0.43, 0.62, 0.5, 0.32, 0.51, 0.56, 0.31, 0.39, 0.52, 0.41, 0.3, 0.57, 0.6, 0.37, 0.47, 0.61, 0.47, 0.32, 0.51, 0.55, 0.65, 0.8, 0.88, 0.72, 0.87, 0.88, 0.91, 0.66, 0.8, 0.96, 0.7, 0.9, 0.87, 0.86, 0.72, 0.76, 0.91, 0.64, 0.88, 0.9, 0.88, 0.73, 0.81, 0.96, 0.62, 0.92, 0.85, 0.85, 0.78, 0.75, 0.92, 0.56, 0.93, 0.89, 0.87, 0.79, 0.82, 0.97, 0.52, 0.36, 0.55, 0.51, 0.32, 0.44, 0.52, 0.32, 0.39, 0.62, 0.53, 0.34, 0.55, 0.61, 0.35, 0.38, 0.54, 0.49, 0.33, 0.45, 0.54, 0.44, 0.88, 0.91, 0.84, 0.92, 0.87, 0.93, 0.54, 0.85, 0.87, 0.79, 0.9, 0.8, 0.88, 0.52, 0.83, 0.94, 0.8, 0.95, 0.88, 0.88, 0.63, 0.8, 0.9, 0.74, 0.91, 0.81, 0.85, 0.62, 0.79, 0.98, 0.73, 0.94, 0.89, 0.87, 0.7, 0.77, 0.95, 0.65, 0.93, 0.82, 0.82, 0.71, 0.79, 1, 0.66, 0.29, 0.53, 0.48, 0.21, 0.34, 0.43, 0.25, 0.19, 0.33, 0.3, 0.12, 0.29, 0.36, 0.22],
+    lyrics: [
+      { time: 12.86, text: "The street lamps clock in after me" },
+      { time: 17.14, text: "The buses hum and empty out" },
+      { time: 23.57, text: "I pass the day crowd on the stairs" },
+      { time: 27.86, text: "They talk of rain, I talk about" },
+      { time: 34.29, text: "Second shift, second wind" },
+      { time: 38.57, text: "The night's a door, I'm walking in" },
+      { time: 62.14, text: "The vending machine sings one note" },
+      { time: 66.43, text: "I've come to know it like a friend" },
+      { time: 77.14, text: "Second shift, second wind" },
+      { time: 81.43, text: "It's morning at the other end" },
+    ],
+  },
+  {
+    id: "salt-and-cedar",
+    title: "Salt and Cedar (Live from the Boathouse)",
+    artist: "Marée with the Harbor Street Choir",
+    src: "/music-player/salt-and-cedar.mp3",
+    cover: "/music-player/salt-and-cedar.svg",
+    duration: 92,
+    // prettier-ignore
+    peaks: [0.15, 0.33, 0.34, 0.23, 0.12, 0.33, 0.52, 0.5, 0.29, 0.15, 0.4, 0.51, 0.45, 0.24, 0.22, 0.39, 0.42, 0.3, 0.13, 0.26, 0.46, 0.46, 0.29, 0.22, 0.54, 0.69, 0.65, 0.37, 0.3, 0.55, 0.63, 0.54, 0.31, 0.35, 0.48, 0.5, 0.36, 0.24, 0.38, 0.49, 0.5, 0.31, 0.84, 0.78, 1, 0.91, 0.35, 0.92, 0.72, 0.86, 0.86, 0.61, 0.89, 0.79, 0.77, 0.6, 0.74, 0.74, 0.86, 0.82, 0.36, 0.94, 0.73, 0.97, 0.88, 0.42, 0.92, 0.81, 0.87, 0.76, 0.65, 0.82, 0.84, 0.8, 0.47, 0.84, 0.67, 0.87, 0.82, 0.28, 0.39, 0.65, 0.7, 0.51, 0.29, 0.42, 0.62, 0.63, 0.39, 0.29, 0.46, 0.48, 0.42, 0.28, 0.29, 0.47, 0.53, 0.4, 0.26, 0.43, 0.68, 0.69, 0.46, 0.7, 0.79, 0.93, 0.89, 0.47, 0.86, 0.62, 0.86, 0.82, 0.37, 0.91, 0.74, 0.79, 0.74, 0.66, 0.87, 0.96, 0.93, 0.57, 0.8, 0.73, 0.94, 0.9, 0.34, 0.98, 0.67, 0.79, 0.81, 0.51, 0.87, 0.8, 0.77, 0.6, 0.77, 0.82, 0.98, 0.91, 0.42, 0.9, 0.68, 0.92, 0.89, 0.29, 0.28, 0.42, 0.42, 0.27, 0.12, 0.27, 0.37, 0.35, 0.2, 0.14, 0.37, 0.46, 0.35, 0.18],
+    lyrics: [
+      { time: 13.64, text: "The cabin smells of salt and cedar" },
+      { time: 16.36, text: "Your coat still hanging by the door" },
+      { time: 21.82, text: "We never fixed the kitchen window" },
+      { time: 27.27, text: "The wind knows where to find the floor" },
+      { time: 35.45, text: "Salt and cedar, leave them there" },
+      { time: 43.64, text: "The tide can have the lower stair" },
+      { time: 60, text: "I sweep the sand out every morning" },
+      { time: 65.45, text: "By noon it's found its way back in" },
+      { time: 70.91, text: "Salt and cedar, on my skin" },
     ],
   },
   {
@@ -120,6 +185,26 @@ export const DEMO_TRACKS: MusicPlayerTrack[] = [
     ],
   },
   {
+    id: "tin-roof",
+    title: "Tin Roof",
+    artist: "Marée",
+    src: "/music-player/tin-roof.mp3",
+    cover: "/music-player/tin-roof.svg",
+    duration: 87,
+    // prettier-ignore
+    peaks: [0.16, 0.38, 0.43, 0.35, 0.21, 0.1, 0.33, 0.48, 0.5, 0.35, 0.17, 0.22, 0.31, 0.3, 0.27, 0.14, 0.09, 0.45, 0.61, 0.64, 0.43, 0.23, 0.3, 0.55, 0.63, 0.55, 0.36, 0.26, 0.44, 0.63, 0.68, 0.49, 0.29, 0.33, 0.39, 0.4, 0.38, 0.25, 0.23, 0.48, 0.67, 0.7, 0.51, 0.3, 0.93, 0.72, 0.96, 0.81, 0.61, 0.58, 0.89, 0.82, 0.88, 0.9, 0.3, 0.92, 0.63, 0.86, 0.69, 0.57, 0.59, 0.93, 0.83, 0.93, 0.92, 0.32, 0.88, 0.73, 0.94, 0.8, 0.67, 0.53, 0.91, 0.79, 0.93, 0.89, 0.32, 0.89, 0.67, 0.84, 0.68, 0.64, 0.21, 0.43, 0.67, 0.69, 0.57, 0.32, 0.27, 0.51, 0.61, 0.59, 0.42, 0.25, 0.38, 0.62, 0.68, 0.54, 0.32, 0.3, 0.4, 0.4, 0.39, 0.27, 0.49, 0.95, 0.77, 0.98, 0.94, 0.39, 0.81, 0.79, 0.91, 0.78, 0.77, 0.38, 0.95, 0.71, 0.97, 0.89, 0.4, 0.81, 0.76, 0.79, 0.64, 0.72, 0.42, 0.97, 0.73, 1, 0.93, 0.45, 0.79, 0.81, 0.88, 0.78, 0.82, 0.35, 0.98, 0.69, 1, 0.89, 0.42, 0.78, 0.8, 0.76, 0.64, 0.77, 0.19, 0.26, 0.53, 0.56, 0.49, 0.26, 0.13, 0.27, 0.38, 0.39, 0.29, 0.13],
+    lyrics: [
+      { time: 12, text: "It starts with one, and then a few" },
+      { time: 15, text: "And then the whole sky lets go" },
+      { time: 21, text: "We turn the record off to hear it" },
+      { time: 24, text: "Nothing we own is half as slow" },
+      { time: 36, text: "Tin roof, count me down" },
+      { time: 39, text: "Every drop another town" },
+      { time: 57, text: "The gutters talk until it's light" },
+      { time: 60, text: "Tin roof, one more night" },
+    ],
+  },
+  {
     id: "afterimage",
     title: "Afterimage",
     artist: "Halden",
@@ -139,6 +224,49 @@ export const DEMO_TRACKS: MusicPlayerTrack[] = [
       { time: 67.64, text: "The colors settle where they were" },
       { time: 78.55, text: "Afterimage, don't you move" },
       { time: 82.91, text: "Stay a second, stay a blur" },
+    ],
+  },
+  {
+    id: "long-exposure",
+    title: "Long Exposure at the Corner of 5th and Nowhere",
+    artist: "Halden, Tessellate and Odile Vance",
+    src: "/music-player/long-exposure.mp3",
+    cover: "/music-player/long-exposure.svg",
+    duration: 99,
+    // prettier-ignore
+    peaks: [0.17, 0.37, 0.28, 0.12, 0.34, 0.52, 0.38, 0.18, 0.35, 0.38, 0.24, 0.22, 0.51, 0.51, 0.25, 0.27, 0.5, 0.33, 0.15, 0.5, 0.67, 0.45, 0.31, 0.5, 0.5, 0.33, 0.37, 0.62, 0.6, 0.34, 0.38, 0.59, 0.39, 0.27, 0.57, 0.71, 0.46, 0.36, 0.48, 0.5, 0.43, 0.94, 0.92, 0.87, 0.73, 0.77, 0.89, 0.77, 0.9, 0.87, 1, 0.57, 0.98, 0.84, 0.83, 0.53, 0.89, 0.94, 0.84, 0.8, 0.74, 0.93, 0.67, 0.92, 0.91, 0.97, 0.51, 0.97, 0.83, 0.82, 0.69, 0.84, 0.94, 0.82, 0.87, 0.75, 0.92, 0.57, 0.92, 0.95, 0.93, 0.38, 0.4, 0.53, 0.45, 0.29, 0.52, 0.67, 0.44, 0.32, 0.5, 0.55, 0.28, 0.39, 0.68, 0.64, 0.34, 0.41, 0.53, 0.43, 0.79, 0.82, 0.96, 0.65, 0.94, 0.84, 0.87, 0.55, 0.95, 0.96, 0.91, 0.76, 0.76, 0.87, 0.75, 0.89, 0.85, 0.96, 0.53, 0.96, 0.89, 0.85, 0.54, 0.9, 0.96, 0.88, 0.79, 0.75, 0.9, 0.65, 0.96, 0.88, 0.94, 0.49, 0.95, 0.88, 0.82, 0.65, 0.85, 0.97, 0.83, 0.88, 0.78, 0.88, 0.56, 0.28, 0.57, 0.56, 0.27, 0.26, 0.46, 0.29, 0.13, 0.39, 0.5, 0.32, 0.17, 0.28, 0.28, 0.16],
+    lyrics: [
+      { time: 13.85, text: "Hold the shutter, count to ten" },
+      { time: 18.46, text: "The cars turn into ribbon light" },
+      { time: 25.38, text: "Whoever moves will not be in it" },
+      { time: 30, text: "So everyone is gone tonight" },
+      { time: 36.92, text: "Long exposure, let it stay" },
+      { time: 41.54, text: "Only the still things look this way" },
+      { time: 64.62, text: "I stood as steady as I could" },
+      { time: 69.23, text: "You laughed, and there you went, a blur" },
+      { time: 78.46, text: "Long exposure, where you were" },
+    ],
+  },
+  {
+    id: "last-carousel",
+    title: "Last Carousel",
+    artist: "Tessellate",
+    src: "/music-player/last-carousel.mp3",
+    cover: "/music-player/last-carousel.svg",
+    duration: 91,
+    // prettier-ignore
+    peaks: [0.16, 0.36, 0.29, 0.16, 0.16, 0.47, 0.52, 0.33, 0.17, 0.44, 0.53, 0.38, 0.18, 0.29, 0.25, 0.2, 0.09, 0.28, 0.5, 0.36, 0.18, 0.36, 0.67, 0.7, 0.43, 0.33, 0.6, 0.67, 0.45, 0.31, 0.39, 0.36, 0.28, 0.23, 0.4, 0.57, 0.43, 0.25, 0.42, 0.69, 0.67, 0.38, 0.99, 0.88, 0.95, 0.67, 0.91, 0.64, 0.78, 0.77, 0.75, 0.78, 0.9, 0.82, 0.54, 0.91, 1, 0.95, 0.43, 1, 0.94, 0.94, 0.49, 1, 0.68, 0.79, 0.65, 0.89, 0.71, 0.89, 0.81, 0.74, 0.83, 1, 0.94, 0.61, 0.94, 0.96, 0.95, 0.36, 0.36, 0.36, 0.34, 0.24, 0.29, 0.53, 0.5, 0.34, 0.28, 0.59, 0.72, 0.55, 0.32, 0.48, 0.67, 0.57, 0.32, 0.36, 0.36, 0.35, 0.22, 1, 0.84, 0.84, 0.57, 0.94, 0.82, 0.96, 0.83, 0.83, 0.8, 0.99, 0.89, 0.68, 0.84, 0.81, 0.8, 0.41, 0.94, 0.88, 0.85, 0.41, 0.95, 0.9, 0.97, 0.66, 0.92, 0.79, 0.95, 0.82, 0.82, 0.73, 0.83, 0.8, 0.63, 0.88, 0.91, 0.84, 0.38, 0.99, 0.97, 0.95, 0.54, 0.98, 0.86, 0.95, 0.71, 0.24, 0.29, 0.24, 0.18, 0.09, 0.29, 0.39, 0.25, 0.1, 0.24, 0.43, 0.39, 0.19],
+    lyrics: [
+      { time: 12, text: "The fairground folds itself by ten" },
+      { time: 16.8, text: "One horse still nodding in the dark" },
+      { time: 24, text: "A man with keys walks all the way around" },
+      { time: 28.8, text: "The music has a skip, a spark" },
+      { time: 33.6, text: "Last carousel, go slow" },
+      { time: 40.8, text: "There's nowhere else to go" },
+      { time: 57.6, text: "Tomorrow it's a field again" },
+      { time: 62.4, text: "A ring of yellow in the green" },
+      { time: 72, text: "Last carousel, round and round" },
+      { time: 76.8, text: "You'd never know it had been" },
     ],
   },
 ];

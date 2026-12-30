@@ -79,6 +79,16 @@ import {
   FunnelSimple as PhFunnelSimple,
   CalendarBlank as PhCalendarBlank,
   FolderSimple as PhFolderSimple,
+  Shuffle as PhShuffle,
+  Repeat as PhRepeat,
+  RepeatOnce as PhRepeatOnce,
+  Playlist as PhPlaylist,
+  MicrophoneStage as PhMicrophoneStage,
+  SpeakerHigh as PhSpeakerHigh,
+  SpeakerLow as PhSpeakerLow,
+  SpeakerX as PhSpeakerX,
+  PictureInPicture as PhPictureInPicture,
+  Screencast as PhScreencast,
 } from "@phosphor-icons/react";
 import type { ComponentType } from "react";
 import type { IconComponent, IconComponentProps, IconName } from "@/lib/icon-context";
@@ -170,4 +180,14 @@ export const phosphorIcons: Record<IconName, IconComponent> = {
   "grip-vertical": phosphor(PhDotsSixVertical),
   tag: phosphor(PhTag),
   filter: phosphor(PhFunnelSimple),
+  "shuffle": phosphor(PhShuffle),
+  "repeat": phosphor(PhRepeat),
+  "repeat-one": phosphor(PhRepeatOnce),
+  "queue": phosphor(PhPlaylist),
+  "lyrics": phosphor(PhMicrophoneStage),
+  "volume": phosphor(PhSpeakerHigh),
+  "volume-low": phosphor(PhSpeakerLow),
+  "volume-off": phosphor(PhSpeakerX),
+  "picture-in-picture": phosphor(PhPictureInPicture),
+  "cast": phosphor(PhScreencast),
 };

@@ -79,6 +79,16 @@ import HiTag from "@hugeicons/core-free-icons/Tag01Icon";
 // The funnel, like the other libraries' filter: FilterHorizontalIcon is a
 // sliders glyph, next to the Columns button's sliders it read as a twin.
 import HiFilter from "@hugeicons/core-free-icons/FilterIcon";
+import HiShuffle from "@hugeicons/core-free-icons/ShuffleIcon";
+import HiRepeat from "@hugeicons/core-free-icons/RepeatIcon";
+import HiRepeatOne from "@hugeicons/core-free-icons/RepeatOne01Icon";
+import HiPlaylist from "@hugeicons/core-free-icons/Queue01Icon";
+import HiMic from "@hugeicons/core-free-icons/Mic01Icon";
+import HiVolumeHigh from "@hugeicons/core-free-icons/VolumeHighIcon";
+import HiVolumeLow from "@hugeicons/core-free-icons/VolumeLowIcon";
+import HiVolumeOff from "@hugeicons/core-free-icons/VolumeMute02Icon";
+import HiPictureInPicture from "@hugeicons/core-free-icons/PictureInPictureOnIcon";
+import HiCast from "@hugeicons/core-free-icons/AirplayLineIcon";
 import { Play, Pause } from "lucide-react";
 import type { IconComponent, IconComponentProps, IconName } from "@/lib/icon-context";
 
@@ -166,4 +176,14 @@ export const hugeiconsIcons: Record<IconName, IconComponent> = {
   "grip-vertical": hugeicons(HiGripVertical),
   tag: hugeicons(HiTag),
   filter: hugeicons(HiFilter),
+  "shuffle": hugeicons(HiShuffle),
+  "repeat": hugeicons(HiRepeat),
+  "repeat-one": hugeicons(HiRepeatOne),
+  "queue": hugeicons(HiPlaylist),
+  "lyrics": hugeicons(HiMic),
+  "volume": hugeicons(HiVolumeHigh),
+  "volume-low": hugeicons(HiVolumeLow),
+  "volume-off": hugeicons(HiVolumeOff),
+  "picture-in-picture": hugeicons(HiPictureInPicture),
+  "cast": hugeicons(HiCast),
 };

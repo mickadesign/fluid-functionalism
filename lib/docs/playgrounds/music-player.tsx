@@ -8,8 +8,8 @@ import { DEMO_TRACKS } from "@/lib/docs/music-player-tracks";
 import type { PlaygroundProps } from "./types";
 
 // ── MusicPlayer playground ───────────────────────────────
-// The 6 demo tracks in one player. The View control and the player's own
-// buttons drive the same state, so minimizing from the card moves the select
+// The 12 demo tracks in one player. The View control and the player's own
+// buttons drive the same state, so shrinking the card by its handle moves the select
 // too: the playground is the controlled `view` prop in use.
 
 interface PlayState {
@@ -18,6 +18,8 @@ interface PlayState {
   queue: boolean;
   lyrics: boolean;
   waveform: boolean;
+  /** The cover's color: none, around the cover, or under the whole player. */
+  glow: "off" | "cover" | "spread";
   likeable: boolean;
   reorderable: boolean;
 }
@@ -27,6 +29,7 @@ const DEFAULT_STATE: PlayState = {
   queue: true,
   lyrics: true,
   waveform: true,
+  glow: "cover",
   likeable: true,
   reorderable: true,
 };
@@ -49,6 +52,7 @@ export function buildMusicPlayerPlaygroundCode(o: PlayState): string {
     `      tracks={tracks}`,
     `      view={view}`,
     `      onViewChange={setView}`,
+    ...(o.glow === "cover" ? [] : [`      glow="${o.glow}"`]),
     ...(o.likeable ? [] : [`      likeable={false}`]),
     ...(o.reorderable || !o.queue ? [] : [`      reorderable={false}`]),
   ];
@@ -62,7 +66,7 @@ export function buildMusicPlayerPlaygroundCode(o: PlayState): string {
     `  {`,
     ...track,
     `  },`,
-    ...(o.queue ? [`  // … 5 more`] : []),
+    ...(o.queue ? [`  // … 11 more`] : []),
     `];`,
     ``,
     `export default function Player() {`,
@@ -93,15 +97,14 @@ export function MusicPlayerPlayground({ children }: PlaygroundProps) {
 
   const randomize = () =>
     setState({
-      view: pick(["mini", "card", "full"] as const),
+      view: pick(["mini", "compact", "card"] as const),
       queue: pick([true, true, false]),
       lyrics: pick([true, true, false]),
       waveform: pick([true, true, false]),
+      glow: pick(["off", "cover", "spread"] as const),
       likeable: pick([true, false]),
       reorderable: pick([true, false]),
     });
-
-  const hasPanel = state.queue || state.lyrics;
 
   const controls = (
     <PlaygroundPanel onShuffle={randomize}>
@@ -111,8 +114,19 @@ export function MusicPlayerPlayground({ children }: PlaygroundProps) {
           onChange={(v) => set("view", v as MusicPlayerView)}
           options={[
             { value: "mini", label: "Mini" },
+            { value: "compact", label: "Compact" },
             { value: "card", label: "Card" },
-            ...(hasPanel ? [{ value: "full", label: "Full" }] : []),
+          ]}
+        />
+      </PlayField>
+      <PlayField label="Color">
+        <PlaySelect
+          value={state.glow}
+          onChange={(v) => set("glow", v as PlayState["glow"])}
+          options={[
+            { value: "off", label: "Off" },
+            { value: "cover", label: "Around the cover" },
+            { value: "spread", label: "Under everything" },
           ]}
         />
       </PlayField>
@@ -133,8 +147,9 @@ export function MusicPlayerPlayground({ children }: PlaygroundProps) {
 
   const player = (
     <MusicPlayer
+      glow={state.glow}
       tracks={tracks}
-      view={state.view === "full" && !hasPanel ? "card" : state.view}
+      view={state.view}
       onViewChange={(view) => set("view", view)}
       likeable={state.likeable}
       reorderable={state.reorderable}

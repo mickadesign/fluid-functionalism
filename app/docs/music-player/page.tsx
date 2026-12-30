@@ -47,9 +47,11 @@ const tracks: MusicPlayerTrack[] = [
   // …
 ];
 
-<MusicPlayer tracks={tracks} defaultView="full" />`;
+<MusicPlayer tracks={tracks} defaultPanel="queue" />`;
 
 const miniCode = `<MusicPlayer tracks={tracks} defaultView="mini" />`;
+
+const compactCode = `<MusicPlayer tracks={tracks} defaultView="compact" />`;
 
 const controlledCode = `"use client";
 
@@ -105,14 +107,16 @@ const KEYS: [keys: string[], action: string][] = [
   [["Space"], "Play or pause. K does the same from anywhere in the player."],
   [["←", "→"], "Seek 5 seconds."],
   [["⇧", "←"], "Previous track. ⇧ → for the next."],
-  [["↑", "↓"], "Volume."],
+  [["↑", "↓"], "Volume. On the handle, the player's size."],
   [["M"], "Mute."],
   [["H"], "Like."],
   [["S"], "Shuffle."],
   [["R"], "Repeat: off, all, 1."],
   [["Q"], "Open or close the queue."],
   [["L"], "Open or close the lyrics."],
-  [["Esc"], "Step the view down: full to card, card to mini."],
+  [["C"], "Pick a speaker or a TV to play on. Where the browser can."],
+  [["P"], "Pop out into a floating window, or come back. Where the browser has one."],
+  [["Esc"], "Close the queue or the lyrics, then shrink to mini."],
 ];
 
 function ControlledDemo() {
@@ -153,7 +157,7 @@ function MusicPlayerPlaygroundSection() {
           label="Music player controls"
           controls={controls}
           preview={
-            <ComponentPreview code={code} padding="responsive" minHeightClass="min-h-[600px]">
+            <ComponentPreview code={code} align="bottom" padding="responsive" minHeightClass="min-h-[680px]">
               {preview}
             </ComponentPreview>
           }
@@ -168,7 +172,7 @@ export default function MusicPlayerDoc() {
     <DocPage
       title="Music Player"
       slug="music-player"
-      description="A player in 3 views that morph into each other: a bar, a card with a waveform, and a queue with lyrics."
+      description="A player in 3 sizes you drag between: a bar, a compact player, and a card with a waveform, a queue and lyrics."
     >
       <DocSection title="Playground">
         <MusicPlayerPlaygroundSection />
@@ -177,21 +181,21 @@ export default function MusicPlayerDoc() {
       <DocSection title="Basic">
         <p className="text-site-body text-muted-foreground">
           A track needs an id, a title and a file. With 1 track the player drops Next, Previous and the queue, and
-          without <code>peaks</code> the scrubber draws bars of 1 height.
+          without <code>peaks</code> the waveform is a plain seek line.
         </p>
-        <ComponentPreview code={basicCode} padding="responsive">
+        <ComponentPreview code={basicCode} align="bottom" padding="responsive">
           <MusicPlayer tracks={BARE} />
         </ComponentPreview>
       </DocSection>
 
       <DocSection title="Queue and lyrics">
         <p className="text-site-body text-muted-foreground">
-          Give it several tracks and the full view lists them: click a row to play it, drag its grip to reorder.
-          Tracks with <code>lyrics</code> add a tab where the line being sung stays in the middle, and a click on a
+          Give it several tracks and the Queue button lists them inside the card: click a row to play it, drag its grip to reorder.
+          Tracks with <code>lyrics</code> add a Lyrics button, and a panel where the line being sung stays in the middle, and a click on a
           line jumps to it.
         </p>
-        <ComponentPreview code={queueCode} padding="responsive" minHeightClass="min-h-[600px]">
-          <MusicPlayer tracks={DEMO_TRACKS} defaultView="full" defaultPanel="lyrics" />
+        <ComponentPreview code={queueCode} align="bottom" padding="responsive" minHeightClass="min-h-[680px]">
+          <MusicPlayer tracks={DEMO_TRACKS} defaultPanel="lyrics" />
         </ComponentPreview>
       </DocSection>
 
@@ -200,9 +204,38 @@ export default function MusicPlayerDoc() {
           The bar for the corner of an app. A hairline along its bottom edge keeps the position in view, and a click
           on the cover or the title opens the card.
         </p>
-        <ComponentPreview code={miniCode} padding="responsive" minHeightClass="min-h-[200px]">
+        <ComponentPreview code={miniCode} align="bottom" padding="responsive" minHeightClass="min-h-[200px]">
           <MusicPlayer tracks={DEMO_TRACKS} defaultView="mini" />
         </ComponentPreview>
+      </DocSection>
+
+      <DocSection title="Compact">
+        <p className="text-site-body text-muted-foreground">
+          The size between the bar and the card: every playback control, and a line to seek on in place of the
+          waveform. Drag the handle on the top edge and the player snaps from one size to the next, or press it to go 1 size up.
+        </p>
+        <ComponentPreview code={compactCode} align="bottom" padding="responsive" minHeightClass="min-h-[320px]">
+          <MusicPlayer tracks={DEMO_TRACKS} defaultView="compact" />
+        </ComponentPreview>
+      </DocSection>
+
+      <DocSection title="Picture in picture">
+        <p className="text-site-body text-muted-foreground">
+          The button next to the heart pops the player out into a small window that stays above every other app, and the
+          song plays on through the move. All 3 sizes work there: pick one from the handle, or resize the window and the
+          player takes the largest that fits. Close the window and it is back in the page. It needs a browser with{" "}
+          <code>documentPictureInPicture</code>, such as Chrome or Edge, and the button is hidden in the others. Turn it
+          off with <code>pictureInPicture={"{false}"}</code>.
+        </p>
+      </DocSection>
+
+      <DocSection title="Playing on a device">
+        <p className="text-site-body text-muted-foreground">
+          The cast button opens the browser&rsquo;s own device picker: AirPlay in Safari, Cast in Chrome. The player
+          keeps its controls while the sound comes out of the speaker or the TV. The device fetches the file itself, so{" "}
+          <code>src</code> has to be an address it can reach, not localhost. Browsers without the Remote Playback API
+          don&rsquo;t show the button, and <code>remotePlayback={"{false}"}</code> removes it everywhere.
+        </p>
       </DocSection>
 
       <DocSection title="Controlled track">
