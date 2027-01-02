@@ -205,6 +205,10 @@ Keep the accessible label stable: sighted users see the check, a screen
 reader hears "Copied" from a visually hidden span in an
 `aria-live="polite"` region.
 
+A glyph drawn large (28px, such as a player's Play and Pause) makes the same
+swap on slower tiers, or it reads as a cut: `spring.moderate.exit` to leave,
+`spring.slow` to arrive.
+
 ## State backgrounds and elevation
 
 - Hover and selection fills use the shared tokens `bg-hover` and `bg-active`

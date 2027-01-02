@@ -137,6 +137,7 @@ Install with `npx shadcn@latest add @fluid/<name>`. A second name means the comp
 | [InputGroup](https://www.fluidfunctionalism.com/docs/input-group) | `input-group` | Input fields with fluid hover, animated labels, and validation |
 | [InputMessage](https://www.fluidfunctionalism.com/docs/input-message) | `input-message` · `base/input-message` | Chat-style composer with auto-resizing textarea, file drop, action slots, and a built-in send button |
 | [Kbd](https://www.fluidfunctionalism.com/docs/kbd) | `kbd` | Keys and shortcuts in one filled cap, written once as "mod+k" and drawn for the reader's platform, plus a hook that listens for the same combo |
+| [MusicPlayer](https://www.fluidfunctionalism.com/docs/music-player) | `music-player` · `base/music-player` | Music player in 3 sizes (mini bar, compact, card) that a handle drags between, with a waveform scrubber, a reorderable queue, synced lyrics, media keys and keyboard shortcuts |
 | [NumberField](https://www.fluidfunctionalism.com/docs/number-field) | `number-field` | Numeric field with hold-to-repeat steppers, a scrub label, and Intl formatting for currency, percent and units |
 | [RadioGroup](https://www.fluidfunctionalism.com/docs/radio-group) | `radio-group` · `base/radio-group` | Radio buttons with fluid hover and animated selection |
 | [Select](https://www.fluidfunctionalism.com/docs/select) | `select` · `base/select` | Animated select with bordered/borderless variants, typeahead, and optional icons |
@@ -160,7 +161,7 @@ The systems every component shares. Each installs as code, the same way.
 |---|---|---|
 | [Fluid Hover](https://www.fluidfunctionalism.com/docs/fluid-hover) | `use-fluid-hover` | One hook and one highlight per list. The highlight glides from item to item under your cursor instead of blinking between them |
 | [Guardrails](https://www.fluidfunctionalism.com/docs/guardrails) | `guardrails` | The system's dos and don'ts as an ESLint config: spring tokens, one hover per list, type, color, accessibility |
-| [Icons](https://www.fluidfunctionalism.com/docs/icons) | `icons-fluid` | 68 icons for every slot the components look up, with corners that follow the Radius setting |
+| [Icons](https://www.fluidfunctionalism.com/docs/icons) | `icons-fluid` | 78 icons for every slot the components look up, with corners that follow the Radius setting |
 | [Motion](https://www.fluidfunctionalism.com/docs/motion) | `springs` | 3 spring speeds, fast, moderate, and slow, each with an exit one tier quicker than its entrance |
 | [Reveal](https://www.fluidfunctionalism.com/docs/reveal) | `reveal` | 1 class reveals a whole page, on load and on scroll |
 | [Scrollbars](https://www.fluidfunctionalism.com/docs/scrollbars) | `scroll-area` · `base/scroll-area` | A scrollbar that stays out of the way but never disappears, with native scroll on touch |

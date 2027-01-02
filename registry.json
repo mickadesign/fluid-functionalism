@@ -3874,6 +3874,41 @@
       ]
     },
     {
+      "name": "music-player",
+      "type": "registry:ui",
+      "title": "Music Player",
+      "description": "A music player in 3 sizes that a handle drags between: a mini bar, a compact player, and a card with a waveform scrubber, a reorderable queue and synced lyrics. Plays any audio file through one audio element, with media keys and keyboard shortcuts.",
+      "dependencies": [
+        "motion"
+      ],
+      "registryDependencies": [
+        "utils",
+        "springs",
+        "font-weight",
+        "shape-context",
+        "size-context",
+        "icon-context",
+        "surface-classes",
+        "surface-context",
+        "use-fluid-hover",
+        "button",
+        "slider",
+        "tooltip",
+        "tokens",
+        "type-scale"
+      ],
+      "files": [
+        {
+          "path": "registry/default/music-player.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "docs": "Docs & live playground: https://www.fluidfunctionalism.com/docs/music-player. Craft notes, the color, layout and motion decisions to keep when you change it: https://github.com/mickadesign/fluid-functionalism/blob/main/skills/fluid-functionalism/references/craft.md#music-player.",
+      "categories": [
+        "components"
+      ]
+    },
+    {
       "name": "thinking-steps",
       "type": "registry:ui",
       "title": "Thinking Steps",

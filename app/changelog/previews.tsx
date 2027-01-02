@@ -40,6 +40,7 @@ export const SHOWCASE_PREVIEW_SLUGS = new Set([
   "input-group",
   "input-message",
   "kbd",
+  "music-player",
   "number-field",
   "radio-group",
   "select",

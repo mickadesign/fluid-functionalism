@@ -13,16 +13,19 @@ import { cn } from "@/lib/utils";
  * large (2 rows) takes two smalls, a medium takes one. `side: "right"` pins
  * that band's wide card to columns 2–3 (xl:col-start-2); the dense auto-flow
  * backfills column 1 with the neighboring smalls, so the wide card alternates
- * left/right band by band.
+ * left/right band by band. `side: "full"` gives a medium all 3 columns: a
+ * band of its own that needs no smalls, so it stays out of the equation
+ * below.
  *
  * The size mix is balanced so the grid fills with NO holes at xl:
- * smalls needed = 2·(larges) + 1·(mediums) = 2·6 + 9 = 21 = smalls available.
+ * smalls needed = 2·(larges) + 1·(mediums) = 2·6 + 9 = 21 = smalls available
+ * (the full-width closing band not counted).
  * At md (2 cols) only smalls take one column, so an odd small count leaves a
  * half row: the last small then spans the full row there (and goes back to
  * one column at xl). Adding a card or changing a gridSize breaks the xl
  * equation — rebalance before shipping or the bottom rows develop holes.
  */
-const displayOrder: { slug: string; side?: "right" }[] = [
+const displayOrder: { slug: string; side?: "right" | "full" }[] = [
   { slug: "input-message" },                  // band 1 · medium left
   { slug: "thinking-indicator" },
   { slug: "color-picker", side: "right" },    // band 2 · large right
@@ -59,6 +62,7 @@ const displayOrder: { slug: string; side?: "right" }[] = [
   { slug: "number-field" },
   { slug: "kbd" },                            // band 15 · medium left
   { slug: "autocomplete" },
+  { slug: "music-player", side: "full" },     // band 16 · the closing band, full width
 ];
 
 /** Stage padding overrides, by slug (the default is px-6 py-16). */
@@ -197,6 +201,7 @@ export function BentoGrid({ components }: BentoGridProps) {
               "reveal-scroll flex",
               sizeClasses[c.gridSize ?? "small"],
               side === "right" && "xl:col-start-2",
+              side === "full" && "xl:col-span-3",
               c.slug === wideAtMd && "md:col-span-2 xl:col-span-1"
             )}
           >

@@ -91,6 +91,10 @@ critically damped spring settles visibly well before its nominal duration and
 would invert that order, and blur is a `filter` string a spring cannot drive
 anyway. Reduced motion swaps the glyphs in place.
 
+A glyph drawn large (28px, such as a player's Play and Pause) makes the same swap
+on slower tiers, or it reads as a cut: `spring.moderate.exit` to leave,
+`spring.slow` to arrive.
+
 ```tsx
 import { motion } from "motion/react";
 import { spring } from "@/lib/springs";
@@ -253,7 +257,7 @@ Keep this table and that array identical.
 
 | fast (0.08s) | moderate (0.16s, no bounce) | slow (0.24s) |
 |---|---|---|
-| Fluid hover, Focus rings, Checkbox, Radio, Table rows, Card grid, Tooltip, Input copy, Slider, Select / Combobox / Color picker / Date picker open, Command menu, Accordion | Dropdown / Select highlight, Tabs indicator, Carousel dots, Calendar month, Banner dismiss, Switch thumb, Chat & message bubbles, Mobile drawer, Sidebar, Selection merge / split, Reveal (product), Table of contents | Dialog, Ask-user questions, Thinking steps, Reveal (landing) |
+| Fluid hover, Focus rings, Checkbox, Radio, Table rows, Card grid, Tooltip, Input copy, Slider, Select / Combobox / Color picker / Date picker open, Command menu, Accordion | Dropdown / Select highlight, Tabs indicator, Carousel dots, Calendar month, Banner dismiss, Switch thumb, Chat & message bubbles, Mobile drawer, Sidebar, Selection merge / split, Reveal (product), Table of contents | Dialog, Ask-user questions, Thinking steps, Reveal (landing), Music player views |
 
 Most components *also* use `fast` for their hover and focus states on top of
 their headline tier — the table lists each component once, by its headline

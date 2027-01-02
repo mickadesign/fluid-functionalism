@@ -30,6 +30,7 @@ import { apiReference as inputCopyApi } from "@/lib/docs/api/input-copy";
 import { apiReference as kbdApi } from "@/lib/docs/api/kbd";
 import { apiReference as autocompleteApi } from "@/lib/docs/api/autocomplete";
 import { apiReference as toolbarApi } from "@/lib/docs/api/toolbar";
+import { apiReference as musicPlayerApi } from "@/lib/docs/api/music-player";
 import { apiReference as numberFieldApi } from "@/lib/docs/api/number-field";
 import { apiReference as inputGroupApi } from "@/lib/docs/api/input-group";
 import { apiReference as inputMessageApi } from "@/lib/docs/api/input-message";
@@ -79,6 +80,7 @@ export const API_REFERENCE: Record<string, ApiTable[]> = {
   kbd: kbdApi,
   "autocomplete": autocompleteApi,
   "toolbar": toolbarApi,
+  "music-player": musicPlayerApi,
   "number-field": numberFieldApi,
   "input-group": inputGroupApi,
   "input-message": inputMessageApi,
