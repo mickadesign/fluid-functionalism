@@ -20,7 +20,8 @@ import {
 import { cn } from "@/lib/utils";
 import { useShape } from "@/lib/shape-context";
 import { SizeProvider, useSizeVariant, type SizeVariant } from "@/lib/size-context";
-import { useFluidHover, useRegisterFluidHoverItem } from "@/hooks/use-fluid-hover";
+import { useFluidHover, useRegisterFluidHoverItem, type ItemRect } from "@/hooks/use-fluid-hover";
+import { SelectionBackgrounds, useMergeSplitBlocks, useSelectionRuns } from "@/hooks/use-merge-split";
 import { FluidHoverHighlight } from "@/components/ui/fluid-hover-highlight";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { Tooltip, TooltipGroup, type TooltipSide } from "@/components/ui/tooltip";
@@ -33,7 +34,10 @@ import { Tooltip, TooltipGroup, type TooltipSide } from "@/components/ui/tooltip
 // fluid hover fill glides between them instead of each button lighting on
 // its own. Icon buttons name themselves with `label`, which is also their
 // tooltip; every tooltip in the toolbar shares one gliding bubble on one
-// side.
+// side. The toolbar also paints the pressed fills: pressed toggles that sit
+// next to each other share one fill, which merges and splits like the
+// checked rows of a CheckboxGroup, and the hover fill glides over them too,
+// adding its opacity on top.
 // ---------------------------------------------------------------------------
 
 type ToolbarOrientation = "horizontal" | "vertical";
@@ -44,8 +48,11 @@ interface ToolbarContextValue {
   registerItem: (index: number, element: HTMLElement | null) => void;
   /** A fresh fluid hover index for an item, kept for its lifetime. */
   allocateIndex: () => number;
-  /** Pressed items take no part in hover: the fill hides over them. */
+  /** Tells the toolbar which items are pressed: it paints their fills. */
   setPressed: (index: number, pressed: boolean) => void;
+  /** The items the toolbar has measured, so it paints their pressed fill
+   *  itself. Until then (the server HTML) a toggle draws its own. */
+  painted: ReadonlySet<number>;
 }
 
 const ToolbarContext = createContext<ToolbarContextValue | null>(null);
@@ -72,6 +79,40 @@ function mergeRefs<T>(...refs: (Ref<T> | undefined)[]) {
 }
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+// The 2px seam between items, with a pixel of slack for rounding.
+const SEAM = 3;
+
+/** Numbers the measured items in the order they sit. Items a seam apart on
+ *  one line get consecutive slots, so pressed neighbours read as one run;
+ *  anything further (a separator, a custom child) skips slots, so a run
+ *  never crosses it and no merge or split is ever played across it. */
+function layoutSlots(rects: readonly (ItemRect | undefined)[], vertical: boolean) {
+  const order: { rect: ItemRect; index: number }[] = [];
+  rects.forEach((rect, index) => {
+    if (rect && rect.width > 0 && rect.height > 0) order.push({ rect, index });
+  });
+  order.sort((a, b) => (vertical ? a.rect.top - b.rect.top : a.rect.left - b.rect.left));
+  const slotRects: ItemRect[] = [];
+  const slotOf = new Map<number, number>();
+  let slot = 0;
+  let prev: ItemRect | null = null;
+  for (const { rect, index } of order) {
+    if (prev) {
+      const gap = vertical
+        ? rect.top - (prev.top + prev.height)
+        : rect.left - (prev.left + prev.width);
+      const offLine = vertical
+        ? Math.abs(rect.left + rect.width / 2 - (prev.left + prev.width / 2))
+        : Math.abs(rect.top + rect.height / 2 - (prev.top + prev.height / 2));
+      slot += gap <= SEAM && gap >= -1 && offLine <= 1 ? 1 : 3;
+    }
+    slotRects[slot] = rect;
+    slotOf.set(index, slot);
+    prev = rect;
+  }
+  return { slotRects, slotOf };
+}
 
 // ─── Toolbar ──────────────────────────────────────────────────────────────
 
@@ -129,20 +170,25 @@ const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(
       });
     }, []);
 
-    // The fill hides over a pressed item (it already shows its own fill)
-    // and never slides across it: past it, a new fill fades in. Each time
-    // the fill hides, the key steps so the next item starts fresh.
-    const overPressed = hover.activeIndex !== null && pressed.has(hover.activeIndex);
-    const [epoch, setEpoch] = useState(0);
-    const [wasOverPressed, setWasOverPressed] = useState(false);
-    if (overPressed !== wasOverPressed) {
-      setWasOverPressed(overPressed);
-      if (overPressed) setEpoch((e) => e + 1);
+    // The pressed fills. Pressed toggles next to each other share one: a
+    // run of them is one block, and pressing or releasing the toggle
+    // between two runs merges or splits their fills. The hover fill lies
+    // over them and glides across pressed and unpressed items alike, so a
+    // pressed toggle under the pointer reads a step darker, as a checked
+    // row does.
+    const vertical = orientation === "vertical";
+    // From the last complete measurement, not gated on a pending one: a
+    // resize must not hand the fills back to the buttons and take them again.
+    const { itemRects } = hover;
+    const { slotRects, slotOf } = useMemo(() => layoutSlots(itemRects, vertical), [itemRects, vertical]);
+    const painted = useMemo<ReadonlySet<number>>(() => new Set(slotOf.keys()), [slotOf]);
+    const pressedSlots: number[] = [];
+    for (const index of pressed) {
+      const slot = slotOf.get(index);
+      if (slot !== undefined) pressedSlots.push(slot);
     }
-    const rect =
-      !overPressed && hover.isMeasured && hover.activeIndex !== null
-        ? (hover.itemRects[hover.activeIndex] ?? null)
-        : null;
+    const runs = useSelectionRuns(pressedSlots);
+    const blocks = useMergeSplitBlocks(runs, slotRects, shape.bgRadius, vertical ? "y" : "x");
 
     // One tab stop: the item focused last, else the first enabled one.
     // Written to the DOM directly so items added, removed or disabled later
@@ -220,11 +266,11 @@ const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(
         registerItem,
         allocateIndex,
         setPressed,
+        painted,
       }),
-      [orientation, tooltipSide, registerItem, allocateIndex, setPressed]
+      [orientation, tooltipSide, registerItem, allocateIndex, setPressed, painted]
     );
 
-    const vertical = orientation === "vertical";
     const outline = variant === "outline";
     // The frame sits 4px around the items plus its 1px hairline, so its
     // corners are the items' corners pushed out by 5px.
@@ -254,11 +300,8 @@ const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(
         onClick={hover.handlers.onClick}
         {...props}
       >
-        <FluidHoverHighlight
-          rect={rect}
-          session={hover.session * 1000 + epoch}
-          className={shape.button}
-        />
+        <SelectionBackgrounds blocks={blocks} />
+        <FluidHoverHighlight hover={hover} className={shape.button} />
         <ToolbarContext.Provider value={context}>
           <TooltipGroup>{children}</TooltipGroup>
         </ToolbarContext.Provider>
@@ -278,18 +321,27 @@ function useToolbarItem(ref: RefObject<HTMLElement | null>, pressed: boolean) {
   const [index] = useState(() => ctx?.allocateIndex());
   useRegisterFluidHoverItem(ctx?.registerItem, index, ref);
   const setPressed = ctx?.setPressed;
-  useEffect(() => {
+  // Before paint, so the toolbar's fill shows on the frame of the press.
+  useIsoLayoutEffect(() => {
     if (!setPressed || index === undefined) return;
     setPressed(index, pressed);
     return () => setPressed(index, false);
   }, [setPressed, index, pressed]);
-  return ctx;
+  // Whether the toolbar paints this item's pressed fill.
+  const painted = index !== undefined && !!ctx?.painted.has(index);
+  return { ctx, painted };
 }
 
 // The toolbar's fill is the hover treatment, so the button's own hover
 // fill steps aside (its press and held fills stay).
 const overlayHover =
   "[&:hover:not(:active)>span:first-child]:bg-transparent [&:hover:not(:active)>span:first-child]:shadow-[0_0_0_1px_transparent]";
+
+// A pressed toggle whose fill the toolbar paints draws none of its own, in
+// any state, and hands over without a fade: two fills one over the other
+// would read darker for those frames.
+const paintedFill =
+  "[&>span:first-child]:bg-transparent! [&>span:first-child]:shadow-none! [&>span:first-child]:transition-none!";
 
 interface ToolbarButtonProps extends Omit<ButtonProps, "variant" | "size"> {
   /** Makes it an icon button: the name read by assistive tech and the
@@ -309,7 +361,7 @@ const ToolbarItem = forwardRef<HTMLButtonElement, ToolbarItemInternalProps>(
   ({ label, shortcut, pressedState, className, children, ...props }, ref) => {
     const itemRef = useRef<HTMLButtonElement>(null);
     const pressed = !!pressedState;
-    const ctx = useToolbarItem(itemRef, pressed);
+    const { ctx, painted } = useToolbarItem(itemRef, pressed);
     const compact = useSizeVariant() === "compact";
     const expanded = (props as { "aria-expanded"?: boolean | "true" | "false" })["aria-expanded"];
     const held = pressed || expanded === true || expanded === "true";
@@ -320,12 +372,17 @@ const ToolbarItem = forwardRef<HTMLButtonElement, ToolbarItemInternalProps>(
         ref={mergeRefs(ref, itemRef)}
         variant="ghost"
         size={iconOnly ? (compact ? "icon-compact" : "icon") : compact ? "compact" : "default"}
-        active={pressed}
+        active={pressed && !painted}
         aria-label={iconOnly ? label : undefined}
         shortcut={iconOnly ? undefined : shortcut}
         {...{ [ITEM_ATTR]: "" }}
         data-pressed={pressed || undefined}
-        className={cn(!held && ctx && overlayHover, pressed && "text-foreground", className)}
+        className={cn(
+          !held && ctx && overlayHover,
+          pressed && painted && paintedFill,
+          pressed && "text-foreground",
+          className
+        )}
         {...props}
       >
         {children}

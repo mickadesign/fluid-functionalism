@@ -151,6 +151,9 @@ export default function ToolbarDoc() {
       description="A row of controls with one tab stop: arrows move between them, and one fill glides under the pointer."
     >
       <DocSection title="Basic">
+        <p className="text-site-body text-muted-foreground">
+          Pressed toggles next to each other share one fill: press Bold and Italic, then Underline.
+        </p>
         <ComponentPreview code={basicCode}>
           <FormattingToolbar />
         </ComponentPreview>

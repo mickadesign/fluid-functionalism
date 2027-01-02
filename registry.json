@@ -3847,7 +3847,7 @@
       "name": "toolbar",
       "type": "registry:ui",
       "title": "Toolbar",
-      "description": "A row or column of related controls with one tab stop: arrows, Home and End move between items, one fluid hover fill glides under the pointer, icon buttons name themselves with a tooltip, and typed groups make single or multiple toggles.",
+      "description": "A row or column of related controls with one tab stop: arrows, Home and End move between items, one fluid hover fill glides under the pointer, icon buttons name themselves with a tooltip, typed groups make single or multiple toggles, and pressed toggles next to each other share one fill.",
       "dependencies": [
         "motion"
       ],
@@ -3856,6 +3856,7 @@
         "shape-context",
         "size-context",
         "use-fluid-hover",
+        "use-merge-split",
         "button",
         "tooltip",
         "tokens",
