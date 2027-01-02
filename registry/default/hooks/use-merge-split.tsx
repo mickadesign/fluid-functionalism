@@ -36,9 +36,14 @@ export interface SelBlock extends Rect {
   opacity?: number; // override the hover-derived opacity (commit ghost = 0)
   // State a fresh block animates *from* on mount, so it springs into place
   // instead of snapping when continuity is lost (fast toggling) or the block is
-  // inherently new (a split's lower half). Continuous blocks ignore it.
-  enterFrom?: { top: number; height: number; radii: [number, number, number, number] };
+  // inherently new (a split's lower half). Continuous blocks ignore it. Only
+  // the extent along the merge axis is given; the rest is the block's own.
+  enterFrom?: Partial<Rect> & { radii: [number, number, number, number] };
 }
+
+/** The way the items run: `y` for rows stacked in a column (the default),
+ *  `x` for items side by side in a row. */
+export type MergeAxis = "x" | "y";
 
 // A contiguous run of selected/checked rows, with a stable id so Motion
 // can morph it across renders rather than exit+re-enter.
@@ -141,10 +146,13 @@ function bridgePair(outer: Run, runs: Run[]) {
 // `itemRects`, and the corner radius `R` to round to, this returns the list of
 // background blocks to paint — one per run, or two abutting halves for any run
 // currently mid merge/split. Render them with <SelectionBackgrounds>.
+// `axis` is the way the items run: halves meet along it, so a row of items
+// (`x`) merges sideways the way a column of rows (`y`) merges up and down.
 export function useMergeSplitBlocks(
   runs: Run[],
   itemRects: ItemRect[],
-  R: number
+  R: number,
+  axis: MergeAxis = "y"
 ): SelBlock[] {
   const [boundaries, setBoundaries] = useState<Boundary[]>([]);
   // The runs the last layout pass saw. State rather than a ref, because the
@@ -259,16 +267,32 @@ export function useMergeSplitBlocks(
 
   // Build the blocks to paint: one per run, overridden into abutting halves for
   // any run in an in-flight boundary.
+  // Everything below is written along the merge axis: where a rect starts on
+  // it, how far it runs, and the corners of the half before and after a seam.
+  const sideways = axis === "x";
+  const from = (r: Rect) => (sideways ? r.left : r.top);
+  const span = (r: Rect) => (sideways ? r.width : r.height);
+  const along = (start: number, length: number) =>
+    sideways ? { left: start, width: length } : { top: start, height: length };
+  const lead: SelBlock["radii"] = sideways ? [R, 0, 0, R] : [R, R, 0, 0];
+  const trail: SelBlock["radii"] = sideways ? [0, R, R, 0] : [0, 0, R, R];
   const rectOf = (start: number, end: number): Rect | null => {
     const s = itemRects[start];
     const e = itemRects[end];
     if (!s || !e) return null;
-    return {
-      top: s.top,
-      left: Math.min(s.left, e.left),
-      width: Math.max(s.width, e.width),
-      height: e.top + e.height - s.top,
-    };
+    return sideways
+      ? {
+          top: Math.min(s.top, e.top),
+          left: s.left,
+          width: e.left + e.width - s.left,
+          height: Math.max(s.height, e.height),
+        }
+      : {
+          top: s.top,
+          left: Math.min(s.left, e.left),
+          width: Math.max(s.width, e.width),
+          height: e.top + e.height - s.top,
+        };
   };
   const blocks: SelBlock[] = [];
   for (const run of runs) {
@@ -288,21 +312,22 @@ export function useMergeSplitBlocks(
     const gap = itemRects[b.gapIndex];
     const sv = byId.get(`sel-${b.survivorId}`);
     if (!gap || !sv) continue;
-    const midY = gap.top + gap.height / 2;
+    const mid = from(gap) + span(gap) / 2;
     if (b.kind === "merge") {
       if (b.phase === "commit") {
         // Zero-shift swap: survivor jumps to the full union (already covered by
-        // its top half + the absorbed bottom half). The absorbed half is held
+        // its first half + the absorbed second half). The absorbed half is held
         // one render at opacity 0 so removing it next render can't flash a
         // one-frame overlap with the now-full survivor.
         sv.instant = true;
         blocks.push({
           key: `sel-${b.otherId}`,
-          top: midY,
+          top: sv.top,
           left: sv.left,
           width: sv.width,
-          height: sv.top + sv.height - midY,
-          radii: [0, 0, R, R],
+          height: sv.height,
+          ...along(mid, from(sv) + span(sv) - mid),
+          radii: trail,
           instant: true,
           exitInstant: true,
           delayCorners: false,
@@ -310,28 +335,29 @@ export function useMergeSplitBlocks(
         });
         continue;
       }
-      // converge: survivor → top half, absorbed run → bottom-half ghost, inner
-      // corners straightening to sharp.
-      // Slightly trail lower merges while keeping a baseline and small cap.
+      // converge: survivor → first half, absorbed run → second-half ghost,
+      // inner corners straightening to sharp.
+      // Slightly trail later merges while keeping a baseline and small cap.
       const mergeCornerDelay = Math.min(
         cornerDelay + 0.03,
-        Math.max(cornerDelay, cornerDelay + (midY / Math.max(gap.height, 1)) * 0.002)
+        Math.max(cornerDelay, cornerDelay + (mid / Math.max(span(gap), 1)) * 0.002)
       );
-      const bottom = sv.top + sv.height;
-      sv.height = midY - sv.top;
-      sv.radii = [R, R, 0, 0];
+      const end = from(sv) + span(sv);
+      Object.assign(sv, along(from(sv), mid - from(sv)));
+      sv.radii = lead;
       sv.delayCorners = true;
       sv.cornerDelay = mergeCornerDelay;
       blocks.push({
         key: `sel-${b.otherId}`,
-        top: midY,
+        top: sv.top,
         left: sv.left,
         width: sv.width,
-        height: bottom - midY,
-        radii: [0, 0, R, R],
+        height: sv.height,
+        ...along(mid, end - mid),
+        radii: trail,
         // Mount at full corners so a fresh ghost still animates the
         // straightening with the same delay as the survivor.
-        enterFrom: { top: midY, height: bottom - midY, radii: [R, R, R, R] },
+        enterFrom: { ...along(mid, end - mid), radii: [R, R, R, R] },
         instant: false,
         exitInstant: true,
         delayCorners: true,
@@ -342,15 +368,14 @@ export function useMergeSplitBlocks(
       if (!lo) continue;
       // Pin both halves at the seam (identical to the single block); the
       // diverge render then springs them to their real rects.
-      const bottom = lo.top + lo.height;
-      sv.height = midY - sv.top;
-      sv.radii = [R, R, 0, 0];
+      const end = from(lo) + span(lo);
+      Object.assign(sv, along(from(sv), mid - from(sv)));
+      sv.radii = lead;
       sv.instant = true;
-      lo.top = midY;
-      lo.height = bottom - midY;
-      lo.radii = [0, 0, R, R];
+      Object.assign(lo, along(mid, end - mid));
+      lo.radii = trail;
       lo.instant = true;
-      lo.enterFrom = { top: midY, height: bottom - midY, radii: [0, 0, R, R] };
+      lo.enterFrom = { ...along(mid, end - mid), radii: trail };
     }
     // diverge: nothing to override — the steady blocks spring to their real
     // rects from the seam; the timer drops the boundary.
@@ -366,19 +391,18 @@ export function useMergeSplitBlocks(
     const c = bridgePair(p, runs);
     const gap = c && itemRects[c.gap];
     if (!c || !gap) continue;
-    const midY = gap.top + gap.height / 2;
+    const mid = from(gap) + span(gap) / 2;
     const up = byId.get(`sel-${c.up.id}`);
     const lo = byId.get(`sel-${c.lo.id}`);
     if (!up || !lo) continue;
-    const bottom = lo.top + lo.height;
-    up.height = midY - up.top;
-    up.radii = [R, R, 0, 0];
+    const end = from(lo) + span(lo);
+    Object.assign(up, along(from(up), mid - from(up)));
+    up.radii = lead;
     up.instant = true;
-    lo.top = midY;
-    lo.height = bottom - midY;
-    lo.radii = [0, 0, R, R];
+    Object.assign(lo, along(mid, end - mid));
+    lo.radii = trail;
     lo.instant = true;
-    lo.enterFrom = { top: midY, height: bottom - midY, radii: [0, 0, R, R] };
+    lo.enterFrom = { ...along(mid, end - mid), radii: trail };
   }
 
   return blocks;
@@ -418,10 +442,10 @@ export function SelectionBackgrounds({
               b.enterFrom
                 ? {
                     opacity,
-                    top: b.enterFrom.top,
-                    left: b.left,
-                    width: b.width,
-                    height: b.enterFrom.height,
+                    top: b.enterFrom.top ?? b.top,
+                    left: b.enterFrom.left ?? b.left,
+                    width: b.enterFrom.width ?? b.width,
+                    height: b.enterFrom.height ?? b.height,
                     borderTopLeftRadius: b.enterFrom.radii[0],
                     borderTopRightRadius: b.enterFrom.radii[1],
                     borderBottomRightRadius: b.enterFrom.radii[2],
